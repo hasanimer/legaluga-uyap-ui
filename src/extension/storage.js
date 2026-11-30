@@ -44,6 +44,16 @@
   // Evrak izi (uhdEvrakIzi) duyurulmaz da: onu yalnız tarama okur, dinleyen yok; tarama onu dizinle aynı yazıda yazar, iki anahtarı
   // birlikte bekleyen okuma dizin duyurusuyla yinelenir.
   const DUYURU = new Map([['uhdIndexRev', 'uhdIndex']]), REREAD = Symbol('reread');
+  // UYAP hesabı ayrımı: başka e-imzayla girilince o hesabın taradığı dosyalar öncekinin üzerine yazılmaz. Hesaba bağlı
+  // anahtarlar (HESAP_ANAHTARLARI) depoda etkin hesabın yuvasında (uhdH<16 onaltılık>_<ad>) durur; okuyan ve yazan bütün
+  // kod mantıksal adı (uhdIndex…) kullanır, eşleme yalnız aracıdadır. uhdPrefs'in hesaba bağlı alanları (HESAP_TERCIHLERI)
+  // yuvadaki uhdPrefs'te, kalanı ortak uhdPrefs'tedir; okuma birleştirir, yazma böler. Hesap kaydı (uhdHesap) ve yuva adları
+  // dışarıdan okunmaz ve yazılmaz. Kayıt yokken (hesap henüz tanınmadı) eski düz adlar kullanılır.
+  const HESAP_ANAHTARLARI = new Set(['uhdIndex', 'uhdEvrakIzi', 'uhdJob', 'uhdProgress', 'uhdDurusmalar', 'uhdEvrakGoruldu', 'uhdGizli',
+    'uhdNotes', 'uhdRecent', 'uhdSafahat', 'uhdBalances', 'uhdBankChecks', 'uhdSureler', 'uhdBulkDownloadIndex', 'uhdPending']);
+  const HESAP_TERCIHLERI = ['myName', 'baro', 'baroSicil', 'kurulumVekilBekliyor'];
+  const HESAP = 'uhdHesap', YUVA = /^uhdH([0-9a-f]{16})_(uhd[A-Za-z0-9_]+)$/;
+  const icAd = name => name === HESAP || YUVA.test(name);
   const fire = (changes, area = 'local', revision = 0) => {
     const keep = area === 'local' && pendingGets > 0;
     if (area === 'local') for (const key of Object.keys(changes)) {
@@ -60,6 +70,27 @@
   if (typeof document === 'undefined') {
     let queue = Promise.resolve(), revision = 0, keyRecord, gecis = null, gecisTamam = false;
     const ownRevisions = new Set();
+    // hesap: depodaki uhdHesap ({ aktif, degistiAt, hesaplar: { id: { ad, anahtar, tuz } } }) ya da null. Yazısı başarıyla
+    // commit edildikten sonra bellekte değişir; bütün işlemler aynı kuyrukta olduğundan eşleme işlem ortasında kaymaz.
+    let hesap = null;
+    const yuva = () => hesap?.aktif || null;
+    const fiziksel = name => yuva() && HESAP_ANAHTARLARI.has(name) ? `uhdH${yuva()}_${name}` : name;
+    const yuvaTercihi = () => `uhdH${yuva()}_uhdPrefs`;
+    const YUVA_TERCIHI = Symbol('yuva-tercihi');
+    // Depo adının mantıksal karşılığı; öteki hesabın yuvası, hesap kaydı ve yuvalıyken kalmış eski düz ad için null.
+    const mantiksal = name => {
+      if (name === HESAP) return null;
+      const m = YUVA.exec(name);
+      if (m) return m[1] === yuva() && (HESAP_ANAHTARLARI.has(m[2]) || m[2] === 'uhdPrefs') ? (m[2] === 'uhdPrefs' ? YUVA_TERCIHI : m[2]) : null;
+      return yuva() && HESAP_ANAHTARLARI.has(name) ? null : name;
+    };
+    const tercihBol = prefs => {
+      const ortak = { ...prefs }, ozel = {};
+      for (const alan of HESAP_TERCIHLERI) if (Object.hasOwn(ortak, alan)) { ozel[alan] = ortak[alan]; delete ortak[alan]; }
+      return { ortak, ozel };
+    };
+    const hesapGecerli = value => value && typeof value === 'object' && /^[0-9a-f]{16}$/.test(value.aktif) &&
+      value.hesaplar && typeof value.hesaplar === 'object' && value.hesaplar[value.aktif] && Number.isSafeInteger(value.degistiAt);
     // Evrak izi geçişi worker ömründe bir kez, dizine bakan ilk işlemden önce aynı kuyrukta denenir; hatası işlemi durdurmaz.
     // Geçiş denetimi dizini çözer: dizine ve ize dokunmayan okuma ve yazılar (ör. açılıştaki küçük tercih okuması) onu beklemez.
     // Biten geçiş depoda kalıcı işaretle (GECIS) bilinir; sonraki worker ömürleri dizini çözmeden geçer.
@@ -114,7 +145,15 @@
           else if (value.version !== 1 || value.keyId !== record.id) throw Object.assign(new Error('Yerel veri anahtarı veya biçimi uyuşmuyor. Veriler değiştirilmedi.'), { kalici: true });
         }
         if (Object.keys(replacement).length) await commit(replacement);
+        hesap = await hesapKaydiniAc(record, replacement[HESAP] || saved[HESAP]);
       } finally { db.close(); }
+    }
+    async function hesapKaydiniAc(record, zarf) {
+      if (zarf === undefined) return null;
+      const acik = await UHDVaultCrypto.open(record.key, record.id, HESAP, zarf);
+      if (!acik.exists) return null;
+      if (!hesapGecerli(acik.value)) throw Object.assign(new Error('UYAP hesap kaydı bozuk. Veriler değiştirilmedi.'), { kalici: true });
+      return acik.value;
     }
     // Bekleyen istekler aynı hatayı alır; eski veriye düz metin geri dönüşü yok. Bütünlük hatası (kalici) worker boyunca kapalı kalır;
     // geçici G/Ç hatasında kuyruktaki ilk istek, son denemeden 5 sn sonra açılışı yeniden dener (keyStore tekrar çalıştırılabilir).
@@ -158,23 +197,36 @@
       const { records, ...meta } = index;
       return { meta, count: Array.isArray(records) ? records.length : 0, size: zarfBoyutu(zarf), limit: MAX_MESSAGE };
     };
+    // Adlar mantıksaldır; depoda etkin hesabın yuvasındaki karşılıkları okunur (fiziksel). uhdPrefs'e yuvadaki hesap alanları katılır.
     async function read(query, wire = true) {
       const keys = keysOf(query); checkKeys(keys);
-      const saved = await native.get(keys == null ? null : [...keys, REV]);
+      const saved = await native.get(keys == null ? null : [...depoAdlari(keys), REV]);
       const data = query && !Array.isArray(query) && typeof query === 'object' ? clone(query) : {};
       const present = [];
       // Yanıt boyutu üst sınırı: değerin JSON'u düz metinden ({"exists":…,"value":…}), düz metin Base64 zarfın 3/4'ünden kısadır.
       // Tam yanıt yalnız 32 MiB aşılabilecekken yeniden serileştirilip ölçülür. seal() sıkıştırırsa bu sınır geçersizleşir.
-      let bound = 1024 + (query && typeof query === 'object' ? 3 * JSON.stringify(query).length : 0);
-      for (const [name, value] of Object.entries(saved)) if (validKey(name)) {
-        const result = await UHDVaultCrypto.open(keyRecord.key, keyRecord.id, name, value);
+      let bound = 1024 + (query && typeof query === 'object' ? 3 * JSON.stringify(query).length : 0), ozelTercih;
+      // Depo adı mantıksal ada çevrilir; öteki hesabın yuvası ve hesap kaydı atlanır.
+      const girdiler = Object.entries(saved).map(([stored, value]) => [validKey(stored) ? mantiksal(stored) : null, stored, value]);
+      for (const [name, stored, value] of girdiler.filter(([ad]) => ad != null)) {
+        const result = await UHDVaultCrypto.open(keyRecord.key, keyRecord.id, stored, value);
+        if (name === YUVA_TERCIHI) { ozelTercih = result; continue; }
         if (name === 'uhdIndex') dizinOzeti = result.exists ? ozetle(result.value, value) : null;
         if (name === 'uhdEvrakIzi') izBoyutu = zarfBoyutu(value);
         if (result.exists) { data[name] = result.value; present.push(name); bound += value.data.length / 4 * 3 + 2 * name.length + 16; }
         else if (!(query && typeof query === 'object' && !Array.isArray(query))) delete data[name];
       }
+      tercihBirlestir(data, present, ozelTercih);
       if (wire && bound > MAX_MESSAGE) checkMessage({ data, present, revision });
       return { data, present, revision };
+    }
+    // Mantıksal adların depo adları: hesaba bağlı ad etkin yuvaya, uhdPrefs ortak ve yuvadaki parçasına.
+    const depoAdlari = keys => [...new Set(keys.flatMap(k => k === 'uhdPrefs' && yuva() ? [k, yuvaTercihi()] : [fiziksel(k)]))];
+    function tercihBirlestir(data, present, ozel) {
+      if (!ozel?.exists || !ozel.value || typeof ozel.value !== 'object') return;
+      const ortak = present.includes('uhdPrefs') && data.uhdPrefs && typeof data.uhdPrefs === 'object' ? data.uhdPrefs : {};
+      data.uhdPrefs = { ...ortak, ...ozel.value };
+      if (!present.includes('uhdPrefs')) present.push('uhdPrefs');
     }
     async function broadcast(changes) {
       fire(changes, 'local', revision);
@@ -208,32 +260,187 @@
       await write({ uhdIndex: ayrik.index }, [], new Set(['uhdIndex']), new Set(['uhdIndex']));
     }
     // Yazı sonrası: dizin özeti yenilenir; duyur'daki anahtarların (DUYURU) yerine sürüm duyurusu yayına eklenir.
-    function yaziSonrasi(names, values, encrypted, changes, duyur) {
-      if (names.includes('uhdIndex')) dizinOzeti = ozetle(values.uhdIndex, encrypted.uhdIndex);
-      if (names.includes('uhdEvrakIzi')) izBoyutu = zarfBoyutu(encrypted.uhdEvrakIzi);
+    function yaziSonrasi(names, values, encrypted, changes, duyur, ham) {
+      if (ham) { dizinOzeti = undefined; izBoyutu = undefined; return; }
+      if (names.includes('uhdIndex')) dizinOzeti = ozetle(values.uhdIndex, encrypted[fiziksel('uhdIndex')]);
+      if (names.includes('uhdEvrakIzi')) izBoyutu = zarfBoyutu(encrypted[fiziksel('uhdEvrakIzi')]);
       for (const [duyuru, name] of DUYURU) if (duyur?.has(name) && names.includes(name)) changes[duyuru] = { newValue: revision };
     }
     // quiet: yayınlanmayan anahtarlar; duyur: yayınlanmayıp yalnız sürümü duyurulan anahtarlar (quiet'te de bulunur).
-    async function write(values, absent = [], quiet = null, duyur = null) {
+    // ham: adlar depo adıdır, yuvaya eşlenmez ve uhdPrefs bölünmez (yalnız hesap işlemleri ve tam silme kullanır).
+    async function write(values, absent = [], quiet = null, duyur = null, ham = false) {
       if (!values || typeof values !== 'object' || Array.isArray(values)) throw new Error('Depolama verisi geçersiz.');
       checkMessage(values);
       const names = [...new Set([...Object.keys(values), ...absent])]; checkKeys(names);
-      await read(names, false);
+      if (!ham) await read(names, false);
       const encrypted = {}, changes = {};
       for (const name of names) {
         const exists = Object.hasOwn(values, name) && values[name] !== undefined;
-        encrypted[name] = await UHDVaultCrypto.seal(keyRecord.key, keyRecord.id, name, values[name], exists);
+        for (const [depoAdi, value, var_] of ham ? [[name, values[name], exists]] : depoDegerleri(name, values[name], exists))
+          encrypted[depoAdi] = await UHDVaultCrypto.seal(keyRecord.key, keyRecord.id, depoAdi, value, var_);
         // Ürün dinleyicileri yalnız newValue kullanır; eski+yeni büyük indeks tek mesajda ikiye katlanmaz.
         if (!quiet?.has(name)) changes[name] = exists ? { newValue: clone(values[name]) } : {};
       }
       if (names.length) {
         await commit(encrypted, gecisTamam && izsizDizin(values.uhdIndex) ? { [GECIS]: 1 } : {});
-        yaziSonrasi(names, values, encrypted, changes, duyur);
+        yaziSonrasi(names, values, encrypted, changes, duyur, ham);
         if (Object.keys(changes).length) await broadcast(changes);
       }
       return { revision };
     }
-    broker = (operation, args) => transact(async () => {
+    // Mantıksal adın yazılacak depo adları ve değerleri: uhdPrefs yuvalıyken ortak ve hesaba özgü iki parçaya bölünür.
+    function depoDegerleri(name, value, exists) {
+      if (name !== 'uhdPrefs' || !yuva()) return [[fiziksel(name), value, exists]];
+      const bol = exists && value && typeof value === 'object' ? tercihBol(value) : null;
+      return [[name, bol?.ortak, !!bol], [yuvaTercihi(), bol?.ozel, !!bol]];
+    }
+    // Hesaba bağlı mantıksal anahtarların etkin yuvadaki değerleri (yuva değişince sekmelere yayın için).
+    async function hesapDegerleri() {
+      const { data } = await read([...HESAP_ANAHTARLARI, 'uhdPrefs'], false), changes = { uhdHesapDuyuru: { newValue: yuva() } };
+      for (const name of [...HESAP_ANAHTARLARI, 'uhdPrefs']) {
+        if (name === 'uhdEvrakIzi') continue;   // evrak izi yayınlanmaz (yalnız tarama okur)
+        if (name === 'uhdIndex') { changes.uhdIndexRev = { newValue: revision }; continue; }   // dizin yalnız sürümle duyurulur
+        changes[name] = Object.hasOwn(data, name) ? { newValue: data[name] } : {};
+      }
+      return changes;
+    }
+    // Hesabın toplu indirme kayıt adı. İlk (eski verinin taşındığı) hesabın tuzu boştur: adı UHDBulkDownload.storageKey'le aynı
+    // kalır, var olan kayıtlar taşınmaz. Sonraki hesaplarda ad hesaba özgü tuzla türetilir; ortak dosyada iki hesabın planı çakışmaz.
+    async function topluAnahtar(fileKey) {
+      const tuz = hesap?.hesaplar?.[yuva()]?.tuz;
+      if (!tuz) return globalThis.UHDBulkDownload.storageKey(fileKey);
+      const ozet = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(`${tuz}|${globalThis.UHDBulkDownload.fileKey(fileKey)}`));
+      return 'uhdBulkDownload_' + Array.from(new Uint8Array(ozet), b => b.toString(16).padStart(2, '0')).join('');
+    }
+    const yeniHesapId = () => Array.from(crypto.getRandomValues(new Uint8Array(8)), b => b.toString(16).padStart(2, '0')).join('');
+    // İlk tanınan hesap: eski düz adlardaki veri bir hesabın yuvasına taşınır. Her anahtar ayrı yazıyla kopyalanır (boyut tek
+    // anahtarla sınırlı); son yazı hesap kaydını koyar ve düz adları siler. Arada kesilirse kayıt yoktur, düz adlar geçerli
+    // kalır ve sonraki deneme baştan kopyalar. Ayarlardaki vekil adı başka birini gösteriyorsa veri o adla ayrı hesaba konur.
+    // Şüphede veri giren hesaba kalır: yalnız ayarlardaki vekil adlarının hiçbiri giren kişi olamıyorsa başkasının sayılır.
+    // Böyle taşınan hesap 'tahmini'dir: üst çubuktan aynı kişi (ayniKisi) okununca o hesaba bağlanır.
+    async function eskiVeriyiTasi(ad, anahtar, girisAt) {
+      const varolan = Object.keys(await native.get([...HESAP_ANAHTARLARI])).filter(name => HESAP_ANAHTARLARI.has(name));
+      const prefs = (await read('uhdPrefs', false)).data.uhdPrefs || {};
+      const kayitliAdlar = String(prefs.myName || '').split(/[,;]/).map(v => v.trim()).filter(v => globalThis.UHD.nameKey(v).length >= 5);
+      const baskasi = varolan.length > 0 && kayitliAdlar.length > 0 && !kayitliAdlar.some(v => ayniKisi(v, ad));
+      const sahipAd = baskasi ? kayitliAdlar[0] : ad, id = yeniHesapId();
+      // Başkasının verisi taşındıysa geçiş zamanı 0'dır: bu girişin hesabı hemen ardından ayrı yuvaya geçer.
+      const sonraki = { aktif: id, degistiAt: baskasi ? 0 : girisAt,
+        hesaplar: { [id]: { ad: sahipAd, anahtar: baskasi ? globalThis.UHD.nameKey(sahipAd) : anahtar, tuz: '', ...(baskasi ? { tahmini: true } : {}) } } };
+      const { ortak, ozel } = tercihBol(prefs);
+      // Önceki yarıda kalmış taşımanın kopyaları (hesap kaydı yokken her yuva sahipsizdir) silinir.
+      const sahipsiz = Object.keys(await native.get(null)).filter(name => YUVA.test(name));
+      if (sahipsiz.length) await write({}, sahipsiz, new Set(sahipsiz), null, true);
+      for (const name of varolan) {
+        const value = (await read(name, false)).data[name];
+        if (value !== undefined) await write({ [`uhdH${id}_${name}`]: value }, [], new Set([`uhdH${id}_${name}`]), null, true);
+      }
+      await write({ [`uhdH${id}_uhdPrefs`]: ozel }, [], new Set([`uhdH${id}_uhdPrefs`]), null, true);
+      await write({ [HESAP]: sonraki, ...(Object.keys(prefs).length ? { uhdPrefs: ortak } : {}) }, varolan, new Set([HESAP, 'uhdPrefs', ...varolan]), null, true);
+      hesap = sonraki;
+      await broadcast({ uhdHesapDuyuru: { newValue: id } });
+      return !baskasi;
+    }
+    // Aynı kişi mi: 'Av.'/'Avukat' öneki atılır; biri ötekini kapsıyorsa ya da kısa adın her sözcüğü (baş harf kısaltması da)
+    // uzun adda geçiyorsa aynı sayılır (ör. 'Avukat Ayşe Yılmaz', 'Ayşe N. Yılmaz', 'Ayşe Nur Yılmaz').
+    function ayniKisi(a, b) {
+      const sozcukler = v => globalThis.UHD.nameKey(v).replace(/^avukat\s+/, '').replace(/[^\p{L}\s]/gu, ' ').split(/\s+/).filter(Boolean);
+      const [x, y] = [sozcukler(a), sozcukler(b)];
+      if (!x.length || !y.length) return false;
+      const [kisa, uzun] = x.length <= y.length ? [x, y] : [y, x];
+      if (` ${uzun.join(' ')} `.includes(` ${kisa.join(' ')} `)) return true;
+      return kisa.length >= 2 && kisa.every(w => uzun.some(u => u === w || (w.length === 1 && u.startsWith(w)))) && kisa.at(-1) === uzun.at(-1);
+    }
+    function hesapAdi(args) {
+      const ad = typeof args?.ad === 'string' ? args.ad.normalize('NFC').trim().replace(/\s+/g, ' ') : '';
+      const girisAt = args?.girisAt;
+      if (ad.length < 5 || ad.length > 100 || !/^[\p{L}\p{M} '’.-]+$/u.test(ad) || !Number.isSafeInteger(girisAt) || girisAt <= 0)
+        throw new Error('Hesap kimliği geçersiz.');
+      return { ad, girisAt, anahtar: globalThis.UHD.nameKey(ad) };
+    }
+    const hesapBul = (anahtar, ad = null) => Object.entries(hesap?.hesaplar || {}).find(([, h]) => h?.anahtar === anahtar)?.[0] ||
+      (ad && Object.entries(hesap?.hesaplar || {}).find(([, h]) => h?.tahmini && ayniKisi(h.ad, ad))?.[0]) || null;
+    // Etkin hesabın Chrome'a kaydı süren toplu indirmesi (izleyici parçayı bu hesabın kaydına bağlar; geçiş beklemeli).
+    async function indirmeSuruyor() {
+      const index = (await read('uhdBulkDownloadIndex', false)).data.uhdBulkDownloadIndex;
+      for (const key of Object.values(index?.files || {}).filter(ad => /^uhdBulkDownload_[0-9a-f]{64}$/.test(ad)))
+        if ((await read(key, false)).data[key]?.pendingDownload) return true;
+      return false;
+    }
+    // Eski hesabın süren ya da yarıda kalan işi o hesaba dönünce sürer; sahibi silinir ki eski sekme yazamasın.
+    async function eskiIsiDurdur() {
+      const { uhdJob: is, uhdProgress: ilerleme } = (await read(['uhdJob', 'uhdProgress'], false)).data;
+      const values = {};
+      if (is) values.uhdJob = { ...is, paused: is.paused || 'oturum' };
+      if (ilerleme) values.uhdProgress = { running: false, paused: !!is, jobId: ilerleme.jobId, endedAt: Date.now(),
+        text: is ? 'UYAP hesabı değişti. Bu hesapla girdiğinizde güncelleme kaldığı yerden sürdürülebilir.' : String(ilerleme.text || '') };
+      if (Object.keys(values).length) await write(values, [], new Set(Object.keys(values)));
+    }
+    // Yeni hesabın yuvası: vekil adı ilk bağlantıda üst çubuktan alınır; kurulum tamamsa ilk tarama kuyruktadır. Hesap kaydıyla
+    // aynı yazıya girer (depo adlarıyla): geçiş yarıda kalıp yeni hesap hazırlıksız etkin olamaz.
+    async function yeniYuva(id) {
+      const ortak = tercihBol((await read('uhdPrefs', false)).data.uhdPrefs || {}).ortak, ozel = { myName: '', kurulumVekilBekliyor: true };
+      const values = { [`uhdH${id}_uhdPrefs`]: ozel };
+      const { job } = ortak.kurulumTamamlandi === true ? kurulumIsi({ uhdPrefs: { ...ortak, ...ozel } }) : {};
+      if (job) Object.assign(values, { [`uhdH${id}_uhdJob`]: job, [`uhdH${id}_uhdProgress`]: kurulumIlerlemesi(job) });
+      return values;
+    }
+    // Sekme UYAP üst çubuğunda okuduğu adla hesabı bildirir (girisAt: sekmenin bu girişi gördüğü an). Sonuç { ok, hesap,
+    // degisti, yeni } ya da reddedilince { ok: false, neden }: 'indirme' (Chrome'a kaydı süren indirme var), 'bayat' (hesap
+    // bu girişten sonra başka sekmede değişti; ör. gizli pencerede öteki hesap), 'gecis' (evrak izi geçişi tamamlanmadı).
+    async function hesapDegistir(args) {
+      const { ad, girisAt, anahtar } = hesapAdi(args);
+      if (!hesap && await eskiVeriyiTasi(ad, anahtar, girisAt)) return { ok: true, hesap: yuva(), degisti: false, yeni: false };
+      if (hesapBul(anahtar, ad) === yuva()) return { ok: true, hesap: yuva(), degisti: false, yeni: false };
+      if (girisAt <= hesap.degistiAt) return { ok: false, neden: 'bayat' };
+      // Düşen evrak izi geçişi burada bir kez daha denenir; yine düşerse sekme bir dakika sonra yeniden sorar.
+      if (gecis && !gecisTamam) await evrakIziGecisi().then(() => { gecisTamam = true; }, () => {});
+      if (gecis && !gecisTamam) return { ok: false, neden: 'gecis' };
+      if (await indirmeSuruyor()) return { ok: false, neden: 'indirme' };
+      await eskiIsiDurdur();
+      const hesaplar = { ...hesap.hesaplar }, bulunan = hesapBul(anahtar, ad), yeni = !bulunan, id = bulunan || yeniHesapId();
+      // Tahmini hesap (ayarlardaki addan) üst çubuktaki gerçek adla bağlanır.
+      hesaplar[id] = yeni ? { ad, anahtar, tuz: id } : { ...hesaplar[id], ad, anahtar, tahmini: undefined };
+      const sonraki = { aktif: id, degistiAt: girisAt, hesaplar: JSON.parse(JSON.stringify(hesaplar)) };
+      const ek = yeni ? await yeniYuva(id) : {};
+      await write({ [HESAP]: sonraki, uhdScanEpoch: crypto.randomUUID(), ...ek }, [], new Set([HESAP, ...Object.keys(ek)]), null, true);
+      hesap = sonraki;
+      await broadcast(await hesapDegerleri());
+      return { ok: true, hesap: id, degisti: true, yeni };
+    }
+    // Kurulum seçimlerinden ilk tarama işi; kuyruklanamıyorsa nedeni.
+    function kurulumIsi(saved) {
+      if (globalThis.UHD.kurulumGerekli(saved.uhdPrefs, saved.uhdIndex)) return { error: 'Önce kurulum seçimlerini kaydedin.' };
+      if (saved.uhdJob?.setupPending && !saved.uhdJob.stop) return { bekleyen: saved.uhdJob.id };
+      if (saved.uhdJob || globalThis.UHD.taramaCanli(saved.uhdProgress, Date.now()))
+        return { error: 'Devam eden veya yarıda kalan güncellemeyi önce tamamlayın ya da iptal edin.' };
+      const prefs = saved.uhdPrefs || {}, scope = globalThis.UHD.taramaKapsami(prefs);
+      const savcilikIller = Array.isArray(prefs.savcilikIller) ? [...prefs.savcilikIller] : [];
+      const savcilik = prefs.savcilik || 'otomatik';
+      const ilSecildi = savcilikIller.some(il => Number.isInteger(Number(il)) && Number(il) >= 1 && Number(il) <= 81);
+      const cbs = savcilik === 'tum' || (savcilik !== 'kapali' && (ilSecildi || (savcilik !== 'secili' && saved.uhdIndex?.records?.length)));
+      if (!scope.turler.length && !cbs) return { error: 'En az bir dosya türü veya taranacak savcılık ili seçin.' };
+      return { job: { id: crypto.randomUUID(), full: false, setupPending: true, startedAt: Date.now(), listDone: false, stats: {},
+        taramaKapsami: { taramaTurleri: scope.turler.map(tur => tur.kod),
+          taramaDurum: scope.durumlar.length === 2 ? 'tum' : scope.durumlar[0] === 1 ? 'kapali' : 'acik', savcilik, savcilikIller } } };
+    }
+    const kurulumIlerlemesi = job => ({ running: false, setupPending: true, jobId: job.id,
+      text: 'İlk tarama hazır. UYAP bağlantısı doğrulandığında kendiliğinden başlayacak.' });
+    async function kurulumTaramasiKuyrukla() {
+      const { error, bekleyen, job } = kurulumIsi((await read(['uhdPrefs', 'uhdIndex', 'uhdJob', 'uhdProgress'])).data);
+      if (error) return { data: { ok: false, error }, revision };
+      if (bekleyen) return { data: { ok: true, pending: true, id: bekleyen }, revision };
+      await write({ uhdJob: job, uhdProgress: kurulumIlerlemesi(job) });
+      return { data: { ok: true, pending: true, id: job.id }, revision };
+    }
+    // Hesaba bağlı anahtara yazan işlem, sekmenin doğruladığı hesap etkin hesap değilse reddedilir (eski sekme yeni hesabın
+    // verisine yazamaz). Okumalar reddedilmez; hesap kaydı ve yuva adları dışarıdan hiç okunmaz ve yazılmaz.
+    const OKUYAN = new Set(['get', 'indexMeta', 'findRecord', 'getSafahat', 'getBalance', 'getBulkDownload', 'listBulkDownloads', 'status', 'hesapDegistir']);
+    broker = (operation, args, istemciHesabi = null) => transact(async () => {
+      if (istemciHesabi != null && yuva() && istemciHesabi !== yuva() && !OKUYAN.has(operation))
+        throw Object.assign(new Error('Bu sekmedeki UYAP hesabı artık etkin değil. Sayfayı yenileyin.'), { code: 'hesap-uyusmuyor' });
+      if (['get', 'set', 'remove'].includes(operation) && keysOf(args)?.some(icAd)) throw new Error('Depolama anahtarı geçersiz.');
+      if (operation === 'hesapDegistir') return { data: await hesapDegistir(args), revision };
       if (operation === 'get') return read(args);
       if (operation === 'set') return write(args);
       if (operation === 'remove') { const keys = keysOf(args); checkKeys(keys); return write({}, keys || []); }
@@ -279,25 +486,7 @@
         const next = [args.key, ...(Array.isArray(current) ? current : []).filter(k => typeof k === 'string' && k !== args.key)].slice(0, args.max);
         await write({ uhdRecent: next }); return { data: next, revision };
       }
-      if (operation === 'queueSetupScan') {
-        const saved = (await read(['uhdPrefs', 'uhdIndex', 'uhdJob', 'uhdProgress'])).data;
-        if (globalThis.UHD.kurulumGerekli(saved.uhdPrefs, saved.uhdIndex)) return { data: { ok: false, error: 'Önce kurulum seçimlerini kaydedin.' }, revision };
-        if (saved.uhdJob?.setupPending && !saved.uhdJob.stop) return { data: { ok: true, pending: true, id: saved.uhdJob.id }, revision };
-        if (saved.uhdJob || globalThis.UHD.taramaCanli(saved.uhdProgress, Date.now()))
-          return { data: { ok: false, error: 'Devam eden veya yarıda kalan güncellemeyi önce tamamlayın ya da iptal edin.' }, revision };
-        const prefs = saved.uhdPrefs || {}, scope = globalThis.UHD.taramaKapsami(prefs);
-        const savcilikIller = Array.isArray(prefs.savcilikIller) ? [...prefs.savcilikIller] : [];
-        const savcilik = prefs.savcilik || 'otomatik';
-        const ilSecildi = savcilikIller.some(il => Number.isInteger(Number(il)) && Number(il) >= 1 && Number(il) <= 81);
-        const cbs = savcilik === 'tum' || (savcilik !== 'kapali' && (ilSecildi || (savcilik !== 'secili' && saved.uhdIndex?.records?.length)));
-        if (!scope.turler.length && !cbs) return { data: { ok: false, error: 'En az bir dosya türü veya taranacak savcılık ili seçin.' }, revision };
-        const job = { id: crypto.randomUUID(), full: false, setupPending: true, startedAt: Date.now(), listDone: false, stats: {},
-          taramaKapsami: { taramaTurleri: scope.turler.map(tur => tur.kod),
-            taramaDurum: scope.durumlar.length === 2 ? 'tum' : scope.durumlar[0] === 1 ? 'kapali' : 'acik', savcilik, savcilikIller } };
-        await write({ uhdJob: job, uhdProgress: { running: false, setupPending: true, jobId: job.id,
-          text: 'İlk tarama hazır. UYAP bağlantısı doğrulandığında kendiliğinden başlayacak.' } });
-        return { data: { ok: true, pending: true, id: job.id }, revision };
-      }
+      if (operation === 'queueSetupScan') return kurulumTaramasiKuyrukla();
       if (operation === 'fillSetupNameIfEmpty') {
         const name = typeof args === 'string' ? args : args?.name;
         if (typeof args === 'object' && args?.scanGuard) {
@@ -408,7 +597,13 @@
         const saved = (await read(null, false)).data;
         if (Object.entries(saved).some(([key, value]) => /^uhdBulkDownload_[0-9a-f]{64}$/.test(key) && value?.pendingDownload))
           return { data: { cleared: false, pending: true }, revision };
-        await write({ uhdScanEpoch: crypto.randomUUID() }, Object.keys(saved).filter(key => key !== 'uhdScanEpoch'));
+        // Bütün hesapların yuvaları ve hesap kaydı da silinir: depo adlarıyla (ham) yazılır.
+        const adlar = Object.keys(await native.get(null)).filter(key => validKey(key) && key !== 'uhdScanEpoch');
+        await write({ uhdScanEpoch: crypto.randomUUID() }, adlar, new Set(adlar), null, true);
+        hesap = null;
+        const silinen = Object.keys(saved).filter(key => key !== 'uhdScanEpoch')
+          .map(key => key === 'uhdIndex' ? ['uhdIndexRev', { newValue: revision }] : [key, {}]);
+        await broadcast(Object.fromEntries([['uhdHesapDuyuru', { newValue: null }], ...silinen]));
         // Vergi Takibi'ne gönderilip henüz alınmamış aktarımlar da bellekteki oturum deposundan silinir.
         try { await chrome.storage.session?.remove('uhdVergiDevir'); } catch { /* yalnız arka planda erişilebilir */ }
         return { data: { cleared: true }, revision };
@@ -423,8 +618,11 @@
       // "Tüm verileri sil": evrak listesini taşıyan bütün indirme planları ve dizin kaldırılır. Chrome'a kaydı süren
       // bir parça varsa hiçbir plana dokunulmaz; kullanıcı önce indirmeyi durdurur.
       if (operation === 'clearBulkDownloads') {
-        const saved = await native.get(null);
-        const keys = Object.keys(saved).filter(name => /^uhdBulkDownload_[0-9a-f]{64}(?:_plan)?$/.test(name));
+        // Hesap tanınmışsa yalnız etkin hesabın dizinindeki planlar silinir; öteki hesapların planları yerinde kalır.
+        const dizin = yuva() ? (await read('uhdBulkDownloadIndex', false)).data.uhdBulkDownloadIndex : null;
+        const keys = yuva()
+          ? Object.values(dizin?.files || {}).filter(name => /^uhdBulkDownload_[0-9a-f]{64}$/.test(name)).flatMap(name => [name, name + '_plan'])
+          : Object.keys(await native.get(null)).filter(name => /^uhdBulkDownload_[0-9a-f]{64}(?:_plan)?$/.test(name));
         for (const name of keys) {
           if (name.endsWith('_plan')) continue;
           const job = (await read(name, false)).data[name];
@@ -447,7 +645,7 @@
           }
           return { data: pending, revision };
         }
-        const fileKey = bulk.fileKey(args?.fileKey), key = await bulk.storageKey(fileKey);
+        const fileKey = bulk.fileKey(args?.fileKey), key = await topluAnahtar(fileKey);
         const planKey = key + '_plan', values = (await read([key, planKey], false)).data;
         const saved = values[key], plan = values[planKey];
         const job = saved ? bulk.check({ ...(plan || {}), ...saved }) : null;
@@ -529,7 +727,7 @@
       if (operation === 'indexMeta') {
         if (dizinOzeti === undefined && (await read('uhdIndex', false)).data.uhdIndex === undefined) dizinOzeti = null;
         if (!dizinOzeti) return { data: null, revision };
-        izBoyutu ??= zarfBoyutu((await native.get('uhdEvrakIzi')).uhdEvrakIzi);
+        izBoyutu ??= zarfBoyutu((await native.get(fiziksel('uhdEvrakIzi')))[fiziksel('uhdEvrakIzi')]);
         return { data: { ...clone(dizinOzeti), size: dizinOzeti.size + izBoyutu }, revision };
       }
       if (operation === 'findRecord') {
@@ -548,8 +746,9 @@
     chrome.runtime.onMessage.addListener((message, sender, reply) => {
       if (message?.type !== 'uhd-storage' || !trusted(sender)) return;
       // Kod, istemcinin geçici açılış hatasını yeniden denemesine ve kalıcı hatanın raporda türüyle görünmesine yarar.
-      broker(message.operation, message.args).then(result => reply({ ok: true, ...result }), error => reply(error?.code === 'storage-size'
+      broker(message.operation, message.args, typeof message.hesap === 'string' ? message.hesap : null).then(result => reply({ ok: true, ...result }), error => reply(error?.code === 'storage-size'
         ? { ok: false, code: 'depo-boyut', error: 'Şifreli depolama işlemi 32 MiB sınırını aşıyor. Mevcut veriler değiştirilmedi.' }
+        : error?.code === 'hesap-uyusmuyor' ? { ok: false, code: 'hesap-uyusmuyor', error: error.message }
         : acilisHatasi && error === acilisHatasi.error && !acilisHatasi.kalici
           ? { ok: false, code: 'depo-gecici', error: 'Şifreli depolama geçici olarak açılamadı. Veriler sıfırlanmadı; birkaç saniye sonra yeniden deneyin.' }
           : { ok: false, code: 'depo-acilamadi', error: 'Şifreli depolama açılamadı veya yazılamadı. Veriler sıfırlanmadı; aynı Chrome profilinde tekrar deneyin.' }));
@@ -583,11 +782,13 @@
   // açılışı beklenir. Yazılar yinelenmez (çift yan etki olmasın); kalıcı hata ve süre dolan deneme kodlu hatayla düşer.
   const OKUMALAR = new Set(['get', 'indexMeta', 'findRecord', 'getSafahat', 'getBalance', 'getBulkDownload', 'listBulkDownloads', 'status']);
   const GECICI = new Set(['depo-gecici', 'depo-yanitsiz']), TEKRAR_MS = [1000, 5000];
+  // Sekmenin doğruladığı UYAP hesabı (hesapDegistir sonucu); istekle gönderilir, aracı başka hesaba yazmayı reddeder.
+  let bagliHesap = null, hesapGecerli = true;
   async function request(operation, args) {
     checkMessage({ operation, args });
     if (broker) return broker(operation, args);
     for (let deneme = 0; ; deneme++) {
-      const result = await chrome.runtime.sendMessage({ type: 'uhd-storage', operation, args });
+      const result = await chrome.runtime.sendMessage({ type: 'uhd-storage', operation, args, ...(bagliHesap ? { hesap: bagliHesap } : {}) });
       if (result?.ok) return result;
       const code = typeof result?.code === 'string' ? result.code : result ? 'depo-acilamadi' : 'depo-yanitsiz';
       if (!GECICI.has(code) || !OKUMALAR.has(operation) || deneme >= TEKRAR_MS.length)
@@ -631,6 +832,12 @@
     rawListen((changes, area) => { if (area !== 'local') fire(changes, area); });
     chrome.runtime.onMessage.addListener((message, sender) => {
       if (message?.type === 'uhd-storage-changed' && sender.id === chrome.runtime.id && !sender.tab && Number.isSafeInteger(message.revision)) {
+        // Etkin hesap duyurusu: sekmenin bağlı olduğu hesap artık etkin değilse hesapEtkin() düşer, sekme yeniden doğrular.
+        if (message.changes && Object.hasOwn(message.changes, 'uhdHesapDuyuru')) {
+          const aktif = message.changes.uhdHesapDuyuru?.newValue ?? null;
+          if (bagliHesap && aktif !== bagliHesap) hesapGecerli = false;
+          if (!aktif) bagliHesap = null;   // bütün veriler silindi: yeni hesap kaydına yeniden bağlanılır
+        }
         const changes = {};
         // Sürüm duyurusu, duyurduğu anahtarın filigranıyla süzülür: okunmuş sürümden eski duyuru dinleyiciye gitmez.
         for (const [key, change] of Object.entries(message.changes || {})) {
@@ -682,5 +889,11 @@
     cancelSafahat: async (fileKey, token) => { await request('cancelSafahat', { fileKey, token }); },
     indexMeta: async () => (await request('indexMeta')).data,
     findRecord: async key => (await request('findRecord', { key })).data,
-    status: async () => (await request('status')).data };
+    status: async () => (await request('status')).data,
+    hesapDegistir: async (ad, girisAt) => {
+      const sonuc = (await request('hesapDegistir', { ad, girisAt })).data;
+      if (sonuc?.ok && typeof sonuc.hesap === 'string') { bagliHesap = sonuc.hesap; hesapGecerli = true; }
+      return sonuc;
+    },
+    hesapEtkin: () => hesapGecerli };
 })();

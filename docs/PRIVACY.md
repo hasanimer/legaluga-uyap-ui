@@ -1,6 +1,6 @@
 # Legaluga UYAP Asistanı gizlilik politikası
 
-Son güncelleme: **25 Kasım 2026** · **1.19.65** sürümü için hazırlanmıştır. Özellikler kurulu sürüme göre farklı olabilir.
+Son güncelleme: **30 Kasım 2026** · **1.19.65** sürümü için hazırlanmıştır. Özellikler kurulu sürüme göre farklı olabilir.
 
 Legaluga UYAP Asistanı, Av. Hasan İmer Akın tarafından meslektaşlarının ücretsiz kullanımı için geliştirilmiştir. UYAP'ta erişim yetkiniz bulunan dosyaları bulma, görüntüleme ve evraklarını yönetme amacıyla çalışır. T.C. Adalet Bakanlığı, UYAP veya PTT ile resmi bir bağlantısı yoktur. İletişim: **info@legaluga.com**.
 
@@ -42,6 +42,8 @@ UYAP, PTT ve UETS kendi hizmet ve gizlilik koşulları kapsamında istekleri iş
 ## Yerel şifreleme ve dışa aktarma
 
 Kalıcı kullanıcı kayıtları **AES-256-GCM** ile şifrelenir. Dışa aktarılamayan `CryptoKey`, uzantının bu Chrome profilindeki IndexedDB alanında tutulur. Şifreleme kaynak kodunun açık olması anahtarınızı paylaşmaz. Ele geçirilmiş veya kilidi açık bir tarayıcı profilinden tam koruma garantisi vermez.
+
+**UYAP hesabı ayrımı:** Aynı Chrome profilinde farklı e-imzalarla UYAP'a girildiğinde her hesabın dosya listesi, notları ve öteki kayıtları ayrı tutulur; hangi hesapla girildiği UYAP üst çubuğundaki avukat adından anlaşılır. Hesapların adları şifreli kayıtlarda saklanır. Aynı pencerede açılan UYAP sekmelerinin aynı girişi tanıması için girişin adı ve zamanı UYAP sayfasının yerel deposunda (`legalugaHesapGirisi`) şifresiz tutulur; UYAP'tan çıkış yapıldığında ya da giriş sayfasında silinir. Yedek dosyası yalnız o an açık hesabın kayıtlarını içerir; **Tüm verileri sil** bütün hesapların kayıtlarını siler.
 
 Parola korumalı yedekte PBKDF2-SHA-256 ile 600.000 yineleme ve AES-256-GCM kullanılır. Yedek parolası unutulursa kurtarılamaz. Yanlış parola veya bozuk yedek mevcut kayıtları değiştirmez. **CSV, indirdiğiniz evrak ve ZIP çıktıları şifresiz dosyalardır.** Bunların korunması ve silinmesi kullanıcıya aittir.
 

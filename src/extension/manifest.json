@@ -87,6 +87,7 @@
         "ana-sayfa.js",
         "uyap-dosya-penceresi.js",
         "panel-kilidi.js",
+        "hesap-kimligi.js",
         "content.js",
         "uyap-document-native.js"
       ],
