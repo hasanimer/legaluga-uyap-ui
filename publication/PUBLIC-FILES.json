@@ -300,7 +300,7 @@
     },
     {
       "path": "src/extension/storage.js",
-      "sha256": "5f3453a0f16068529b2ca186f215e5ffc86c2474b07b364294db077e6ec9d97f"
+      "sha256": "cd6c05fde98553054087afb5af39b7fad702bfd688063bab2f465bae056b51a8"
     },
     {
       "path": "src/extension/tabs.js",

@@ -358,6 +358,10 @@
         throw new Error('Hesap kimliği geçersiz.');
       return { ad, girisAt, anahtar: globalThis.UHD.nameKey(ad) };
     }
+    async function hesapKaydiYaz(sonraki) {
+      await write({ [HESAP]: sonraki }, [], new Set([HESAP]), null, true);
+      hesap = sonraki;
+    }
     const hesapBul = (anahtar, ad = null) => Object.entries(hesap?.hesaplar || {}).find(([, h]) => h?.anahtar === anahtar)?.[0] ||
       (ad && Object.entries(hesap?.hesaplar || {}).find(([, h]) => h?.tahmini && ayniKisi(h.ad, ad))?.[0]) || null;
     // Etkin hesabın Chrome'a kaydı süren toplu indirmesi (izleyici parçayı bu hesabın kaydına bağlar; geçiş beklemeli).
@@ -391,7 +395,11 @@
     async function hesapDegistir(args) {
       const { ad, girisAt, anahtar } = hesapAdi(args);
       if (!hesap && await eskiVeriyiTasi(ad, anahtar, girisAt)) return { ok: true, hesap: yuva(), degisti: false, yeni: false };
-      if (hesapBul(anahtar, ad) === yuva()) return { ok: true, hesap: yuva(), degisti: false, yeni: false };
+      if (hesapBul(anahtar, ad) === yuva()) {
+        // Etkin hesabın daha yeni girişi de geçiş anını ilerletir: ertelenmiş daha eski bir girişin geçişi sonradan uygulanmaz.
+        if (girisAt > hesap.degistiAt) await hesapKaydiYaz({ ...hesap, degistiAt: girisAt });
+        return { ok: true, hesap: yuva(), degisti: false, yeni: false };
+      }
       if (girisAt <= hesap.degistiAt) return { ok: false, neden: 'bayat' };
       // Düşen evrak izi geçişi burada bir kez daha denenir; yine düşerse sekme bir dakika sonra yeniden sorar.
       if (gecis && !gecisTamam) await evrakIziGecisi().then(() => { gecisTamam = true; }, () => {});
