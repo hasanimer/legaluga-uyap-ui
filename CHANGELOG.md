@@ -8,6 +8,8 @@ Legaluga UYAP Asistanı sürüm notları; en yeni sürüm üsttedir. Mağazada y
 
 **Mazeret dilekçesi taslağı:** Çakışan duruşma için taslak hazırlanır ve UDF olarak indirilir; baro ve sicil bilgisi Ayarlar’dan yazılır. **Dilekçe şablonu (UDF):** Dosyanın boş UDF dilekçe şablonu kartta ve dosya ekranında indirilir. **EYP ZIP:** UYAP’ın .zip adlı EYP gönderisi paket olarak açılır. Sabit panel UYAP sol menüsünün ölçeğini korur; uzantı sayfalarının stil politikasından satır içi stiller kaldırıldı. Not hatırlatma tarihi boşaltılınca hatırlatma kaldırılır.
 
+**UYAP hesabı ayrımı:** Başka bir e-imzayla UYAP'a girildiğinde o hesabın taradığı dosyalar önceki hesabın kayıtlarının üzerine yazılmaz; hangi hesapla girildiyse onun dosyaları, notları, duruşmaları ve vekil adı gösterilir. Önceki hesaba dönülünce kayıtları ve yarıda kalan güncellemesi geri gelir. Yeni hesapta kurulum tamamsa ilk tarama kendiliğinden başlar. İki pencerede iki hesap açıkken yalnız daha yeni giriş geçerlidir; öteki pencerede güncelleme başlamaz ve “Bu hesaba geç” sunulur.
+
 ## 1.19.64
 
 Toplu indirmede **Klasör düzeninde indir** seçeneği; UYAP ana sayfasında tanıtım kutularını gizleme ayarı ve Legaluga şeridi; UYAP penceresinde **Legaluga'da aç** ile Ödeme/Evrak Gönder geçişleri, Özet'te duruşma bilgisi. Takılan toplu indirme, Atıflar panelindeki geçici yeniden deneme hatası ve Vergi Takibi devrinin eşzamanlı alımlarda tek kullanımlık kalması düzeltildi; UYAP'ın dosya iznine uymayan veri artık gösterilmez.

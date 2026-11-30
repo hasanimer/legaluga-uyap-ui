@@ -24,7 +24,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "d083b07b5458b2612d4f429b71f954bb47971d969ebd30d02a815a14bea2919d"
+      "sha256": "30cca85401536f73c689dc96976499ee40402b6e6ba79102e951d3c2bf78d10a"
     },
     {
       "path": "LICENSE",
@@ -60,7 +60,7 @@
     },
     {
       "path": "docs/PRIVACY.md",
-      "sha256": "aca98b576f9bbe027726c550a9973aacca3a10656fde61998ebf80182d9318dc"
+      "sha256": "acba4398be66abcdc4cf9ff133488de6e5a423b6e20e6021015585662b7dfa3d"
     },
     {
       "path": "docs/images/01-uyap-baglantisi.png",
@@ -223,6 +223,10 @@
       "sha256": "77a503a0af0f31289f6e91670cf8b3275bac8ef1033714101503c9052ed652ab"
     },
     {
+      "path": "src/extension/hesap-kimligi.js",
+      "sha256": "55b7029e74bd34b66131862a6773efeddaf5cd33a1320686bb59805bc70b118c"
+    },
+    {
       "path": "src/extension/icons/icon-128.png",
       "sha256": "2cac052981153288b0b58ccc5a2b38ea2e9568eb051a157028f056ad4dd22cd6"
     },
@@ -248,7 +252,7 @@
     },
     {
       "path": "src/extension/manifest.json",
-      "sha256": "89593700f1c184108e1363ed6814d7f20873f455c96a204157196bc6ddee88af"
+      "sha256": "120e73f913acbd48829cc5481dc09ef303f318cd074f71bc72a3002e0cd935df"
     },
     {
       "path": "src/extension/mazeret-dilekcesi.js",
@@ -296,7 +300,7 @@
     },
     {
       "path": "src/extension/storage.js",
-      "sha256": "bbd481c7ddeb5960c98ea2e2ef9ec5a6422e7a424005a6e30d20ea5d4911aef3"
+      "sha256": "5f3453a0f16068529b2ca186f215e5ffc86c2474b07b364294db077e6ec9d97f"
     },
     {
       "path": "src/extension/tabs.js",
@@ -308,7 +312,7 @@
     },
     {
       "path": "src/extension/telemetry.js",
-      "sha256": "2aaddadf467c54ed397aa4d1dac20309214e5af71fa637c9274c80939e3587f4"
+      "sha256": "3c65f596ddd5409bc9069e841dd53cce58537dd16cf4003e3bc73a587932ed2c"
     },
     {
       "path": "src/extension/tiff.js",
@@ -701,6 +705,10 @@
     {
       "path": "tests/eyp-paketi.test.js",
       "sha256": "10bddbf69220f56b4f2a881ab36f38ea6bf464ee7115f662560526f95aa748c3"
+    },
+    {
+      "path": "tests/hesap-kimligi.test.js",
+      "sha256": "0c1f0aed56ff2b25f707a5468385ea491653df89a9fb456b4b2007dfafdebba8"
     },
     {
       "path": "tests/zip-yardimci.js",
