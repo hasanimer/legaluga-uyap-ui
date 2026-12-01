@@ -17,9 +17,10 @@
       }
     }) : null;
   globalThis.UHDBulkDownloads = downloadManager;
-  // Tek ZIP indirmesi (parçasız) motor kaydına girmez: bu sekmenin belleğinde izlenir, evrak baytı tutulmaz. Özeti indirme
-  // geçmişine yazılır; kart kullanıcı kaldırana kadar bütün sekmelerde görünür. Panel, motorun ve bu izleyicinin
-  // kayıtlarını birlikte listeler; tek ZIP kartının anahtarı "zip:" ile başlar ve motorun dosya anahtarlarıyla çakışmaz.
+  // Tek ZIP indirmesi (parçasız) motor kaydına girmez: bu sekmenin belleğinde izlenir. Koşusu (kosu) sürdükçe burada durur:
+  // dosya ekranı kapansa da sürer, ekran açılınca kosu() ile bağlanır; sekme kapanır ya da yenilenirse biter. Biten kayıt
+  // koşuyu bırakır, evrak baytı tutmaz. Özeti indirme geçmişine yazılır; kart kullanıcı kaldırana kadar bütün sekmelerde
+  // görünür. Panel iki kaydı birlikte listeler; tek ZIP anahtarı "zip:" ile başlar, motorun dosya anahtarlarıyla çakışmaz.
   const zipJobs = new Map(), downloadListeners = new Set(), ZIP_HISTORY = 20;
   const downloadStates = () => [...(downloadManager ? downloadManager.list() : []),
     ...Array.from(zipJobs.values(), zipJob => ({ ...zipJob.state, rec: { ...zipJob.state.rec } }))];
@@ -29,9 +30,9 @@
     for (const listener of downloadListeners) { try { listener(states); } catch { /* Bir pencere öbürünü durdurmaz. */ } }
   };
   const zipTracker = {
-    begin({ rec, total, stop }) {
+    begin({ rec, total, stop, kosu }) {
       const key = 'zip:' + rec.key, startedAt = Date.now();
-      const zipJob = { stop, state: { kind: 'zip', key, id: '', fileKey: rec.key,
+      const zipJob = { stop, kosu: kosu || null, state: { kind: 'zip', key, id: '', fileKey: rec.key,
         rec: { dosyaNo: String(rec.dosyaNo || ''), birimAdi: String(rec.birimAdi || '') },
         status: 'running', phase: 'fetching', saved: 0, total: total || 0, missing: 0, skipped: 0, inPart: 0, partCount: 0,
         partBytes: 0, currentTitle: '', error: '', stopping: false, elapsedMs: 0, updatedAt: startedAt } };
@@ -51,7 +52,7 @@
         // remove: indirme parçalı indirmeye devredildi; kart motorun kaydıyla gösterilir.
         end(patch = {}) {
           if (!zipJob.stop) return;
-          zipJob.stop = null;
+          zipJob.stop = zipJob.kosu = null;
           if (patch.remove) {
             if (zipJobs.get(key) === zipJob) zipJobs.delete(key);
             downloadView?.devret(key);
@@ -60,7 +61,10 @@
           downloadEmit();
         }
       };
-    }
+    },
+    // kosu: bu dosyada süren tek ZIP koşusu (yoksa null; iptal edilmiş hazırlık koşusuna yeni ekran bağlanmaz).
+    kosu(fileKey) { const zipJob = zipJobs.get('zip:' + fileKey); return zipJob?.stop && !(zipJob.kosu?.hazirlik && zipJob.kosu?.ac?.signal?.aborted) ? zipJob.kosu || null : null; },
+    bekleyen() { return [...zipJobs.values()].reduce((toplam, zipJob) => toplam + (zipJob.stop ? zipJob.kosu?.state?.entries?.length || 0 : 0), 0); }
   };
   globalThis.UHDZipDownloads = zipTracker;
   // İndirme geçmişi: bütün UYAP sekmelerinin indirmeleri kullanıcı kaldırana kadar listelenir ve sekmeler arasında canlı

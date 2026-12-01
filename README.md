@@ -7,7 +7,7 @@ Eklenti, **Av. Hasan İmer Akın** tarafından meslektaşlarının ücretsiz kul
 
 Bu depo arayüzü, genel araçları ve yerel şifreleme altyapısını **MIT lisansıyla** sunar. UYAP işlem motoru özel kaynaklıdır; tam eklenti mağazadan kurulur.
 
-> Bu rehber, **1.19.67** paketinin davranışlarını anlatır. Mağazada yayımlanan sürüm ayrıca kontrol edilmelidir; buradaki yeni özelliklerin tamamı mağaza sürümünde henüz bulunmayabilir.
+> Bu rehber, **1.19.68** paketinin davranışlarını anlatır. Mağazada yayımlanan sürüm ayrıca kontrol edilmelidir; buradaki yeni özelliklerin tamamı mağaza sürümünde henüz bulunmayabilir.
 > Sürüm notları [CHANGELOG.md](CHANGELOG.md) dosyasındadır; en yeni sürüm üsttedir.
 
 Görseller gerçek arayüz bileşenlerinden **örnek verilerle** hazırlanmıştır; gerçek kişi, dava veya UYAP oturumu içermez.
@@ -160,7 +160,7 @@ Yalnız seçtiğiniz barkod ilgili resmî hizmete gönderilir. **Durdur** veya d
 
 UYAP sekmeleri ortak istek kuyruğunu kullanır; aynı anda tek istek yürür. Başarılı toplu isteklerin başlangıçları arasında en az **1,2 saniye** vardır; aktarım süresi bu aralığa dahildir. Hata veya iptalden sonra en az 1,2 saniye beklenir. Evraklar arasında ayrıca beklenir ve belirli sayıda evraktan sonra mola verilir; bu tempo dosyanın **Toplu indir** sekmesindeki **İndirme temposu** alanından seçilir ve bütün dosyalar için geçerlidir: **Temkinli** (varsayılan), **Hızlı** ya da bekleme ve mola değerlerini sizin girdiğiniz **Özel**. Seçilen tempo için 100 evraklık bekleme tahmini aynı yerde gösterilir. Kısa aralık indirmeyi hızlandırır ama UYAP'ın otomatik etkinlik korumasına takılma olasılığını artırır; koruma devreye girerse otomatik işlemler durur ve kendiliğinden devam etmez. UYAP hız ya da hizmet sınırı bildirirse indirme durur ve sunucunun bekleme süresi, yoksa en az bir dakika uygulanır.
 
-**Parçalı indirme, dosya penceresi veya Legaluga paneli kapansa da UYAP sekmesi açıkken sürer.** **↓ İndirmeler** panelinden sıradaki işleri, kaydedilen evrakları ve mevcut parçayı izleyin; **Duraklat / Devam et** ile yönetin. İlerleme yüzdesi diske kaydı doğrulanmış evraklara dayanır; mevcut parçada alınanlar ayrıca gösterilir.
+**Parçalı indirme, dosya penceresi veya Legaluga paneli kapansa da UYAP sekmesi açıkken sürer.** **↓ İndirmeler** panelinden sıradaki işleri, kaydedilen evrakları ve mevcut parçayı izleyin; **Duraklat / Devam et** ile yönetin. İlerleme yüzdesi diske kaydı doğrulanmış evraklara dayanır; mevcut parçada alınanlar ayrıca gösterilir. Tek ZIP indirmesi de dosya penceresi kapalıyken sürer ve tamamlanınca iner; kartı ilerlemeyi gösterir ve **Durdur** sunar. Tek ZIP'te alınan evraklar yalnız sekmenin belleğindedir: sekme kapanır ya da sayfa yenilenirse indirme durur ve ZIP oluşturulmaz.
 
 UYAP sayfası yenilenirse aynı sekmede geçerli oturumla aktif indirme kaydedilmiş planına yeniden bağlanır. Devam eden Chrome ZIP kaydı kesinleşmeden aynı aralık yeniden indirilmez; henüz diske kaydedilmemiş parça yeniden alınabilir. Sekme veya tarayıcı tamamen kapanırsa tamamlanan parçalar korunur; aynı dosyada **Toplu indir → Kaldığı yerden devam et** ile sürdürün. Manuel duraklatma veya oturum/güvenlik hatası kendiliğinden yeni sorgu başlatmaz. Gerekirse **Dosyayı aç** ile duraklayan işin kaynağını yeniden bağlayın.
 

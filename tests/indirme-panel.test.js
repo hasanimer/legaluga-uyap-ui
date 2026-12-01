@@ -395,13 +395,15 @@ test('tek ZIP kartı alınan evrakı sayar; parça ve klasör yoktur, Durdur ken
   await zipField(h, 'control').click();
   await flush();
   assert.deepEqual(h.calls.filter(call => call[0] === 'pause'), [['pause', 'zip:file-a']]);
-  assert.equal(zipField(h, 'open').hidden, true, 'süren tek ZIP’te Dosyayı aç gizlidir: dosyayı yeniden açmak indirmeyi durdururdu');
+  assert.equal(zipField(h, 'open').hidden, false, 'süren tek ZIP’te Dosyayı aç görünür: indirme dosya penceresinden bağımsız sürer');
   await zipField(h, 'open').click();
-  assert.deepEqual(h.calls.filter(call => call[0] === 'open'), [], 'gizli düğme çağrı yapmaz');
+  await flush();
+  assert.deepEqual(h.calls.filter(call => call[0] === 'open'), [['open', 'file-a']], 'Dosyayı aç dosya anahtarını kullanır');
   h.update([zipJob({ status: 'complete', phase: 'idle', saved: 10 })]);
   assert.equal(zipField(h, 'open').hidden, false);
   await zipField(h, 'open').click();
-  assert.deepEqual(h.calls.filter(call => call[0] === 'open'), [['open', 'file-a']], 'Dosyayı aç dosya anahtarını kullanır');
+  await flush();
+  assert.deepEqual(h.calls.filter(call => call[0] === 'open'), [['open', 'file-a'], ['open', 'file-a']]);
   h.api.destroy();
 });
 

@@ -45,10 +45,12 @@
       if (zipRun.packing) zipRun.packAc.abort();
       zipRun.durduruluyor?.();
       if (zipRun.bulk && zipRun.saving && bulkJob) chrome.runtime.sendMessage({ type: 'uhd-download-cancel', fileKey: rec.key, jobId: bulkJob.id }).catch(() => {});
-      zipMessage(zipRun.packing ? 'ZIP hazırlama veya kaydetme durduruluyor.' : zipRun.bulk ? 'Durduruluyor; bu parçada alınmış evraklar kaydedilecek. Tamamlanan parçadan devam edebilirsiniz.' : 'Durduruluyor; alınmış evraklar eksik ZIP olarak hazırlanacak.');
+      const ileti = zipRun.packing ? 'ZIP hazırlama veya kaydetme durduruluyor.' : zipRun.bulk ? 'Durduruluyor; bu parçada alınmış evraklar kaydedilecek. Tamamlanan parçadan devam edebilirsiniz.' : 'Durduruluyor; alınmış evraklar eksik ZIP olarak hazırlanacak.';
+      if (!zipRun.bulk) zipRun.sonYazi = [ileti, false];
+      zipMessage(ileti);
       zipSync();
     });
-    // Tek ZIP bu ekrana bağlıdır: ekran kapanırsa indirme durur. Sürerken panel dosya ekranının yanında açılır.
+    // Tek ZIP ekran kapansa da sürer; sürerken panel dosya ekranının yanında açılır, ekran açık kalır.
     zipPanel.addEventListener('click', () => { if (!zipRun || zipRun.managed) done(); showPanel(); ui.showDownloads?.(); });
     paketHazirla.addEventListener('click', paketHazirlaBasla);
     paketDurdur.addEventListener('click', () => { if (!paketSession) return; paketKapat(); paketDurum.textContent = 'Durduruldu; PDF oluşturulmadı.'; });
@@ -203,6 +205,10 @@
       mdIndir.hidden = true;
       mdIndir.removeAttribute('href');
       mdIndir.removeAttribute('download');
+      mdIndir.removeAttribute('role');
+      mdIndir.removeAttribute('tabindex');
+      mdIndir.removeAttribute('aria-disabled');
+      mdIndir.textContent = 'Markdown olarak indir';
       if (!simdiki) return;
       const s = simdiki;
       simdiki = null;
@@ -215,64 +221,69 @@
       if (s.disarida) setTimeout(birakUrl, 60000);
       else birakUrl();
     };
-    for (const a of [yeniSekme, indir, udfIndir, mdIndir]) a.addEventListener('click', () => { if (simdiki) simdiki.disarida = true; });
+    for (const a of [yeniSekme, indir, udfIndir]) a.addEventListener('click', () => { if (simdiki) simdiki.disarida = true; });
 
-    async function belgePdfIndir(ev) {
+    async function belgeCevirIndir(ev, { dugme, ad, bekler, mesgulYazi, urlAlan, adAlan, hazirMi, cevir, hataYazi }) {
       const s = simdiki;
-      if (closed || pdfIndir.hidden) { ev.preventDefault(); return; }
-      // Hazır PDF ve daha önce dönüştürülen belge doğrudan indirilir; paket önizlemesinde simdiki yoktur.
-      if (pdfIndir.getAttribute('href')) { if (s) s.disarida = true; return; }
+      if (closed || dugme.hidden) { ev.preventDefault(); return; }
+      // Hazır belge (PDF, UDF Markdown'ı ya da daha önce çevrilmiş kopya) doğrudan indirilir.
+      if (dugme.getAttribute('href')) { if (s) s.disarida = true; return; }
       ev.preventDefault();
-      if (!s || !s.pdfFormat || belgePdfRun) return;
-      const motor = globalThis.UHD.belgePdf;
-      if (!motor?.donustur) return;
-      if (bankBusy()) {
-        pdfDurum.hidden = false;
-        pdfDurum.textContent = 'Devam eden belge işi tamamlanınca PDF indirmeyi tekrar deneyin.';
-        return;
-      }
+      if (!s || !hazirMi(s) || belgePdfRun) return;
+      if (bankBusy()) { pdfDurum.hidden = false; pdfDurum.textContent = mesgulYazi; return; }
       belgePdfRun = s;
-      pdfIndir.textContent = 'PDF hazırlanıyor…';
-      pdfIndir.setAttribute('aria-disabled', 'true');
-      pdfDurum.hidden = true;
-      pdfDurum.textContent = '';
+      dugme.textContent = bekler;
+      dugme.setAttribute('aria-disabled', 'true');
+      pdfDurum.hidden = true; pdfDurum.textContent = '';
       zipSync(); bankaCiz();
       try {
-        const sonuc = await motor.donustur({ blob: s.doc.blob, ext: s.pdfFormat, title: s.title, container: viewer, signal: s.ac.signal });
+        const sonuc = await cevir(s);
         if (simdiki !== s || closed || s.ac.signal.aborted) return;
-        const bytes = sonuc?.bytes;
-        const boyut = bytes?.byteLength;
-        if (!Number.isSafeInteger(boyut) || boyut < 5 || boyut > 128 * 1024 * 1024) throw new Error('PDF çıktısı geçersiz veya çok büyük.');
-        s.pdfUrl = URL.createObjectURL(new Blob([bytes], { type: 'application/octet-stream' }));
-        pdfIndir.href = s.pdfUrl;
-        pdfIndir.download = s.pdfName;
-        pdfIndir.removeAttribute('role');
-        pdfIndir.removeAttribute('tabindex');
+        s[urlAlan] = URL.createObjectURL(new Blob([sonuc.icerik], { type: 'application/octet-stream' }));
+        dugme.href = s[urlAlan]; dugme.download = s[adAlan];
+        dugme.removeAttribute('role'); dugme.removeAttribute('tabindex');
         const uyarilar = Array.isArray(sonuc.warnings) ? sonuc.warnings.filter(v => typeof v === 'string').slice(0, 8) : [];
         pdfDurum.textContent = uyarilar.length ? uyarilar.join(' · ').slice(0, 1200) : '';
         pdfDurum.hidden = !uyarilar.length;
         s.disarida = true;
-        const a = el('a', { href: s.pdfUrl, download: s.pdfName });
+        const a = el('a', { href: s[urlAlan], download: s[adAlan] });
         box.append(a); a.click(); a.remove();
       } catch (err) {
         if (simdiki !== s || closed || s.ac.signal.aborted || err?.name === 'AbortError') return;
         pdfDurum.hidden = false;
-        // Dönüştürücü iletisi yalnız nedeni söyler; öneri görünen indirme düğmesinin adıyla bir kez eklenir.
-        const oneri = udfIndir.hidden ? 'Özgün evrakı “Aslını indir” ile alabilirsiniz.' : 'Özgün evrakı “UDF olarak indir” ile alabilirsiniz.';
-        pdfDurum.textContent = `PDF oluşturulamadı: ${String(err?.message || 'Biraz sonra tekrar deneyin.').slice(0, 500)} ${oneri}`;
+        pdfDurum.textContent = hataYazi(err);
       } finally {
         if (belgePdfRun === s) belgePdfRun = null;
-        if (simdiki === s && !closed) {
-          pdfIndir.textContent = 'PDF indir';
-          pdfIndir.removeAttribute('aria-disabled');
-          zipSync(); bankaCiz();
-        }
+        if (simdiki === s && !closed) { dugme.textContent = ad; dugme.removeAttribute('aria-disabled'); zipSync(); bankaCiz(); }
       }
     }
-    pdfIndir.addEventListener('click', belgePdfIndir);
-    pdfIndir.addEventListener('keydown', ev => {
-      if (!pdfIndir.getAttribute('href') && (ev.key === 'Enter' || ev.key === ' ')) belgePdfIndir(ev);
+    const belgePdfIndir = ev => belgeCevirIndir(ev, {
+      dugme: pdfIndir, ad: 'PDF indir', bekler: 'PDF hazırlanıyor…',
+      mesgulYazi: 'Devam eden belge işi tamamlanınca PDF indirmeyi tekrar deneyin.',
+      urlAlan: 'pdfUrl', adAlan: 'pdfName', hazirMi: s => s.pdfFormat && globalThis.UHD.belgePdf?.donustur,
+      async cevir(s) {
+        const sonuc = await globalThis.UHD.belgePdf.donustur({ blob: s.doc.blob, ext: s.pdfFormat, title: s.title, container: viewer, signal: s.ac.signal });
+        const boyut = sonuc?.bytes?.byteLength;
+        if (!Number.isSafeInteger(boyut) || boyut < 5 || boyut > 128 * 1024 * 1024) throw new Error('PDF çıktısı geçersiz veya çok büyük.');
+        return { icerik: sonuc.bytes, warnings: sonuc.warnings };
+      },
+      hataYazi: err => `PDF oluşturulamadı: ${String(err?.message || 'Biraz sonra tekrar deneyin.').slice(0, 500)} ${udfIndir.hidden ? 'Özgün evrakı “Aslını indir” ile alabilirsiniz.' : 'Özgün evrakı “UDF olarak indir” ile alabilirsiniz.'}`
     });
+    const belgeMdIndir = ev => belgeCevirIndir(ev, {
+      dugme: mdIndir, ad: 'Markdown olarak indir', bekler: 'Markdown hazırlanıyor…',
+      mesgulYazi: 'Devam eden belge işi tamamlanınca Markdown indirmeyi tekrar deneyin.',
+      urlAlan: 'mdUrl', adAlan: 'mdName', hazirMi: s => s.mdPdf && globalThis.UHD.belgePdf?.markdown,
+      async cevir(s) {
+        const sonuc = await globalThis.UHD.belgePdf.markdown({ blob: s.doc.blob, container: viewer, signal: s.ac.signal });
+        if (typeof sonuc?.markdown !== 'string' || !sonuc.markdown.trim()) throw new Error('Bu PDF’te Markdown’a aktarılacak metin yok.');
+        return { icerik: sonuc.markdown, warnings: sonuc.warnings };
+      },
+      hataYazi: err => `Markdown oluşturulamadı: ${String(err?.message || 'Biraz sonra tekrar deneyin.').slice(0, 500)}`
+    });
+    for (const [dugme, islev] of [[pdfIndir, belgePdfIndir], [mdIndir, belgeMdIndir]]) {
+      dugme.addEventListener('click', islev);
+      dugme.addEventListener('keydown', ev => { if (!dugme.getAttribute('href') && (ev.key === 'Enter' || ev.key === ' ')) islev(ev); });
+    }
 
     function olcekUygula(s) {
       if (!s.gorunum) return;
@@ -422,6 +433,10 @@
         pdfIndir.href = indirUrl;
         pdfIndir.download = name;
         pdfIndir.hidden = false;
+        s.mdPdf = true;
+        s.mdName = zipTools.documentName(rec, x, 'md');
+        mdIndir.hidden = !globalThis.UHD.belgePdf?.markdown;
+        if (!mdIndir.hidden) { mdIndir.setAttribute('role', 'button'); mdIndir.setAttribute('tabindex', '0'); }
       } else {
         const tur = okuyucuTuru(doc, ext);
         s.pdfFormat = tur === 'udf' ? 'udf' : tur === 'tiff' ? 'tiff' : ['jpg', 'png', 'html', 'xml', 'txt'].includes(ext) ? ext : null;
