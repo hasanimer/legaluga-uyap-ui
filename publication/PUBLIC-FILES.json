@@ -52,7 +52,7 @@
     },
     {
       "path": "demo/panel.css",
-      "sha256": "42596a6772908c4ee9cb230a8c94e11c1d8247f1f06a13cb17497724dd2ce5f7"
+      "sha256": "dc2336ca2ae73036debcdfb8685e9ea26a367fa722a3ae16079c5c519f7f93f3"
     },
     {
       "path": "docs/DEVELOPMENT.md",
@@ -116,7 +116,7 @@
     },
     {
       "path": "publication/FRAGMENTS.json",
-      "sha256": "90706c9128ee4367ea603dbf7402b8db8d56d87935e11f40dd43cc18d6adf14b"
+      "sha256": "4f63b11c30fe0729bf276823185f8101d6eb327d938b0588a943a625ead08f38"
     },
     {
       "path": "publication/PUBLIC-FILES.json",
@@ -243,8 +243,16 @@
       "sha256": "912ebb9f85d4cb9777758affe3dc060c5a3734564e1b674a5bc44579d7236d77"
     },
     {
+      "path": "src/extension/indirme-gecmisi.js",
+      "sha256": "9708826830a28728cb1540847b7ee0445442a830ecf3a201241e636a423ed7c7"
+    },
+    {
+      "path": "src/extension/indirme-agaci.js",
+      "sha256": "a0dfd95f5e62eedbde28f2a7731aa2dc5dd17ab016452719db7b2ede2ecdc6bf"
+    },
+    {
       "path": "src/extension/indirme-panel.js",
-      "sha256": "ce863c60f2863748692313632e4826624737dc210505e5130329d2c1b4f15e56"
+      "sha256": "22aad2715450b90a0c9b2096978a06d8b24b0088c0f083a921259c99ac74c038"
     },
     {
       "path": "src/extension/kunye-ayikla.js",
@@ -252,7 +260,7 @@
     },
     {
       "path": "src/extension/manifest.json",
-      "sha256": "120e73f913acbd48829cc5481dc09ef303f318cd074f71bc72a3002e0cd935df"
+      "sha256": "840a46b2033e52eaecfdfa044ad3b5a50a265cd848bb7c656055271d7c8f6255"
     },
     {
       "path": "src/extension/mazeret-dilekcesi.js",
@@ -300,7 +308,7 @@
     },
     {
       "path": "src/extension/storage.js",
-      "sha256": "5f3453a0f16068529b2ca186f215e5ffc86c2474b07b364294db077e6ec9d97f"
+      "sha256": "c98c086c44f9cc6f67444ba0b9c3dd454b464ff73b829403d0e1c330cf6c5480"
     },
     {
       "path": "src/extension/tabs.js",
@@ -312,7 +320,7 @@
     },
     {
       "path": "src/extension/telemetry.js",
-      "sha256": "3c65f596ddd5409bc9069e841dd53cce58537dd16cf4003e3bc73a587932ed2c"
+      "sha256": "5270adfb080c3fc2be56ddc6d21b8388e1b3444a47c6e5711ee12852d8e441fc"
     },
     {
       "path": "src/extension/tiff.js",
@@ -324,7 +332,7 @@
     },
     {
       "path": "src/extension/ui.js",
-      "sha256": "d005167c5a14225c8da8030260dfc66c39a9f5baa18d75466ae8f9992a3b3757"
+      "sha256": "cea1f64d3f04b3fa67bd34fe868f88a3a2641586a4a7acb9ba5fa255dad6ac45"
     },
     {
       "path": "src/extension/vault-crypto.js",
@@ -452,7 +460,7 @@
     },
     {
       "path": "src/fragments/background/002.js.part",
-      "sha256": "79212941da399d92d2781fe80f31e2ecb90dd36ff06217ba62cacd0e56cb3d33"
+      "sha256": "fe211cbca92fd53f87489f1019997add20333e285105e871f4b0b2179f93b2a8"
     },
     {
       "path": "src/fragments/background/010.js.part",
@@ -548,7 +556,7 @@
     },
     {
       "path": "src/fragments/content/023-page-shell-full-CSS-docking-and-panel-controls.js.part",
-      "sha256": "9a2c71ec9c925040766cf96da175a1312c0921388953f6823be176af9330bc9c"
+      "sha256": "0ac20c3289a747c603cfbb992e82f2285dce4294dc2f2db4d716df155e88720a"
     },
     {
       "path": "src/fragments/content/025-document-source-and-attachment-identity-validators.js.part",
@@ -572,7 +580,7 @@
     },
     {
       "path": "src/fragments/content/039-full-viewer-HTML-render-and-action-controls.js.part",
-      "sha256": "e161b84386ebafccdd062b28ed705f4403b2529fe96533a65c74cd0956172189"
+      "sha256": "14a7048af8eb49e26f38591151660fab09abfd22081813bce2d7264262e650d7"
     },
     {
       "path": "src/fragments/content/041-full-viewer-HTML-render-and-action-controls.js.part",
@@ -620,7 +628,7 @@
     },
     {
       "path": "src/fragments/content/103-full-viewer-HTML-render-and-action-controls.js.part",
-      "sha256": "3b5fe809680a491b16eddba6e5b83e339710cabd77cd7bad0e2ecfacefdcf8b9"
+      "sha256": "a97d9af7f0188cbd611eff975dafc179dc7ab3e6423a49ad02b253640869d401"
     },
     {
       "path": "src/fragments/content/105-viewer-document-load-and-list-ready.js.part",
@@ -668,11 +676,15 @@
     },
     {
       "path": "tests/dom-taklidi.js",
-      "sha256": "b052493f3170902590949759ec3673b24f968a5c0dda4cf25fc2bb81f1a70011"
+      "sha256": "64032ed5f3e529e283177d02aebef0ea1cc7585fcdecfcf6ffda8c2c0efc87ff"
+    },
+    {
+      "path": "tests/indirme-gecmisi.test.js",
+      "sha256": "aff091b01b7a11d5903d16d98d9f9e8c8d16e6f74d00f91095a307ab25fcc7fb"
     },
     {
       "path": "tests/indirme-panel.test.js",
-      "sha256": "6b29c19d1a284cefdc0d7e2db79a10bb7962d30063b6c280fd47a67a45850131"
+      "sha256": "140765d58e76b3bef3c66885adc6e4327a6c5a21bdde105abf3f5ca8871156cd"
     },
     {
       "path": "tests/onboarding-ui.test.js",
@@ -709,6 +721,10 @@
     {
       "path": "tests/hesap-kimligi.test.js",
       "sha256": "0c1f0aed56ff2b25f707a5468385ea491653df89a9fb456b4b2007dfafdebba8"
+    },
+    {
+      "path": "tests/indirme-agaci.test.js",
+      "sha256": "37615cc487855692e6e795311d7a4c28f4e3ea3d99858de7567000b0dd4c9cbc"
     },
     {
       "path": "tests/zip-yardimci.js",

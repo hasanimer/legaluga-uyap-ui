@@ -134,26 +134,16 @@
     const bulkTools = globalThis.UHDBulkDownload;
     const downloads = globalThis.UHDBulkDownloads;
     // Toplu indirme kendi sekmesinde: hangi evrakların alınacağı, "Ekleri de indir", ilerleme ve sonuç bir arada.
-    const zipKapsamlar = el('div', { class: 'ti-kapsam', role: 'radiogroup', 'aria-label': 'İndirilecek evraklar' });
-    let zipKapsam = 'tumu';   // 'tumu' | 'son20' | 'yeni' | 'gorunen' (Evrak sekmesinde grup ve aramayla listelenenler)
+    // Seçim ağacı (indirme-agaci.js): dosya ve tür klasörleri, evraklar ve ekleri; seçim yalnız bu ekranda tutulur.
+    const zipAgac = globalThis.UHDIndirmeAgaci?.create({ el, kimlik: `${kimlik}-ti`, fmtNum, norm, onChange: () => zipSync() }) || null;
     const zipIndir = el('button', { type: 'button', class: 'dp-go', 'data-zip': 'indir' }, 'ZIP olarak indir');
     const zipDurdur = el('button', { type: 'button', class: 'chip', hidden: true, 'data-zip': 'durdur' }, 'Durdur');
     const zipTekrar = el('button', { type: 'button', class: 'chip', hidden: true, 'data-zip': 'tekrar' }, 'Kalanları tekrar dene');
     const zipKaydet = el('a', { class: 'chip', hidden: true, 'data-zip': 'kaydet' }, 'ZIP’i yeniden indir');
     const zipPanel = el('button', { type: 'button', class: 'chip', hidden: !downloads, 'data-zip': 'panel' }, 'İndirmeleri panelde göster'), zipEngel = el('p', { class: 'dp-muted', hidden: true, 'data-zip': 'engel' });
     const zipEkler = el('input', { type: 'checkbox', checked: true, 'data-zip': 'ekler' });
-    const zipTypeMode = el('select', { 'data-zip': 'tur-mode', 'aria-label': 'Evrak türü seçimi' },
-      el('option', { value: 'all' }, 'Tüm türler'), el('option', { value: 'include' }, 'Yalnız seçtiklerim'),
-      el('option', { value: 'exclude' }, 'Seçtiklerimi hariç tut'));
-    zipTypeMode.value = 'all';
-    const zipTypeSearch = el('input', { type: 'search', 'data-zip': 'tur-ara', placeholder: 'Evrak türünde ara', 'aria-label': 'Evrak türlerinde ara', autocomplete: 'off' });
-    const zipTypeAll = el('button', { type: 'button', class: 'chip', 'data-zip': 'tur-hepsi', title: 'Aramaya uyan türleri işaretler; arama boşsa tüm türleri seçer.' }, 'Hepsini seç');
-    const zipTypeClear = el('button', { type: 'button', class: 'chip', 'data-zip': 'tur-temizle' }, 'Temizle');
-    const zipTypeList = el('div', { class: 'ti-tur-liste', 'data-zip': 'tur-liste', role: 'group', 'aria-label': 'UYAP evrak türleri' });
-    const zipTypeActions = el('div', { class: 'ti-tur-arac' }, zipTypeSearch, zipTypeAll, zipTypeClear);
-    const zipTypeHint = el('p', { class: 'dp-muted', 'data-zip': 'tur-hint' });
-    const zipSelectionCount = el('p', { class: 'dp-muted', 'data-zip': 'secim-sayi', role: 'status', 'aria-live': 'polite' });
-    const zipSelectedTypes = new Set();
+    // Liste kısmiyken (UYAP sayfaları ya da grubu eksik) seçim ağacının altında not ve tam liste düğmesi görünür.
+    const zipKismi = el('p', { class: 'dp-muted', hidden: true, 'data-zip': 'kismi' }), zipTamListe = el('button', { type: 'button', class: 'chip', hidden: true, 'data-zip': 'tam-liste' }, 'Tam listeyi al');
     const zipParts = el('input', { type: 'checkbox', 'data-zip': 'parcali' });
     // Klasör düzeni ayarı varsayılan olarak kapalıdır; seçim bu tarayıcıda hatırlanır.
     const zipKlasor = el('input', { type: 'checkbox', 'data-zip': 'klasor' });
@@ -170,12 +160,10 @@
     const indirPanel = el('div', { class: 'dp-body ti', tabindex: '0' },
       el('h3', null, 'Evrakları indir'),
       el('p', { class: 'dp-muted' }, 'Evraklar özgün biçimleriyle ZIP’e konur. Büyük indirmeyi parçalara ayırarak durdurabilir ve kaldığı yerden devam edebilirsiniz.'),
-      el('fieldset', { class: 'ti-alan' }, el('legend', null, 'Hangi evraklar?'), zipKapsamlar),
-      el('fieldset', { class: 'ti-alan ti-tur' }, el('legend', null, 'Evrak türleri'), zipTypeMode, zipTypeHint,
-        zipTypeActions, zipTypeList, zipSelectionCount),
+      el('fieldset', { class: 'ti-alan ti-tur' }, el('legend', null, 'Hangi evraklar?'), zipAgac?.root, zipKismi, zipTamListe),
       el('fieldset', { class: 'ti-alan' }, el('legend', null, 'Seçenekler'),
         el('label', { class: 'ti-secenek' }, zipEkler, el('span', null, 'Ekleri de indir',
-          el('small', null, 'Kapalıysa hiçbir ek indirilmez. Açıkken seçilen ana evrakın ekleri de alınır; ek türünü ayrıca seçebilir veya hariç tutabilirsiniz.'))),
+          el('small', null, 'Kapalıysa hiçbir ek indirilmez ve ağaçta gösterilmez. Açıkken her evrakın ekleri altında listelenir; tek tek seçebilirsiniz.'))),
         el('label', { class: 'ti-secenek' }, zipParts, el('span', null, 'Parçalı ve kaldığı yerden devam eden indirme',
           el('small', null, 'Her parçada en çok 100 evrak veya yaklaşık 32 MiB; daha büyük tek evrak ayrı parçaya konur (üst sınır 128 MiB). Parça en geç birkaç dakikada bir diske yazılır. UYAP sekmesi açıkken bu ekranı kapatsanız da indirme sürer. Sekme veya tarayıcı kapanırsa diske yazılmış parçadan devam edebilirsiniz.'))),
         el('label', { class: 'ti-secenek' }, zipKlasor, el('span', null, 'Klasör düzeninde indir',
@@ -556,15 +544,13 @@
       } else { evrakOdak = null; bekleyenAna = null; }
       odakSync(kaydir);
     }
-    const zipSelection = () => ({ mode: zipTypeMode.value || 'all', keys: [...zipSelectedTypes], includeAttachments: zipEkler.checked });
-    function zipCandidates(kapsam = zipKapsam) {
-      const targets = new Map();
-      for (const x of kapsam === 'gorunen' ? gorunen : grupListesi(kapsam)) {
-        const key = x.k + '\n' + x.dosya;
-        if (!targets.has(key)) targets.set(key, x);
-      }
-      return [...targets.values()];
-    }
+    // Plan kapsamı: ağaçta hiçbir şey çıkarılmadıysa 'tumu' (kısmi listede önce tam liste alınır), yoksa 'secili'.
+    // Seçim Başlat anında dondurulur (keys): plan kaydı ya da tam liste beklenirken değişen ağaç hedefleri değiştirmez.
+    const zipSelection = () => { const secim = zipAgac?.secim() || { mod: 'haric', keys: [] };
+      return { scope: secim.mod === 'haric' && !secim.keys.length ? 'tumu' : 'secili', mode: secim.mod, keys: new Set(secim.keys), includeAttachments: zipEkler.checked }; };
+    // Çıkarma kipinde (haric) seçim tam listeye uygulanır: liste kısmiyse indirme başlarken tam liste alınır. Elle seçilenler
+    // (dahil) görünen satırlardır; tam liste gerekmez.
+    const zipTamGerekli = (selection = zipSelection()) => !!(kaynak?.list.morePages || kaynak?.list.scopeUnknown) && selection.mode === 'haric';
     // Aynı belge bir kez iner (1.19.43): listede ayrıca gelen evrak, başka evrakların ek listesinde de geçebilir (UYAP gibi kendi
     // satırında ve ek satırında görünür). Tür seçiminden SONRA, kimliği seçilmiş bir ana satırla aynı olan ek satırı atılır; ana
     // satır seçilmediyse aynı ekin yalnız ilk kopyası kalır. Kimlikler aynı listeden geldiği için dosya grubu içinde karşılaştırılır.
@@ -590,70 +576,29 @@
       return tekBelge([...pakette, ...gorunen.filter(x => paketAlinir(x) && !secili.has(paketAnahtar(x)))])
         .filter(x => !secili.has(paketAnahtar(x)) && !alinmis.has(belge(x)));
     }
-    function zipTargets(kapsam = zipKapsam, selection = zipSelection()) {
-      const rows = zipCandidates(kapsam);
-      return tekBelge(zipTools?.selectRows ? zipTools.selectRows(rows, selection) : rows.filter(x => selection.includeAttachments || !(x.ana || x.yetimEk)));
+    function zipTargets(selection = zipSelection()) {
+      const gorulen = new Set();
+      return tekBelge(tum.filter(x => {
+        const a = x.k + '\n' + x.dosya;
+        if (gorulen.has(a) || (!selection.includeAttachments && (x.ana || x.yetimEk)) || selection.keys.has(a) === (selection.mode === 'haric')) return false;
+        gorulen.add(a); return true;
+      }));
     }
-    function zipTypesCiz() {
-      const partial = !!(kaynak?.list.morePages || kaynak?.list.scopeUnknown) && !['son20', 'gorunen'].includes(zipKapsam);
-      const rows = zipCandidates(), groups = zipTools?.typeGroups?.(rows) || [];
-      const query = norm(zipTypeSearch.value), shown = groups.filter(group => norm(group.title).includes(query));
-      const signature = JSON.stringify([shown, partial]);
-      if (zipTypeList.dataset.imza !== signature) {
-        const scroll = zipTypeList.scrollTop;
-        zipTypeList.dataset.imza = signature;
-        zipTypeList.replaceChildren(...shown.map(group => {
-          const input = el('input', { type: 'checkbox', value: group.key, 'data-zip-type': group.key });
-          input.addEventListener('change', () => {
-            if (zipRun) return;
-            if (input.checked) zipSelectedTypes.add(group.key); else zipSelectedTypes.delete(group.key);
-            zipSync();
-          });
-          return el('label', { class: 'ti-secenek' }, input, el('span', null, group.title,
-            el('small', null, `${fmtNum(group.documents)}${partial ? '+' : ''} evrak + ${fmtNum(group.attachments)}${partial ? '+' : ''} ek`)));
-        }));
-        zipTypeList.scrollTop = scroll;
-      }
-      for (const input of zipTypeList.querySelectorAll('[type="checkbox"]')) { input.checked = zipSelectedTypes.has(input.value); input.disabled = !!zipRun; }
-      const all = zipTypeMode.value === 'all';
-      zipTypeList.hidden = zipTypeActions.hidden = all;
-      zipTypeMode.disabled = !!zipRun || !zipTools?.selectRows;
-      zipTypeSearch.disabled = zipTypeAll.disabled = zipTypeClear.disabled = !!zipRun;
-      zipTypeAll.textContent = query ? 'Aramadakileri seç' : 'Hepsini seç';
-      zipTypeHint.textContent = all ? 'Seçilen kapsamdaki tüm evrak türleri alınır.' : zipTypeMode.value === 'include'
-        ? 'İşaretlediğiniz ana evraklar ve ekleri alınır (Ekleri de indir açıksa). Bir ek türünü doğrudan da seçebilirsiniz.'
-        : 'İşaretlediğiniz türler indirilmez. Ana evrakın türünü hariç tutmak bağlı eklerini de çıkarır; ekin kendi türü yalnız o eki çıkarır.';
-      if (!all && !shown.length) zipTypeHint.textContent += query ? ' Aramaya uyan tür yok.' : ' Evrak türleri liste alınınca gösterilir.';
-      if (partial) zipTypeHint.textContent += ' Liste kısmi; + sayıları artabilir. İndirme başlamadan önce tam liste üzerinden seçim uygulanır.';
-      const selected = zipTargets(), documents = selected.filter(x => !(x.ana || x.yetimEk)).length, attachments = selected.length - documents, plus = partial ? '+' : '';
-      zipSelectionCount.textContent = !kaynak ? 'İndirilecek sayı evrak listesi alınınca gösterilir.'
-        : `İndirilecek: ${fmtNum(documents)}${plus} evrak + ${fmtNum(attachments)}${plus} ek = ${fmtNum(selected.length)}${plus} / ${fmtNum(rows.length)}${plus} toplam.`;
-      if (zipState || bulkJob || bulkState) zipSelectionCount.textContent += ' Bu seçimler yeni indirme içindir; kalanları tekrar denemek ve devam etmek önceki hedef listesini kullanır.';
-      return selected;
-    }
-    // Toplu İndir sekmesindeki kapsam seçenekleri; seçenekler değişmedikçe yeniden kurulmaz (oklarla gezinirken odak kalır).
-    function zipKapsamCiz() {
-      const secenek = [['tumu', kaynak ? `Tüm evraklar (${fmtNum(tum.length)}${kaynak.list.morePages ? '+' : ''})` : 'Tüm evraklar'], ['son20', 'Son 20 evrak'],
-        yeni && yeni.length ? ['yeni', `Yeni evraklar (${fmtNum(yeni.length)})`] : null,
-        kaynak && (ara.value.trim() || grup !== 'tumu') ? ['gorunen', `Evrak sekmesinde listelenenler (${fmtNum(gorunen.length)})`] : null].filter(Boolean);
-      if (!secenek.some(([k]) => k === zipKapsam)) zipKapsam = 'tumu';
-      const imza = JSON.stringify(secenek);
-      if (zipKapsamlar.dataset.imza !== imza) {
-        zipKapsamlar.dataset.imza = imza;
-        zipKapsamlar.replaceChildren(...secenek.map(([k, ad]) => {
-          const r = el('input', { type: 'radio', name: `${kimlik}-kapsam`, value: k });
-          r.addEventListener('change', () => { if (r.checked) { zipKapsam = k; zipSync(); } });
-          return el('label', { class: 'ti-secenek' }, r, el('span', null, ad));
-        }));
-      }
-      for (const r of zipKapsamlar.querySelectorAll('[type="radio"]')) { r.checked = r.value === zipKapsam; r.disabled = !!zipRun; }
+    function zipAgacCiz() {
+      const kismi = !!(kaynak?.list.morePages || kaynak?.list.scopeUnknown);
+      zipAgac?.guncelle({ satirlar: kaynak ? tum : null, klasorler: () => evrakKlasorleri(tum), ekler: zipEkler.checked, son20: son20(), yeni, kismi,
+        not: zipState || bulkJob || bulkState ? 'Bu seçimler yeni indirme içindir; kalanları tekrar denemek ve devam etmek önceki hedef listesini kullanır.' : '' });
+      zipAgac?.kilitle(!!zipRun);
+      zipKismi.hidden = zipTamListe.hidden = !kismi || !!kaynak?.list.kilit;
+      zipKismi.textContent = kismi ? 'Evrak listesi kısmi. Hiçbir evrakı çıkarmadıysanız ya da yalnız çıkardıysanız indirme başlarken tam liste alınır; elle seçtikleriniz görünen listeden alınır.' : '';
+      zipTamListe.disabled = mesgul('zip', 'banka', 'paket', 'bankaOkuma', 'tebligat', 'liste');
+      return zipTargets();
     }
     function zipSync() {
       if (closed) return;
-      zipKapsamCiz();
-      const count = zipTypesCiz().length;
+      const count = zipAgacCiz().length;
       if (bulkTools && !bulkChoice) zipParts.checked = count > bulkTools.PART_ENTRIES;
-      const needsFullList = !!(kaynak?.list.morePages || kaynak?.list.scopeUnknown) && !['son20', 'gorunen'].includes(zipKapsam);
+      const needsFullList = zipTamGerekli();
       const busy = mesgul('zip', 'banka', 'paket', 'bankaOkuma', 'tebligat', 'liste', 'belgePdf');
       const savedPlan = bulkState ? bulkState.saved < bulkState.total : !!bulkJob && bulkJob.cursor < bulkJob.targets.length;
       zipIndir.disabled = busy || !!bulkRead || !zipTools || !!kaynak?.list.kilit || (!!kaynak && !count && !needsFullList) || (!!zipParts.checked && (!!bulkJob || !!bulkState));
@@ -705,7 +650,7 @@
     // Motor, kalıcı olarak alınamayan evrakı (boş dönen, 128 MiB’ı aşan ya da UYAP’ın reddettiği) özetinde bildirir; atlama yalnız onun için sunulur.
     function bulkTakilan() {
       const t = bulkState?.status === 'error' ? bulkState.stuck : null;
-      return t && typeof t.jobId === 'string' && t.jobId && Number.isSafeInteger(t.cursor) && t.cursor >= 0 && ['bos', 'buyuk', 'reddedildi'].includes(t.neden) ? t : null;
+      return t && typeof t.jobId === 'string' && t.jobId && Number.isSafeInteger(t.cursor) && t.cursor >= 0 && ['bos', 'buyuk', 'reddedildi', 'sunucu', 'zaman'].includes(t.neden) ? t : null;
     }
     function bulkEk() {
       if (!bulkState) return '';
@@ -729,7 +674,7 @@
       } else if (zipRun?.managed) { zipRun = null; zipProgress.hidden = true; }
       const stage = { waiting: 'Sırada', fetching: 'Evraklar alınıyor', packing: 'ZIP hazırlanıyor', saving: 'ZIP diske kaydediliyor' }[bulkState.phase];
       const result = bulkState.status === 'complete' ? 'İndirme tamamlandı.' : bulkState.status === 'error' ? bulkState.error :
-        bulkState.status === 'paused' && !active ? 'Duraklatıldı. Kaldığı yerden devam edebilirsiniz.' : stage || 'İndirme sürüyor';
+        bulkState.status === 'paused' && !active ? (bulkState.error || 'Duraklatıldı. Kaldığı yerden devam edebilirsiniz.') : stage || 'İndirme sürüyor';
       zipMessage(`${result} ${fmtNum(bulkState.saved)}/${fmtNum(bulkState.total)} evrak diske kaydedildi${bulkState.inPart > 0 ? ` · ${fmtNum(bulkState.inPart)} evrak alındı, henüz diske yazılmadı` : ''}.${bulkEk()}${bulkAtlanan() ? ` ${bulkAtlanan()}` : ''}`, bulkState.status === 'error');
       const signature = `${bulkState.id}|${bulkState.saved}|${bulkState.partCount}|${bulkState.status}`;
       if (!active && signature !== bulkFinished) { bulkFinished = signature; bulkLoad(true); }

@@ -483,12 +483,12 @@
     }
     if (hasDownloads) {
       downloadArea.append(el('button', { type: 'button', class: 'btn sm download-back', onclick: () => showDownloads(false) }, '‹ Dosyalara dön'));
-      downloadArea.append(el('p', { class: 'hint' }, 'Parçalı indirmede dosya penceresini ve paneli kapatabilirsiniz. UYAP sayfası yenilenirse indirme yeniden bağlanır; kaydedilmiş ZIP parçaları tekrar indirilmez. Sekmeyi kapatırsanız dosyadan kaldığınız yerden devam edebilirsiniz. Tek ZIP indirmesi sürerken dosya penceresini kapatmayın; kapanırsa indirme durur ve ZIP oluşturulmaz.'));
+      downloadArea.append(el('p', { class: 'hint' }, 'Parçalı indirmede dosya penceresini ve paneli kapatabilirsiniz. UYAP sayfası yenilenirse indirme yeniden bağlanır; kaydedilmiş ZIP parçaları tekrar indirilmez. Sekme kapanır ya da UYAP çökerse indirme “Yarım kaldı” olur; açık herhangi bir UYAP sekmesinde buradan “Kaldığı yerden devam et”e basabilirsiniz. Tek ZIP indirmesi sürerken dosya penceresini kapatmayın; kapanırsa indirme durur ve ZIP oluşturulmaz.'));
       globalThis.UHDBulkPanel.mount(downloadArea, { manager: opts.downloads, openFile: opts.openDownload, showPart: opts.showDownloadPart });
       btnDownloads.addEventListener('click', () => showDownloads(downloadArea.hidden));
       downloadMini.addEventListener('click', () => showDownloads());
       opts.downloads.subscribe(states => {
-        const active = states.filter(state => ['running', 'queued'].includes(state.status) || state.status === 'paused' && state.phase !== 'idle' && !state.persistentPending);
+        const active = states.filter(state => !state.yarim && (['running', 'queued'].includes(state.status) || state.status === 'paused' && state.phase !== 'idle' && !state.persistentPending));
         const state = active.find(entry => entry.status === 'running') || active[0];
         downloadMini.hidden = !state;
         downloadCount.textContent = active.length ? `↓ ${active.length}` : '↓';

@@ -6,14 +6,7 @@
       if (kaynak && !closed) await zipDownload();
     });
     zipTekrar.addEventListener('click', () => !kaynak ? listeAl() : zipDownload(true));
-    zipTypeMode.addEventListener('change', () => { if (!zipRun) zipSync(); });
-    zipTypeSearch.addEventListener('input', () => { if (!zipRun) zipSync(); });
-    zipTypeAll.addEventListener('click', () => {
-      if (zipRun) return;
-      for (const group of zipTools?.typeGroups?.(zipCandidates()) || []) if (norm(group.title).includes(norm(zipTypeSearch.value))) zipSelectedTypes.add(group.key);
-      zipSync();
-    });
-    zipTypeClear.addEventListener('click', () => { if (!zipRun) { zipSelectedTypes.clear(); zipSync(); } });
+    zipTamListe.addEventListener('click', () => { tamListeAl(); zipSync(); });
     zipEkler.addEventListener('change', zipSync);
     zipKlasor.addEventListener('change', () => { Promise.resolve(globalThis.chrome?.storage?.local?.set?.({ uhdKlasorDuzeni: zipKlasor.checked })).catch(() => {}); zipSync(); });
     zipParts.addEventListener('change', () => { bulkChoice = true; zipSync(); });
