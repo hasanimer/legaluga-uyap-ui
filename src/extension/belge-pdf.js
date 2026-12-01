@@ -151,7 +151,10 @@
       });
     });
   }
-  const api = Object.freeze({ SINIR, destekli, donustur });
+  // Süren dönüşüm (panelin ya da UYAP görüntüleyicisinin): köprüyü özel olmadan açan işler bu sürerken başlamaz, yoksa oturumu
+  // kapatıp dönüşümü düşürürler.
+  const mesgul = () => !!active;
+  const api = Object.freeze({ SINIR, destekli, donustur, mesgul });
   globalThis.UHD = { ...(globalThis.UHD || {}), belgePdf: api };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })();

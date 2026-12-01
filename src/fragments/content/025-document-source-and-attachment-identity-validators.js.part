@@ -22,6 +22,22 @@
     return { list: rows, count: rows.length, byKey };
   }
 
+  // Görünen ek adı: görünmeyen biçim karakterleri atılır, denetim karakterleri ve boşluklar tek boşluğa iner (toplu indirme
+  // planı ek adlarını aynı biçimde temizler; temizlenmiş ve ham ad aynı sonucu verir).
+  const ekAdi = value => String(value || '').replace(/\p{Cf}/gu, '').replace(/[\p{Cc}\s]+/gu, ' ').trim();
+
+  // Ekin ilk listedeki bilgisi. Ekran öğesi ve eski toplu indirme planı ana evrakın bütün ek listesini taşır; yeni plan
+  // yalnız ek başına özeti taşır (ekId, ekAdTekil: ilk listede bu adla tek ek var ve kimliği bu ekinki, ekKimliksiz).
+  function ekIlkBilgisi(hedef) {
+    const ilkListe = hedef.ana.e?.ekEvrakListesi;
+    if (!Array.isArray(ilkListe)) return { kimlik: hedef.ekId, adTekil: hedef.ekAdTekil === true, kimliksiz: hedef.ekKimliksiz === true };
+    const kimlik = hedef.ekId ?? ilkListe[hedef.ekIndis]?.evrakId, beklenenAd = ekAdi(hedef.tur);
+    const ilkAynilar = beklenenAd ? ilkListe.filter(k => ekAdi(k && k.ekTuru) === beklenenAd) : [];
+    const ilkEk = ilkListe[hedef.ekIndis];
+    return { kimlik, adTekil: ilkAynilar.length === 1 && (kimlik == null || kimlik === '' || String(ilkAynilar[0].evrakId) === String(kimlik)),
+      kimliksiz: !!ilkEk && typeof ilkEk === 'object' && (ilkEk.evrakId == null || ilkEk.evrakId === '') };
+  }
+
   // Yalnız ana evrakın ekEvrakListesi'nde olan ek (1.19.4): ana evrak anahtarıyla bulunur, ek sırasıyla alınır. UYAP'ın ek
   // düğümü gibi görüntüleme adresine ekin kendi evrakId'si ve ana evrakın dosya kimliği verilir.
   function ekBul(list, hedef, index) {
@@ -29,10 +45,8 @@
     const liste = Array.isArray(ana.ekEvrakListesi) ? ana.ekEvrakListesi : [];
     // Önce ilk listedeki kimlik aranır; aynı adlı ekler sırayla eşleştirilmez. UYAP bütün kimlikleri
     // yenilediyse yalnız ana evrakın kimlik değişimi ve iki listedeki tek açık ek adı birlikte yeterlidir.
-    const ad = k => String((k && k.ekTuru) || '').trim();
     const ilkAna = hedef.ana.e;
-    const ilkListe = Array.isArray(ilkAna?.ekEvrakListesi) ? ilkAna.ekEvrakListesi : [];
-    const kimlik = hedef.ekId ?? hedef.ana.e?.ekEvrakListesi?.[hedef.ekIndis]?.evrakId;
+    const { kimlik, adTekil, kimliksiz: ilkKimliksiz } = ekIlkBilgisi(hedef);
     let ek, kimlikEksik = true;
     if (kimlik != null && kimlik !== '') {
       const aynilar = liste.filter(k => k && String(k.evrakId) === String(kimlik));
@@ -42,17 +56,13 @@
     const anaKimligiYenilendi = ilkAna?.evrakId != null && ilkAna.evrakId !== '' && ana.evrakId != null && ana.evrakId !== '' &&
       String(ilkAna.evrakId) !== String(ana.evrakId) && evrakKey(ilkAna) === evrakKey(ana) &&
       String(ilkAna.dosyaGrubu || '') === String(ana.dosyaGrubu || '');
-    if (!ek && kimlikEksik && anaKimligiYenilendi) {
-      const beklenenAd = String(hedef.tur || '').trim();
-      const ilkAynilar = ilkListe.filter(k => ad(k) && ad(k) === beklenenAd);
-      const yeniAynilar = liste.filter(k => ad(k) && ad(k) === beklenenAd);
-      if (ilkAynilar.length === 1 && yeniAynilar.length === 1 &&
-          (kimlik == null || kimlik === '' || String(ilkAynilar[0].evrakId) === String(kimlik))) ek = yeniAynilar[0];
+    if (!ek && kimlikEksik && anaKimligiYenilendi && adTekil) {
+      const beklenenAd = ekAdi(hedef.tur);
+      const yeniAynilar = liste.filter(k => ekAdi(k && k.ekTuru) === beklenenAd);
+      if (yeniAynilar.length === 1) ek = yeniAynilar[0];
     }
     // UYAP'ın kimliksiz verdiği ek (evrakId'siz) hiçbir listede açılamaz; ayrı ve anlaşılır iletiyle bildirilir.
-    const ilkEk = ilkListe[hedef.ekIndis];
-    const kimliksizEk = ek ? ek.evrakId == null || ek.evrakId === '' :
-      (kimlik == null || kimlik === '') && !!ilkEk && typeof ilkEk === 'object' && (ilkEk.evrakId == null || ilkEk.evrakId === '');
+    const kimliksizEk = ek ? ek.evrakId == null || ek.evrakId === '' : (kimlik == null || kimlik === '') && ilkKimliksiz;
     if (kimliksizEk) throw kimlikHatasi('Ek, UYAP’ta açılabilir bir kimlikle verilmiyor; eki UYAP’ta açmayı deneyin.', true);
     if (!ek) throw kimlikHatasi('Ek, ana evrakın ek listesinde bulunamadı; Güncelle’ye basıp tekrar deneyin.', true);
     return { evrakId: ek.evrakId, dosyaId: ana.dosyaId, dosyaGrubu: ana.dosyaGrubu, tur: hedef.tur, onaylandigiTarih: ana.onaylandigiTarih };

@@ -200,6 +200,9 @@
       udfIndir.hidden = true;
       udfIndir.removeAttribute('href');
       udfIndir.removeAttribute('download');
+      mdIndir.hidden = true;
+      mdIndir.removeAttribute('href');
+      mdIndir.removeAttribute('download');
       if (!simdiki) return;
       const s = simdiki;
       simdiki = null;
@@ -208,11 +211,11 @@
       s.ac.abort();
       if (s.gozlem) s.gozlem.disconnect();
       if (s.gorunum) s.gorunum.birak();
-      const birakUrl = () => { URL.revokeObjectURL(s.url); URL.revokeObjectURL(s.indirUrl); if (s.pdfUrl) URL.revokeObjectURL(s.pdfUrl); if (s.eypUrl) URL.revokeObjectURL(s.eypUrl); };
+      const birakUrl = () => { URL.revokeObjectURL(s.url); URL.revokeObjectURL(s.indirUrl); if (s.pdfUrl) URL.revokeObjectURL(s.pdfUrl); if (s.mdUrl) URL.revokeObjectURL(s.mdUrl); if (s.eypUrl) URL.revokeObjectURL(s.eypUrl); };
       if (s.disarida) setTimeout(birakUrl, 60000);
       else birakUrl();
     };
-    for (const a of [yeniSekme, indir, udfIndir]) a.addEventListener('click', () => { if (simdiki) simdiki.disarida = true; });
+    for (const a of [yeniSekme, indir, udfIndir, mdIndir]) a.addEventListener('click', () => { if (simdiki) simdiki.disarida = true; });
 
     async function belgePdfIndir(ev) {
       const s = simdiki;
@@ -410,6 +413,7 @@
       indir.download = name;
       indir.hidden = ext === 'pdf' || ext === 'udf';
       udfIndir.hidden = ext !== 'udf';
+      mdIndir.hidden = true;   // UDF modeli okununca açılır
       if (ext === 'udf') {
         udfIndir.href = indirUrl;
         udfIndir.download = zipTools.documentName(rec, x, 'udf');
@@ -544,6 +548,19 @@
           udfIndir.hidden = false;
           indir.hidden = true;
         }
+        // Markdown kopyası bu cihazda okunmuş modelden üretilir; görseller gömülmez. Nötr türde iner, yeni sekmede
+        // açılsa bile belge olarak işlenmez. Çeviri hatası görüntülemeyi bozmaz, yalnız düğme çıkmaz.
+        if (tur === 'udf' && globalThis.UHD.udfMarkdown) {
+          try {
+            const { markdown } = globalThis.UHD.udfMarkdown.donustur(model);
+            if (markdown) {
+              s.mdUrl = URL.createObjectURL(new Blob([markdown], { type: 'application/octet-stream' }));
+              mdIndir.href = s.mdUrl;
+              mdIndir.download = zipTools.documentName(rec, x, 'md');
+              mdIndir.hidden = false;
+            }
+          } catch (err) { globalThis.UHDReporter?.report(err, 'udf'); }
+        }
         kap.replaceChildren(gorunum.kok);
         icerik(...docbarKur(s, tur), kap);
         olcekUygula(s);
@@ -588,6 +605,7 @@
       yeniSekme.hidden = true;
       indir.hidden = true;
       udfIndir.hidden = true;
+      mdIndir.hidden = true;
       indir.removeAttribute('href');
       icerik(el('div', { class: 'msg', role: 'status' }, 'Evrak UYAP’tan getiriliyor…'));
       clearTimeout(gecikme);

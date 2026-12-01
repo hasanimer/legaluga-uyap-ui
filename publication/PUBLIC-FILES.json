@@ -24,7 +24,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "bc1756b449b3029690678053acc6ce1ce1920ba30e4f81dbe23d8f59a701e149"
+      "sha256": "58e89e217ac9ecd1e10874b10d9d5d732ef7e990593a11f5755f6297c8a12f77"
     },
     {
       "path": "LICENSE",
@@ -32,7 +32,7 @@
     },
     {
       "path": "README.md",
-      "sha256": "d1604096b46a08453520e300610a8e60ca97803ac0a705cfc286983d1f40a130"
+      "sha256": "f44c82b9cac3902659baf7abfbe1f558be234f4c34b1ffb047caf11fe9adf68b"
     },
     {
       "path": "SECURITY.md",
@@ -60,7 +60,7 @@
     },
     {
       "path": "docs/PRIVACY.md",
-      "sha256": "8b6cf0a972459463d3919ad43f1d1b4cc1dbb4c3bb75c180a85f6e4f8e0cb236"
+      "sha256": "57c34b9a146c7c34e615abec60e66a9b080887580449ccf3c2966294ca7493ba"
     },
     {
       "path": "docs/images/01-uyap-baglantisi.png",
@@ -112,11 +112,11 @@
     },
     {
       "path": "package.json",
-      "sha256": "e8ec9fbcca06a33f40deefff2f2ed78feae57a9cf1ca8eb390c66a8e2fe76146"
+      "sha256": "7e488efb6c46a3a6c66b5fc8195b1f6700fcbbee0b709860265a85def0bb1544"
     },
     {
       "path": "publication/FRAGMENTS.json",
-      "sha256": "4f63b11c30fe0729bf276823185f8101d6eb327d938b0588a943a625ead08f38"
+      "sha256": "d5b5fdb49b6c4a88900cd6246405ed6eb10ee825332def62acd9266b0007a9a6"
     },
     {
       "path": "publication/PUBLIC-FILES.json",
@@ -168,7 +168,7 @@
     },
     {
       "path": "src/extension/belge-pdf.js",
-      "sha256": "619f1d8cd6907ad073de2dbe84317814dcbc63bb9b4c310473ed423b9a477035"
+      "sha256": "8e5ed9e276eaf27153ee7d44284ef0460e3d04b25811abbbf4d52ea642a46c5f"
     },
     {
       "path": "src/extension/dilekce-sablonu.js",
@@ -260,7 +260,7 @@
     },
     {
       "path": "src/extension/manifest.json",
-      "sha256": "d44cb4357e403f9f3af97d775e1eb34fcf8a2caeeba4d97296094fdbe80f77c8"
+      "sha256": "4bbbf340ee5ab8279294f40cf0421b23e46993ec3bbd9014822d163ca2372d2f"
     },
     {
       "path": "src/extension/mazeret-dilekcesi.js",
@@ -320,19 +320,23 @@
     },
     {
       "path": "src/extension/telemetry.js",
-      "sha256": "5270adfb080c3fc2be56ddc6d21b8388e1b3444a47c6e5711ee12852d8e441fc"
+      "sha256": "b7959ec623436c7fd5f97dee67f3dc73e9a9fa8fed9dc23cb056c1bf735a5181"
     },
     {
       "path": "src/extension/tiff.js",
       "sha256": "20c53795f127971122d643854037afddfc5bf10c05532ccf8925473ee0d1d093"
     },
     {
+      "path": "src/extension/udf-markdown.js",
+      "sha256": "c1f08b5749c74ef8ee885a17b7e3ab0bdaaa1835e103d6c90659b7038be53bd5"
+    },
+    {
       "path": "src/extension/udf.js",
-      "sha256": "ed39e2774cd58c743ef4f69db6e1a56a527bcf42da45a767012543e24775c4e2"
+      "sha256": "93c9c4060f99041ed4673ed321212af13f584ab4eb60832f6ce6ab33412ca53e"
     },
     {
       "path": "src/extension/ui.js",
-      "sha256": "cea1f64d3f04b3fa67bd34fe868f88a3a2641586a4a7acb9ba5fa255dad6ac45"
+      "sha256": "f30f536a942ce52fcbc6af7c17c82ee11b6bcaf6f54255ae9fd28bc22ea77439"
     },
     {
       "path": "src/extension/vault-crypto.js",
@@ -560,7 +564,7 @@
     },
     {
       "path": "src/fragments/content/025-document-source-and-attachment-identity-validators.js.part",
-      "sha256": "855217dd26cde0f8fc9b8bd7d343679c30c344fd5a7dbb3076e220aa6c40c9b6"
+      "sha256": "2b9608f3adc7f4ac598a04112b95ed83faf8d03979908b013eb444c1c16a9ff4"
     },
     {
       "path": "src/fragments/content/027-document-view-command-abort-guards.js.part",
@@ -580,7 +584,7 @@
     },
     {
       "path": "src/fragments/content/039-full-viewer-HTML-render-and-action-controls.js.part",
-      "sha256": "14a7048af8eb49e26f38591151660fab09abfd22081813bce2d7264262e650d7"
+      "sha256": "30eb335bc8a680ee5d623b8917ad021ec6c8164b86ac7826532ff665935237ec"
     },
     {
       "path": "src/fragments/content/041-full-viewer-HTML-render-and-action-controls.js.part",
@@ -628,7 +632,7 @@
     },
     {
       "path": "src/fragments/content/103-full-viewer-HTML-render-and-action-controls.js.part",
-      "sha256": "a97d9af7f0188cbd611eff975dafc179dc7ab3e6423a49ad02b253640869d401"
+      "sha256": "6a9a578564688afae324cc32b3cb26d40e6ca3d828f5080e276f33404383fd6c"
     },
     {
       "path": "src/fragments/content/105-viewer-document-load-and-list-ready.js.part",
@@ -701,6 +705,10 @@
     {
       "path": "tests/satir-sonu.test.js",
       "sha256": "82b19f99bb7a14a4a7d925dc24c4378cdbd9792c0be914c823f95ad34692a7ed"
+    },
+    {
+      "path": "tests/udf-markdown.test.js",
+      "sha256": "32bfa7f609d45517ff84f96556f5801ebcad6625494dc8313fabaac1783d5cd9"
     },
     {
       "path": "tests/ui-downloads.test.js",
