@@ -2,6 +2,10 @@
 
 Legaluga UYAP Asistanı sürüm notları; en yeni sürüm üsttedir. Mağazada yayımlanan sürüm ayrıca kontrol edilmelidir; buradaki yeni özelliklerin tamamı mağaza sürümünde henüz bulunmayabilir.
 
+## 1.19.70
+
+**Canlı indirme barı (UYAP ekranı ve dosya penceresi):** Toplu indirme (parçalı ve tek ZIP) sürerken dosya penceresinin üstünde tüm sekmelerde sabit duran canlı ilerleme barı ve panel ile dosya penceresi kapalıyken UYAP ekranının sağ altında beliren yüzen canlı indirme barı eklendi. Yüzde, alınan/kaydedilen evrak sayısı, o an inen evrak başlığı, saniye saniye akan etkin süre ile mola geri sayımı ve tek tıkla **Duraklat / Durdur** ile **İndirmeler** geçişi sunar; İndirmeler kartlarındaki etkin süre de artık saniye saniye güncellenir.
+
 ## 1.19.69
 
 **UYAP ana sayfa temaları (Cam ve Yılbaşı):** Ayarlar’daki **UYAP ana sayfası** bölümüne isteğe bağlı **Cam · Berrak**, **Cam · Derin**, **Cam · Renkli** ve **Yılbaşı · Kış Masalı** tema seçimi eklendi; temalar yalnız cihazda çalışır ve dışarıya veri göndermez.

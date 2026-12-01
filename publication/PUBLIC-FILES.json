@@ -24,7 +24,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "66cd0980e5556710a3185ae68a0a783462842f5f330e64fd8db2d1b255013dfd"
+      "sha256": "74262a23930469207931aa73ac6882ffd368b3016a0a5812b6f500650db84f05"
     },
     {
       "path": "LICENSE",
@@ -32,7 +32,7 @@
     },
     {
       "path": "README.md",
-      "sha256": "4f5b414f249aed06433dcd9c9cf14c30cbc9134113c17c7d31c5c631616cac2e"
+      "sha256": "407ea627a5c94b9e8abc90e4eab404fb63f46ff5929dca87374b8e459a483c00"
     },
     {
       "path": "SECURITY.md",
@@ -60,7 +60,7 @@
     },
     {
       "path": "docs/PRIVACY.md",
-      "sha256": "6625def4eb4c682124b5147f3832f9e2fe253a604ec6771bb1086a5adc1da3cb"
+      "sha256": "6f43a4343fd2b1e42105fbdaa62f79f6d76ec4d1af5d93657603d5fec8d2f31b"
     },
     {
       "path": "docs/images/01-uyap-baglantisi.png",
@@ -112,11 +112,11 @@
     },
     {
       "path": "package.json",
-      "sha256": "d2bc576026aceb4b8bbae0cb22e9eec4b9995d73011b9b9961073db88d0aacee"
+      "sha256": "50661ea78f865e8cc346a22e5cf14b5f853a19f802aaf0d4367e9db4b60fd193"
     },
     {
       "path": "publication/FRAGMENTS.json",
-      "sha256": "091f33a2bb7d19b9c27628adcb1775e6c01fd88e9e305000d020955b1570f7ec"
+      "sha256": "3d0d7b5dba7296ad89886f4913790f976374a2a3113971be8824dcb6b29ea1e4"
     },
     {
       "path": "publication/PUBLIC-FILES.json",
@@ -252,7 +252,7 @@
     },
     {
       "path": "src/extension/indirme-panel.js",
-      "sha256": "c48deaab5b8ab1c495d79a41a80e215ca877132d5ee142598de664ae71d4e771"
+      "sha256": "ead7425e7ec7621507be574888a050ff5e7f1d2cd2a4f51a325b29da01574ac6"
     },
     {
       "path": "src/extension/kunye-ayikla.js",
@@ -260,7 +260,7 @@
     },
     {
       "path": "src/extension/manifest.json",
-      "sha256": "e8e14d011b49d266b5be2635dffe4ca00ca3844ab31a76cd538ac636fe15b2c6"
+      "sha256": "56a611486517917e82f0d822a205ccb9e364e18f21ddc6b3ae48c9fd3423fe3b"
     },
     {
       "path": "src/extension/mazeret-dilekcesi.js",
@@ -564,7 +564,7 @@
     },
     {
       "path": "src/fragments/content/023-page-shell-full-CSS-docking-and-panel-controls.js.part",
-      "sha256": "fb5ee28bdc1f113d09699baa53b56dcf221c58ae095ad0aa2ecefa7eafc594e1"
+      "sha256": "7ae496b36e48be50b5c066469ce4e5853824a238e45c032d3842369507cb69ce"
     },
     {
       "path": "src/fragments/content/025-document-source-and-attachment-identity-validators.js.part",
@@ -588,7 +588,7 @@
     },
     {
       "path": "src/fragments/content/039-full-viewer-HTML-render-and-action-controls.js.part",
-      "sha256": "e15a6ef64a7417cb9ff5b11f266391cce44a51d405930acd10d6147ce8c2d253"
+      "sha256": "c0375f92e64b675c967badb2e9609f7c5bee6c5cee81575ab56723f1258b2cb1"
     },
     {
       "path": "src/fragments/content/041-full-viewer-HTML-render-and-action-controls.js.part",
@@ -644,7 +644,7 @@
     },
     {
       "path": "src/fragments/content/118-viewer-list-loading-retry-and-error-controls.js.part",
-      "sha256": "91b7c78c8ed8a8e099c63f086d862f99fda4a1a32d50303773606e49860e570d"
+      "sha256": "c914dcc49e091c1297e78155f238bd553cce5f971747fac02bdf11f116a79a99"
     },
     {
       "path": "src/fragments/content/121-toast-announcement-and-runtime-action-UI.js.part",
@@ -692,7 +692,7 @@
     },
     {
       "path": "tests/indirme-panel.test.js",
-      "sha256": "0d601a2bea247bcb4303af0d58413d22e4a2e31d42e1817c5e46309c33020821"
+      "sha256": "6ba0d33b642cc0e593aafabd0691b2ee0648cc5384dd1af167b193dbe186b2c7"
     },
     {
       "path": "tests/onboarding-ui.test.js",

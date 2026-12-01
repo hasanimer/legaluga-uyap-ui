@@ -36,6 +36,7 @@
       if (k === aktif || closed || !SEKMELER.some(t => t[0] === k)) return;
       atif?.sakla?.();   // portal atıf paneli klavyeyle sekme değişince de eski evrakın üstünde kalmaz
       aktif = k;
+      ekranIndirme?.guncelle();
       for (const b of sekmeDugmeleri) {
         const on = b.dataset.sekme === k;
         b.setAttribute('aria-selected', String(on));
@@ -114,7 +115,7 @@
       tebligatAc.abort();
       tebligatList?.ac.abort(); tebligatCache = null;
       tebligatRead?.ac.abort();
-      bulkOff?.(); bulkOff = null;
+      bulkOff?.(); bulkOff = null; ekranIndirme?.destroy();
       zipAyir();
       paketKapat();
       bankaOkuma?.ac.abort();
@@ -129,6 +130,7 @@
       viewer.remove();
       document.removeEventListener('keydown', onKey, true);
       if (dosyaEkrani && dosyaEkrani.viewer === viewer) dosyaEkrani = null;
+      yuzenIndirme?.guncelle();
       if (restore) restoreAfterViewer(previous);
     };
     // ← → evrak sekmesinde evraklar arasında gezer. Sekme çubuğunda, listede, yazı alanında, değiştirici tuşla ya da
