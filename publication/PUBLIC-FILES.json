@@ -116,7 +116,7 @@
     },
     {
       "path": "publication/FRAGMENTS.json",
-      "sha256": "3d0d7b5dba7296ad89886f4913790f976374a2a3113971be8824dcb6b29ea1e4"
+      "sha256": "8ae2c9cfceb7d855eeb6e715aa78fdb05f87e1a3ff2fde1e8f3251460697d26b"
     },
     {
       "path": "publication/PUBLIC-FILES.json",
@@ -252,7 +252,7 @@
     },
     {
       "path": "src/extension/indirme-panel.js",
-      "sha256": "ead7425e7ec7621507be574888a050ff5e7f1d2cd2a4f51a325b29da01574ac6"
+      "sha256": "a32dda704fcdec1f0ecd9e2cc76b17fee7bf2c4075f0a49640f67f4f8c59bae2"
     },
     {
       "path": "src/extension/kunye-ayikla.js",
@@ -564,7 +564,7 @@
     },
     {
       "path": "src/fragments/content/023-page-shell-full-CSS-docking-and-panel-controls.js.part",
-      "sha256": "7ae496b36e48be50b5c066469ce4e5853824a238e45c032d3842369507cb69ce"
+      "sha256": "e77300233112c6608f0b4ed53d55372335a5cc1432881d6b70d65cffd32878d4"
     },
     {
       "path": "src/fragments/content/025-document-source-and-attachment-identity-validators.js.part",
@@ -588,7 +588,7 @@
     },
     {
       "path": "src/fragments/content/039-full-viewer-HTML-render-and-action-controls.js.part",
-      "sha256": "c0375f92e64b675c967badb2e9609f7c5bee6c5cee81575ab56723f1258b2cb1"
+      "sha256": "bea3076df58296b381448d51123dd989906b544c9f40c1e1d614985e8e0a33eb"
     },
     {
       "path": "src/fragments/content/041-full-viewer-HTML-render-and-action-controls.js.part",
@@ -644,7 +644,7 @@
     },
     {
       "path": "src/fragments/content/118-viewer-list-loading-retry-and-error-controls.js.part",
-      "sha256": "c914dcc49e091c1297e78155f238bd553cce5f971747fac02bdf11f116a79a99"
+      "sha256": "27ee220607bf9b422a3f31f1632036e74d45db4755bc943876f8567dc30b6d2a"
     },
     {
       "path": "src/fragments/content/121-toast-announcement-and-runtime-action-UI.js.part",
