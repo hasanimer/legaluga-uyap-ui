@@ -573,3 +573,134 @@ test('süren, başka sekmede süren ve Chrome kaydı bekleyen işte Kaldır gör
   assert.match(h.field('control', 'file-c').attrs['aria-label'], /indirme durumunu kontrol et/);
   h.api.destroy();
 });
+
+function barHarness(fnName, states = [], options = {}) {
+  let simdi = options.now ?? 1_700_000_000_000;
+  const timers = new Map();
+  let seq = 0;
+  const setI = fn => { const id = ++seq; timers.set(id, fn); return id; };
+  const clearI = id => { timers.delete(id); };
+  const context = vm.createContext({ setTimeout, clearTimeout, setInterval: setI, clearInterval: clearI });
+  const { Node, all } = domTaklidi();
+  const document = { activeElement: null };
+  document.createElement = tag => new Node(tag, null, document);
+  const container = new Node('div', null, document);
+  const before = options.withBefore ? new Node('div', { class: 'govde' }, document) : null;
+  if (before) container.append(before);
+  context.document = document;
+  vm.runInContext(source, context);
+  const calls = [], subscribers = new Set();
+  let snapshot = states;
+  const manager = {
+    list: () => snapshot,
+    subscribe(fn) { subscribers.add(fn); fn(snapshot); return () => subscribers.delete(fn); },
+    pause(key) { calls.push(['pause', key]); return options.pause?.(key); }
+  };
+  const bar = context.UHDBulkPanel[fnName](container, {
+    manager, before, now: () => simdi, setInterval: setI, clearInterval: clearI,
+    openDownloads: () => calls.push(['openDownloads']),
+    ...(options.barOpts || {})
+  });
+  const part = name => all(container).find(n => n.attrs['data-dlbar'] === name);
+  return {
+    bar, container, before, calls, part, timers,
+    tick(ms = 1000) { simdi += ms; for (const fn of [...timers.values()]) fn(); },
+    update(next) { snapshot = next; for (const fn of subscribers) fn(next); }
+  };
+}
+
+test('yuzenBar canlı ilerleme, mola geri sayımı, duraklatma ve görünürlük kapısını yürütür', async () => {
+  let acik = true;
+  const h = barHarness('yuzenBar', [], { barOpts: { gorunur: () => acik } });
+  assert.equal(h.part('root').hidden, true);
+  assert.equal(h.timers.size, 0, 'etkin iş yokken zamanlayıcı çalışmaz');
+
+  h.update([
+    job({ status: 'running', phase: 'fetching', saved: 10, inPart: 5, total: 50, partBytes: 2 * 1024 * 1024, currentTitle: 'Bilirkişi Raporu', elapsedMs: 65000 }),
+    job({ fileKey: 'file-b', rec: { dosyaNo: '2031/200', birimAdi: 'Daire' }, status: 'queued', phase: 'waiting', total: 20 })
+  ]);
+  assert.equal(h.part('root').hidden, false);
+  assert.equal(h.part('title').textContent, '2031/100');
+  assert.equal(h.part('percent').textContent, '%30');
+  assert.equal(h.part('fill').attrs.style, 'width:30%');
+  assert.equal(h.part('queue').textContent, '+1 sırada');
+  assert.match(h.part('meta').textContent, /15 \/ 50 evrak alındı · 10 kaydedildi · Bu parça: 2 MiB · 1 dk 5 sn/);
+  assert.equal(h.part('current').textContent, 'Evrak: Bilirkişi Raporu');
+  assert.equal(h.timers.size, 1);
+
+  h.tick(3000);
+  assert.match(h.part('meta').textContent, /1 dk 8 sn/, 'etkin süre saniye saniye akar');
+
+  // Mola geri sayımı saniye saniye düşer.
+  h.update([job({ status: 'running', phase: 'fetching', saved: 10, inPart: 5, total: 50, restUntil: 1_700_000_003_000 + 30000, elapsedMs: 68000 })]);
+  assert.equal(h.part('root').attrs['data-mola'], 'true');
+  assert.equal(h.part('phase').textContent, 'Mola · 30 sn');
+  h.tick(5000);
+  assert.equal(h.part('phase').textContent, 'Mola · 25 sn');
+
+  // Panel ya da dosya penceresi açılınca gizlenir ve zamanlayıcı durur.
+  acik = false;
+  h.bar.guncelle();
+  assert.equal(h.part('root').hidden, true);
+  assert.equal(h.timers.size, 0);
+  acik = true;
+  h.bar.guncelle();
+  assert.equal(h.part('root').hidden, false);
+
+  await h.part('pause').click();
+  await h.part('open').click();
+  assert.deepEqual(h.calls, [['pause', 'file-a'], ['openDownloads']]);
+  h.bar.destroy();
+  assert.equal(h.timers.size, 0);
+  assert.equal(h.part('root'), undefined);
+});
+
+test('ekranBari gövdenin üstüne sabitlenir, kendi dosyasını önceler ve sekme düğmesini yönetir', async () => {
+  let sekme = 'evrak';
+  const h = barHarness('ekranBari', [
+    job({ fileKey: 'file-b', rec: { dosyaNo: '2031/200', birimAdi: 'Daire' }, status: 'running', phase: 'fetching', saved: 4, total: 10 }),
+    job({ kind: 'zip', key: 'zip:file-a', fileKey: 'file-a', status: 'running', phase: 'fetching', saved: 3, total: 12, currentTitle: 'Dilekçe' })
+  ], { withBefore: true, barOpts: { fileKey: 'file-a', aktifSekme: () => sekme, openTab: () => { sekme = 'indir'; h.bar.guncelle(); } } });
+  assert.equal(h.container.kids[0], h.part('root'), 'govde düğümünün hemen önüne yerleşir');
+  assert.equal(h.part('title').textContent, '2031/100', 'bu dosyanın tek ZIP indirmesini önceler');
+  assert.equal(h.part('percent').textContent, '%25');
+  assert.equal(h.part('pause').textContent, 'Durdur');
+  assert.equal(h.part('tab').hidden, false);
+  await h.part('tab').click();
+  assert.equal(sekme, 'indir');
+  assert.equal(h.part('tab').hidden, true, 'Toplu İndir sekmesindeyken tekrar sekme düğmesi gösterilmez');
+
+  // Bu dosyanın indirmesi bitince başka dosyada süren indirmeyi gösterir.
+  h.update([job({ fileKey: 'file-b', rec: { dosyaNo: '2031/200', birimAdi: 'Daire' }, status: 'running', phase: 'packing', saved: 10, total: 10 })]);
+  assert.equal(h.part('title').textContent, 'Başka dosya: 2031/200');
+  assert.equal(h.part('phase').textContent, 'ZIP hazırlanıyor');
+  assert.equal(h.part('tab').hidden, true);
+  h.bar.destroy();
+});
+
+test('İndirmeler paneli kartında etkin süre saniye saniye güncellenir ve iş durunca zamanlayıcı kapanır', () => {
+  let simdi = 1_700_000_000_000;
+  const timers = new Map();
+  let seq = 0;
+  const setI = fn => { const id = ++seq; timers.set(id, fn); return id; };
+  const clearI = id => { timers.delete(id); };
+  const context = vm.createContext({ setTimeout, clearTimeout, setInterval: setI, clearInterval: clearI });
+  const { Node, all } = domTaklidi();
+  const document = { activeElement: null };
+  document.createElement = tag => new Node(tag, null, document);
+  const container = new Node('main', null, document);
+  context.document = document;
+  vm.runInContext(source, context);
+  let onNext;
+  const manager = { list: () => [], subscribe(fn) { onNext = fn; fn([job({ status: 'running', phase: 'fetching', elapsedMs: 12000 })]); return () => {}; } };
+  const api = context.UHDBulkPanel.mount(container, { manager, now: () => simdi, setInterval: setI, clearInterval: clearI });
+  const elapsedEl = () => all(container).find(n => n.attrs['data-download'] === 'elapsed');
+  assert.equal(elapsedEl().textContent, 'Etkin süre: 12 sn');
+  assert.equal(timers.size, 1);
+  simdi += 4000;
+  for (const fn of [...timers.values()]) fn();
+  assert.equal(elapsedEl().textContent, 'Etkin süre: 16 sn');
+  onNext([job({ status: 'paused', phase: 'idle', elapsedMs: 16000 })]);
+  assert.equal(timers.size, 0, 'duraklatılınca zamanlayıcı kapanır');
+  api.destroy();
+});

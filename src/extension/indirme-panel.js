@@ -56,11 +56,84 @@
     sunucu: 'UYAP bu evrakta uzun süredir sunucu hatası veriyor', zaman: 'UYAP bu evrakı uzun süredir zamanında vermiyor' };
   const bytes = value => value >= 1024 * 1024 ? `${(value / (1024 * 1024)).toLocaleString('tr-TR', { maximumFractionDigits: 1 })} MiB`
     : value >= 1024 ? `${(value / 1024).toLocaleString('tr-TR', { maximumFractionDigits: 1 })} KiB` : `${fmt(value)} B`;
+  const zipLabels = { running: 'İndiriliyor', paused: 'Durduruldu', complete: 'ZIP indirildi', error: 'İndirme durdu' };
+  const isZip = state => state?.kind === 'zip';
+  const rowKey = state => isZip(state) && typeof state.key === 'string' && state.key.startsWith('zip:') ? state.key : state.fileKey;
+  const pausing = state => !isZip(state) && state.status === 'paused' && state.phase !== 'idle' && !state.persistentPending;
+  // Mola: motor UYAP’a yük bindirmemek için evrak aralarında bekler; iş takılmış görünmesin diye açıkça yazılır.
+  const resting = (state, simdi = Date.now()) => state.status === 'running' && state.phase === 'fetching' && Number.isSafeInteger(state.restUntil) && state.restUntil > simdi;
+  const kalanSn = (state, simdi = Date.now()) => resting(state, simdi) ? Math.max(1, Math.ceil((state.restUntil - simdi) / 1000)) : 0;
+  const stopping = state => isZip(state) && state.status === 'running' && state.stopping === true;
+  const active = state => !state.yarim && (['queued', 'running'].includes(state.status) || pausing(state));
+  const phaseText = (state, simdi = Date.now()) => state.yarim ? 'Yarım kaldı' : stopping(state) ? 'Durduruluyor…' : pausing(state) ? 'Duraklatılıyor…'
+    : resting(state, simdi) ? 'Mola veriliyor' : state.status === 'running' || state.status === 'queued' ? phases[state.phase] || labels[state.status]
+    : isZip(state) ? state.status === 'complete' && number(state.missing) ? 'ZIP indirildi (eksik)' : zipLabels[state.status] || 'Durum bekleniyor'
+    : state.status === 'complete' && number(state.skipped) ? 'Tamamlandı (eksik)' : labels[state.status] || 'Durum bekleniyor';
+  const canliSure = (state, goruldu, simdi) => {
+    const taban = number(state?.elapsedMs);
+    if (!state || state.status !== 'running' || state.yarim || pausing(state) || stopping(state)) return taban;
+    return taban + (goruldu > 0 ? Math.max(0, simdi - goruldu) : 0);
+  };
+  const alinanlar = state => {
+    const total = number(state.total), saved = Math.min(number(state.saved), total);
+    const zip = isZip(state), fetched = zip ? saved : Math.min(total, saved + number(state.inPart));
+    const percent = total ? Math.floor(100 * fetched / total) : 0;
+    const width = total ? Math.min(100, Math.max(0, Math.round(1000 * fetched / total) / 10)) : 0;
+    return { total, saved, zip, fetched, percent, width };
+  };
+  // Süren iş varken 1 saniyede bir süre ve mola geri sayımını yeniler; iş yokken zamanlayıcı tutmaz.
+  function canliSaat(fn, { setI = globalThis.setInterval, clearI = globalThis.clearInterval } = {}) {
+    let id = null;
+    return {
+      ayarla(acik) {
+        if (acik && !id && typeof setI === 'function') id = setI(fn, 1000);
+        else if (!acik && id != null && typeof clearI === 'function') { clearI(id); id = null; }
+      },
+      durdur() { if (id != null && typeof clearI === 'function') { clearI(id); id = null; } }
+    };
+  }
+  const BAR_CSS = `
+.uhd-dl-float{width:min(368px,calc(100vw - 72px));box-sizing:border-box;background:var(--shell-bg);color:var(--shell-text);border:1px solid var(--shell-line);border-left:4px solid var(--shell-accent);border-radius:12px;padding:10px 12px;box-shadow:0 10px 30px rgba(16,24,40,.24);font:12.5px/1.4 "Segoe UI",system-ui,sans-serif;display:flex;flex-direction:column;gap:7px}
+.uhd-dl-float[data-mola=true]{border-left-color:var(--shell-warn)}
+.uhd-dl-strip{flex:none;box-sizing:border-box;padding:8px 14px;border-bottom:1px solid var(--shell-line);background:color-mix(in srgb,var(--shell-accent) 7%,var(--shell-bg));color:var(--shell-text);font:12.5px/1.4 "Segoe UI",system-ui,sans-serif;display:flex;flex-direction:column;gap:5px}
+.uhd-dl-strip[data-mola=true]{background:var(--shell-warn-bg)}
+.uhd-dl-float[hidden],.uhd-dl-strip[hidden],.uhd-dl-bar [hidden]{display:none!important}
+.uhd-dl-head{display:flex;align-items:center;gap:7px;min-width:0;flex-wrap:wrap}
+.uhd-dl-dot{flex:none;width:8px;height:8px;border-radius:50%;background:var(--shell-accent)}
+.uhd-dl-bar[data-mola=true] .uhd-dl-dot{background:var(--shell-warn)}
+.uhd-dl-bar[data-hareket=true] .uhd-dl-dot{animation:uhdDlPulse 1.4s ease-in-out infinite}
+.uhd-dl-title{font-weight:700;color:var(--shell-text);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+.uhd-dl-phase{font-size:11.5px;font-weight:600;padding:1px 7px;border-radius:999px;background:var(--shell-soft);color:var(--shell-accent);white-space:nowrap}
+.uhd-dl-bar[data-mola=true] .uhd-dl-phase{background:var(--shell-warn-bg);color:var(--shell-warn-text)}
+.uhd-dl-queue{font-size:11px;font-weight:600;padding:1px 6px;border-radius:999px;border:1px solid var(--shell-line);color:var(--shell-muted);white-space:nowrap}
+.uhd-dl-pct{margin-left:auto;font-weight:700;font-variant-numeric:tabular-nums;color:var(--shell-accent);white-space:nowrap}
+.uhd-dl-bar[data-mola=true] .uhd-dl-pct{color:var(--shell-warn-text)}
+.uhd-dl-track{position:relative;width:100%;height:7px;border-radius:999px;background:var(--shell-line);overflow:hidden}
+.uhd-dl-strip .uhd-dl-track{height:6px}
+.uhd-dl-fill{position:relative;height:100%;min-width:0;border-radius:999px;background:var(--shell-accent);transition:width .35s cubic-bezier(.22,1,.36,1);overflow:hidden}
+.uhd-dl-bar[data-mola=true] .uhd-dl-fill{background:var(--shell-warn)}
+.uhd-dl-bar[data-hareket=true] .uhd-dl-fill::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.38),transparent);animation:uhdDlSheen 1.6s linear infinite}
+.uhd-dl-bar[data-belirsiz=true] .uhd-dl-fill{width:35%!important;animation:uhdDlSlide 1.4s ease-in-out infinite}
+.uhd-dl-meta{display:flex;align-items:center;gap:4px 10px;flex-wrap:wrap;font-size:11.5px;color:var(--shell-muted);font-variant-numeric:tabular-nums}
+.uhd-dl-cur{min-width:0;flex:1 1 140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--shell-muted);font-size:11.5px}
+.uhd-dl-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.uhd-dl-acts{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-left:auto}
+.uhd-dl-bar button{flex:none;min-height:28px;padding:3px 9px;border:1px solid var(--shell-line);border-radius:7px;background:var(--shell-bg);color:var(--shell-text);font:inherit;font-size:11.5px;font-weight:600;cursor:pointer}
+.uhd-dl-bar button:hover:not(:disabled){background:var(--shell-soft);border-color:var(--shell-accent)}
+.uhd-dl-bar button:disabled{opacity:.55;cursor:default}
+.uhd-dl-bar button:focus-visible{outline:2px solid var(--shell-focus);outline-offset:2px}
+@keyframes uhdDlPulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.45;transform:scale(.85)}}
+@keyframes uhdDlSheen{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+@keyframes uhdDlSlide{0%{transform:translateX(-100%)}100%{transform:translateX(300%)}}
+@media(prefers-reduced-motion:reduce){.uhd-dl-fill{transition:none}.uhd-dl-bar[data-hareket=true] .uhd-dl-dot,.uhd-dl-bar[data-hareket=true] .uhd-dl-fill::after,.uhd-dl-bar[data-belirsiz=true] .uhd-dl-fill{animation:none}}
+`;
 
   // Kart durumları: süren (bu ya da başka UYAP sekmesinde), duraklatılmış, yarım kalmış (sahibi kapandı ya da çöktü), hata ve
   // tamamlanmış. Kayıtlar kullanıcı "Kaldır"a basana kadar durur (manager.forget); kaldırma iki adımlıdır, diskteki ZIP'lere dokunmaz.
   function mount(container, /** @type {{ manager?: any, openFile?: (fileKey: string) => unknown,
-    showPart?: (parca: { fileKey: string, jobId: string, downloadId: number }) => unknown }} */ { manager, openFile, showPart } = {}) {
+    showPart?: (parca: { fileKey: string, jobId: string, downloadId: number }) => unknown,
+    now?: () => number, setInterval?: typeof setInterval, clearInterval?: typeof clearInterval }} */
+    { manager, openFile, showPart, now = Date.now, setInterval: setI = globalThis.setInterval, clearInterval: clearI = globalThis.clearInterval } = {}) {
     if (!container || typeof manager?.list !== 'function' || typeof manager?.subscribe !== 'function')
       throw new Error('İndirme yöneticisi yüklenemedi.');
     const doc = container.ownerDocument || document, key = `bdp-${++sequence}`, rows = new Map();
@@ -91,29 +164,40 @@
       return (kok && 'activeElement' in kok ? kok : doc).activeElement;
     };
     const announce = text => { if (!destroyed && text) live.textContent = text; };
-    // Tek ZIP (kind: 'zip') yalnız bu sekmenin belleğinde sürer: durdurulabilir, sürdürülemez; parça ve klasör bilgisi yoktur.
-    const isZip = state => state?.kind === 'zip';
-    const zipLabels = { running: 'İndiriliyor', paused: 'Durduruldu', complete: 'ZIP indirildi', error: 'İndirme durdu' };
-    const rowKey = state => isZip(state) && typeof state.key === 'string' && state.key.startsWith('zip:') ? state.key : state.fileKey;
-    const pausing = state => !isZip(state) && state.status === 'paused' && state.phase !== 'idle' && !state.persistentPending;
-    // Mola: motor UYAP’a yük bindirmemek için evrak aralarında bekler; iş takılmış görünmesin diye açıkça yazılır.
-    const resting = state => state.status === 'running' && state.phase === 'fetching' && Number.isSafeInteger(state.restUntil) && state.restUntil > Date.now();
     const stuck = state => state.status === 'error' && state.stuck && Object.hasOwn(STUCK, state.stuck.neden) &&
       typeof state.stuck.jobId === 'string' && state.stuck.jobId && Number.isSafeInteger(state.stuck.cursor) && state.stuck.cursor >= 0 ? state.stuck : null;
-    const stopping = state => isZip(state) && state.status === 'running' && state.stopping === true;
-    const phaseText = state => state.yarim ? 'Yarım kaldı' : stopping(state) ? 'Durduruluyor…' : pausing(state) ? 'Duraklatılıyor…' : resting(state) ? 'Mola veriliyor' : state.status === 'running' || state.status === 'queued' ? phases[state.phase] || labels[state.status]
-      : isZip(state) ? state.status === 'complete' && number(state.missing) ? 'ZIP indirildi (eksik)' : zipLabels[state.status] || 'Durum bekleniyor'
-      : state.status === 'complete' && number(state.skipped) ? 'Tamamlandı (eksik)' : labels[state.status] || 'Durum bekleniyor';
     // Motor, taze listede kimliği kesin doğrulanamayan evrakı yanlış belge indirmemek için atlar ve yerine not koyar.
     const skippedText = state => isZip(state) ? number(state.missing) ? `${fmt(state.missing)} evrak alınamadı; adları ve nedenleri ZIP içindeki indirme raporunda.` : ''
       : number(state.skipped) ? `${fmt(state.skipped)} evrak indirilemediği için atlandı; ZIP içinde yerine “İNDİRİLEMEDİ” notu var. Bu evrakları UYAP’ta elle açabilirsiniz.` : '';
     const stateError = state => literal(state.error, 400);
-    const active = state => !state.yarim && (['queued', 'running'].includes(state.status) || pausing(state));
     const removable = state => typeof manager.forget === 'function' && !state.uzak && !active(state) && !state.persistentPending && !stopping(state);
     const remoteText = state => state.uzak ? 'Bu indirme başka bir UYAP sekmesinde sürüyor; ilerleme canlı yansır. Duraklatırsanız o sekmede durur.'
       : state.yarim && !isZip(state) ? 'İndirmeyi yürüten UYAP sekmesi kapandı ya da yanıt vermiyor. Diske kaydedilen parçalar duruyor; kaldığı yerden devam edebilirsiniz.' : '';
     // Takılan evrakın iletisi kartta ve ekran okuyucu duyurusunda aynıdır; atlama seçeneğini de söyler.
     const stuckText = state => { const t = stuck(state); return t ? `${STUCK[t.neden]}: ${[literal(t.tur, 200), literal(t.tarih, 40)].filter(Boolean).join(' · ') || 'evrak'}. Devam et yeniden dener; “Bu evrakı atla ve sürdür” ZIP’e bu evrakın yerine “İNDİRİLEMEDİ” notu koyar.` : ''; };
+    const zamanCiz = (row, simdi) => {
+      const state = row.state;
+      if (!state) return;
+      const sure = canliSure(state, row.seenAt, simdi);
+      row.duration.hidden = !sure;
+      row.duration.textContent = `Etkin süre: ${elapsed(sure)}`;
+      row.status.textContent = phaseText(state, simdi);
+      if (!resting(state, simdi) && ['running', 'queued'].includes(state.status)) {
+        const current = literal(state.currentTitle);
+        row.current.hidden = !current;
+        row.current.textContent = current ? `Evrak: ${current}` : '';
+      }
+    };
+    const saat = canliSaat(() => {
+      if (destroyed) return;
+      const simdi = now();
+      let calisan = false;
+      for (const row of rows.values()) if (row.alive && row.state?.status === 'running' && !row.state.yarim) {
+        calisan = true;
+        zamanCiz(row, simdi);
+      }
+      if (!calisan) saat.durdur();
+    }, { setI, clearI });
 
     function createRow(jobKey, fileKey) {
       const titleId = `${key}-file-${rows.size + 1}-${++sequence}`;
@@ -144,7 +228,7 @@
         el('div', { class: 'bdp-meta' }, parts, received, measured, duration, eta, last), current, remote, skipped, error,
         el('div', { class: 'bdp-actions' }, control, skip, open, folder, remove));
       const row = { card, title, court, status, saved, percent, progress, parts, received, measured, duration, eta, last, current, remote, skipped, error,
-        control, skip, open, folder, remove, confirm: null, state: null, pending: null, issue: '', stamp: '', alive: true };
+        control, skip, open, folder, remove, confirm: null, state: null, seenAt: 0, pending: null, issue: '', stamp: '', alive: true };
       const call = async (name, fn) => {
         if (destroyed || !row.alive || row.pending?.name === name) return;
         const token = {}; row.pending = { name, token }; row.issue = ''; drawRow(row);
@@ -302,6 +386,7 @@
         const stamp = JSON.stringify([state.status, state.phase, number(state.partCount), sorun, number(state.skipped), number(state.missing), resting(state), stopping(state), !!state.yarim]);
         const previous = row.state;
         row.state = state;
+        row.seenAt = now();
         if (previous && previous.status !== state.status && ['running', 'queued', 'complete'].includes(state.status)) row.issue = '';
         drawRow(row);
         if (row.stamp && row.stamp !== stamp) announcements.push(`${row.title.textContent}: ${phaseText(state)}. ${fmt(state.saved)} / ${fmt(state.total)} evrak ${isZip(state) ? 'alındı' : 'kaydedildi'}.${skippedText(state) ? ' ' + skippedText(state) : ''}${sorun ? ' ' + sorun : ''}`);
@@ -314,10 +399,12 @@
       }
       count.textContent = `${fmt(rows.size)} indirme${running ? ` · ${fmt(running)} sürüyor` : ''}${queued ? ` · ${fmt(queued)} sırada` : ''}`;
       empty.hidden = rows.size > 0;
+      saat.ayarla(running > 0);
       if (announcements.length) announce(announcements.slice(0, 3).join(' ') + (announcements.length > 3 ? ` ${announcements.length - 3} başka indirme güncellendi.` : ''));
     }
     const fail = err => {
       if (destroyed) return;
+      saat.durdur();
       problem.textContent = literal(err?.message, 400) || 'İndirme kayıtları okunamadı. Tekrar deneyin.';
       problem.hidden = false; retry.hidden = false;
       empty.hidden = true;
@@ -334,10 +421,139 @@
     return { destroy() {
       if (destroyed) return;
       destroyed = true;
+      saat.durdur();
       try { if (typeof unsubscribe === 'function') unsubscribe(); }
       finally { for (const row of rows.values()) { row.alive = false; if (row.confirm) clearTimeout(row.confirm); } rows.clear(); root.remove(); }
     } };
   }
+
+  // Aktif indirmeyi seçer: dosya ekranında önce bu dosyanın indirmesi, yoksa başka dosyada süren indirme gösterilir.
+  function seciliIs(states, fileKey = '') {
+    const etkinler = (Array.isArray(states) ? states : []).filter(s => typeof s?.fileKey === 'string' && s.fileKey && active(s));
+    if (!etkinler.length) return { state: null, aktifSayisi: 0, ayniDosya: false };
+    const bu = fileKey ? etkinler.filter(s => s.fileKey === fileKey) : [];
+    const havuz = bu.length ? bu : etkinler;
+    const state = havuz.find(s => s.status === 'running') || havuz[0];
+    return { state, aktifSayisi: etkinler.length, ayniDosya: !!fileKey && state.fileKey === fileKey };
+  }
+
+  function barDom(doc, { strip, hasPanel }) {
+    const el = (tag, attrs, ...children) => {
+      const node = doc.createElement(tag);
+      for (const [name, value] of Object.entries(attrs || {})) if (value !== false && value != null)
+        node.setAttribute(name, value === true ? '' : String(value));
+      node.append(...children.filter(value => value != null));
+      return node;
+    };
+    const data = (name, attrs = {}) => ({ 'data-dlbar': name, ...attrs });
+    const title = el('span', data('title', { class: 'uhd-dl-title' }));
+    const phase = el('span', data('phase', { class: 'uhd-dl-phase' }));
+    const queue = el('span', data('queue', { class: 'uhd-dl-queue', hidden: true }));
+    const pct = el('span', data('percent', { class: 'uhd-dl-pct' }));
+    const fill = el('div', data('fill', { class: 'uhd-dl-fill' }));
+    const track = el('div', data('progress', { class: 'uhd-dl-track', role: 'progressbar', 'aria-valuemin': '0', 'aria-valuemax': '100', 'aria-valuenow': '0', 'aria-label': 'İndirme ilerlemesi' }), fill);
+    const meta = el('span', data('meta', { class: 'uhd-dl-meta' }));
+    const current = el('span', data('current', { class: 'uhd-dl-cur', hidden: true }));
+    const btnPause = el('button', data('pause', { type: 'button' }), 'Duraklat');
+    const btnTab = el('button', data('tab', { type: 'button', hidden: true }), 'Toplu İndir');
+    const btnPanel = el('button', data('open', { type: 'button', hidden: !hasPanel }), 'İndirmeler');
+    const root = el('div', data('root', { class: `uhd-dl-bar ${strip ? 'uhd-dl-strip' : 'uhd-dl-float'}`, role: 'region', 'aria-label': 'Süren indirme', hidden: true }),
+      el('div', { class: 'uhd-dl-head' }, el('span', { class: 'uhd-dl-dot', 'aria-hidden': 'true' }), title, phase, queue, pct),
+      track,
+      el('div', { class: 'uhd-dl-foot' }, meta, current, el('div', { class: 'uhd-dl-acts' }, btnPause, btnTab, btnPanel)));
+    return { root, title, phase, queue, pct, fill, track, meta, current, btnPause, btnTab, btnPanel };
+  }
+  function barMetaYazi(state, ozet, zip, sure) {
+    const parcalar = [ozet];
+    if (!zip && number(state.partBytes)) parcalar.push(`Bu parça: ${bytes(number(state.partBytes))}`);
+    if (sure) parcalar.push(elapsed(sure));
+    if (state.status === 'running' && number(state.etaMs)) parcalar.push(`Kalan: ${remaining(state.etaMs)}`);
+    return parcalar.join(' · ');
+  }
+  function barDurdurCiz(btn, state, duruyor, hasPause) {
+    const zip = isZip(state), dosya = literal(state.rec?.dosyaNo, 100) || 'Dosya';
+    btn.disabled = duruyor || !hasPause;
+    btn.textContent = duruyor ? (zip ? 'Durduruluyor…' : 'Duraklatılıyor…') : (zip ? 'Durdur' : 'Duraklat');
+    btn.setAttribute('aria-label', `${dosya}: ${zip ? 'ZIP indirmesini durdur' : 'indirmeyi duraklat'}`);
+  }
+  function barCiz(dom, { state, aktifSayisi, ayniDosya, strip, simdi, seenAt, pausingKey, hasPause, showTab, hasPanel }) {
+    const { total, saved, zip, fetched, percent, width } = alinanlar(state);
+    const mola = kalanSn(state, simdi), duruyor = pausing(state) || stopping(state) || pausingKey === rowKey(state);
+    const belirsiz = total === 0 && state.status === 'running';
+    const dosya = literal(state.rec?.dosyaNo, 100) || 'Dosya';
+    const asama = mola ? `Mola · ${fmt(mola)} sn` : phaseText(state, simdi);
+    const ozet = `${fmt(fetched)} / ${fmt(total)} evrak alındı${zip ? '' : ` · ${fmt(saved)} kaydedildi`}`;
+    dom.root.setAttribute('data-status', state.status);
+    dom.root.setAttribute('data-mola', String(mola > 0));
+    dom.root.setAttribute('data-hareket', String(state.status === 'running' && !duruyor));
+    dom.root.setAttribute('data-belirsiz', String(belirsiz));
+    dom.title.textContent = strip && !ayniDosya ? `Başka dosya: ${dosya}` : dosya;
+    dom.phase.textContent = asama;
+    dom.queue.hidden = aktifSayisi <= 1;
+    dom.queue.textContent = aktifSayisi > 1 ? `+${fmt(aktifSayisi - 1)} sırada` : '';
+    dom.pct.textContent = total ? `%${percent}` : '…';
+    dom.fill.setAttribute('style', `width:${belirsiz ? 35 : width}%`);
+    dom.track.setAttribute('aria-valuenow', String(percent));
+    dom.track.setAttribute('aria-valuetext', `${dosya}, ${asama}, ${ozet}, yüzde ${percent}`);
+    dom.meta.textContent = barMetaYazi(state, ozet, zip, canliSure(state, seenAt, simdi));
+    const evrak = literal(state.currentTitle, 140);
+    const altYazi = mola ? `UYAP molası · ${clock(state.restUntil)} civarında sürecek` : evrak ? `Evrak: ${evrak}` : '';
+    dom.current.hidden = !altYazi;
+    dom.current.textContent = altYazi;
+    barDurdurCiz(dom.btnPause, state, duruyor, hasPause);
+    dom.btnTab.hidden = !showTab;
+    dom.btnPanel.hidden = !hasPanel;
+  }
+
+  // Canlı indirme barı: hem UYAP ekranında yüzen bar (yuzenBar) hem dosya ekranı üstünde sabit bar (ekranBari) bunu kullanır.
+  function canliBar(container, opts) {
+    const { manager, tip = 'float', fileKey = '', before = null, gorunur = () => true,
+      aktifSekme = () => '', openTab, openDownloads, now = Date.now,
+      setInterval: setI = globalThis.setInterval, clearInterval: clearI = globalThis.clearInterval } = opts || {};
+    if (!container || typeof manager?.list !== 'function' || typeof manager?.subscribe !== 'function') return null;
+    const strip = tip === 'strip', hasPanel = typeof openDownloads === 'function', hasPause = typeof manager.pause === 'function';
+    const dom = barDom(container.ownerDocument || document, { strip, hasPanel });
+    if (before && before.parentNode === container) container.insertBefore(dom.root, before);
+    else container.append(dom.root);
+    let destroyed = false, unsubscribe = null, states = [], sonAnahtar = '', seenAt = 0, pausingKey = '';
+    const draw = () => {
+      if (destroyed) return;
+      const { state, aktifSayisi, ayniDosya } = seciliIs(states, fileKey);
+      const acik = !!state && !!gorunur();
+      dom.root.hidden = !acik;
+      saat.ayarla(acik && state.status === 'running' && !state.yarim);
+      if (!acik) return;
+      const showTab = strip && ayniDosya && typeof openTab === 'function' && aktifSekme() !== 'indir';
+      barCiz(dom, { state, aktifSayisi, ayniDosya, strip, simdi: now(), seenAt, pausingKey, hasPause, showTab, hasPanel });
+    };
+    const saat = canliSaat(draw, { setI, clearI });
+    const onStates = next => {
+      if (destroyed || !Array.isArray(next)) return;
+      states = next;
+      const { state } = seciliIs(states, fileKey);
+      const k = state ? rowKey(state) : '';
+      if (pausingKey && k !== pausingKey) pausingKey = '';
+      sonAnahtar = k; seenAt = now(); draw();
+    };
+    dom.btnPause.addEventListener('click', async () => {
+      if (destroyed || dom.btnPause.disabled || !sonAnahtar || !hasPause) return;
+      const hedef = sonAnahtar; pausingKey = hedef; draw();
+      try { await manager.pause(hedef); } finally { if (!destroyed && pausingKey === hedef) { pausingKey = ''; draw(); } }
+    });
+    dom.btnTab.addEventListener('click', () => { if (!destroyed && !dom.btnTab.hidden) openTab?.(); });
+    dom.btnPanel.addEventListener('click', () => { if (!destroyed && !dom.btnPanel.hidden) openDownloads?.(); });
+    try { unsubscribe = manager.subscribe(onStates); } catch { /* yönetici yoksa bar gizli kalır */ }
+    return {
+      guncelle() { draw(); },
+      destroy() {
+        if (destroyed) return;
+        destroyed = true; saat.durdur();
+        try { if (typeof unsubscribe === 'function') unsubscribe(); } finally { dom.root.remove(); }
+      }
+    };
+  }
+  const yuzenBar = (container, opts) => canliBar(container, { ...opts, tip: 'float' });
+  const ekranBari = (container, opts) => canliBar(container, { ...opts, tip: 'strip' });
   // Kayıtlı plan Toplu indir ekranında yeni parçalı indirmeyi kapattığında düğmenin altında yazılan neden.
   // bos: plan hiçbir parçayı diske yazmadı; yarim: kalan evrak var; ikisi de yoksa plan tamamlanmıştır.
   function planEngeli({ bos = false, yarim = false } = {}) {
@@ -465,7 +681,7 @@
       el('p', { class: 'dp-muted', 'data-tempo': 'aciklama' }, 'Evraklar arasındaki bekleme ve molalar. Bu seçim kaydedilir ve bütün dosyalardaki toplu indirmeler için geçerlidir. Temkinli tempo varsayılandır. Kısa aralık indirmeyi hızlandırır ama UYAP’ın otomatik etkinlik korumasına takılma olasılığını artırır; koruma devreye girerse bütün otomatik işlemler yine durur, kendiliğinden devam etmez ve kilidi Ayarlar’daki “Otomatik işlemleri yeniden aç” düğmesiyle elle açmanız gerekir.'),
       ozelKutu, tahmin, hata, el('style', null, TEMPO_CSS));
   }
-  const api = { CSS, mount, planEngeli, bosPlan, tempoAyari, tempoTahmini };
+  const api = { CSS, BAR_CSS, mount, yuzenBar, ekranBari, planEngeli, bosPlan, tempoAyari, tempoTahmini };
   globalThis.UHDBulkPanel = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })();

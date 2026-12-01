@@ -199,8 +199,8 @@
       "source": "content.js",
       "order": 21,
       "path": "src/fragments/content/023-page-shell-full-CSS-docking-and-panel-controls.js.part",
-      "sha256": "fb5ee28bdc1f113d09699baa53b56dcf221c58ae095ad0aa2ecefa7eafc594e1",
-      "bytes": 113302,
+      "sha256": "7ae496b36e48be50b5c066469ce4e5853824a238e45c032d3842369507cb69ce",
+      "bytes": 113797,
       "purpose": "page-shell-full-CSS-docking-and-panel-controls"
     },
     {
@@ -247,8 +247,8 @@
       "source": "content.js",
       "order": 33,
       "path": "src/fragments/content/039-full-viewer-HTML-render-and-action-controls.js.part",
-      "sha256": "e15a6ef64a7417cb9ff5b11f266391cce44a51d405930acd10d6147ce8c2d253",
-      "bytes": 60091,
+      "sha256": "c0375f92e64b675c967badb2e9609f7c5bee6c5cee81575ab56723f1258b2cb1",
+      "bytes": 60460,
       "purpose": "full-viewer-HTML-render-and-action-controls"
     },
     {
@@ -359,8 +359,8 @@
       "source": "content.js",
       "order": 62,
       "path": "src/fragments/content/118-viewer-list-loading-retry-and-error-controls.js.part",
-      "sha256": "91b7c78c8ed8a8e099c63f086d862f99fda4a1a32d50303773606e49860e570d",
-      "bytes": 14486,
+      "sha256": "c914dcc49e091c1297e78155f238bd553cce5f971747fac02bdf11f116a79a99",
+      "bytes": 14575,
       "purpose": "viewer-list-loading-retry-and-error-controls"
     },
     {
