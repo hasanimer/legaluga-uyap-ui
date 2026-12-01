@@ -519,9 +519,97 @@ async function pdfSayfalari(data) {
   }
   post({ type: 'PDF_TEXT_READY', runId: data.runId, sayfalar: [], toplamSayfa: 0, bosSayfa: 0, kesildi: false, ...sonuc });
 }
+function pdfMarkdownYukle() {
+  if (!globalThis.UHD?.pdfMarkdown) {
+    try { importScripts('pdf-markdown.js'); } catch { /* aşağıda kodlu hata verilir */ }
+  }
+  if (typeof globalThis.UHD?.pdfMarkdown?.donustur !== 'function')
+    throw Object.assign(new Error('Markdown çevirici yüklenemedi'), { code: 'document-worker' });
+  return globalThis.UHD.pdfMarkdown;
+}
+function fontStiliOku(page, styles, fontName, md) {
+  let font = null;
+  if (typeof fontName === 'string' && fontName) {
+    try { if (page.commonObjs?.has?.(fontName)) font = page.commonObjs.get(fontName); } catch { /* yazı tipi nesnesi olmayabilir */ }
+  }
+  const style = fontName && styles ? styles[fontName] : null;
+  return md.yaziTipi({ name: font?.name || style?.fontFamily || '', loadedName: font?.loadedName || fontName || '',
+    bold: font?.bold === true, black: font?.black === true, italic: font?.italic === true });
+}
+async function sayfaOkuMd(page, pdfjs, md, butce) {
+  const vp = page.getViewport({ scale: 1 });
+  const ops = await page.getOperatorList();
+  const gorsel = md.gorselOlc(ops?.fnArray || [], ops?.argsArray || [], pdfjs.OPS || {}, vp.width * vp.height);
+  const tc = await page.getTextContent();
+  if (!Array.isArray(tc?.items)) throw Object.assign(new Error('PDF metni okunamadı'), { code: 'md-okunamadi' });
+  const ogeler = [], stiller = new Map();
+  for (const it of tc.items) {
+    const ad = typeof it?.fontName === 'string' ? it.fontName : '';
+    let stil = stiller.get(ad);
+    if (!stil) { stil = fontStiliOku(page, tc.styles, ad, md); stiller.set(ad, stil); }
+    const oge = md.ogeKur(it, vp.transform, stil);
+    if (!oge) continue;
+    butce.karakter += oge.m.length;
+    if (butce.karakter > md.SINIR.metin) throw Object.assign(new Error('PDF metin sınırını aşıyor'), { code: 'md-metin-siniri' });
+    ogeler.push(oge);
+  }
+  return { boy: vp.height, gorsel: gorsel.adet, gorselOran: gorsel.oran, ogeler };
+}
+function pdfMdBaytDogrula(bytes) {
+  const b = bytes instanceof ArrayBuffer ? new Uint8Array(bytes) : null;
+  if (!b || b.byteLength < 5 || b.byteLength > METIN_BYTE_SINIR ||
+    b[0] !== 0x25 || b[1] !== 0x50 || b[2] !== 0x44 || b[3] !== 0x46)
+    throw Object.assign(new Error('PDF geçersiz'), { code: 'md-gecersiz' });
+  return b;
+}
+async function pdfMdSayfalari(doc, pdfjs, md, signal) {
+  if (!Number.isSafeInteger(doc.numPages) || doc.numPages < 1)
+    throw Object.assign(new Error('PDF sayfa sayısı geçersiz'), { code: 'md-okunamadi' });
+  if (doc.numPages > md.SINIR.sayfa)
+    throw Object.assign(new Error('PDF sayfa sınırını aşıyor'), { code: 'md-sayfa-siniri' });
+  const sayfalar = [], butce = { karakter: 0 };
+  for (let no = 1; no <= doc.numPages; no++) {
+    signal.throwIfAborted();
+    const page = await doc.getPage(no);
+    try { sayfalar.push(await sayfaOkuMd(page, pdfjs, md, butce)); }
+    finally { page.cleanup(); }
+  }
+  return sayfalar;
+}
+function pdfMdHataKodu(error, aborted) {
+  if (aborted) return 'cancelled';
+  const code = typeof error?.code === 'string' ? error.code : '';
+  if (code === 'document-runtime' || code === 'document-worker') return code;
+  return /^md-[a-z0-9-]{1,36}$/.test(code) ? code : 'md-okunamadi';
+}
+async function pdfMarkdownDonustur(data) {
+  const runId = data.runId;
+  if (singlePdfJob || controller || textBusy) { post({ type: 'PDF_MARKDOWN_READY', runId, code: 'document-busy' }); return; }
+  const job = { runId, controller: new AbortController() };
+  singlePdfJob = job;
+  const signal = job.controller.signal;
+  let task = null;
+  try {
+    const b = pdfMdBaytDogrula(data.bytes);
+    const pdfjs = pdfOkuyucuYukle(), md = pdfMarkdownYukle();
+    task = pdfjs.getDocument({ data: b.slice(), ...PDF_OKUMA });
+    const sayfalar = await pdfMdSayfalari(await task.promise, pdfjs, md, signal);
+    signal.throwIfAborted();
+    if (singlePdfJob !== job) return;
+    const sonuc = md.donustur({ sayfalar });
+    if (sonuc.kod) post({ type: 'PDF_MARKDOWN_READY', runId, code: sonuc.kod });
+    else post({ type: 'PDF_MARKDOWN_READY', runId, markdown: sonuc.markdown, warnings: sonuc.uyarilar || [] });
+  } catch (error) {
+    if (singlePdfJob === job) post({ type: 'PDF_MARKDOWN_READY', runId, code: pdfMdHataKodu(error, signal.aborted) });
+  } finally {
+    try { await task?.destroy(); } catch { /* işçi iş bitince kapatılır */ }
+    if (singlePdfJob === job) singlePdfJob = null;
+  }
+}
 self.onmessage = ({ data }) => {
   if (!data || typeof data.runId !== 'string') return;
   if (data.type === 'SINGLE_PDF') { void singlePdf(data); return; }
+  if (data.type === 'PDF_MARKDOWN') { void pdfMarkdownDonustur(data); return; }
   if (data.type === 'CANCEL_SINGLE_PDF') { if (singlePdfJob?.runId === data.runId) singlePdfJob.controller.abort(); return; }
   if (data.type === 'TEXT') { void metinler(data); return; }
   if (data.type === 'PDF_TEXT') { void pdfSayfalari(data); return; }

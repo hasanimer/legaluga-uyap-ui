@@ -24,7 +24,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "58e89e217ac9ecd1e10874b10d9d5d732ef7e990593a11f5755f6297c8a12f77"
+      "sha256": "026caadc07f558e1b5b1fe46efbac6c04164cc8b91bcb63002e6b95976899915"
     },
     {
       "path": "LICENSE",
@@ -32,7 +32,7 @@
     },
     {
       "path": "README.md",
-      "sha256": "f44c82b9cac3902659baf7abfbe1f558be234f4c34b1ffb047caf11fe9adf68b"
+      "sha256": "479e32087d1dbcbc5da6313ab3d95e813e5420b9ebe72e9866b2f70f3d369b0e"
     },
     {
       "path": "SECURITY.md",
@@ -60,7 +60,7 @@
     },
     {
       "path": "docs/PRIVACY.md",
-      "sha256": "57c34b9a146c7c34e615abec60e66a9b080887580449ccf3c2966294ca7493ba"
+      "sha256": "0bb22478b6d2001910eaf1c1884a7614ec5b88da164074138c61dd6a472ad848"
     },
     {
       "path": "docs/images/01-uyap-baglantisi.png",
@@ -112,11 +112,11 @@
     },
     {
       "path": "package.json",
-      "sha256": "7e488efb6c46a3a6c66b5fc8195b1f6700fcbbee0b709860265a85def0bb1544"
+      "sha256": "295658ae5518cffdf1d5e4419618fa507350b8273f659e95183beac414ac82e9"
     },
     {
       "path": "publication/FRAGMENTS.json",
-      "sha256": "d5b5fdb49b6c4a88900cd6246405ed6eb10ee825332def62acd9266b0007a9a6"
+      "sha256": "091f33a2bb7d19b9c27628adcb1775e6c01fd88e9e305000d020955b1570f7ec"
     },
     {
       "path": "publication/PUBLIC-FILES.json",
@@ -168,7 +168,7 @@
     },
     {
       "path": "src/extension/belge-pdf.js",
-      "sha256": "8e5ed9e276eaf27153ee7d44284ef0460e3d04b25811abbbf4d52ea642a46c5f"
+      "sha256": "53113b830ebd94f25a6b446883c197490bdaa38f0526efdde4998ce1fb0a1e3c"
     },
     {
       "path": "src/extension/dilekce-sablonu.js",
@@ -204,11 +204,11 @@
     },
     {
       "path": "src/extension/durusma-paketi-ui.js",
-      "sha256": "b9a3df0db4b5fe6d7177566231a79c92c5f25b4405f59ee4539092fc0584c950"
+      "sha256": "70a99a51580e134b695349b7ca56850dd12761e1c3be518c324c0c5d763fc705"
     },
     {
       "path": "src/extension/durusma-paketi-worker.js",
-      "sha256": "60d971287f89a9e3991952bc5e33478ce97cb756597458a63c595c49345728c5"
+      "sha256": "999d965e263ce0da4954f03c698af85e4cefb6b2e32c9933dd7c75fba46e4221"
     },
     {
       "path": "src/extension/durusma-paketi-zip.js",
@@ -252,7 +252,7 @@
     },
     {
       "path": "src/extension/indirme-panel.js",
-      "sha256": "22aad2715450b90a0c9b2096978a06d8b24b0088c0f083a921259c99ac74c038"
+      "sha256": "c48deaab5b8ab1c495d79a41a80e215ca877132d5ee142598de664ae71d4e771"
     },
     {
       "path": "src/extension/kunye-ayikla.js",
@@ -260,7 +260,7 @@
     },
     {
       "path": "src/extension/manifest.json",
-      "sha256": "4bbbf340ee5ab8279294f40cf0421b23e46993ec3bbd9014822d163ca2372d2f"
+      "sha256": "c8d51477848bc551c731c3af220fe3568583ce4ef3f5cf18476ff035aed00b1e"
     },
     {
       "path": "src/extension/mazeret-dilekcesi.js",
@@ -285,6 +285,10 @@
     {
       "path": "src/extension/panel-kilidi.js",
       "sha256": "f90ec05dd777ea5183492f2286122c23f87500f6bc7e2a394196edc74696b26d"
+    },
+    {
+      "path": "src/extension/pdf-markdown.js",
+      "sha256": "2b08fb5495d8b39d13e534074aca9c716d0d0f91782e744eef344e233d377668"
     },
     {
       "path": "src/extension/popup.css",
@@ -336,7 +340,7 @@
     },
     {
       "path": "src/extension/ui.js",
-      "sha256": "f30f536a942ce52fcbc6af7c17c82ee11b6bcaf6f54255ae9fd28bc22ea77439"
+      "sha256": "511da1b8c2d838ff3b23b9ff5d2766c008a8a073386967bb88cf231cad57158d"
     },
     {
       "path": "src/extension/vault-crypto.js",
@@ -560,7 +564,7 @@
     },
     {
       "path": "src/fragments/content/023-page-shell-full-CSS-docking-and-panel-controls.js.part",
-      "sha256": "0ac20c3289a747c603cfbb992e82f2285dce4294dc2f2db4d716df155e88720a"
+      "sha256": "fb5ee28bdc1f113d09699baa53b56dcf221c58ae095ad0aa2ecefa7eafc594e1"
     },
     {
       "path": "src/fragments/content/025-document-source-and-attachment-identity-validators.js.part",
@@ -584,7 +588,7 @@
     },
     {
       "path": "src/fragments/content/039-full-viewer-HTML-render-and-action-controls.js.part",
-      "sha256": "30eb335bc8a680ee5d623b8917ad021ec6c8164b86ac7826532ff665935237ec"
+      "sha256": "e15a6ef64a7417cb9ff5b11f266391cce44a51d405930acd10d6147ce8c2d253"
     },
     {
       "path": "src/fragments/content/041-full-viewer-HTML-render-and-action-controls.js.part",
@@ -628,11 +632,11 @@
     },
     {
       "path": "src/fragments/content/099-full-viewer-HTML-render-and-action-controls.js.part",
-      "sha256": "026a69fc68667345d3b9aba5bf779623c3728bd2bd2b0864cd0d18b0d530f9c6"
+      "sha256": "ef5e926a8d3a903e16b6829e56a2fb31c4d77d82b3123c2c40cd64524b7b7349"
     },
     {
       "path": "src/fragments/content/103-full-viewer-HTML-render-and-action-controls.js.part",
-      "sha256": "6a9a578564688afae324cc32b3cb26d40e6ca3d828f5080e276f33404383fd6c"
+      "sha256": "44a426944d62d889ab07210b7a7d2aa372e8f90b5f40af964d54641ae4540395"
     },
     {
       "path": "src/fragments/content/105-viewer-document-load-and-list-ready.js.part",
@@ -640,7 +644,7 @@
     },
     {
       "path": "src/fragments/content/118-viewer-list-loading-retry-and-error-controls.js.part",
-      "sha256": "722b4d8b0f7df67ee4b634af6f5596d831c4e7278be800172c6625f211572d39"
+      "sha256": "91b7c78c8ed8a8e099c63f086d862f99fda4a1a32d50303773606e49860e570d"
     },
     {
       "path": "src/fragments/content/121-toast-announcement-and-runtime-action-UI.js.part",
@@ -688,7 +692,7 @@
     },
     {
       "path": "tests/indirme-panel.test.js",
-      "sha256": "140765d58e76b3bef3c66885adc6e4327a6c5a21bdde105abf3f5ca8871156cd"
+      "sha256": "0d601a2bea247bcb4303af0d58413d22e4a2e31d42e1817c5e46309c33020821"
     },
     {
       "path": "tests/onboarding-ui.test.js",
@@ -789,6 +793,10 @@
     {
       "path": "tests/parca-sinirlari.test.js",
       "sha256": "adffb1c38f94b104b79f85af89ded0faba433bf6cdd7e0d4a1330c4b5be362d5"
+    },
+    {
+      "path": "tests/pdf-markdown.test.js",
+      "sha256": "9c5b0f1e77a8a4e4c11f46a00bedff54a484c6c1ddf1d123ff39c98a7c775f96"
     }
   ]
 }

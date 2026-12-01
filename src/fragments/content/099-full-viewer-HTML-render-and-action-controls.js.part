@@ -39,4 +39,19 @@
       zipKaydet.removeAttribute('href');
       setTimeout(() => URL.revokeObjectURL(old), 60000);
     }
+    // Tek ZIP koşusunun ekran yüzü: koşu ileti, ilerleme ve ZIP kaydını bununla yazar. Ekran kapanınca koşudan çıkar (koşu
+    // sürer), aynı dosyanın ekranı açılınca zipBagla ile takılır. Ekransız biten koşunun ZIP'i DOM dışı bağlantıyla kaydedilir.
+    const zipEkran = {
+      mesaj(text, error) { zipMessage(text, error); }, sync() { zipSync(); },
+      ilerleme(value, max) { zipProgress.max = max; zipProgress.value = value; zipProgress.hidden = false; },
+      kaydet(url, name) { zipUrl = url; zipKaydet.href = url; zipKaydet.download = name; zipKaydet.hidden = false; zipKaydet.click(); },
+      bitti(kosu, { tekrar, yazi }) { if (zipRun === kosu) zipRun = null; zipProgress.hidden = true; zipTekrar.hidden = !tekrar; zipTekrar.textContent = yazi; zipSync(); }
+    };
+    function zipBagla(kosu) {
+      zipRun = kosu; zipState = kosu.state; kosu.ekran = zipEkran;
+      zipRelease(); zipTekrar.hidden = true;
+      zipEkran.ilerleme(kosu.state.entries.length, kosu.state.total);
+      if (kosu.sonYazi) zipMessage(...kosu.sonYazi);
+    }
+    function zipEkransizKaydet(url, name) { el('a', { href: url, download: name }).click(); setTimeout(() => URL.revokeObjectURL(url), 60000); }
     

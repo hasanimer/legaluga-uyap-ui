@@ -349,11 +349,58 @@
       finish({ code: item.format === 'udf' ? udfHataKodu(error) : /^[a-z][a-z0-9-]{0,40}$/.test(error?.code || '') ? error.code : 'document-convert' });
     });
   }
+  const pdfBasligiMi = bytes => {
+    const p = bytes instanceof ArrayBuffer && bytes.byteLength >= 5 && bytes.byteLength <= 64 * 1024 * 1024
+      ? new Uint8Array(bytes, 0, 4) : null;
+    return !!p && p[0] === 0x25 && p[1] === 0x50 && p[2] === 0x44 && p[3] === 0x46;
+  };
+  const mdUyarilariTemizle = liste => (Array.isArray(liste) ? liste : []).slice(0, 8)
+    .filter(u => u && typeof u.kod === 'string' && /^[a-z-]{1,24}$/.test(u.kod))
+    .map(u => ({ kod: u.kod, ...(Number.isSafeInteger(u.adet) && u.adet > 0 ? { adet: u.adet } : {}),
+      ...(Array.isArray(u.sayfalar) ? { sayfalar: u.sayfalar.filter(n => Number.isSafeInteger(n) && n > 0 && n <= 300).slice(0, 12) } : {}) }));
+  const mdSonucDogrula = data => {
+    if (data.code) return { code: /^[a-z][a-z0-9-]{0,40}$/.test(data.code) ? data.code : 'md-okunamadi' };
+    if (typeof data.markdown !== 'string' || !data.markdown.trim() || data.markdown.length > 16 * 1024 * 1024) return { code: 'md-bos' };
+    return { markdown: data.markdown, warnings: mdUyarilariTemizle(data.warnings) };
+  };
+  // PDF → Markdown: tek belge yuvasını (documentPdfJob) paylaşır, CANCEL_DOCUMENT ile durur; çıktı metin ve uyarı kodlarıdır.
+  function documentMarkdown(message) {
+    const jobId = typeof message.jobId === 'string' ? message.jobId : '';
+    const bytes = message.bytes;
+    if (documentPdfJob?.jobId === jobId && jobId) return;
+    if (documentPdfJob || textJob || worker || preparse || state.phase === 'running') {
+      send('DOCUMENT_MD_RESULT', { jobId, code: 'document-busy' }); return;
+    }
+    if (!jobId || jobId.length > 120 || !pdfBasligiMi(bytes)) {
+      send('DOCUMENT_MD_RESULT', { jobId, code: 'md-gecersiz' }); return;
+    }
+    let w = null, timer = null, finished = false;
+    const finish = (result, shouldNotify = true) => {
+      if (finished) return;
+      finished = true; clearTimeout(timer);
+      if (documentPdfJob === job) documentPdfJob = null;
+      if (w) { w.onmessage = null; w.onerror = null; w.onmessageerror = null; try { w.terminate(); } catch {} }
+      if (shouldNotify) send('DOCUMENT_MD_RESULT', { jobId, ...result });
+    };
+    const job = { jobId, finish };
+    documentPdfJob = job;
+    timer = setTimeout(() => finish({ code: 'document-timeout' }), 120000);
+    try { w = new Worker(chrome.runtime.getURL('durusma-paketi-worker.js')); }
+    catch { finish({ code: 'document-worker' }); return; }
+    w.onmessage = ({ data }) => {
+      if (finished || documentPdfJob !== job || data?.type !== 'PDF_MARKDOWN_READY' || data.runId !== jobId) return;
+      finish(mdSonucDogrula(data));
+    };
+    w.onerror = w.onmessageerror = () => finish({ code: 'document-worker' });
+    try { w.postMessage({ type: 'PDF_MARKDOWN', runId: jobId, bytes }, [bytes]); }
+    catch { finish({ code: 'document-worker' }); }
+  }
   function receive(message) {
     if (!message || message.sessionId !== sessionId) return;
     if (message.type === 'LIST') { dispatch({ type: 'LIST', ...message }); return; }
     if (message.type === 'DOCUMENTS') { startWorker(message); return; }
     if (message.type === 'CONVERT_DOCUMENT') { documentPdf(message); return; }
+    if (message.type === 'CONVERT_PDF_MARKDOWN') { documentMarkdown(message); return; }
     if (message.type === 'CANCEL_DOCUMENT') {
       if (message.jobId && documentPdfJob?.jobId === message.jobId) stopDocumentPdfJob();
       return;

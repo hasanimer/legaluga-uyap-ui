@@ -199,8 +199,8 @@
       "source": "content.js",
       "order": 21,
       "path": "src/fragments/content/023-page-shell-full-CSS-docking-and-panel-controls.js.part",
-      "sha256": "0ac20c3289a747c603cfbb992e82f2285dce4294dc2f2db4d716df155e88720a",
-      "bytes": 112662,
+      "sha256": "fb5ee28bdc1f113d09699baa53b56dcf221c58ae095ad0aa2ecefa7eafc594e1",
+      "bytes": 113302,
       "purpose": "page-shell-full-CSS-docking-and-panel-controls"
     },
     {
@@ -247,8 +247,8 @@
       "source": "content.js",
       "order": 33,
       "path": "src/fragments/content/039-full-viewer-HTML-render-and-action-controls.js.part",
-      "sha256": "30eb335bc8a680ee5d623b8917ad021ec6c8164b86ac7826532ff665935237ec",
-      "bytes": 60016,
+      "sha256": "e15a6ef64a7417cb9ff5b11f266391cce44a51d405930acd10d6147ce8c2d253",
+      "bytes": 60091,
       "purpose": "full-viewer-HTML-render-and-action-controls"
     },
     {
@@ -335,16 +335,16 @@
       "source": "content.js",
       "order": 56,
       "path": "src/fragments/content/099-full-viewer-HTML-render-and-action-controls.js.part",
-      "sha256": "026a69fc68667345d3b9aba5bf779623c3728bd2bd2b0864cd0d18b0d530f9c6",
-      "bytes": 2381,
+      "sha256": "ef5e926a8d3a903e16b6829e56a2fb31c4d77d82b3123c2c40cd64524b7b7349",
+      "bytes": 3604,
       "purpose": "full-viewer-HTML-render-and-action-controls"
     },
     {
       "source": "content.js",
       "order": 58,
       "path": "src/fragments/content/103-full-viewer-HTML-render-and-action-controls.js.part",
-      "sha256": "6a9a578564688afae324cc32b3cb26d40e6ca3d828f5080e276f33404383fd6c",
-      "bytes": 38042,
+      "sha256": "44a426944d62d889ab07210b7a7d2aa372e8f90b5f40af964d54641ae4540395",
+      "bytes": 39576,
       "purpose": "full-viewer-HTML-render-and-action-controls"
     },
     {
@@ -359,8 +359,8 @@
       "source": "content.js",
       "order": 62,
       "path": "src/fragments/content/118-viewer-list-loading-retry-and-error-controls.js.part",
-      "sha256": "722b4d8b0f7df67ee4b634af6f5596d831c4e7278be800172c6625f211572d39",
-      "bytes": 13768,
+      "sha256": "91b7c78c8ed8a8e099c63f086d862f99fda4a1a32d50303773606e49860e570d",
+      "bytes": 14486,
       "purpose": "viewer-list-loading-retry-and-error-controls"
     },
     {

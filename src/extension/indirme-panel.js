@@ -91,7 +91,7 @@
       return (kok && 'activeElement' in kok ? kok : doc).activeElement;
     };
     const announce = text => { if (!destroyed && text) live.textContent = text; };
-    // Tek ZIP (kind: 'zip') yalnız bu sekmede izlenir: durdurulabilir, sürdürülemez; parça ve klasör bilgisi yoktur.
+    // Tek ZIP (kind: 'zip') yalnız bu sekmenin belleğinde sürer: durdurulabilir, sürdürülemez; parça ve klasör bilgisi yoktur.
     const isZip = state => state?.kind === 'zip';
     const zipLabels = { running: 'İndiriliyor', paused: 'Durduruldu', complete: 'ZIP indirildi', error: 'İndirme durdu' };
     const rowKey = state => isZip(state) && typeof state.key === 'string' && state.key.startsWith('zip:') ? state.key : state.fileKey;
@@ -261,8 +261,8 @@
         row.control.disabled = row.control.disabled || stopping(state);
         row.control.textContent = stopping(state) || row.pending?.name === 'pause' ? 'Durduruluyor…' : 'Durdur';
       }
-      // Tek ZIP dosya ekranına bağlıdır: sürerken dosyayı yeniden açmak ekranı kapatıp indirmeyi durdururdu.
-      const openHidden = typeof openFile !== 'function' || (zip && state.status === 'running');
+      // Tek ZIP dosya ekranı kapalıyken de sürer: Dosyayı aç süren işi ekranda gösterir, indirmeyi durdurmaz.
+      const openHidden = typeof openFile !== 'function';
       if (openHidden && etkin() === row.open) (row.control.hidden || row.control.disabled ? row.title : row.control).focus();
       row.open.hidden = openHidden;
       row.control.setAttribute('aria-label', `${label}: ${zip ? 'ZIP indirmesini durdur' : action === 'pause' ? 'indirmeyi duraklat' : state.persistentPending ? 'indirme durumunu kontrol et' : 'indirmeye kaldığı yerden devam et'}`);

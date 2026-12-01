@@ -483,7 +483,7 @@
     }
     if (hasDownloads) {
       downloadArea.append(el('button', { type: 'button', class: 'btn sm download-back', onclick: () => showDownloads(false) }, '‹ Dosyalara dön'));
-      downloadArea.append(el('p', { class: 'hint' }, 'Parçalı indirmede dosya penceresini ve paneli kapatabilirsiniz. UYAP sayfası yenilenirse indirme yeniden bağlanır; kaydedilmiş ZIP parçaları tekrar indirilmez. Sekme kapanır ya da UYAP çökerse indirme “Yarım kaldı” olur; açık herhangi bir UYAP sekmesinde buradan “Kaldığı yerden devam et”e basabilirsiniz. Tek ZIP indirmesi sürerken dosya penceresini kapatmayın; kapanırsa indirme durur ve ZIP oluşturulmaz.'));
+      downloadArea.append(el('p', { class: 'hint' }, 'Parçalı indirmede dosya penceresini ve paneli kapatabilirsiniz. UYAP sayfası yenilenirse indirme yeniden bağlanır; kaydedilmiş ZIP parçaları tekrar indirilmez. Sekme kapanır ya da UYAP çökerse indirme “Yarım kaldı” olur; açık herhangi bir UYAP sekmesinde buradan “Kaldığı yerden devam et”e basabilirsiniz. Tek ZIP indirmesi de dosya penceresi kapalıyken sürer ve tamamlanınca iner; UYAP sekmesi kapanır ya da sayfa yenilenirse durur, o ana dek alınan evraklar kaydedilmez ve indirmeyi baştan başlatmanız gerekir.'));
       globalThis.UHDBulkPanel.mount(downloadArea, { manager: opts.downloads, openFile: opts.openDownload, showPart: opts.showDownloadPart });
       btnDownloads.addEventListener('click', () => showDownloads(downloadArea.hidden));
       downloadMini.addEventListener('click', () => showDownloads());

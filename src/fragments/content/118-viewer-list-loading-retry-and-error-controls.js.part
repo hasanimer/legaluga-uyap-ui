@@ -95,6 +95,13 @@
       if (k === 'tebligat') tebligatUi?.sync();
     }
 
+    // Kapanışta parçalı indirmenin ve tek ZIP'in (tam liste) hazırlığı iptal edilir; evrak alan tek ZIP koşusu sürer, ekran yüzü çıkar.
+    const zipAyir = () => {
+      if (!zipRun || zipRun.managed) return;
+      if (zipRun.bulk || zipRun.hazirlik) { zipRun.ac.abort(); zipRun.packAc.abort(); }
+      if (zipRun.bulk && zipRun.saving && bulkJob) chrome.runtime.sendMessage({ type: 'uhd-download-cancel', fileKey: rec.key, jobId: bulkJob.id }).catch(() => {});
+      if (zipRun.ekran === zipEkran) zipRun.ekran = null;
+    };
     const done = (restore = true) => {
       if (closed) return;
       closed = true;
@@ -108,10 +115,7 @@
       tebligatList?.ac.abort(); tebligatCache = null;
       tebligatRead?.ac.abort();
       bulkOff?.(); bulkOff = null;
-      if (zipRun && !zipRun.managed) {
-        zipRun.ac.abort(); zipRun.packAc.abort();
-        if (zipRun.bulk && zipRun.saving && bulkJob) chrome.runtime.sendMessage({ type: 'uhd-download-cancel', fileKey: rec.key, jobId: bulkJob.id }).catch(() => {});
-      }
+      zipAyir();
       paketKapat();
       bankaOkuma?.ac.abort();
       bankRun?.ac.abort(); bankBorrowers = []; bankRequests.clear();
@@ -172,8 +176,10 @@
       }
       viewerKeys(ev, box, done);
     };
-    // Ekran kapanınca süren işler de biter: kapatma ve UYAP'a geçiş onayında söylenir.
-    const devamEden = () => zipRun?.managed ? '\nParçalı indirme arka planda sürer; UYAP sekmesini açık tutun.' : zipRun || paketRun || bankRun || bankaOkuma || tebligatRead ? '\nDevam eden indirme, sorgu veya okuma da durdurulur.' : '';
+    // Ekran kapanınca süren sorgu ve okumalar biter; parçalı indirme ve evrak alan tek ZIP sürer. Kapatma ve UYAP'a geçiş onayında söylenir.
+    const devamEden = () => zipRun?.managed ? '\nParçalı indirme arka planda sürer; UYAP sekmesini açık tutun.'
+      : zipRun && !zipRun.bulk && !zipRun.hazirlik ? '\nTek ZIP indirmesi arka planda sürer; UYAP sekmesini açık tutun.'
+      : zipRun || paketRun || bankRun || bankaOkuma || tebligatRead ? '\nDevam eden indirme, sorgu veya okuma da durdurulur.' : '';
     close.addEventListener('click', () => done());
     // Ödeme ↗ / Evrak Gönder ↗: dosya UYAP'ta açılıp ilgili sekmeye geçilir (gotoTab). Süren iş varsa önce sorulur.
     for (const b of uyapIslemleri ? uyapIslemleri.querySelectorAll('button') : []) b.addEventListener('click', async () => {
@@ -202,6 +208,8 @@
     const ilkSekme = nativeDocument ? 'evrak' : SEKMELER.some(t => t[0] === o.sekme) ? o.sekme : 'ozet';
     if (kaynak && ilkSekme !== 'evrak' && ilkSekme !== 'paket') { listeKur(); suz(); }
     if (!nativeDocument && downloads) bulkOff = downloads.subscribe(bulkWatch);
+    // Bu dosyada süren tek ZIP varsa ekran ona bağlanır: ilerleme ve Durdur görünür, çakışan iş başlamaz.
+    const surenZip = !nativeDocument && globalThis.UHDZipDownloads?.kosu?.(rec.key); if (surenZip) zipBagla(surenZip);
     if (!nativeDocument) zipSync();
     sekmeAc(ilkSekme);
     if (siraBar && okuma.yon) {

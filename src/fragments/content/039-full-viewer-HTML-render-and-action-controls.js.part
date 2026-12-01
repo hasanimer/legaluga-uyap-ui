@@ -160,7 +160,7 @@
     const zipProgress = el('progress', { hidden: true, max: 1, value: 0, 'aria-label': 'ZIP için indirilen evraklar' });
     const indirPanel = el('div', { class: 'dp-body ti', tabindex: '0' },
       el('h3', null, 'Evrakları indir'),
-      el('p', { class: 'dp-muted' }, 'Evraklar özgün biçimleriyle ZIP’e konur. Büyük indirmeyi parçalara ayırarak durdurabilir ve kaldığı yerden devam edebilirsiniz.'),
+      el('p', { class: 'dp-muted' }, 'Evraklar özgün biçimleriyle ZIP’e konur. Büyük indirmeyi parçalara ayırarak durdurabilir ve kaldığı yerden devam edebilirsiniz. Tek ZIP, dosya penceresi kapansa da UYAP sekmesi açık kaldıkça sürer.'),
       el('fieldset', { class: 'ti-alan ti-tur' }, el('legend', null, 'Hangi evraklar?'), zipAgac?.root, zipKismi, zipTamListe),
       el('fieldset', { class: 'ti-alan' }, el('legend', null, 'Seçenekler'),
         el('label', { class: 'ti-secenek' }, zipEkler, el('span', null, 'Ekleri de indir',
