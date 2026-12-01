@@ -2709,7 +2709,8 @@
 
         el('h3', null, 'Evrak görüntüleyici'),
         el('div', { class: 'box' },
-          check('atifIsaretle', true, 'Evraktaki karar atıflarını işaretle', 'Açılan evrakın metni yalnız bu cihazda taranır; bulunan Yargıtay, Danıştay, AYM ve bölge adliye künyeleri Atıflar listesinde gösterilir. “Tam metni aç”a tıkladığınızda yalnız künye bilgisi mcp.legaluga.com’da açılan yeni sekmenin adresine eklenir; evrak metni gönderilmez.')),
+          check('atifIsaretle', true, 'Evraktaki karar atıflarını işaretle', 'Açılan evrakın metni yalnız bu cihazda taranır; bulunan Yargıtay, Danıştay, AYM ve bölge adliye künyeleri Atıflar listesinde gösterilir. “Tam metni aç”a tıkladığınızda yalnız künye bilgisi mcp.legaluga.com’da açılan yeni sekmenin adresine eklenir; evrak metni gönderilmez.'),
+          check('uyapPdfLegaluga', true, 'UYAP’ın “PDF Olarak İndir” düğmesinde Legaluga PDF’ini kullan', 'UYAP’ın kendi ürettiği PDF’te İ, Ş, Ğ gibi harfler eksik çıkabiliyor. Açıkken UDF evrakının PDF’i bu cihazda Legaluga ile üretilir; belge hiçbir yere gönderilmez. Dönüştürülemezse düğmeye yeniden basınca UYAP’ın kendi PDF’i iner.')),
 
         el('h3', null, 'Güncelleme'),
         el('div', { class: 'box' },

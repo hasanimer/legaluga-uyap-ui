@@ -2,7 +2,7 @@
 // Ham hata metni, UYAP yanıtı ve sayfa adresi bu sınırdan dışarı çıkmaz.
 (() => {
   if (globalThis.UHDReporter) return;
-  const FILES = new Set(['background.js', 'common.js', 'content.js', 'popup.js', 'options.js', 'onboarding.js', 'tabs.js', 'ui.js', 'udf.js', 'tiff.js', 'kunye-ayikla.js', 'atif-paneli.js',
+  const FILES = new Set(['background.js', 'common.js', 'content.js', 'popup.js', 'options.js', 'onboarding.js', 'tabs.js', 'ui.js', 'udf.js', 'udf-markdown.js', 'tiff.js', 'kunye-ayikla.js', 'atif-paneli.js',
     'ana-sayfa.js', 'atif-ocr.js', 'banka-api.js', 'banka-takip.js', 'belge-pdf.js', 'dilekce-sablonu.js', 'durusma-paketi-bridge.js', 'durusma-paketi-metin.js', 'durusma-paketi-zip.js',
     'evrak-indirme.js', 'evrak-indirme-motoru.js', 'evrak-zip.js', 'havuz-denetim.js', 'hesap-kimligi.js', 'indirme-gecmisi.js', 'indirme-panel.js', 'indirme-agaci.js', 'mazeret-dilekcesi.js', 'panel-kilidi.js', 'ptt-report.js', 'storage.js',
     'tebligat-barkod.js', 'tebligat-ptt.js', 'tebligat-ui.js', 'uyap-document-native.js', 'uyap-dosya-penceresi.js', 'uyap-kapi.js', 'vault-crypto.js']);

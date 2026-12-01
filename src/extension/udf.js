@@ -221,6 +221,13 @@
       // Şablon verisi (<data>) kökte durur; alan adları serbest olduğundan alt ağacı denetlenmez, değerleri modelde
       // alanlara yerleşir. Başka yerdeki data bilinmeyen öğedir.
       if (tag === 'data' && ust === 'template') continue;
+      // UYAP web editörü köke tek, boş bir kimlik etiketi (<webID id="…"/>) yazar; çizilmez. Alt öğe, metin ya da
+      // başka öznitelik taşıyan, yinelenen ya da kök dışındaki webID bilinmeyen öğedir.
+      if (tag === 'webid' && ust === 'template' && !kokBolumleri.has('webid') && !node.children.length &&
+          !String(node.textContent || '').trim() && Array.from(node.attributes || []).every(x => x.localName.toLowerCase() === 'id')) {
+        kokBolumleri.add('webid');
+        continue;
+      }
       if (!YAPISAL.has(tag) && !allowed) {
         issue('element', path, 'UDF desteklenmeyen bir belge öğesi içeriyor.', 'element');
         // Bu özellik zaten belgeyi bloke eder; altındaki bilinmeyenleri çoğaltma.
@@ -846,6 +853,27 @@
 
   // UYAP e-imzası içerikten ayrı sign.sgn girdisindedir; belge metnini değiştirmez. Paket profilinde yalnız bu ek girdi kabul edilir.
   const imzaGirdisi = g => /^(\.?\/)*sign\.sgn$/i.test(g.ad);
+  // UYAP web editörü köke küçük bir belge özellikleri dosyası (documentproperties.xml) ekler: Java Properties.storeToXML
+  // biçimi, <properties> altında yalnız <entry key="…">değer</entry> satırları. Değerler çizilmez; yalnız bu yapıdaysa ve
+  // sınır içindeyse paket eksik sayılmaz. Java'nın yazdığı iç tanımsız tek DOCTYPE satırı yalnız burada, birebir eşleşirse
+  // çıkarılır (tarayıcı dış DTD indirmez); başka her DTD xmlCozumle'de reddedilir.
+  const OZELLIK_SINIRI = 16 * 1024;
+  const JAVA_OZELLIK_DTD = /^(\uFEFF?\s*(?:<\?xml[^>]{0,200}\?>\s*)?)<!DOCTYPE properties SYSTEM "http:\/\/java\.sun\.com\/dtd\/properties\.dtd">/;
+  const ozellikGirdisi = g => /^(\.?\/)*documentproperties\.xml$/i.test(g.ad);
+  async function ozellikDosyasiMi(zip, g, signal) {
+    if ((g.bayrak & 1) || g.acik > OZELLIK_SINIRI) return false;
+    try {
+      const bayt = await globalThis.DurusmaPaketiZip.ac(zip, g, { maxBytes: OZELLIK_SINIRI, signal });
+      const kok = xmlCozumle(metneCevir(bayt).metin.replace(JAVA_OZELLIK_DTD, '$1')).documentElement;
+      const satirlar = Array.from(kok.children);
+      return ad(kok) === 'properties' && Array.from(kok.attributes || []).length === 0 && satirlar.length <= 64 &&
+        satirlar.every(x => ad(x) === 'entry' && !x.children.length && oz(x, 'key') != null &&
+          Array.from(x.attributes || []).every(a => a.localName.toLowerCase() === 'key'));
+    } catch {
+      iptalDenetle(signal);
+      return false;
+    }
+  }
   // Blobu okur ve düz JS modeli döndürür; XML belgesine ait hiçbir düğüm modelde kalmaz.
   // sure: okuma bütçesi (ms). Önizleme varsayılan 8 sn ile çalışır; PDF dönüşümü daha uzun bir süre geçirir.
   async function oku(blob, { signal, paket = false, sure } = {}) {
@@ -866,7 +894,9 @@
     const model = modelKur(xml, { baslangic, signal, sure: butce });
     if (paket) {
       const tani = paketProfili(xml.documentElement, signal, { baslangic, sure: butce }), ek = [];
-      if (girdiler.some(g => g !== icerik[0] && !imzaGirdisi(g))) ek.push({ code: 'package-entry', path: 'archive',
+      const fazla = girdiler.filter(g => g !== icerik[0] && !imzaGirdisi(g));
+      const yalnizOzellik = fazla.length === 1 && ozellikGirdisi(fazla[0]) && await ozellikDosyasiMi(zip, fazla[0], signal);
+      if (fazla.length && !yalnizOzellik) ek.push({ code: 'package-entry', path: 'archive',
         message: 'UDF ek paket girdileri içeriyor; bütün içerik doğrulanmadan dönüştürülemez.', neden: 'package-entry' });
       // Havuzda hiçbir öğenin göstermediği metin PDF'te sessizce eksik kalmasın; içerik kaybı sayılır.
       if (model.sayac.kapsanmayan) ek.push({ code: 'uncovered-text', path: 'document/content',

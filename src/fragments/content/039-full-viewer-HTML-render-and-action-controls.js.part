@@ -62,6 +62,7 @@
     const yeniSekme = el('a', { target: '_blank', rel: 'noopener', hidden: true }, 'Yeni sekmede aç');
     const indir = el('a', { hidden: true, 'data-belge-indir': 'asil', title: 'Belgeyi özgün biçimiyle indir' }, 'Aslını indir');
     const udfIndir = el('a', { hidden: true, 'data-belge-indir': 'udf', title: 'Özgün UDF dosyasını indir' }, 'UDF olarak indir');
+    const mdIndir = el('a', { hidden: true, 'data-belge-indir': 'md', title: 'Belge metnini Markdown olarak indir (bu cihazda üretilir; görseller gömülmez)' }, 'Markdown olarak indir');
     const pdfIndir = el('a', { hidden: true, 'data-belge-indir': 'pdf', title: 'Belgenin PDF kopyasını indir' }, 'PDF indir');
     const pdfDurum = el('span', { class: 'ek-pdf-durum', role: 'status', hidden: true });
     // Görüldü say: Yeni listesinin sonundaki (en eski) evrak gösterilince (ya da gösterilemeyince) çıkar; yalnız ekranın
@@ -78,7 +79,7 @@
     const onbar = el('div', { class: 'ek-onbar' },
       el('div', { class: 'ek-onbar-eylemler' },
         el('span', { class: 'gezinme', role: 'group', 'aria-label': 'Evraklar arasında gezinme', hidden: !!nativeDocument }, onceki, konum, sonraki), evrakAdi,
-        el('div', { class: 'ek-belge-eylemler', role: 'group', 'aria-label': 'Evrak işlemleri' }, yeniSekme, indir, udfIndir, pdfIndir, goruldu)), pdfDurum);
+        el('div', { class: 'ek-belge-eylemler', role: 'group', 'aria-label': 'Evrak işlemleri' }, yeniSekme, indir, udfIndir, mdIndir, pdfIndir, goruldu)), pdfDurum);
     // Atıflar: düğme onbar'da, liste box içinde belge alanını daraltmayan açılır paneldedir. Ayar kapalıysa tarama ve arayüz yoktur;
     // modül yoksa (ör. ekran testleri) atif null kalır ve görüntüleyici eskisi gibi çalışır. PDF metnini görünmez paket motoru okur:
     // köprüyü başka bir belge işi kullanıyorsa (bankBusy, aşağıda tanımlı) tarama başlamaz, o işi kesmez.
@@ -227,8 +228,11 @@
     //   paketHazirlaBasla, bankaOku                                           paketKosu, belgePdf
     //   bankBusy (banka düğmeleri, PDF indir, tebligat okuma, atıf taraması)  paketKosu, belgePdf, teyit
     //   bulkDownload, zipDownload                                             belgePdf
+    // belgePdf, UYAP görüntüleyicisinin "PDF Olarak İndir" dönüşümünü de sayar (UHD.belgePdf.mesgul): köprüyü özel olmadan açan
+    // işler onu kapatıp dönüşümü düşürürdü.
     const isler = { zip: () => zipRun, banka: () => bankRun, paket: () => paketSession, paketKosu: () => paketRun, bankaOkuma: () => bankaOkuma,
-      tebligat: () => tebligatRead, tebligatListe: () => tebligatList, liste: () => listeBekliyor, belgePdf: () => belgePdfRun, teyit: () => teyitAlim };
+      tebligat: () => tebligatRead, tebligatListe: () => tebligatList, liste: () => listeBekliyor,
+      belgePdf: () => belgePdfRun || globalThis.UHD.belgePdf?.mesgul?.(), teyit: () => teyitAlim };
     const mesgul = (...adlar) => adlar.some(ad => !!isler[ad]());
     const PAKET_MAX = 100;
     const paketAnahtar = x => x.k + '\n' + x.dosya;

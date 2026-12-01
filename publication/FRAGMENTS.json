@@ -207,8 +207,8 @@
       "source": "content.js",
       "order": 23,
       "path": "src/fragments/content/025-document-source-and-attachment-identity-validators.js.part",
-      "sha256": "855217dd26cde0f8fc9b8bd7d343679c30c344fd5a7dbb3076e220aa6c40c9b6",
-      "bytes": 4749,
+      "sha256": "2b9608f3adc7f4ac598a04112b95ed83faf8d03979908b013eb444c1c16a9ff4",
+      "bytes": 5581,
       "purpose": "document-source-and-attachment-identity-validators"
     },
     {
@@ -247,8 +247,8 @@
       "source": "content.js",
       "order": 33,
       "path": "src/fragments/content/039-full-viewer-HTML-render-and-action-controls.js.part",
-      "sha256": "14a7048af8eb49e26f38591151660fab09abfd22081813bce2d7264262e650d7",
-      "bytes": 59571,
+      "sha256": "30eb335bc8a680ee5d623b8917ad021ec6c8164b86ac7826532ff665935237ec",
+      "bytes": 60016,
       "purpose": "full-viewer-HTML-render-and-action-controls"
     },
     {
@@ -343,8 +343,8 @@
       "source": "content.js",
       "order": 58,
       "path": "src/fragments/content/103-full-viewer-HTML-render-and-action-controls.js.part",
-      "sha256": "a97d9af7f0188cbd611eff975dafc179dc7ab3e6423a49ad02b253640869d401",
-      "bytes": 37019,
+      "sha256": "6a9a578564688afae324cc32b3cb26d40e6ca3d828f5080e276f33404383fd6c",
+      "bytes": 38042,
       "purpose": "full-viewer-HTML-render-and-action-controls"
     },
     {

@@ -2,6 +2,14 @@
 
 Legaluga UYAP Asistanı sürüm notları; en yeni sürüm üsttedir. Mağazada yayımlanan sürüm ayrıca kontrol edilmelidir; buradaki yeni özelliklerin tamamı mağaza sürümünde henüz bulunmayabilir.
 
+## 1.19.67
+
+**UYAP’ın “PDF Olarak İndir” düğmesi:** UYAP’ın kendi evrak ekranında açık evrak UDF ise bu düğme Legaluga’nın bu cihazda ürettiği, yazı tipi gömülü PDF’i indirir; Türkçe harfler eksik çıkmaz. Dönüşüm yapılamazsa düğme UYAP’ın kendi PDF’ini verir. Ayarlar’dan kapatılabilir.
+
+**Markdown olarak indir:** Legaluga görüntüleyicisinde UDF evrak, başlıkları, listeleri ve tablolarıyla Markdown dosyası olarak indirilir; dosya bu cihazda üretilir, görseller gömülmez.
+
+**Düzeltmeler:** UYAP’ın web editörüyle hazırlanmış UDF’ler (ör. tensip tutanağı) artık PDF’e dönüşür. Çok ekli dosyalarda toplu indirme “plan geçersiz veya sınırları aşıyor” iletisiyle reddedilmez; plan reddedilirse ileti nedeni söyler. Ek adındaki görünmeyen karakterler indirmeyi durdurmaz.
+
 ## 1.19.66
 
 **Toplu indirmede klasör ağacından seçim:** Evrak türü alanı ve kapsam düğmeleri yerine Evraklar sekmesindeki klasör yapısıyla aynı seçim ağacı geldi; dosya klasörü, UYAP tür klasörü, evrak ve ekleri ayrı ayrı işaretlenir. **Tümünü seç**, **Seçimi temizle**, **Son 20** ve **Yeni** hazır seçimleri ile ağaçta arama bulunur; seçim indirme başlarken dondurulur.
