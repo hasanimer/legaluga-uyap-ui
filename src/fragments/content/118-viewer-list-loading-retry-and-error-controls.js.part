@@ -130,7 +130,7 @@
       viewer.remove();
       document.removeEventListener('keydown', onKey, true);
       if (dosyaEkrani && dosyaEkrani.viewer === viewer) dosyaEkrani = null;
-      yuzenIndirme?.guncelle();
+      if (typeof yuzenIndirme !== 'undefined') yuzenIndirme?.guncelle();
       if (restore) restoreAfterViewer(previous);
     };
     // ← → evrak sekmesinde evraklar arasında gezer. Sekme çubuğunda, listede, yazı alanında, değiştirici tuşla ya da

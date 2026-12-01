@@ -38,7 +38,7 @@
       .catch(() => toast('Dilekçe şablonu hazırlanamadı. Tekrar deneyin.', 'err')));
     const box = el('div', { class: 'box ekran', role: 'dialog', 'aria-modal': String(!beside), 'aria-label': `Dosya ekranı ${dosyaBasligi}`, tabindex: '-1' },
       el('div', { class: 'bar' }, el('b', { title: dosyaBasligi }, dosyaBasligi), siraBar, sablon, close), sekmeBar, govde);
-    const ekranIndirme = !nativeDocument && downloadView && globalThis.UHDBulkPanel?.ekranBari ? globalThis.UHDBulkPanel.ekranBari(box, { manager: downloadView, fileKey: rec.key, before: govde,
+    const ekranIndirme = !nativeDocument && typeof downloadView !== 'undefined' && downloadView && globalThis.UHDBulkPanel?.ekranBari ? globalThis.UHDBulkPanel.ekranBari(box, { manager: downloadView, fileKey: rec.key, before: govde,
       aktifSekme: () => aktif, openTab: () => sekmeAc('indir'), openDownloads: () => { if (!zipRun || zipRun.managed) done(); showPanel(); ui?.showDownloads?.(); } }) : null;
     const viewer = el('div', { lang: 'tr', class: 'viewer' }, box);
     // Ekranın onayları eklentinin kendi penceresinde sorulur; pencere açıkken ikinci bir onay açılmaz.
