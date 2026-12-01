@@ -19,6 +19,8 @@
 .bdp-state{font-size:12px;font-weight:600;padding:3px 7px;border-radius:6px;background:var(--grey-bg,var(--shell-soft,#f5f7fb));overflow-wrap:anywhere}
 .bdp-card[data-status=running] .bdp-state{background:var(--soft,var(--shell-soft,#f5f7fb));color:var(--accent-text,var(--shell-accent,#0b6663))}
 .bdp-card[data-status=complete] .bdp-state{background:var(--green-bg,var(--shell-success-bg,#ecfdf3));color:var(--green,var(--shell-success,#12805c))}
+.bdp-card[data-yarim=true] .bdp-state{background:var(--warn-bg,var(--shell-warn-bg,#fff4e5));color:var(--warn-text,var(--shell-warn-text,#7a4b00))}
+.bdp-remote{margin-top:6px;font-size:12px;color:var(--muted,var(--shell-muted,#667085))}
 .bdp-card[data-status=error] .bdp-state{background:var(--err-bg,var(--shell-error-bg,#fdecea));color:var(--red,var(--shell-error,#b42318))}
 .bdp-saved{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:10px 0 4px;font-size:13px;font-weight:600}
 .bdp progress{display:block;width:100%;height:9px;accent-color:var(--focus,var(--shell-accent,#0b6663));margin:0 0 8px}
@@ -50,10 +52,13 @@
     return minutes <= 5 ? '5 dakikadan az' : `yaklaşık ${minutes < 60 ? `${minutes} dk` : `${Math.floor(minutes / 60)} sa${minutes % 60 ? ` ${minutes % 60} dk` : ''}`}`;
   };
   const clock = value => new Date(value).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-  const STUCK = { bos: 'UYAP bu evrakı boş döndürüyor', buyuk: 'Bu evrak 128 MiB sınırını aşıyor', reddedildi: 'UYAP bu evrakı vermiyor' };
+  const STUCK = { bos: 'UYAP bu evrakı boş döndürüyor', buyuk: 'Bu evrak 128 MiB sınırını aşıyor', reddedildi: 'UYAP bu evrakı vermiyor',
+    sunucu: 'UYAP bu evrakta uzun süredir sunucu hatası veriyor', zaman: 'UYAP bu evrakı uzun süredir zamanında vermiyor' };
   const bytes = value => value >= 1024 * 1024 ? `${(value / (1024 * 1024)).toLocaleString('tr-TR', { maximumFractionDigits: 1 })} MiB`
     : value >= 1024 ? `${(value / 1024).toLocaleString('tr-TR', { maximumFractionDigits: 1 })} KiB` : `${fmt(value)} B`;
 
+  // Kart durumları: süren (bu ya da başka UYAP sekmesinde), duraklatılmış, yarım kalmış (sahibi kapandı ya da çöktü), hata ve
+  // tamamlanmış. Kayıtlar kullanıcı "Kaldır"a basana kadar durur (manager.forget); kaldırma iki adımlıdır, diskteki ZIP'lere dokunmaz.
   function mount(container, /** @type {{ manager?: any, openFile?: (fileKey: string) => unknown,
     showPart?: (parca: { fileKey: string, jobId: string, downloadId: number }) => unknown }} */ { manager, openFile, showPart } = {}) {
     if (!container || typeof manager?.list !== 'function' || typeof manager?.subscribe !== 'function')
@@ -77,7 +82,7 @@
     const list = el('div', data('list', { class: 'bdp-list', role: 'list', 'aria-label': 'İndirme işleri' }));
     const root = el('section', data('panel', { class: 'bdp', 'aria-labelledby': `${key}-heading` }),
       el('div', { class: 'bdp-heading' }, heading, count),
-      el('p', { class: 'bdp-help' }, 'Yüzde UYAP’tan alınan evrakları gösterir; diske kaydedilen sayı ayrıca yazılır. Parçalı indirmede mevcut parçadaki evraklar ZIP kaydı tamamlanana kadar geçicidir. Tek ZIP indirmesinde evraklar ZIP hazırlanınca birlikte kaydedilir; bu indirmeler yalnız bu sekmede listelenir.'),
+      el('p', { class: 'bdp-help' }, 'Bütün UYAP sekmelerindeki indirmeler burada canlı görünür ve siz kaldırana kadar listede kalır. Yüzde UYAP’tan alınan evrakları gösterir; diske kaydedilen sayı ayrıca yazılır. Parçalı indirmede mevcut parçadaki evraklar ZIP kaydı tamamlanana kadar geçicidir. Yarım kalan parçalı indirmeyi buradan kaldığı yerden sürdürebilirsiniz.'),
       problem, retry, empty, list, live);
     container.append(root);
     // Panel gölge kökünde çizilebilir: içerideki odağı belge değil kök bildirir (belge yalnız gölge ana öğesini gösterir).
@@ -96,13 +101,17 @@
     const stuck = state => state.status === 'error' && state.stuck && Object.hasOwn(STUCK, state.stuck.neden) &&
       typeof state.stuck.jobId === 'string' && state.stuck.jobId && Number.isSafeInteger(state.stuck.cursor) && state.stuck.cursor >= 0 ? state.stuck : null;
     const stopping = state => isZip(state) && state.status === 'running' && state.stopping === true;
-    const phaseText = state => stopping(state) ? 'Durduruluyor…' : pausing(state) ? 'Duraklatılıyor…' : resting(state) ? 'Mola veriliyor' : state.status === 'running' || state.status === 'queued' ? phases[state.phase] || labels[state.status]
+    const phaseText = state => state.yarim ? 'Yarım kaldı' : stopping(state) ? 'Durduruluyor…' : pausing(state) ? 'Duraklatılıyor…' : resting(state) ? 'Mola veriliyor' : state.status === 'running' || state.status === 'queued' ? phases[state.phase] || labels[state.status]
       : isZip(state) ? state.status === 'complete' && number(state.missing) ? 'ZIP indirildi (eksik)' : zipLabels[state.status] || 'Durum bekleniyor'
       : state.status === 'complete' && number(state.skipped) ? 'Tamamlandı (eksik)' : labels[state.status] || 'Durum bekleniyor';
     // Motor, taze listede kimliği kesin doğrulanamayan evrakı yanlış belge indirmemek için atlar ve yerine not koyar.
     const skippedText = state => isZip(state) ? number(state.missing) ? `${fmt(state.missing)} evrak alınamadı; adları ve nedenleri ZIP içindeki indirme raporunda.` : ''
       : number(state.skipped) ? `${fmt(state.skipped)} evrak indirilemediği için atlandı; ZIP içinde yerine “İNDİRİLEMEDİ” notu var. Bu evrakları UYAP’ta elle açabilirsiniz.` : '';
     const stateError = state => literal(state.error, 400);
+    const active = state => !state.yarim && (['queued', 'running'].includes(state.status) || pausing(state));
+    const removable = state => typeof manager.forget === 'function' && !state.uzak && !active(state) && !state.persistentPending && !stopping(state);
+    const remoteText = state => state.uzak ? 'Bu indirme başka bir UYAP sekmesinde sürüyor; ilerleme canlı yansır. Duraklatırsanız o sekmede durur.'
+      : state.yarim && !isZip(state) ? 'İndirmeyi yürüten UYAP sekmesi kapandı ya da yanıt vermiyor. Diske kaydedilen parçalar duruyor; kaldığı yerden devam edebilirsiniz.' : '';
     // Takılan evrakın iletisi kartta ve ekran okuyucu duyurusunda aynıdır; atlama seçeneğini de söyler.
     const stuckText = state => { const t = stuck(state); return t ? `${STUCK[t.neden]}: ${[literal(t.tur, 200), literal(t.tarih, 40)].filter(Boolean).join(' · ') || 'evrak'}. Devam et yeniden dener; “Bu evrakı atla ve sürdür” ZIP’e bu evrakın yerine “İNDİRİLEMEDİ” notu koyar.` : ''; };
 
@@ -123,17 +132,19 @@
       const current = el('p', data('current', { class: 'bdp-current' }));
       const skipped = el('p', data('skipped', { class: 'bdp-current', hidden: true }));
       const error = el('p', data('error', { class: 'bdp-error', hidden: true }));
+      const remote = el('p', data('remote', { class: 'bdp-remote', hidden: true }));
       const control = el('button', data('control', { type: 'button' }));
+      const remove = el('button', data('remove', { type: 'button', hidden: true }), 'Kaldır');
       const skip = el('button', data('skip', { type: 'button', hidden: true }), 'Bu evrakı atla ve sürdür');
       const open = el('button', data('open', { type: 'button', hidden: typeof openFile !== 'function' }), 'Dosyayı aç');
       const folder = el('button', data('folder', { type: 'button', hidden: true }), 'Son parçayı klasörde göster');
       const card = el('div', data('job', { class: 'bdp-card', role: 'listitem', 'data-file-key': fileKey, 'data-job-key': jobKey, 'aria-labelledby': titleId }),
         el('div', { class: 'bdp-top' }, el('div', { class: 'bdp-file' }, title, court), status),
         el('div', { class: 'bdp-saved' }, saved, percent), progress,
-        el('div', { class: 'bdp-meta' }, parts, received, measured, duration, eta, last), current, skipped, error,
-        el('div', { class: 'bdp-actions' }, control, skip, open, folder));
-      const row = { card, title, court, status, saved, percent, progress, parts, received, measured, duration, eta, last, current, skipped, error,
-        control, skip, open, folder, state: null, pending: null, issue: '', stamp: '', alive: true };
+        el('div', { class: 'bdp-meta' }, parts, received, measured, duration, eta, last), current, remote, skipped, error,
+        el('div', { class: 'bdp-actions' }, control, skip, open, folder, remove));
+      const row = { card, title, court, status, saved, percent, progress, parts, received, measured, duration, eta, last, current, remote, skipped, error,
+        control, skip, open, folder, remove, confirm: null, state: null, pending: null, issue: '', stamp: '', alive: true };
       const call = async (name, fn) => {
         if (destroyed || !row.alive || row.pending?.name === name) return;
         const token = {}; row.pending = { name, token }; row.issue = ''; drawRow(row);
@@ -154,7 +165,7 @@
       control.addEventListener('click', () => {
         const state = row.state;
         if (destroyed || !row.alive || control.hidden || control.disabled || !state) return;
-        const name = ['queued', 'running'].includes(state.status) ? 'pause' : 'resume';
+        const name = active(state) ? 'pause' : 'resume';
         if (isZip(state) && name !== 'pause') return;
         if (typeof manager[name] === 'function') return call(name, () => manager[name](jobKey));
       });
@@ -165,12 +176,23 @@
         return call('skip', () => manager.resume(jobKey, { skip: { jobId: target.jobId, cursor: target.cursor } }));
       });
       open.addEventListener('click', () => !destroyed && !open.hidden && !open.disabled && call('open', () => openFile(fileKey)));
+      // Kaldırma iki adımlıdır: ilk basış onay ister, 6 sn içinde ikinci basış kaydı (ve parçalı indirmenin planını) siler.
+      remove.addEventListener('click', () => {
+        if (destroyed || !row.alive || remove.hidden || remove.disabled || !row.state) return;
+        if (!row.confirm) {
+          row.confirm = setTimeout(() => { row.confirm = null; if (!destroyed && row.alive) drawRow(row); }, 6000);
+          drawRow(row);
+          announce(`${row.title.textContent}: kaldırmak için yeniden basın. Diskteki ZIP dosyaları silinmez.`);
+          return;
+        }
+        clearTimeout(row.confirm); row.confirm = null;
+        return call('remove', () => manager.forget(jobKey));
+      });
       folder.addEventListener('click', () => {
         const state = row.state, id = state?.lastPart?.downloadId;
         if (destroyed || folder.hidden || folder.disabled || !Number.isSafeInteger(id) || id < 0) return;
         return call('folder', () => showPart({ fileKey, jobId: state.id, downloadId: id }));
       });
-      list.append(card);
       return row;
     }
 
@@ -216,11 +238,25 @@
       const message = row.issue || stuckText(state) || stateError(state);
       row.error.hidden = !message;
       row.error.textContent = message;
-      const action = ['queued', 'running'].includes(state.status) ? 'pause' : 'resume';
-      row.control.hidden = zip ? state.status !== 'running' : state.status === 'complete' || !['queued', 'running', 'paused', 'error'].includes(state.status);
-      row.control.disabled = pausing(state) || typeof manager[action] !== 'function' || row.pending?.name === action;
+      const action = active(state) ? 'pause' : 'resume';
+      row.control.hidden = zip ? !(state.status === 'running' && !state.yarim) : state.status === 'complete' || !['queued', 'running', 'paused', 'error'].includes(state.status);
+      row.control.disabled = pausing(state) || typeof manager[action] !== 'function' || row.pending?.name === action || row.pending?.name === 'remove';
       row.control.textContent = pausing(state) ? 'Duraklatılıyor…' : row.pending?.name === action ? action === 'pause' ? 'Duraklatılıyor…' : 'Başlatılıyor…'
-        : action === 'pause' ? 'Duraklat' : 'Devam et';
+        : action === 'pause' ? 'Duraklat' : state.persistentPending ? 'İndirme durumunu kontrol et' : 'Kaldığı yerden devam et';
+      row.remote.textContent = remoteText(state);
+      row.remote.hidden = !row.remote.textContent;
+      row.card.setAttribute('data-yarim', String(!!state.yarim));
+      row.card.setAttribute('data-uzak', String(!!state.uzak));
+      // Kaldırma, süren devam ve atlama istekleriyle birlikte yürümez; onay beklerken devam başlarsa onay düşer.
+      const kaldir = removable(state), mesgul = ['remove', 'resume', 'skip'].includes(row.pending?.name);
+      if ((!kaldir || (mesgul && row.pending.name !== 'remove')) && row.confirm) { clearTimeout(row.confirm); row.confirm = null; }
+      if (!kaldir && etkin() === row.remove) (row.control.hidden || row.control.disabled ? row.title : row.control).focus();
+      // Onaylanan kaldırmada düğme kilitlenmeden odak başlığa geçer: kart kalkınca odak kaybolmaz.
+      if (row.pending?.name === 'remove' && etkin() === row.remove) row.title.focus();
+      row.remove.hidden = !kaldir;
+      row.remove.disabled = mesgul;
+      row.remove.textContent = row.pending?.name === 'remove' ? 'Kaldırılıyor…' : row.confirm ? 'Kaldırmayı onayla' : 'Kaldır';
+      row.remove.setAttribute('aria-label', `${label}: ${row.confirm ? 'kaldırmayı onayla' : 'indirmeyi listeden kaldır'}`);
       if (zip) {
         row.control.disabled = row.control.disabled || stopping(state);
         row.control.textContent = stopping(state) || row.pending?.name === 'pause' ? 'Durduruluyor…' : 'Durdur';
@@ -229,8 +265,8 @@
       const openHidden = typeof openFile !== 'function' || (zip && state.status === 'running');
       if (openHidden && etkin() === row.open) (row.control.hidden || row.control.disabled ? row.title : row.control).focus();
       row.open.hidden = openHidden;
-      row.control.setAttribute('aria-label', `${label}: ${zip ? 'ZIP indirmesini durdur' : action === 'pause' ? 'indirmeyi duraklat' : 'indirmeye devam et'}`);
-      row.skip.hidden = !takilan;
+      row.control.setAttribute('aria-label', `${label}: ${zip ? 'ZIP indirmesini durdur' : action === 'pause' ? 'indirmeyi duraklat' : state.persistentPending ? 'indirme durumunu kontrol et' : 'indirmeye kaldığı yerden devam et'}`);
+      row.skip.hidden = !takilan || !!state.uzak;
       row.skip.disabled = row.pending?.name === 'skip' || row.pending?.name === 'resume';
       row.skip.setAttribute('aria-label', `${label}: alınamayan evrakı atla ve indirmeyi sürdür`);
       row.open.disabled = row.pending?.name === 'open';
@@ -253,12 +289,17 @@
         const jobKey = rowKey(state);
         if (present.has(jobKey)) continue;
         present.add(jobKey);
-        if (state.status === 'running') running++;
+        if (state.status === 'running' && !state.yarim) running++;
         if (state.status === 'queued') queued++;
         let row = rows.get(jobKey);
-        if (!row) { row = createRow(jobKey, state.fileKey); rows.set(jobKey, row); }
+        if (!row) {
+          row = createRow(jobKey, state.fileKey); rows.set(jobKey, row);
+          // Yeni kart listedeki sırasına girer (süren işler ve en yeniler üstte); var olan kartlar yerinden oynamaz, odak korunur.
+          const sonraki = states.slice(states.indexOf(state) + 1).map(next => rows.get(rowKey(next))).find(next => next && next.card.parentNode === list);
+          if (sonraki) list.insertBefore(row.card, sonraki.card); else list.append(row.card);
+        }
         const sorun = stuckText(state) || stateError(state);
-        const stamp = JSON.stringify([state.status, state.phase, number(state.partCount), sorun, number(state.skipped), number(state.missing), resting(state), stopping(state)]);
+        const stamp = JSON.stringify([state.status, state.phase, number(state.partCount), sorun, number(state.skipped), number(state.missing), resting(state), stopping(state), !!state.yarim]);
         const previous = row.state;
         row.state = state;
         if (previous && previous.status !== state.status && ['running', 'queued', 'complete'].includes(state.status)) row.issue = '';
@@ -267,7 +308,8 @@
         row.stamp = stamp;
       }
       for (const [jobKey, row] of rows) if (!present.has(jobKey)) {
-        if ([row.control, row.skip, row.open, row.folder].includes(etkin())) heading.focus();
+        if ([row.title, row.control, row.skip, row.open, row.folder, row.remove].includes(etkin())) heading.focus();
+        if (row.confirm) clearTimeout(row.confirm);
         row.alive = false; row.card.remove(); rows.delete(jobKey);
       }
       count.textContent = `${fmt(rows.size)} indirme${running ? ` · ${fmt(running)} sürüyor` : ''}${queued ? ` · ${fmt(queued)} sırada` : ''}`;
@@ -293,7 +335,7 @@
       if (destroyed) return;
       destroyed = true;
       try { if (typeof unsubscribe === 'function') unsubscribe(); }
-      finally { for (const row of rows.values()) row.alive = false; rows.clear(); root.remove(); }
+      finally { for (const row of rows.values()) { row.alive = false; if (row.confirm) clearTimeout(row.confirm); } rows.clear(); root.remove(); }
     } };
   }
   // Kayıtlı plan Toplu indir ekranında yeni parçalı indirmeyi kapattığında düğmenin altında yazılan neden.

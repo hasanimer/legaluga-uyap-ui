@@ -30,6 +30,13 @@ function domTaklidi() {
         if (child instanceof Node) child.parentNode = this;
       }
     }
+    insertBefore(child, ref) {
+      if (child.parentNode) child.remove();
+      const i = this.kids.indexOf(ref);
+      this.kids.splice(i < 0 ? this.kids.length : i, 0, child);
+      child.parentNode = this;
+      return child;
+    }
     replaceChildren(...kids) {
       for (const child of this.kids) if (child instanceof Node) child.parentNode = null;
       this.kids = [];

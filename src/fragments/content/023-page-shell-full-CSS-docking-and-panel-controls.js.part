@@ -6,6 +6,7 @@
       reconcile: fileKey => chrome.runtime.sendMessage({ type: 'uhd-download-reconcile', fileKey }),
       locks: globalThis.navigator?.locks, documentExtension,
       continuation: { remember: rememberDownload, forget: forgetDownload },
+      canResume: () => contextAvailable() && inSession(),
       beforeFetch: async signal => {
         uyapBulk(signal);
         if (captchaOpen()) {
@@ -16,8 +17,8 @@
       }
     }) : null;
   globalThis.UHDBulkDownloads = downloadManager;
-  // Tek ZIP indirmesi (parçasız) motor kaydına girmez. Panelin İndirmeler listesinde görünsün diye yalnız bu sekmenin
-  // belleğinde izlenir: evrak baytı tutulmaz, sayfa yenilenince listeden kalkar. Panel, motorun ve bu izleyicinin
+  // Tek ZIP indirmesi (parçasız) motor kaydına girmez: bu sekmenin belleğinde izlenir, evrak baytı tutulmaz. Özeti indirme
+  // geçmişine yazılır; kart kullanıcı kaldırana kadar bütün sekmelerde görünür. Panel, motorun ve bu izleyicinin
   // kayıtlarını birlikte listeler; tek ZIP kartının anahtarı "zip:" ile başlar ve motorun dosya anahtarlarıyla çakışmaz.
   const zipJobs = new Map(), downloadListeners = new Set(), ZIP_HISTORY = 20;
   const downloadStates = () => [...(downloadManager ? downloadManager.list() : []),
@@ -51,7 +52,10 @@
         end(patch = {}) {
           if (!zipJob.stop) return;
           zipJob.stop = null;
-          if (patch.remove) { if (zipJobs.get(key) === zipJob) zipJobs.delete(key); }
+          if (patch.remove) {
+            if (zipJobs.get(key) === zipJob) zipJobs.delete(key);
+            downloadView?.devret(key);
+          }
           else yaz({ phase: 'idle', currentTitle: '', ...patch, stopping: false });
           downloadEmit();
         }
@@ -59,21 +63,11 @@
     }
   };
   globalThis.UHDZipDownloads = zipTracker;
-  const downloadView = downloadManager ? {
-    list: downloadStates,
-    subscribe(listener) {
-      if (typeof listener !== 'function') throw new TypeError('İndirme dinleyicisi fonksiyon olmalı.');
-      downloadListeners.add(listener);
-      try { listener(downloadStates()); } catch { /* İlk çizim hatası işi etkilemez. */ }
-      return () => downloadListeners.delete(listener);
-    },
-    pause(key) {
-      const zipJob = zipJobs.get(key);
-      if (zipJob) { zipJob.stop?.(); return; }
-      return downloadManager.pause(key);
-    },
-    resume: (key, options) => downloadManager.resume(key, options)
-  } : null;
+  // İndirme geçmişi: bütün UYAP sekmelerinin indirmeleri kullanıcı kaldırana kadar listelenir ve sekmeler arasında canlı
+  // eşittir; yarım kalan iş buradan sürdürülür (UHDIndirmeGecmisi.gorunum, indirmeyiSurdur).
+  const downloadView = downloadManager ? globalThis.UHDIndirmeGecmisi.gorunum({ manager: downloadManager, storage: globalThis.UHDStorage,
+    onChanged: chrome.storage.onChanged, zipJobs, yerelListe: downloadStates, yerelYay: downloadEmit, surdur: indirmeyiSurdur,
+    yerelDinle(fn) { downloadListeners.add(fn); return () => downloadListeners.delete(fn); }, uuid: () => globalThis.crypto.randomUUID() }) : null;
   downloadManager?.subscribe(downloadEmit);
   async function openDownload(fileKey) {
     const rec = await globalThis.UHDStorage.findRecord(fileKey);   // tek kayıt gelir, bütün dizin sekmeye taşınmaz
@@ -396,12 +390,13 @@
 .viewer .ti p{margin:0}
 .viewer .ti-alan{border:1px solid var(--shell-line);border-radius:8px;padding:8px 12px 10px;margin:0;display:flex;flex-direction:column;gap:6px}
 .viewer .ti-alan legend{padding:0 4px;font-weight:600}
-.viewer .ti-kapsam{display:flex;flex-direction:column;gap:4px}
-.viewer .ti-tur-arac{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.viewer .ti-tur-arac input{flex:1;min-width:140px}
-.viewer .ti-tur-liste{max-height:220px;overflow:auto;display:flex;flex-direction:column;gap:6px;padding:4px 2px;overscroll-behavior:contain}
-.viewer .ti-tur-liste .ti-secenek>span{flex:1;min-width:0;overflow-wrap:anywhere}
-.viewer .ti-tur-liste small{font-variant-numeric:tabular-nums}
+.viewer .ti-agac-arac{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center}.viewer .ti-agac-arac input{flex:1;min-width:140px}
+.viewer .ti-agac{max-height:340px;overflow:auto;padding:2px;border:1px solid var(--shell-line);border-radius:7px;overscroll-behavior:contain}
+.viewer .ti-agac:focus-visible{outline:2px solid var(--shell-focus);outline-offset:2px}.viewer .ti-agac [role=group]{margin:0}
+.viewer .ti-dugum{display:flex;gap:6px;align-items:flex-start;min-height:28px;padding:3px 6px;border-radius:6px;cursor:pointer;box-sizing:border-box}
+.viewer .ti-dugum:hover,.viewer .ti-dugum.odak{background:var(--shell-soft)}.viewer .ti-dugum.odak{outline:2px solid var(--shell-focus);outline-offset:-2px}
+.viewer .ti-klasor{font-weight:600}.viewer .ti-ok{flex:none;width:16px;text-align:center;color:var(--shell-muted)}.viewer .ti-kutu{margin:2px 0 0;accent-color:var(--shell-accent)}
+.viewer .ti-dugum-ad{flex:1;min-width:0;overflow-wrap:anywhere}.viewer .ti-dugum-ad small{display:block;font-weight:400;color:var(--shell-muted);font-variant-numeric:tabular-nums}
 .viewer .ti-tur :is(select,input[type=search]){box-sizing:border-box;max-width:100%;min-width:0;border:1px solid var(--shell-line);border-radius:7px;padding:9px;background:var(--shell-bg);color:var(--shell-text);font:inherit}
 .viewer .ti :is(button,input,select):focus-visible{outline:2px solid var(--shell-focus);outline-offset:2px}
 .viewer .ti-secenek{display:flex;gap:8px;align-items:flex-start;cursor:pointer}

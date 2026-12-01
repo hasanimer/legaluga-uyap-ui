@@ -13,7 +13,7 @@ const job = (extra = {}) => ({ id: 'plan-a', fileKey: 'file-a', rec: { dosyaNo: 
 const flush = () => new Promise(resolve => setImmediate(resolve));
 
 function harness(states = [], options = {}) {
-  const context = vm.createContext({});
+  const context = vm.createContext({ setTimeout, clearTimeout });
   const { Node, all } = domTaklidi();
   const document = { activeElement: null };
   document.createElement = tag => new Node(tag, null, document);
@@ -37,7 +37,8 @@ function harness(states = [], options = {}) {
     },
     start(...args) { calls.push(['start', ...args]); },
     pause(key) { calls.push(['pause', key]); return options.pause?.(key); },
-    resume(key, extra) { calls.push(extra === undefined ? ['resume', key] : ['resume', key, JSON.parse(JSON.stringify(extra))]); return options.resume?.(key, extra); }
+    resume(key, extra) { calls.push(extra === undefined ? ['resume', key] : ['resume', key, JSON.parse(JSON.stringify(extra))]); return options.resume?.(key, extra); },
+    ...(options.forget ? { forget(key) { calls.push(['forget', key]); return options.forget(key); } } : {})
   };
   vm.runInContext(source, context);
   const api = context.UHDBulkPanel.mount(container, { manager,
@@ -104,7 +105,7 @@ test('kuyruktaki işi duraklatma ve başka dosyaya devam etme doğru fileKey ile
     job({ id: 'plan-b', fileKey: 'file-b', rec: { dosyaNo: '2031/200', birimAdi: 'Başka Daire' }, status: 'error', error: 'Sentetik bağlantı hatası' })]);
   assert.equal(h.field('count').textContent, '2 indirme · 1 sırada');
   assert.equal(h.field('control', 'file-a').textContent, 'Duraklat');
-  assert.equal(h.field('control', 'file-b').textContent, 'Devam et');
+  assert.equal(h.field('control', 'file-b').textContent, 'Kaldığı yerden devam et');
   await h.field('control', 'file-a').click();
   await h.field('control', 'file-b').click();
   assert.deepEqual(h.calls, [['subscribe'], ['pause', 'file-a'], ['resume', 'file-b']]);
@@ -147,7 +148,7 @@ test('duraklatılan fetch/paketleme/kayıt bitene kadar Devam et çalışmaz; pr
   assert.equal(h.calls.some(call => call[0] === 'resume'), false);
   h.update([job({ status: 'paused', phase: 'idle', saved: 247, partCount: 3, inPart: 0 })]);
   assert.equal(h.field('status', 'file-a').textContent, 'Duraklatıldı');
-  assert.equal(h.field('control', 'file-a').textContent, 'Devam et');
+  assert.equal(h.field('control', 'file-a').textContent, 'Kaldığı yerden devam et');
   assert.equal(h.field('control', 'file-a').disabled, false);
   assert.equal(h.field('percent', 'file-a').textContent, '%2');
   await h.field('control', 'file-a').click();
@@ -158,7 +159,7 @@ test('duraklatılan fetch/paketleme/kayıt bitene kadar Devam et çalışmaz; pr
 test('kalıcı bekleyen Chrome kaydı duraklatma geçişi sayılmaz; elle durum kontrolü engellenmez', async () => {
   const h = harness([job({ status: 'paused', phase: 'waiting', persistentPending: true })]);
   assert.equal(h.field('status', 'file-a').textContent, 'Duraklatıldı');
-  assert.equal(h.field('control', 'file-a').textContent, 'Devam et');
+  assert.equal(h.field('control', 'file-a').textContent, 'İndirme durumunu kontrol et');
   assert.equal(h.field('control', 'file-a').disabled, false);
   assert.equal(h.field('folder', 'file-a').hidden, true);
   assert.equal(h.calls.some(call => call[0] === 'resume'), false);
@@ -334,7 +335,7 @@ test('takılan evrak için atlama düğmesi yalnız motor bildirince görünür 
   assert.equal(h.field('skip').textContent, 'Bu evrakı atla ve sürdür');
   assert.match(h.field('skip').attrs['aria-label'], /2031\/100: alınamayan evrakı atla/);
   assert.match(h.field('error').textContent, /^Bu evrak 128 MiB sınırını aşıyor: Sentetik Bilirkişi Raporu · 03\.10\.2026\. Devam et yeniden dener; “Bu evrakı atla ve sürdür” ZIP’e/);
-  assert.equal(h.field('control').textContent, 'Devam et');
+  assert.equal(h.field('control').textContent, 'Kaldığı yerden devam et');
   assert.match(h.field('live').textContent, /Bu evrak 128 MiB sınırını aşıyor: Sentetik Bilirkişi Raporu.*“Bu evrakı atla ve sürdür”/, 'duyuru atlama seçeneğini söyler');
   // UYAP'ın reddettiği evrak da aynı düğmeyle atlanır; neden kartta yazar.
   h.update([{ ...durdu, error: 'UYAP: Sentetik evrak bulunamadı.', stuck: { jobId: 'plan-a', cursor: 200, neden: 'reddedildi', tur: 'Sentetik Dilekçe', tarih: '03.10.2026' } }]);
@@ -537,4 +538,36 @@ test('tempo denetimi chrome erişimi olmadan da çizilir: Temkinli gösterir, ta
   await flush();
   assert.equal(all(kok).find(node => node.tag === 'select').value, 'temkinli');
   assert.equal(all(kok).find(node => node.attrs['data-tempo'] === 'tahmin').textContent, '');
+});
+
+test('Kaldır iki adımlıdır; devam sürerken kaldırılamaz, onaylanınca kart düşer', async () => {
+  let bitir;
+  const h = harness([job()], { forget: () => true, resume: () => new Promise(r => { bitir = r; }) });
+  const kaldir = h.field('remove', 'file-a');
+  assert.equal(kaldir.hidden, false); assert.equal(kaldir.textContent, 'Kaldır');
+  await kaldir.click();
+  assert.equal(kaldir.textContent, 'Kaldırmayı onayla');
+  assert.equal(h.calls.some(c => c[0] === 'forget'), false, 'ilk basış silmez');
+  // Onay beklerken devam başladı: onay düşer ve devam bitene dek Kaldır kilitlidir.
+  const devam = h.field('control', 'file-a').click();
+  assert.equal(kaldir.disabled, true); assert.equal(kaldir.textContent, 'Kaldır');
+  bitir(); await devam;
+  assert.equal(kaldir.disabled, false);
+  await kaldir.click(); await kaldir.click();
+  assert.deepEqual(h.calls.filter(c => c[0] === 'forget'), [['forget', 'file-a']]);
+  h.api.destroy();
+});
+
+test('süren, başka sekmede süren ve Chrome kaydı bekleyen işte Kaldır görünmez; yarım iş "Yarım kaldı" ile devam sunar', () => {
+  const h = harness([job({ status: 'running', phase: 'fetching' }), job({ fileKey: 'file-b', status: 'running', phase: 'fetching', uzak: true }),
+    job({ fileKey: 'file-c', persistentPending: true, phase: 'waiting' }), job({ fileKey: 'file-d', yarim: true })], { forget: () => true });
+  for (const key of ['file-a', 'file-b', 'file-c']) assert.equal(h.field('remove', key).hidden, true, key);
+  assert.match(h.field('remote', 'file-b').textContent, /başka bir UYAP sekmesinde/);
+  assert.equal(h.field('skip', 'file-b').hidden, true);
+  assert.equal(h.field('status', 'file-d').textContent, 'Yarım kaldı');
+  assert.equal(h.field('control', 'file-d').textContent, 'Kaldığı yerden devam et');
+  assert.equal(h.field('remove', 'file-d').hidden, false);
+  // Görünen ad erişilebilir adla aynıdır (WCAG 2.5.3).
+  assert.match(h.field('control', 'file-c').attrs['aria-label'], /indirme durumunu kontrol et/);
+  h.api.destroy();
 });
