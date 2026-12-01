@@ -2,6 +2,10 @@
 
 Legaluga UYAP Asistanı sürüm notları; en yeni sürüm üsttedir. Mağazada yayımlanan sürüm ayrıca kontrol edilmelidir; buradaki yeni özelliklerin tamamı mağaza sürümünde henüz bulunmayabilir.
 
+## 1.19.69
+
+**UYAP ana sayfa temaları (Cam ve Yılbaşı):** Ayarlar’daki **UYAP ana sayfası** bölümüne isteğe bağlı **Cam · Berrak**, **Cam · Derin**, **Cam · Renkli** ve **Yılbaşı · Kış Masalı** tema seçimi eklendi; temalar yalnız cihazda çalışır ve dışarıya veri göndermez.
+
 ## 1.19.68
 
 **PDF için Markdown olarak indir:** Legaluga görüntüleyicisinde metin katmanlı, tek sütunlu PDF evraklar artık bu cihazda Markdown (`.md`) olarak indirilir; metin hiçbir sunucuya gönderilmez. Taranmış, çok sütunlu, tablo yoğun, sağdan sola veya metin kayıplı belgelerde eksik kopya üretilmez ve nedeni açıkça söylenir; yinelenen üst/alt bilgi çıkarıldığında ya da filigran atlandığında uyarı gösterilir.
