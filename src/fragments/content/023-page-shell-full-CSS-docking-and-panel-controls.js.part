@@ -1385,8 +1385,8 @@ ${(globalThis.UHD.udf && globalThis.UHD.udf.CSS) || ''}${(globalThis.UHD.tiff &&
       girisSayfasi: isLoginPage, aktif: contextAvailable, panelAcik: () => !panel.hidden,
       gizle: () => { closeDosyaEkrani(false); hidePanel(); }, geriGetir: restorePinnedPanel,
       kilitlenince: () => { for (const id of [...toasts.keys()]) closeToast(id); yuzenIndirme?.guncelle(); }, kilitAcilinca: () => { durusmaHatirlat(); notHatirlat(); yuzenIndirme?.guncelle(); } }); } catch { /* modül yoksa panel eskisi gibi */ }
-    yuzenIndirme = downloadView && globalThis.UHDBulkPanel?.yuzenBar ? globalThis.UHDBulkPanel.yuzenBar(notificationArea, { manager: downloadView,
-      gorunur: () => !!panel?.hidden && !dosyaEkrani && !accessMenuOpen && !panelKilidi?.kilitli(), openDownloads: () => { showPanel(); ui?.showDownloads?.(); } }) : null;
+    if (typeof yuzenIndirme !== 'undefined' && typeof downloadView !== 'undefined' && downloadView && globalThis.UHDBulkPanel?.yuzenBar) yuzenIndirme = globalThis.UHDBulkPanel.yuzenBar(notificationArea, { manager: downloadView,
+      gorunur: () => !!panel?.hidden && !dosyaEkrani && !accessMenuOpen && !panelKilidi?.kilitli(), openDownloads: () => { showPanel(); ui?.showDownloads?.(); } });
     launch.addEventListener('click', () => {
       if (!contextAvailable()) return;
       if (panel.hidden) showPanel();
