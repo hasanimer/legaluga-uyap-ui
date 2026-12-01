@@ -2695,6 +2695,8 @@
 
         el('h3', null, 'UYAP ana sayfası'),
         el('div', { class: 'box' },
+          prefSelect('anaSayfaTema', 'yok', 'Ana sayfa teması', [['yok', 'Varsayılan (UYAP)'], ['cam-berrak', 'Cam · Berrak'], ['cam-derin', 'Cam · Derin'], ['cam-renkli', 'Cam · Renkli'], ['yilbasi', 'Yılbaşı · Kış Masalı']]),
+          el('div', { class: 'hint' }, 'Yalnız Avukat Portalı ana sayfasının görünümünü cihazda değiştirir (Cam veya Kış Masalı). Dışarıya veri ya da istek göndermez; ana sayfadaki Legaluga şeridinden de tek tıkla değiştirilebilir.'),
           check('anaSayfaTanitimGizle', true, 'Ana sayfadaki tanıtım kutularını gizle', 'E-Duruşma ve UYAP SMS kartları, indirme bağlantıları kutusu ve görsel kaydırıcı Avukat Portalı ana sayfasında gösterilmez. Kapatınca sayfa UYAP’taki gibi görünür.'),
           check('anaSayfaDurusma', true, 'Bugün ve bu hafta duruşmalar', 'Ana sayfanın üstündeki Legaluga şeridinde bugünkü ve önümüzdeki 7 günün duruşmalarını gösterir. Basınca dosya açılır.'),
           check('anaSayfaHizli', true, 'Hızlı işlemler', 'Dosya sorgulama ve Legaluga panelindeki dosyalar, duruşmalar ve yeni evraklar için kısayollar.'),
