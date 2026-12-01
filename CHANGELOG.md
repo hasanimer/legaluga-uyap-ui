@@ -2,6 +2,12 @@
 
 Legaluga UYAP Asistanı sürüm notları; en yeni sürüm üsttedir. Mağazada yayımlanan sürüm ayrıca kontrol edilmelidir; buradaki yeni özelliklerin tamamı mağaza sürümünde henüz bulunmayabilir.
 
+## 1.19.66
+
+**Toplu indirmede klasör ağacından seçim:** Evrak türü alanı ve kapsam düğmeleri yerine Evraklar sekmesindeki klasör yapısıyla aynı seçim ağacı geldi; dosya klasörü, UYAP tür klasörü, evrak ve ekleri ayrı ayrı işaretlenir. **Tümünü seç**, **Seçimi temizle**, **Son 20** ve **Yeni** hazır seçimleri ile ağaçta arama bulunur; seçim indirme başlarken dondurulur.
+
+**İndirme geçmişi:** İndirmeler ekranı biten, yarım kalan ve hata veren indirmeleri kullanıcı **Kaldır** ile silene kadar gösterir ve bütün UYAP sekmelerinde canlı eşitlenir. Sekmesi kapanan iş **Yarım kaldı** görünür; **Kaldığı yerden devam et** dosya açılmadan sürdürür, başka sekmede süren iş oradan duraklatılabilir. UYAP'ın yoğun saatlerdeki geçici hataları ve oturum düşmesi indirmeyi hataya düşürmez; iş duraklar ve kendiliğinden sürer. Sürekli gelmeyen evrak **Bu evrakı atla ve sürdür** ile geçilebilir.
+
 ## 1.19.65
 
 **İndirme temposu** ayarı: Hızlı evrak indirme onay kutusunun yerine Temkinli (varsayılan), Hızlı ve Özel seçenekleri; Özel'de evrak arası bekleme, mola sıklığı ve mola süresi girilir, Ayarlar 100 evraklık bekleme tahminini gösterir. Eksik ya da geçersiz Özel değerinde temkinli tempo uygulanır; UYAP koruması devreye girdiğinde otomatik işlemler yine kalıcı durur. **UYAP oturumunu koru** açıkken birden çok UYAP sekmesi birlikte yaklaşık iki dakikada tek yoklama gönderir. PDF okuyucu ve hata raporu kitaplığı güncellendi.
