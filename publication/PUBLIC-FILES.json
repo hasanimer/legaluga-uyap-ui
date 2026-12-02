@@ -464,7 +464,7 @@
     },
     {
       "path": "src/extension/vendor/sentry.bundle.js",
-      "sha256": "e2449e1145a271dfed63c52d6210451d6f9057ae8cdaa25096c0adceec93087d"
+      "sha256": "fd7b42ff1056e5e3c7607565aee2a95134913a34c9e9e45b611caf3f52a1f5f1"
     },
     {
       "path": "src/fragments/background/002.js.part",
