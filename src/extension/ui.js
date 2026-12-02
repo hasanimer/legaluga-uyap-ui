@@ -4,8 +4,8 @@
   if (globalThis.UHD.mountUI) return;
   const { onayIste, search, passFilter, fileNoQuery, fmtTrDate, fmtNum, fmtDate, norm, detectMyName, myKeys, isClient, nameKey, BRAND, csvCell, csvDosyaNo, unseenEvrak, trDateTs, lastEvrak, personFiles, trTitle, cleanDurum, cleanBirim, kunyeOf, evrakTakipAcik, evrakIziniGom, CBS, ILLER, ilAdi, BACKUP_APP, BACKUP_FORMAT, BACKUP_KEYS, checkBackup, todayIso, daysLeft, upcomingDurusmalar, durusmaCakismalari, CAKISMA_DK, durusmaIcs, taramaCanli, TARAF_V, SON_ACILAN_MAX } = globalThis.UHD;
   const LIMIT = 60;
-  // Cam ve Yılbaşı temaları (uhdPrefs.anaSayfaTema): UYAP ana sayfası ve giriş sayfasındaki seçim popup'ı, Ayarlar'ı ve UYAP
-  // panelini de boyar. İşaret kökte data-tema'dır; renkler yalnız tema simgelerinden gelir, açık/koyu kip (data-theme) korunur.
+  // Cam ve Yılbaşı temaları (uhdPrefs.anaSayfaTema): UYAP portal sayfalarındaki seçim popup'ı, Ayarlar'ı ve UYAP panelini de
+  // boyar. İşaret kökte data-tema'dır; renkler yalnız tema simgelerinden gelir, açık/koyu kip (data-theme) korunur.
   const EK_TEMALAR = Object.freeze([['yok', 'Varsayılan (UYAP)'], ['cam-berrak', 'Cam · Berrak'], ['cam-derin', 'Cam · Derin'], ['cam-renkli', 'Cam · Renkli'], ['yilbasi', 'Yılbaşı · Kış Masalı']]);
   const ekTema = deger => (deger !== 'yok' && EK_TEMALAR.some(([k]) => k === deger) ? deger : '');
   function ekTemaUygula(kok, deger) { const ek = ekTema(deger); if (ek) kok.dataset.tema = ek; else delete kok.dataset.tema; }
@@ -2556,7 +2556,7 @@
         el('div', { class: 'field' }, el('span', null, 'Başsavcılık'), birim), el('div', { class: 'row' }, scan, retry), hint);
     }
 
-    // Ayarlar'da UYAP ana sayfa, giriş sayfası ve eklenti ekranlarının temaları: açılır liste ve her tema için küçük ön izleme kartı. Küçük ekran
+    // Ayarlar'da UYAP portal sayfaları, giriş sayfası ve eklenti ekranlarının temaları: açılır liste ve her tema için küçük ön izleme kartı. Küçük ekran
     // yalnız yerel CSS ile çizilmiş bir süstür (ekran okuyucuya okunmaz). Karta basmak listeyle aynı ayarı yazar; ikisi
     // birbirini izler, kayıt hatasında depodaki temaya dönülür.
     function temaOnizlemesi(prefSelect) {
@@ -2789,7 +2789,7 @@
         el('h3', null, 'UYAP ana sayfası'),
         el('div', { class: 'box' },
           temaOnizlemesi(prefSelect),
-          el('div', { class: 'hint' }, 'Avukat Portalı ana sayfasının, oturum açmadan önceki giriş sayfasının ve Legaluga’nın kendi ekranlarının (UYAP paneli, araç çubuğu penceresi, Ayarlar) görünümünü cihazda değiştirir (Cam veya Kış Masalı). Açık/koyu tema tercihi ayrıca geçerlidir. Dışarıya veri ya da istek göndermez; ana sayfadaki Legaluga şeridinden ve giriş sayfasının sol altındaki seçiciden de tek tıkla değiştirilebilir.'),
+          el('div', { class: 'hint' }, 'Avukat Portalı sayfalarının (ana sayfa, dosya sorgulama ve öteki ekranlar), oturum açmadan önceki giriş sayfasının ve Legaluga’nın kendi ekranlarının (UYAP paneli, araç çubuğu penceresi, Ayarlar) görünümünü cihazda değiştirir (Cam veya Kış Masalı). Açık/koyu tema tercihi ayrıca geçerlidir. Dışarıya veri ya da istek göndermez; ana sayfadaki Legaluga şeridinden ve giriş sayfasının sol altındaki seçiciden de tek tıkla değiştirilebilir.'),
           check('anaSayfaTanitimGizle', true, 'Ana sayfadaki tanıtım kutularını gizle', 'E-Duruşma ve UYAP SMS kartları, indirme bağlantıları kutusu ve görsel kaydırıcı Avukat Portalı ana sayfasında gösterilmez. Kapatınca sayfa UYAP’taki gibi görünür.'),
           check('anaSayfaDurusma', true, 'Bugün ve bu hafta duruşmalar', 'Ana sayfanın üstündeki Legaluga şeridinde bugünkü ve önümüzdeki 7 günün duruşmalarını gösterir. Basınca dosya açılır.'),
           check('anaSayfaHizli', true, 'Hızlı işlemler', 'Dosya sorgulama ve Legaluga panelindeki dosyalar, duruşmalar ve yeni evraklar için kısayollar.'),
