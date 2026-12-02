@@ -4,6 +4,22 @@
   if (globalThis.UHD.mountUI) return;
   const { onayIste, search, passFilter, fileNoQuery, fmtTrDate, fmtNum, fmtDate, norm, detectMyName, myKeys, isClient, nameKey, BRAND, csvCell, csvDosyaNo, unseenEvrak, trDateTs, lastEvrak, personFiles, trTitle, cleanDurum, cleanBirim, kunyeOf, evrakTakipAcik, evrakIziniGom, CBS, ILLER, ilAdi, BACKUP_APP, BACKUP_FORMAT, BACKUP_KEYS, checkBackup, todayIso, daysLeft, upcomingDurusmalar, durusmaCakismalari, CAKISMA_DK, durusmaIcs, taramaCanli, TARAF_V, SON_ACILAN_MAX } = globalThis.UHD;
   const LIMIT = 60;
+  // Cam ve Yılbaşı temaları (uhdPrefs.anaSayfaTema): UYAP ana sayfası ve giriş sayfasındaki seçim popup'ı, Ayarlar'ı ve UYAP
+  // panelini de boyar. İşaret kökte data-tema'dır; renkler yalnız tema simgelerinden gelir, açık/koyu kip (data-theme) korunur.
+  const EK_TEMALAR = Object.freeze([['yok', 'Varsayılan (UYAP)'], ['cam-berrak', 'Cam · Berrak'], ['cam-derin', 'Cam · Derin'], ['cam-renkli', 'Cam · Renkli'], ['yilbasi', 'Yılbaşı · Kış Masalı']]);
+  const ekTema = deger => (deger !== 'yok' && EK_TEMALAR.some(([k]) => k === deger) ? deger : '');
+  function ekTemaUygula(kok, deger) { const ek = ekTema(deger); if (ek) kok.dataset.tema = ek; else delete kok.dataset.tema; }
+  // UYAP sayfa kabuğunun (content.js PAGE_CSS) simgeleri: vurgu ve odak kipe göre, kenardaki açma düğmesi iki kipte de
+  // temanın koyu vurgusuyla (üstünde beyaz yazı). Renkler aşağıdaki panel simgeleriyle aynıdır.
+  const EK_TEMA_KABUK_CSS = [
+    ['cam-berrak', '#3b4cc0', '#4655d4', '#aab6ff', '#a5b0ff', '#2f3da3'],
+    ['cam-derin', '#3e3ab8', '#4c47d0', '#b8b5ff', '#b0adff', '#322ea0'],
+    ['cam-renkli', '#4b3fd0', '#5b4ae0', '#c3b8ff', '#c0b4ff', '#3f33b8'],
+    ['yilbasi', '#b3262d', '#b3262d', '#ff9fa5', '#ff9aa0', '#921d23']
+  ].map(([t, vurgu, odak, koyuVurgu, koyuOdak, basili]) => `
+:host([data-theme=light][data-tema=${t}]){--shell-accent:${vurgu};--shell-focus:${odak}}
+:host([data-theme=dark][data-tema=${t}]){--shell-accent:${koyuVurgu};--shell-focus:${koyuOdak}}
+:host([data-tema=${t}]){--shell-launch:${vurgu};--shell-launch-hover:${basili}}`).join('');
   const REMIND_DAYS = 7;
 
   const CSS = `
@@ -340,6 +356,38 @@
 .uhd a{color:var(--accent-text)}
 .uhd :is(input,select,textarea):focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 .uhd button,.uhd input,.uhd select,.uhd textarea{-webkit-tap-highlight-color:transparent}
+/* Cam ve Yılbaşı temaları (data-tema): açık ve koyu kip ayrı simge bloğu yazar; kartlar ve menüler opaktır, zemin ve şerit temalıdır. */
+.uhd[data-theme=light][data-tema=cam-berrak]{--navy:#3b4cc0;--navy2:#2f3da3;--deep:#2b3590;--soft:#e6eaff;--bord:#a9b4ee;--focus:#4655d4;--accent-text:#3442b0;--muted:#586178;--amber:#9a3c06;
+  --bg:#f2f4ff;--card:#fff;--line:#dce2f7;--line2:#c3cbeb;--tema-fon:linear-gradient(135deg,#e3eeff 0%,#e8e9ff 52%,#f3ebff 100%);
+  --tema-serit:linear-gradient(90deg,#fff,#f3f1ff);--tema-serit-metin:#1d2939;--tema-serit-soluk:#4a5470;--tema-serit-hover:#e6eaff;--tema-serit-kenar:#dce2f7}
+.uhd[data-theme=dark][data-tema=cam-berrak]{--navy:#4a5ad8;--navy2:#3f4ec4;--deep:#3a48b8;--soft:#252f66;--bord:#6574d8;--focus:#a5b0ff;--accent-text:#aab6ff;--muted:#98a2b3;--amber:#f5b04c;
+  --bg:#111832;--card:#1a2246;--line:#2a3463;--line2:#3a4682;--tema-fon:linear-gradient(160deg,#0f1838 0%,#151a44 55%,#1d1848 100%);
+  --tema-serit:linear-gradient(90deg,#1a2350,#221d58);--tema-serit-metin:#eef1ff;--tema-serit-soluk:#b8c0ea;--tema-serit-hover:#2c3670;--tema-serit-kenar:#2a3463}
+.uhd[data-theme=light][data-tema=cam-derin]{--navy:#3e3ab8;--navy2:#322ea0;--deep:#2a2788;--soft:#e8e7fb;--bord:#aeaae8;--focus:#4c47d0;--accent-text:#3a35ad;--muted:#575f76;--amber:#9a3c06;
+  --bg:#f1f2fb;--card:#fff;--line:#dcdff2;--line2:#c4c8e6;--tema-fon:linear-gradient(180deg,#e6e8fa 0%,#eef0fb 40%,#f4f4fb 100%);
+  --tema-serit:linear-gradient(100deg,#141a66,#28208a 60%,#0d4170);--tema-serit-metin:#fff;--tema-serit-soluk:#c9ccf5;--tema-serit-hover:#ffffff26;--tema-serit-kenar:#141a66}
+.uhd[data-theme=dark][data-tema=cam-derin]{--navy:#5450d8;--navy2:#4b46c8;--deep:#3d38b0;--soft:#22266a;--bord:#6e6ae0;--focus:#b0adff;--accent-text:#b8b5ff;--muted:#98a2b3;--amber:#f5b04c;
+  --bg:#0c1036;--card:#161b52;--line:#262c6a;--line2:#363d86;--tema-fon:linear-gradient(160deg,#0c1252 0%,#141864 38%,#1c1660 66%,#082f4e 100%);
+  --tema-serit:linear-gradient(100deg,#1d2380,#2c2496 60%,#0f4578);--tema-serit-metin:#fff;--tema-serit-soluk:#c9ccf5;--tema-serit-hover:#ffffff26;--tema-serit-kenar:#262c6a}
+.uhd[data-theme=light][data-tema=cam-renkli]{--navy:#4b3fd0;--navy2:#3f33b8;--deep:#3a2fa8;--soft:#ece8ff;--bord:#b3a8f0;--focus:#5b4ae0;--accent-text:#4433b8;--muted:#565d75;--amber:#9a3c06;
+  --bg:#f2f2ff;--card:#fff;--line:#dcdcf6;--line2:#c5c4ec;--tema-fon:radial-gradient(60% 60% at 0% 0%,#dbe6ff,transparent 70%),radial-gradient(60% 60% at 100% 30%,#eadcff,transparent 70%),radial-gradient(60% 60% at 70% 100%,#d6f3ef,transparent 70%),linear-gradient(#f3f3fd,#f3f3fd);
+  --tema-serit:linear-gradient(90deg,#1d2a9a,#4a22a0 55%,#0e6670);--tema-serit-metin:#fff;--tema-serit-soluk:#d8d4f5;--tema-serit-hover:#ffffff26;--tema-serit-kenar:#4a22a0}
+.uhd[data-theme=dark][data-tema=cam-renkli]{--navy:#5f4ae0;--navy2:#5a46d0;--deep:#4636b8;--soft:#2a2368;--bord:#7d6af0;--focus:#c0b4ff;--accent-text:#c3b8ff;--muted:#98a2b3;--amber:#f5b04c;
+  --bg:#12122e;--card:#1c1c44;--line:#2d2d63;--line2:#3e3e80;--tema-fon:radial-gradient(60% 60% at 0% 0%,#1b2a66,transparent 70%),radial-gradient(60% 60% at 100% 30%,#2e1a5e,transparent 70%),radial-gradient(60% 60% at 70% 100%,#0c3238,transparent 70%),linear-gradient(#12122e,#12122e);
+  --tema-serit:linear-gradient(90deg,#1d2a9a,#4a22a0 55%,#0e6670);--tema-serit-metin:#fff;--tema-serit-soluk:#d8d4f5;--tema-serit-hover:#ffffff26;--tema-serit-kenar:#4a22a0}
+.uhd[data-theme=light][data-tema=yilbasi]{--navy:#b3262d;--navy2:#921d23;--deep:#8a1a20;--soft:#fbe9ea;--bord:#e3a4a8;--focus:#b3262d;--accent-text:#9b1c24;--muted:#566175;--amber:#9a3c06;
+  --bg:#f2f6fa;--card:#fff;--line:#dbe4ee;--line2:#c3d0de;--tema-fon:radial-gradient(#fff 1px,transparent 1.6px) 0 0/10px 10px,linear-gradient(180deg,#e4edf6,#f1f5fa);
+  --tema-serit:linear-gradient(90deg,#07152e,#0b1d3e 60%,#10264c);--tema-serit-metin:#fff;--tema-serit-soluk:#c7d3e6;--tema-serit-hover:#ffffff26;--tema-serit-kenar:#b3262d}
+.uhd[data-theme=dark][data-tema=yilbasi]{--navy:#c0323a;--navy2:#a82a31;--deep:#9b232a;--soft:#3a1a22;--bord:#c2565c;--focus:#ff9aa0;--accent-text:#ff9fa5;--muted:#98a2b3;--amber:#f5b04c;
+  --bg:#0b1628;--card:#13223a;--line:#22344f;--line2:#31476a;--tema-fon:radial-gradient(#ffffff14 1px,transparent 1.6px) 0 0/10px 10px,linear-gradient(180deg,#0b1628,#0e1c33);
+  --tema-serit:linear-gradient(90deg,#050f22,#081830 60%,#0c2040);--tema-serit-metin:#fff;--tema-serit-soluk:#c7d3e6;--tema-serit-hover:#ffffff26;--tema-serit-kenar:#c0323a}
+.uhd[data-tema]{background:var(--tema-fon),var(--bg)}
+.uhd[data-tema]>header{background:var(--tema-serit);color:var(--tema-serit-metin);box-shadow:inset 0 -2px 0 var(--tema-serit-kenar)}
+.uhd[data-tema]>header :is(.ib,.x){color:var(--tema-serit-soluk)}
+.uhd[data-tema]>header :is(.ib:hover,.x:hover){background:var(--tema-serit-hover);color:var(--tema-serit-metin)}
+.uhd[data-tema]>header .ib.on{background:var(--tema-serit-hover);color:var(--tema-serit-metin)}
+.uhd[data-tema]>header :focus-visible{outline-color:var(--tema-serit-metin)}
+@media(forced-colors:active){.uhd[data-tema],.uhd[data-tema]>header{background:Canvas!important;color:CanvasText!important}.uhd[data-tema]>header .ib.on{background:Highlight!important;color:HighlightText!important}}
 @media(prefers-reduced-motion:reduce){.uhd *{transition:none!important;scroll-behavior:auto!important}}
 @media(forced-colors:active){.uhd :is(.chip.on,.view.on,.settings-toggle.on,.ib.on,.note-format[aria-pressed="true"],.ti-kart[aria-pressed=true]){background:Highlight!important;border-color:Highlight!important;color:HighlightText!important}.uhd .item.sel{outline:2px solid Highlight!important}}
 @container (max-width:440px){.uhd .downloads-toggle .lbl{display:none}.uhd .downloads-toggle{padding:6px}}
@@ -616,6 +664,7 @@
     function applyTheme() {
       const t = temaAyari();
       root.dataset.theme = t === 'auto' ? (darkMq && darkMq.matches ? 'dark' : 'light') : t;
+      ekTemaUygula(root, prefs.anaSayfaTema);
       const label = `Tema: ${TEMA[t].ad}. ${TEMA[TEMA[t].sonraki].gecis}`;
       btnTheme.title = label;
       btnTheme.setAttribute('aria-label', label);
@@ -2507,24 +2556,24 @@
         el('div', { class: 'field' }, el('span', null, 'Başsavcılık'), birim), el('div', { class: 'row' }, scan, retry), hint);
     }
 
-    // Ayarlar'da UYAP ana sayfa ve giriş sayfası temaları: açılır liste ve her tema için küçük ön izleme kartı. Küçük ekran
+    // Ayarlar'da UYAP ana sayfa, giriş sayfası ve eklenti ekranlarının temaları: açılır liste ve her tema için küçük ön izleme kartı. Küçük ekran
     // yalnız yerel CSS ile çizilmiş bir süstür (ekran okuyucuya okunmaz). Karta basmak listeyle aynı ayarı yazar; ikisi
     // birbirini izler, kayıt hatasında depodaki temaya dönülür.
     function temaOnizlemesi(prefSelect) {
-      const temalar = [['yok', 'Varsayılan (UYAP)'], ['cam-berrak', 'Cam · Berrak'], ['cam-derin', 'Cam · Derin'], ['cam-renkli', 'Cam · Renkli'], ['yilbasi', 'Yılbaşı · Kış Masalı']];
-      const kartlar = temalar.map(([deger, ad]) => [deger, el('button', { type: 'button', class: 'ti-kart', 'data-tema': deger, title: ad },
+      const kartlar = EK_TEMALAR.map(([deger, ad]) => [deger, el('button', { type: 'button', class: 'ti-kart', 'data-tema': deger, title: ad },
         el('span', { class: 'ti-ekran', 'data-tema': deger, 'aria-hidden': 'true' },
           ['ti-serit', 'ti-menu', 'ti-hero', 'ti-k ti-k1', 'ti-k ti-k2', 'ti-k ti-k3'].map(c => el('i', { class: c }))),
         el('span', { class: 'ti-ad' }, ad))]);
       const goster = secili => { for (const [deger, kart] of kartlar) kart.setAttribute('aria-pressed', String(deger === secili)); };
-      const alan = prefSelect('anaSayfaTema', 'yok', 'Ana sayfa teması', temalar, goster, goster);
+      const uygula = secili => { goster(secili); applyTheme(); };
+      const alan = prefSelect('anaSayfaTema', 'yok', 'Görünüm teması', EK_TEMALAR, uygula, uygula);
       const liste = alan.querySelector('select');
       liste.addEventListener('change', () => goster(liste.value));
       for (const [deger, kart] of kartlar) {
         kart.addEventListener('click', () => {
           const geri = () => { liste.value = pref('anaSayfaTema', 'yok'); goster(liste.value); };
           liste.value = deger; goster(deger);
-          return tercihYaz({ anaSayfaTema: deger }, geri);
+          return tercihYaz({ anaSayfaTema: deger }, geri).then(tamam => { applyTheme(); return tamam; });
         });
       }
       goster(pref('anaSayfaTema', 'yok'));
@@ -2740,7 +2789,7 @@
         el('h3', null, 'UYAP ana sayfası'),
         el('div', { class: 'box' },
           temaOnizlemesi(prefSelect),
-          el('div', { class: 'hint' }, 'Avukat Portalı ana sayfasının ve oturum açmadan önceki giriş sayfasının görünümünü cihazda değiştirir (Cam veya Kış Masalı). Dışarıya veri ya da istek göndermez; ana sayfadaki Legaluga şeridinden ve giriş sayfasının sol altındaki seçiciden de tek tıkla değiştirilebilir.'),
+          el('div', { class: 'hint' }, 'Avukat Portalı ana sayfasının, oturum açmadan önceki giriş sayfasının ve Legaluga’nın kendi ekranlarının (UYAP paneli, araç çubuğu penceresi, Ayarlar) görünümünü cihazda değiştirir (Cam veya Kış Masalı). Açık/koyu tema tercihi ayrıca geçerlidir. Dışarıya veri ya da istek göndermez; ana sayfadaki Legaluga şeridinden ve giriş sayfasının sol altındaki seçiciden de tek tıkla değiştirilebilir.'),
           check('anaSayfaTanitimGizle', true, 'Ana sayfadaki tanıtım kutularını gizle', 'E-Duruşma ve UYAP SMS kartları, indirme bağlantıları kutusu ve görsel kaydırıcı Avukat Portalı ana sayfasında gösterilmez. Kapatınca sayfa UYAP’taki gibi görünür.'),
           check('anaSayfaDurusma', true, 'Bugün ve bu hafta duruşmalar', 'Ana sayfanın üstündeki Legaluga şeridinde bugünkü ve önümüzdeki 7 günün duruşmalarını gösterir. Basınca dosya açılır.'),
           check('anaSayfaHizli', true, 'Hızlı işlemler', 'Dosya sorgulama ve Legaluga panelindeki dosyalar, duruşmalar ve yeni evraklar için kısayollar.'),
@@ -2919,7 +2968,7 @@
     const temaRead = opts.prefsRead || (opts.mode === 'page' ? null : chrome.storage.local.get('uhdPrefs'));
     if (temaRead) temaRead.then(v => {
       if (loaded || prefsRevision !== temaRevision) return;
-      prefs = { ...prefs, tema: v.uhdPrefs?.tema };
+      prefs = { ...prefs, tema: v.uhdPrefs?.tema, anaSayfaTema: v.uhdPrefs?.anaSayfaTema };
       applyTheme();
     }).catch(() => {});
     render();
@@ -3087,4 +3136,6 @@
 
   globalThis.UHD.el = el;
   globalThis.UHD.mountUI = mountUI;
+  globalThis.UHD.ekTemaUygula = ekTemaUygula;
+  globalThis.UHD.EK_TEMA_KABUK_CSS = EK_TEMA_KABUK_CSS;
 })();

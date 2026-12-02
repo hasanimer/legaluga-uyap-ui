@@ -11,7 +11,13 @@ const vm = require('node:vm');
 
 const kok = path.join(__dirname, '..');
 const oku = ad => fs.readFileSync(path.join(kok, ad), 'utf8');
-const { BRAND } = (() => { const context = vm.createContext({}); vm.runInContext(require('./common-taklidi.js').commonKaynagi(), context); return context.UHD; })();
+// ui.js kabuğun Cam ve Yılbaşı simgelerini (EK_TEMA_KABUK_CSS) de verir; PAGE_CSS onu kendi simgelerinin ardına ekler.
+const { BRAND, EK_TEMA_KABUK_CSS } = (() => {
+  const context = vm.createContext({});
+  vm.runInContext(require('./common-taklidi.js').commonKaynagi(), context);
+  vm.runInContext(oku('src/extension/ui.js'), context);
+  return context.UHD;
+})();
 
 // Şablon metni üretimdeki gibi değerlendirilir: ${BRAND.*} marka rengine, sonradan eklenen modül CSS'leri (UDF, TIFF, atıf
 // paneli) kendi dosyalarındaki CSS'e çözülür.
@@ -26,7 +32,7 @@ const sayfaParcasi = JSON.parse(oku('publication/FRAGMENTS.json')).fragments
   .filter(p => p.source === 'content.js').map(p => oku(p.path)).filter(m => m.includes('const PAGE_CSS = `'));
 assert.equal(sayfaParcasi.length, 1, 'PAGE_CSS tek açık content parçasında olmalı');
 const CSS = { panel: sablonCss(oku('src/extension/ui.js'), 'const CSS = `'), 'sayfa kabuğu': sablonCss(sayfaParcasi[0], 'const PAGE_CSS = `',
-  { UHD: { udf: { CSS: MODUL_CSS.UDF }, tiff: { CSS: MODUL_CSS.TIFF } }, UHDAtifPaneli: { CSS: MODUL_CSS['atıf paneli'] } }) };
+  { UHD: { udf: { CSS: MODUL_CSS.UDF }, tiff: { CSS: MODUL_CSS.TIFF }, EK_TEMA_KABUK_CSS }, UHDAtifPaneli: { CSS: MODUL_CSS['atıf paneli'] } }) };
 for (const [ad, css] of Object.entries(MODUL_CSS)) assert.ok(css.length && CSS['sayfa kabuğu'].includes(css), `${ad} CSS'i sayfa kabuğunda olmalı`);
 const TEBLIGAT_CSS = require('../src/extension/tebligat-ui.js').CSS;
 
@@ -122,6 +128,56 @@ test('koyu temada vurgu rengi elle yazılmaz; kurallar rengi tema simgesinden al
   assert.deepEqual(elle, []);
 });
 
+// Cam ve Yılbaşı temaları (data-tema): her tema açık ve koyu kip için ayrı simge bloğu yazar; açık/koyu tabanın üstüne biner.
+const EK_TEMALAR = ['cam-berrak', 'cam-derin', 'cam-renkli', 'yilbasi'];
+const ekBlok = (kip, tema) => simgeBlogu(`.uhd[data-theme=${kip}][data-tema=${tema}]`);
+const EK_TEMA_SIMGELERI = Object.fromEntries(EK_TEMALAR.flatMap(t => [
+  [`açık ${t}`, new Map([...TEMALAR.açık, ...ekBlok('light', t)])],
+  [`koyu ${t}`, new Map([...TEMALAR.koyu, ...ekBlok('dark', t)])]]));
+// Zemin degradesinin opak durakları (saydamlık taşıyan #rrggbbaa ve transparent sayılmaz).
+const duraklar = deger => (deger || '').match(/#(?:[0-9a-f]{6}|[0-9a-f]{3})(?![0-9a-f])/gi) || [];
+
+test('Cam ve Yılbaşı temalarının her biri açık ve koyu kipte aynı simgeleri yazar', () => {
+  const ekSecici = /^\.uhd\[data-theme=(?:light|dark)\]\[data-tema=([\w-]+)\]$/;
+  assert.deepEqual([...new Set(PANEL.filter(r => ekSecici.test(r.secici)).map(r => ekSecici.exec(r.secici)[1]))], EK_TEMALAR);
+  for (const t of EK_TEMALAR) {
+    const [acik, koyu] = ['light', 'dark'].map(k => ekBlok(k, t).map(([ad]) => ad).sort());
+    assert.deepEqual(koyu, acik, `${t}: koyu kip açık kipin her simgesini yeniden yazar (yoksa açık renk koyuya sızar)`);
+    for (const ad of ['bg', 'card', 'tema-fon', 'tema-serit', 'tema-serit-metin', 'tema-serit-soluk']) assert.ok(acik.includes(ad), `${t}: --${ad}`);
+  }
+});
+
+test('Cam ve Yılbaşı temalarında metin/zemin çiftleri, zemin degradesi ve şerit WCAG AA kontrastını karşılar', () => {
+  const dusuk = [], ekle = (ad, metin, arka, esik) => {
+    const oran = kontrast(metin, arka);
+    if (!(oran >= esik)) dusuk.push(`${ad}: ${metin} / ${arka} = ${oran.toFixed(2)}:1 (en az ${esik}:1)`);
+  };
+  let sinanan = 0;
+  for (const [ad, simgeler] of Object.entries(EK_TEMA_SIMGELERI)) {
+    const koyu = ad.startsWith('koyu');
+    for (const r of PANEL) {
+      const b = bildirimler(r.govde), zemin = b.get('background-color') ?? b.get('background');
+      if (r.kosul || !r.secici.startsWith('.uhd') || r.secici.startsWith(KOYU) || !b.has('color') || !zemin) continue;
+      const metin = renk((koyu && r.secici !== '.uhd' && koyuDeger(r.secici, 'color')) || b.get('color'), simgeler);
+      const arka = renk((koyu && r.secici !== '.uhd' && koyuDeger(r.secici, 'background')) || zemin, simgeler);
+      if (metin && arka) { sinanan++; ekle(`${ad} ${r.secici}`, metin, arka, esik(r.secici)); }
+    }
+    // Kendi zemini olmayan metin kartın, sayfanın ya da sayfanın görünen degradesinin üzerindedir.
+    const yuzeyler = [renk('var(--bg)', simgeler), renk('var(--card)', simgeler), ...duraklar(simgeler.get('tema-fon'))];
+    assert.ok(yuzeyler.length >= 4 && yuzeyler.every(Boolean), `${ad}: zemin ve degrade durakları`);
+    for (const m of ZEMINSIZ_METIN) for (const z of yuzeyler) ekle(`${ad} --${m}`, renk(`var(--${m})`, simgeler), z, 4.5);
+    // Şerit: başlık metni 4,5:1, yalnız simge taşıyan düğmeler 3:1.
+    const serit = duraklar(simgeler.get('tema-serit'));
+    assert.ok(serit.length >= 2, `${ad}: şerit durakları`);
+    for (const z of serit) {
+      ekle(`${ad} şerit metni`, renk('var(--tema-serit-metin)', simgeler), z, 4.5);
+      ekle(`${ad} şerit simgesi`, renk('var(--tema-serit-soluk)', simgeler), z, 3);
+    }
+  }
+  assert.ok(sinanan >= 8 * 20, `yalnız ${sinanan} kural sınandı`);
+  assert.deepEqual(dusuk, []);
+});
+
 // Sayfa kabuğunun tema simgeleri: :host açık, :host([data-theme=dark]) koyu temayı yazar.
 function kabukSimgeleri(secici) {
   const blok = SAYFA.filter(r => !r.kosul && r.secici === secici);
@@ -129,6 +185,11 @@ function kabukSimgeleri(secici) {
   return [...bildirimler(blok[0].govde)].filter(([ad]) => ad.startsWith('--')).map(([ad, v]) => [ad.slice(2), v]);
 }
 const KABUK = { açık: new Map(kabukSimgeleri(':host')), koyu: new Map([...kabukSimgeleri(':host'), ...kabukSimgeleri(':host([data-theme=dark])')]) };
+// Cam ve Yılbaşı temaları kabukta vurgu ve odak rengini değiştirir: modüller her temanın iki kipinde de sınanır.
+for (const t of EK_TEMALAR) {
+  KABUK[`açık ${t}`] = new Map([...KABUK.açık, ...kabukSimgeleri(`:host([data-tema=${t}])`), ...kabukSimgeleri(`:host([data-theme=light][data-tema=${t}])`)]);
+  KABUK[`koyu ${t}`] = new Map([...KABUK.koyu, ...kabukSimgeleri(`:host([data-tema=${t}])`), ...kabukSimgeleri(`:host([data-theme=dark][data-tema=${t}])`)]);
+}
 const zeminDegeri = b => b.get('background-color') ?? b.get('background');
 function zemin(liste, secici) {
   const b = liste.filter(r => !r.kosul && r.secici === secici).map(r => bildirimler(r.govde)).find(zeminDegeri);
