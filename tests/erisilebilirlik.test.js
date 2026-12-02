@@ -145,12 +145,13 @@ test('--tema-* simgelerini okuyan panel kuralları Lite\'ı dışlar ya da tek b
 });
 
 // Yılbaşı karı kristaldir: eklentinin kendi ekranlarında ve ön izleme kartında yuvarlak nokta (radial-gradient) kar yok.
-test('Yılbaşı zemini ve ön izlemesi kristal kar kullanır; Lite kartı Varsayılan ile aynı renktedir', () => {
+// Eklenti sayfalarının (popup, Ayarlar) güvenlik politikası data: resimlere izin vermez: panel CSS'i resim olarak yalnız
+// degrade kullanır. Bu yüzden eklenti ekranlarında Yılbaşı zemini sade kar rengidir (kristal kar yalnız UYAP sayfasında).
+test('panel CSS\'i data: resim taşımaz; Yılbaşı zemininde yuvarlak kar yok; Lite kartı Varsayılan ile aynı renktedir', () => {
+  assert.ok(!/url\(\s*["']?data:/.test(CSS.panel), 'panel CSS\'inde data: resim (eklenti sayfasında CSP engeller)');
   const yilbasi = PANEL.filter(r => /data-tema=yilbasi\]/.test(r.secici));
   assert.ok(yilbasi.length >= 3);
   for (const r of yilbasi) assert.ok(!/radial-gradient\(#fff/.test(r.govde), `yuvarlak kar: ${r.secici}`);
-  for (const r of yilbasi.filter(r => /--(?:tema|ti)-fon:/.test(r.govde)))
-    assert.match(decodeURIComponent(/url\("data:image\/svg\+xml,([^"]+)"\)/.exec(r.govde)?.[1] || ''), /<path d="M/, `kristal döşeme: ${r.secici}`);
   // Lite sayfanın görünüşünü değiştirmez: kartı Varsayılan'ın renkleriyle çizilir, yalnız köşede şimşek işareti taşır.
   const kart = t => bildirimler(PANEL.find(r => !r.kosul && r.secici === `.uhd .ti-ekran[data-tema=${t}]`).govde);
   for (const ad of ['ti-fon', 'ti-serit', 'ti-menu', 'ti-hero', 'ti-kart']) assert.equal(kart('lite').get(`--${ad}`), kart('yok').get(`--${ad}`), ad);
