@@ -116,7 +116,7 @@
     },
     {
       "path": "publication/FRAGMENTS.json",
-      "sha256": "be1b58356b01b141f25d0bd03ca7e9fc1624edffb26892ca1c9c1344a06f2273"
+      "sha256": "92de6655c3c1b1e3ad1861980c517a42022488d7d72a719e5f6547b11c194d10"
     },
     {
       "path": "publication/PUBLIC-FILES.json",
@@ -608,7 +608,7 @@
     },
     {
       "path": "src/fragments/content/063-full-viewer-HTML-render-and-action-controls.js.part",
-      "sha256": "352f8d1e0e1b9550350aaf4d16d6f2a85cea2fa54c60138d81c0b084a69602a8"
+      "sha256": "d8be17e9d5a7e55e1aebf97890458fb7589fbdd0f4093f31490077669af64aaa"
     },
     {
       "path": "src/fragments/content/067-full-viewer-HTML-render-and-action-controls.js.part",

@@ -287,8 +287,8 @@
       "source": "content.js",
       "order": 43,
       "path": "src/fragments/content/063-full-viewer-HTML-render-and-action-controls.js.part",
-      "sha256": "352f8d1e0e1b9550350aaf4d16d6f2a85cea2fa54c60138d81c0b084a69602a8",
-      "bytes": 2550,
+      "sha256": "d8be17e9d5a7e55e1aebf97890458fb7589fbdd0f4093f31490077669af64aaa",
+      "bytes": 4330,
       "purpose": "full-viewer-HTML-render-and-action-controls"
     },
     {

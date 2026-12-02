@@ -12,18 +12,35 @@
       rows.replaceChildren();
       if (!snapshot) return;
       if (!snapshot.banks.length) rows.append(el('p', { class: 'dp-muted' }, 'Bu sorguda banka kaydı dönmedi.'));
-      for (const row of snapshot.banks) rows.append(el('div', { class: 'ek-banka-kayit' }, el('b', null, row.name)));
-      const requestDocuments = snapshot.requests.filter(proof => proof.subjectVerified === true && snapshot.banks.some(row => bankaAdi(row.key || row.name) === bankaAdi(proof.bank)))
-        .map(proof => ({ proof, document: tum.find(x => bankOwn(x) && bankKey(x) === proof.evrakKey) }));
+      // Banka durumu yalnız bu açılışta yapılan talep kontrolünden okunur: kayıtlı eski kontrol güncel evrak listesini yansıtmaz.
+      const durum = bankRequestsChecked && snapshot.coverage.requests !== 'unknown' ? new Map(bankChecks.compareSnapshot(snapshot).map(row => [row.key, row])) : null;
+      if (durum) {
+        const say = (...statuses) => [...durum.values()].filter(row => statuses.includes(row.status)).length;
+        rows.append(el('p', { class: 'dp-muted', 'data-bank-check': 'summary' },
+          `Talep kaydı bulunamadı: ${say('norequestrecord')} · Talep var, cevap görünmüyor: ${say('requestfound')} · Talepten sonra bu bankadan cevap var (borçluya ait olduğu doğrulanmadı): ${say('requestreply')} · Borçluya ait cevap: ${say('replyfound')} · Doğrulanamadı: ${say('unknown', 'caseReply')}`));
+      } else if (snapshot.coverage.requests !== 'unknown') rows.append(el('p', { class: 'dp-muted', 'data-bank-check': 'stale' },
+        'Talep kontrolü önceki bir açılışta yapıldı. Bankaların güncel talep ve cevap durumu için “Talepleri kontrol et”e basın.'));
+      for (const row of snapshot.banks) {
+        const info = durum?.get(row.key);
+        rows.append(el('div', { class: 'ek-banka-kayit', ...(info ? { 'data-bank-status': info.status } : {}) },
+          el('b', null, row.name), ...(info ? [el('span', { class: 'dp-muted' }, info.label)] : [])));
+      }
+      // Banka haciz yazısı tek evrakta birçok bankaya gider: talep listesi evrak başına bir satırdır.
+      const requestDocuments = [];
+      for (const proof of snapshot.requests.filter(item => item.subjectVerified === true && snapshot.banks.some(row => bankaAdi(row.key || row.name) === bankaAdi(item.bank)))) {
+        const known = requestDocuments.find(entry => entry.key === proof.evrakKey);
+        if (known) known.banks.push(proof.bank);
+        else requestDocuments.push({ key: proof.evrakKey, date: proof.date, banks: [proof.bank], document: tum.find(x => bankOwn(x) && bankKey(x) === proof.evrakKey) });
+      }
       if (requestDocuments.length || snapshot.coverage.requests !== 'unknown') {
         const requestList = el('div', { class: 'ek-banka-talep-list', 'data-bank-check': 'request-list' },
           el('b', null, `Kaydedilen talep kontrolü: ${requestDocuments.length} doğrulanan evrak`));
-        for (const { proof, document: item } of requestDocuments) {
+        for (const { date, banks, document: item } of requestDocuments) {
           const open = el('button', { type: 'button', class: 'chip', disabled: busy || !item, ...(item ? { 'data-bank-request': bankKey(item) } : {}) }, 'Talebi aç');
           if (item) open.addEventListener('click', () => bankaAc(item));
-          requestList.append(el('div', { class: 'ek-banka-kayit' }, el('span', null, `${item?.tur || 'Evrak bu listede bulunamadı'} · ${tarihYaz(item?.onay || proof.date)} · ${proof.bank}`), open));
+          requestList.append(el('div', { class: 'ek-banka-kayit' }, el('span', null, `${item?.tur || 'Evrak bu listede bulunamadı'} · ${tarihYaz(item?.onay || date)} · ${banks.join(', ')}`), open));
         }
-        requestList.append(el('p', { class: 'dp-muted' }, 'Yalnız dosya, borçlu ve muhatap banka doğrulanan talep kayıtları listelenir. Kayıt bulunmaması talebin gönderilmediğini kanıtlamaz.'));
+        requestList.append(el('p', { class: 'dp-muted' }, 'Talep kaydı, borçluya ait 89 ihbarnamesi ya da icra dairesinin banka haciz yazısıdır. Yalnız dosya, borçlu ve muhatap banka doğrulanan kayıtlar listelenir. Kayıt bulunmaması talebin gönderilmediğini, cevap kaydı haczin konulduğunu kanıtlamaz.'));
         rows.append(requestList);
       }
     }
