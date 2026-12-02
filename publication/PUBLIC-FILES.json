@@ -260,7 +260,7 @@
     },
     {
       "path": "src/extension/manifest.json",
-      "sha256": "1cfb8be983d04a84b4c38cce89fbe86d16ebd052738976f45a890113ce43177f"
+      "sha256": "eda0d5374cfea3ffea1026d3075234f418d93ba31968d3c36d071f06f9de083b"
     },
     {
       "path": "src/extension/mazeret-dilekcesi.js",
