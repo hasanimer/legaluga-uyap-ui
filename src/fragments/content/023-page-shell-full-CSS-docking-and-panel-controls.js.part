@@ -85,17 +85,17 @@
   }
   const PAGE_CSS = `
 :host{--shell-focus:${BRAND.focus};--shell-bg:#fff;--shell-soft:#f5f7fb;--shell-text:#1d2939;--shell-muted:#667085;--shell-line:#e3e8f2;--shell-accent:${BRAND.primary};--shell-warn-bg:#fff4e5;--shell-warn-text:#7a4b00;--shell-warn:#d97706;--shell-error:#b42318;--shell-error-bg:#fef3f2;--shell-success:#12805c;--shell-success-bg:#ecfdf3}
-:host([data-theme=dark]){--shell-focus:#7fd6cc;--shell-bg:#18222d;--shell-soft:#0f1720;--shell-text:#e6edf3;--shell-muted:#a8b5c3;--shell-line:#3a4756;--shell-accent:#7fd6cc;--shell-warn-bg:#33270f;--shell-warn-text:#f5c26b;--shell-warn:#f5c26b;--shell-error:#f97066;--shell-error-bg:#351a18;--shell-success:#6ce9a6;--shell-success-bg:#0f2a1f;color-scheme:dark}
+:host([data-theme=dark]){--shell-focus:#7fd6cc;--shell-bg:#18222d;--shell-soft:#0f1720;--shell-text:#e6edf3;--shell-muted:#a8b5c3;--shell-line:#3a4756;--shell-accent:#7fd6cc;--shell-warn-bg:#33270f;--shell-warn-text:#f5c26b;--shell-warn:#f5c26b;--shell-error:#f97066;--shell-error-bg:#351a18;--shell-success:#6ce9a6;--shell-success-bg:#0f2a1f;color-scheme:dark}${globalThis.UHD.EK_TEMA_KABUK_CSS || ''}
 /* UYAP'ın erişilebilirlik aracı !important stillerle host'a yazı tipi/aralık geçirebilir; panel ve pencereler etkilenmez. */
 :host(#uhd-host){font:initial!important;letter-spacing:normal!important;word-spacing:normal!important;text-transform:none!important;text-indent:0!important;text-shadow:none!important}
-.launch{position:fixed;right:0;top:clamp(116px,calc(50% - 112px),calc(100dvh - 76px));transform:translateY(-50%);writing-mode:vertical-rl;writing-mode:sideways-lr;background:${BRAND.primary};color:#fff;border:0;
+.launch{position:fixed;right:0;top:clamp(116px,calc(50% - 112px),calc(100dvh - 76px));transform:translateY(-50%);writing-mode:vertical-rl;writing-mode:sideways-lr;background:var(--shell-launch,${BRAND.primary});color:#fff;border:0;
   border-radius:12px 0 0 12px;padding:16px 10px;min-width:40px;min-height:104px;font:600 12px "Segoe UI",system-ui,sans-serif;cursor:pointer;box-shadow:0 4px 16px rgba(16,75,73,.24);z-index:6;transition:background .15s,box-shadow .15s}
-.launch:hover{background:${BRAND.primaryDark};box-shadow:0 6px 20px rgba(16,75,73,.32)}
+.launch:hover{background:var(--shell-launch-hover,${BRAND.primaryDark});box-shadow:0 6px 20px rgba(16,75,73,.32)}
 .launch[aria-expanded=true]{visibility:hidden}
 .launch-tip{position:fixed;right:52px;top:clamp(116px,calc(50% - 112px),calc(100dvh - 76px));transform:translateY(-50%);z-index:3;width:min(270px,calc(100vw - 68px));box-sizing:border-box;padding:12px 14px;border:1px solid var(--shell-line);border-radius:12px;background:var(--shell-bg);color:var(--shell-text);box-shadow:0 8px 28px #0003;font:12px/1.45 "Segoe UI",system-ui,sans-serif}
 .launch-tip::after{content:"";position:absolute;right:-7px;top:calc(50% - 7px);width:12px;height:12px;background:var(--shell-bg);border-top:1px solid var(--shell-line);border-right:1px solid var(--shell-line);transform:rotate(45deg)}
 .launch-tip strong{display:block;font-size:13px;color:var(--shell-accent)}
-.launch-tip p{margin:5px 0 9px}.launch-tip button{border:0;border-radius:7px;background:${BRAND.primary};color:#fff;padding:6px 10px;font:inherit;font-weight:600;cursor:pointer}
+.launch-tip p{margin:5px 0 9px}.launch-tip button{border:0;border-radius:7px;background:var(--shell-launch,${BRAND.primary});color:#fff;padding:6px 10px;font:inherit;font-weight:600;cursor:pointer}
 .launch-tip button:focus-visible{outline:3px solid var(--shell-focus);outline-offset:2px}
 .panel{position:fixed;top:0;right:0;zoom:var(--panel-scale,1);height:var(--panel-height,100dvh);width:var(--panel-width,min(480px,100vw));box-shadow:-8px 0 36px rgba(0,0,0,.2);z-index:2;overscroll-behavior:contain}
 :host([data-dock=drawer]) .panel{top:var(--drawer-top,0px);border-top-left-radius:12px;overflow:hidden;box-shadow:-10px 0 40px rgba(0,0,0,.28)}
@@ -1226,10 +1226,10 @@ ${(globalThis.UHD.udf && globalThis.UHD.udf.CSS) || ''}${(globalThis.UHD.tiff &&
     if (typeof dosyaEkrani !== 'undefined') dosyaEkrani?.atifAyariniUygula?.();
     if (pagePrefs.durusmaBildirim === false || (oncekiCakismaAcik && (pagePrefs.cakismaTarama !== true || pagePrefs.cakismaBildirim === false))) closeToast('durusma');
     if (pagePrefs.notHatirlatma === false) closeToast('not-hatirlatma');
-    const theme = pagePrefs.tema || 'auto';
     if (shadowRoot) {
-      shadowRoot.host.dataset.theme = theme === 'auto' ? (pageDarkMq && pageDarkMq.matches ? 'dark' : 'light') : theme;
+      shadowRoot.host.dataset.theme = (pagePrefs.tema || 'auto') === 'auto' ? (pageDarkMq && pageDarkMq.matches ? 'dark' : 'light') : pagePrefs.tema;
       if (welcomeHost) welcomeHost.dataset.theme = shadowRoot.host.dataset.theme;
+      globalThis.UHD.ekTemaUygula?.(shadowRoot.host, pagePrefs.anaSayfaTema);
     }
     if (pinButton) {
       const pinned = !!pagePrefs.panelSabit;

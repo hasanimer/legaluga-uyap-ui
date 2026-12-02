@@ -60,7 +60,7 @@
     },
     {
       "path": "docs/PRIVACY.md",
-      "sha256": "f0b5b9a7dabfc6bfa0ee3490d6a201d5166ba1d3ac23dfcd6ce70dc7139092d0"
+      "sha256": "71e2436a3d971389f4fa465933cbb3d8d34c9d12a3a897b869343c65e8171b26"
     },
     {
       "path": "docs/images/01-uyap-baglantisi.png",
@@ -116,7 +116,7 @@
     },
     {
       "path": "publication/FRAGMENTS.json",
-      "sha256": "92de6655c3c1b1e3ad1861980c517a42022488d7d72a719e5f6547b11c194d10"
+      "sha256": "6eaaeeb02a67f5e712c758278e6e17a009d183e0ae647b9f052e67133bdd6bb4"
     },
     {
       "path": "publication/PUBLIC-FILES.json",
@@ -340,7 +340,7 @@
     },
     {
       "path": "src/extension/ui.js",
-      "sha256": "bcd575d75dba383f9bc286b439abadd2472bc81bc0563a1812b75f023469a962"
+      "sha256": "b86c9ded94aebd1398967da75a9e074ebaffbbc0198aecbf923211680bde36a4"
     },
     {
       "path": "src/extension/vault-crypto.js",
@@ -564,7 +564,7 @@
     },
     {
       "path": "src/fragments/content/023-page-shell-full-CSS-docking-and-panel-controls.js.part",
-      "sha256": "ecb7041066245671bc8c30f44ee5f4a15220186bc1a09b4af4b1c2217aaa9d8d"
+      "sha256": "82040e48b33d3c97baf579581dc2baf0b6b27d3002439ae63893a6cba97d72fb"
     },
     {
       "path": "src/fragments/content/025-document-source-and-attachment-identity-validators.js.part",
@@ -724,7 +724,7 @@
     },
     {
       "path": "tests/erisilebilirlik.test.js",
-      "sha256": "2228ad39f42c68a9941a9d52950044773aa44da4f17fa4eeb2556ac46b94e5c7"
+      "sha256": "c172494254e76f2f69157ceb1e9e8a997336783db712e32ad0e6de312f532d36"
     },
     {
       "path": "tests/eyp-paketi.test.js",
