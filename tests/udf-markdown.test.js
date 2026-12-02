@@ -190,6 +190,84 @@ test('ortasında uzun boşluk olan stilli parça, başlık ve hücre karesel sü
   assert.equal(md([[paragrafParcali([metin('Üst \n Başlık', { punto: 20 })])]]), '# Üst Başlık\n');
 });
 
+test('tablo modelin sütun sınırını aşmaz; dev birleşik hücreli tablo süre ve boyut sınırında kalır', () => {
+  // udf.js her hücrenin colspan'ını 64'e, model.sutun'u da 64'e kıstırır; ilk satırda 782 × 64 sütunluk kaplama ve
+  // binlerce boş satır, sınırsız çevirmede satır başına 50 bin sütun üretirdi (sekme donar, bellek tükenir).
+  const ilk = Array.from({ length: 782 }, (_, i) => hucre([paragraf(`h${i}`)], { cs: 64 }));
+  const dev = { t: 'tablo', kenar: true, agirlik: [], sutun: 64, satirlar: [ilk, ...Array.from({ length: 30000 }, () => [])] };
+  const t0 = Date.now();
+  const sonuc = donustur(model([[dev]]));
+  const sure = Date.now() - t0;
+  assert.ok(sure < 3000, `çeviri ${sure} ms sürdü`);
+  assert.ok(sonuc.markdown.length <= 4 * 1024 * 1024 + 1, `çıktı ${sonuc.markdown.length} karakter`);
+  const satirlar = sonuc.markdown.split('\n');
+  assert.ok(satirlar.every(s => (s.match(/(?<!\\)\|/g) || []).length <= 65), 'satırda en çok 64 sütun');
+  assert.ok(uyari(sonuc, 'BELGE_KESILDI'), 'kesilen çıktı uyarı verir');
+
+  // Sınırın altında: model.sutun dar olsa bile fazla colspan sütun sayısını aşmaz; rowSpan hizası korunur.
+  const dar = { t: 'tablo', kenar: true, agirlik: [], sutun: 2, satirlar: [[hucre([paragraf('a')], { cs: 9 })], [hucre([paragraf('b')]), hucre([paragraf('c')])]] };
+  assert.equal(md([[dar]]), '| a |  |\n| --- | --- |\n| b | c |\n');
+});
+
+test('toplam çıktı sınırı aşılınca kalan bloklar yazılmaz ve uyarı verilir', () => {
+  const uzun = 'x'.repeat(64 * 1024);
+  const sonuc = donustur(model([Array.from({ length: 200 }, () => paragraf(uzun))]));
+  assert.ok(sonuc.markdown.length <= 4 * 1024 * 1024 + 1);
+  assert.ok(sonuc.markdown.length > 3 * 1024 * 1024, 'sınıra kadar yazılır');
+  assert.ok(uyari(sonuc, 'BELGE_KESILDI'));
+  assert.ok(!uyari(donustur(model([[paragraf('kısa')]])), 'BELGE_KESILDI'), 'normal belge kesilmez');
+});
+
+test('iç içe tablolarda | yalnız bir kez kaçırılır; derin iç içe tablo çıktıyı ve süreyi büyütmez', () => {
+  const ic = tablo([[hucre([paragraf('a|b')])]], false);
+  const dis = tablo([[hucre([ic])]]);
+  assert.equal(md([[dis]]), '| a\\|b |\n| --- |\n');
+  // 16 düzey iç içe kenarsız tablo, en içte 2 MiB '|' (model metin sınırı): her düzeyde yeniden kaçırma 17 kat büyütürdü.
+  let govde = [paragraf('|'.repeat(2 * 1024 * 1024))];
+  for (let d = 0; d < 16; d++) govde = [tablo([[hucre(govde)]], false)];
+  const t0 = Date.now();
+  const sonuc = donustur(model([govde]));
+  assert.ok(Date.now() - t0 < 2000, `çeviri ${Date.now() - t0} ms`);
+  assert.ok(sonuc.markdown.length <= 4 * 1024 * 1024 + 1);
+});
+
+test('sınırın altındaki büyük tablo eksiksiz yazılır; kesilen tablo tam satırda biter', () => {
+  const satirlar = Array.from({ length: 4500 }, (_, i) => Array.from({ length: 10 }, (_, j) => hucre([paragraf(`${i}-${j} ${'x'.repeat(36)}`)])));
+  const sonuc = donustur(model([[tablo(satirlar), paragraf('SON PARAGRAF')]]));
+  assert.ok(!uyari(sonuc, 'BELGE_KESILDI'), 'kesilmez');
+  assert.ok(sonuc.markdown.endsWith('SON PARAGRAF\n'));
+  assert.equal(sonuc.markdown.split('\n').filter(s => s.startsWith('| 4499-')).length, 1);
+
+  const dev = Array.from({ length: 20000 }, (_, i) => Array.from({ length: 10 }, (_, j) => hucre([paragraf(`${i}-${j} ${'y'.repeat(36)}`)])));
+  const kesik = donustur(model([[tablo(dev), paragraf('SONRA')]]));
+  assert.ok(uyari(kesik, 'BELGE_KESILDI'));
+  assert.ok(kesik.markdown.length <= 4 * 1024 * 1024 + 1);
+  const son = kesik.markdown.trimEnd().split('\n').pop();
+  assert.match(son, /^\| \d+-0 .* \|$/, 'son satır yarım değil');
+});
+
+test('rowSpan yüzünden model sütun sayısını aşan hücre düşmez', () => {
+  const t = { t: 'tablo', kenar: true, agirlik: [], sutun: 2, satirlar: [
+    [hucre([paragraf('KAPLAYAN')], { rs: 2 }), hucre([paragraf('SAĞ ÜST')])],
+    [hucre([paragraf('SAĞ ALT')]), hucre([paragraf('TAŞAN')])]] };
+  assert.ok(md([[t]]).includes('|  | SAĞ ALT | TAŞAN |'));
+  // Boş satırlar ve rowSpan'li ilk satır tabloyu tek satıra indirmez.
+  const bos = { t: 'tablo', kenar: true, agirlik: [], sutun: 5, satirlar: [Array.from({ length: 5 }, () => hucre([paragraf('x')], { rs: 64 })), ...Array.from({ length: 3000 }, () => [])] };
+  assert.ok(md([[bos], [paragraf('SONRA')]]).includes('SONRA'));
+  // 64 sütunu aşan hücre yazılmaz ama sessizce düşmez: kesilme uyarısı verilir.
+  const genis = { t: 'tablo', kenar: true, agirlik: [], sutun: 64, satirlar: [Array.from({ length: 70 }, (_, i) => hucre([paragraf(`s${i}`)]))] };
+  const sonuc = donustur(model([[genis]]));
+  assert.ok(sonuc.markdown.includes('| s63 |') && !sonuc.markdown.includes('s64'));
+  assert.ok(uyari(sonuc, 'BELGE_KESILDI'));
+});
+
+test('üst ve alt bilginin alıntı öneki de çıktı sınırına sayılır', () => {
+  const satirli = Array.from({ length: 16 }, () => paragraf('a\n'.repeat(65535)));
+  const sonuc = donustur(model([[paragraf('gövde')]], { ust: satirli }));
+  assert.ok(sonuc.markdown.length <= 4 * 1024 * 1024 + 1, `çıktı ${sonuc.markdown.length}`);
+  assert.ok(uyari(sonuc, 'BELGE_KESILDI'));
+});
+
 test('API dondurulmuştur ve ikinci yükleme ilkini değiştirmez', () => {
   const context = vm.createContext({ UHD: {} });
   vm.runInContext(source, context);

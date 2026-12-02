@@ -24,7 +24,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "9cb56ef43eaf9da5e5b335ed17446ba23b04371fb8ecc45e441cd790c1fe3323"
+      "sha256": "6eb1cc79f43980d71a072c2be716bd084d01ebf46a7ec2e785cb8895a12ccce6"
     },
     {
       "path": "LICENSE",
@@ -32,7 +32,7 @@
     },
     {
       "path": "README.md",
-      "sha256": "baab97afde2a875d2f57a14505de7cfdc27c6b5def420d20481e3d5d2548b2d2"
+      "sha256": "2499790fb3ee25d0022118a7121a53620f5f2aca39af1455f1df4655e6feec87"
     },
     {
       "path": "SECURITY.md",
@@ -60,7 +60,7 @@
     },
     {
       "path": "docs/PRIVACY.md",
-      "sha256": "731eae3db680a06670d68de02577f5031f8c7143ab3948b5f85d24e0e99371ce"
+      "sha256": "f0b5b9a7dabfc6bfa0ee3490d6a201d5166ba1d3ac23dfcd6ce70dc7139092d0"
     },
     {
       "path": "docs/images/01-uyap-baglantisi.png",
@@ -112,7 +112,7 @@
     },
     {
       "path": "package.json",
-      "sha256": "2291147cfd67e6bc02304cc948cd8eb745499acbb3a63d6727e4bc2e0716eb7b"
+      "sha256": "b9391c6e6c9e6f1773dfa32f29398a7ad5a612b54a86b40849473c938c0d10fd"
     },
     {
       "path": "publication/FRAGMENTS.json",
@@ -260,7 +260,7 @@
     },
     {
       "path": "src/extension/manifest.json",
-      "sha256": "a7b78e6fb6491d891fb7668c24e30f4fd5beb4e89fd07e4b0b06d1e0d83dd1f3"
+      "sha256": "1cfb8be983d04a84b4c38cce89fbe86d16ebd052738976f45a890113ce43177f"
     },
     {
       "path": "src/extension/mazeret-dilekcesi.js",
@@ -332,7 +332,7 @@
     },
     {
       "path": "src/extension/udf-markdown.js",
-      "sha256": "c1f08b5749c74ef8ee885a17b7e3ab0bdaaa1835e103d6c90659b7038be53bd5"
+      "sha256": "5938af0d6a5a0668576620c6e807f7a9210e021be318cbce1170e21175843b65"
     },
     {
       "path": "src/extension/udf.js",
@@ -712,7 +712,7 @@
     },
     {
       "path": "tests/udf-markdown.test.js",
-      "sha256": "32bfa7f609d45517ff84f96556f5801ebcad6625494dc8313fabaac1783d5cd9"
+      "sha256": "9e995d4db09450053fa767d78422b829462492a808093405cccd2fdb18e088a0"
     },
     {
       "path": "tests/ui-downloads.test.js",
