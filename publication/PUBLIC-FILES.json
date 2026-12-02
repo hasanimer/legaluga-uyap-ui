@@ -60,7 +60,7 @@
     },
     {
       "path": "docs/PRIVACY.md",
-      "sha256": "3b614a24a21807078b67cfda0b33a4a29b1d70a9dc923774efffa6cab9d6f43c"
+      "sha256": "aea505306adcfaf61af4503a9f988b51fe6dc2c6a2bc97036635b7f07bac22f1"
     },
     {
       "path": "docs/images/01-uyap-baglantisi.png",
@@ -340,7 +340,7 @@
     },
     {
       "path": "src/extension/ui.js",
-      "sha256": "afdc7f4ea0ed0b4ce9da0f41ce1c522b7d213b58609d642ac5892ac01fb55e30"
+      "sha256": "4d1b6eca5f44fe34be6a69801a54736fd60f45ffac7cdb5121d4cfe6d1f1b41e"
     },
     {
       "path": "src/extension/vault-crypto.js",

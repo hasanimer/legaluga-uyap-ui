@@ -261,6 +261,22 @@
 .uhd .settings input[type=text]{flex:1}
 .uhd .settings input[type=number]{box-sizing:border-box;width:7em}
 .uhd .settings .hint{color:var(--muted);font-size:11px;margin-top:4px}
+.uhd .settings .tema-onizleme{display:grid;grid-template-columns:repeat(auto-fill,minmax(108px,1fr));gap:8px;margin:8px 0 4px}
+.uhd .settings .ti-kart{display:flex;flex-direction:column;gap:5px;padding:5px;border:1px solid var(--line2);border-radius:8px;background:var(--card);color:var(--text);cursor:pointer;text-align:left;font-size:11px;line-height:1.3}
+.uhd .settings .ti-kart:hover{border-color:var(--bord)}
+.uhd .settings .ti-kart[aria-pressed=true]{border-color:var(--focus);box-shadow:0 0 0 2px var(--soft);font-weight:600}
+.uhd .ti-ekran{position:relative;display:block;aspect-ratio:16/10;border-radius:5px;overflow:hidden;background:var(--ti-fon);box-shadow:inset 0 0 0 1px #0000001a}
+.uhd .ti-ekran i{position:absolute;display:block}
+.uhd .ti-serit{left:0;right:0;top:0;height:13%;background:var(--ti-serit)}
+.uhd .ti-menu{left:0;top:13%;bottom:0;width:19%;background:var(--ti-menu)}
+.uhd .ti-hero{left:19%;right:0;top:13%;height:30%;background:var(--ti-hero)}
+.uhd .ti-k{top:52%;height:36%;width:22%;border-radius:3px;background:var(--ti-kart);box-shadow:var(--ti-kart-golge,0 1px 2px #0002)}
+.uhd .ti-k1{left:24%}.uhd .ti-k2{left:50%}.uhd .ti-k3{left:76%}
+.uhd .ti-ekran[data-tema=yok]{--ti-fon:#f1f1f1;--ti-serit:linear-gradient(100deg,#137871,#062b97);--ti-menu:#fff;--ti-hero:linear-gradient(114deg,#004187,#02144a);--ti-kart:#fff}
+.uhd .ti-ekran[data-tema=cam-berrak]{--ti-fon:linear-gradient(135deg,#c9e4ff,#dae0ff 52%,#efe2ff);--ti-serit:#ffffffa8;--ti-menu:#ffffffb0;--ti-hero:#ffffff4d;--ti-kart:#ffffffb8;--ti-kart-golge:inset 0 0 0 1px #fff,0 2px 4px #26368433}
+.uhd .ti-ekran[data-tema=cam-derin]{--ti-fon:linear-gradient(140deg,#080c34,#141a5e 38%,#2a1f6e 66%,#0b4a66);--ti-serit:#0b0f34e6;--ti-menu:#0b0f36e0;--ti-hero:#10164899;--ti-kart:#fffffff0;--ti-kart-golge:0 2px 5px #02041a99}
+.uhd .ti-ekran[data-tema=cam-renkli]{--ti-fon:radial-gradient(60% 60% at 26% 40%,#6094ffb8,transparent 72%),radial-gradient(50% 55% at 96% 45%,#b278ff9e,transparent 72%),#eef1fa;--ti-serit:linear-gradient(90deg,#13184d,#22165c);--ti-menu:#ffffff9e;--ti-hero:linear-gradient(120deg,#2b2f9e,#7a3fd0 60%,#18aeb4);--ti-kart:#ffffff99;--ti-kart-golge:inset 0 0 0 1px #ffffffd0,0 2px 4px #24307840}
+.uhd .ti-ekran[data-tema=yilbasi]{--ti-fon:radial-gradient(#fff 1px,transparent 1.6px) 0 0/9px 9px,#dfe9f3;--ti-serit:linear-gradient(90deg,#07152e,#091936 60%,#10264c);--ti-menu:#fff;--ti-hero:repeating-linear-gradient(135deg,#b3262d 0 2px,#fff 2px 4px) right 8% top 20%/5% 60% no-repeat,linear-gradient(180deg,#091936,#14305a 56%,#1d4a70);--ti-kart:#fff;--ti-kart-golge:inset 0 2px 0 #1c5c43,0 1px 2px #0002}
 .uhd .setup{flex:1;min-height:0;overflow:auto;padding:20px 16px 24px;color:var(--text);font-size:13px}
 .uhd .setup>*{max-width:760px;margin-inline:auto}
 .uhd .setup-head{margin-bottom:20px}
@@ -325,7 +341,7 @@
 .uhd :is(input,select,textarea):focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 .uhd button,.uhd input,.uhd select,.uhd textarea{-webkit-tap-highlight-color:transparent}
 @media(prefers-reduced-motion:reduce){.uhd *{transition:none!important;scroll-behavior:auto!important}}
-@media(forced-colors:active){.uhd :is(.chip.on,.view.on,.settings-toggle.on,.ib.on,.note-format[aria-pressed="true"]){background:Highlight!important;border-color:Highlight!important;color:HighlightText!important}.uhd .item.sel{outline:2px solid Highlight!important}}
+@media(forced-colors:active){.uhd :is(.chip.on,.view.on,.settings-toggle.on,.ib.on,.note-format[aria-pressed="true"],.ti-kart[aria-pressed=true]){background:Highlight!important;border-color:Highlight!important;color:HighlightText!important}.uhd .item.sel{outline:2px solid Highlight!important}}
 @container (max-width:440px){.uhd .downloads-toggle .lbl{display:none}.uhd .downloads-toggle{padding:6px}}
 @container (max-width:400px){
   .uhd .results{padding:8px}.uhd .view{font-size:11px}.uhd .ib{width:28px}.uhd header strong{font-size:13px}.uhd .btn.sm.settings-toggle{padding:5px 7px}
@@ -2491,6 +2507,30 @@
         el('div', { class: 'field' }, el('span', null, 'Başsavcılık'), birim), el('div', { class: 'row' }, scan, retry), hint);
     }
 
+    // Ayarlar'da UYAP ana sayfa ve giriş sayfası temaları: açılır liste ve her tema için küçük ön izleme kartı. Küçük ekran
+    // yalnız yerel CSS ile çizilmiş bir süstür (ekran okuyucuya okunmaz). Karta basmak listeyle aynı ayarı yazar; ikisi
+    // birbirini izler, kayıt hatasında depodaki temaya dönülür.
+    function temaOnizlemesi(prefSelect) {
+      const temalar = [['yok', 'Varsayılan (UYAP)'], ['cam-berrak', 'Cam · Berrak'], ['cam-derin', 'Cam · Derin'], ['cam-renkli', 'Cam · Renkli'], ['yilbasi', 'Yılbaşı · Kış Masalı']];
+      const kartlar = temalar.map(([deger, ad]) => [deger, el('button', { type: 'button', class: 'ti-kart', 'data-tema': deger, title: ad },
+        el('span', { class: 'ti-ekran', 'data-tema': deger, 'aria-hidden': 'true' },
+          ['ti-serit', 'ti-menu', 'ti-hero', 'ti-k ti-k1', 'ti-k ti-k2', 'ti-k ti-k3'].map(c => el('i', { class: c }))),
+        el('span', { class: 'ti-ad' }, ad))]);
+      const goster = secili => { for (const [deger, kart] of kartlar) kart.setAttribute('aria-pressed', String(deger === secili)); };
+      const alan = prefSelect('anaSayfaTema', 'yok', 'Ana sayfa teması', temalar, goster, goster);
+      const liste = alan.querySelector('select');
+      liste.addEventListener('change', () => goster(liste.value));
+      for (const [deger, kart] of kartlar) {
+        kart.addEventListener('click', () => {
+          const geri = () => { liste.value = pref('anaSayfaTema', 'yok'); goster(liste.value); };
+          liste.value = deger; goster(deger);
+          return tercihYaz({ anaSayfaTema: deger }, geri);
+        });
+      }
+      goster(pref('anaSayfaTema', 'yok'));
+      return [alan, el('div', { class: 'tema-onizleme', role: 'group', 'aria-label': 'Tema ön izlemesi' }, kartlar.map(([, kart]) => kart))];
+    }
+
     // Ayarlar'daki koruma durumu: kilit açıksa kısa ileti; kilitliyse kilidi koyan asıl neden ve zamanı (kayıtlıysa).
     function korumaDurumu(koruma, ayrinti) {
       if (koruma?.durdu !== true) return 'Durum: otomatik işlemler açık.';
@@ -2513,10 +2553,10 @@
         });
         return el('label', { class: 'check' }, box, el('div', null, el('div', null, label), hint ? el('div', { class: 'hint' }, hint) : null));
       };
-      const prefSelect = (key, def, label, options, onChange) => {
+      const prefSelect = (key, def, label, options, onChange, onRevert) => {
         const picker = el('select', { 'aria-label': label, 'data-pref': key }, options.map(([v, t]) => el('option', { value: v, selected: pref(key, def) === v }, t)));
         picker.addEventListener('change', async () => {
-          if (!(await tercihYaz({ [key]: picker.value }, () => { picker.value = pref(key, def); }))) return;
+          if (!(await tercihYaz({ [key]: picker.value }, () => { picker.value = pref(key, def); if (onRevert) onRevert(picker.value); }))) return;
           if (onChange) onChange(picker.value);
         });
         return el('div', { class: 'field' }, el('span', null, label), picker);
@@ -2699,8 +2739,8 @@
 
         el('h3', null, 'UYAP ana sayfası'),
         el('div', { class: 'box' },
-          prefSelect('anaSayfaTema', 'yok', 'Ana sayfa teması', [['yok', 'Varsayılan (UYAP)'], ['cam-berrak', 'Cam · Berrak'], ['cam-derin', 'Cam · Derin'], ['cam-renkli', 'Cam · Renkli'], ['yilbasi', 'Yılbaşı · Kış Masalı']]),
-          el('div', { class: 'hint' }, 'Yalnız Avukat Portalı ana sayfasının görünümünü cihazda değiştirir (Cam veya Kış Masalı). Dışarıya veri ya da istek göndermez; ana sayfadaki Legaluga şeridinden de tek tıkla değiştirilebilir.'),
+          temaOnizlemesi(prefSelect),
+          el('div', { class: 'hint' }, 'Avukat Portalı ana sayfasının ve oturum açmadan önceki giriş sayfasının görünümünü cihazda değiştirir (Cam veya Kış Masalı). Dışarıya veri ya da istek göndermez; ana sayfadaki Legaluga şeridinden ve giriş sayfasının sol altındaki seçiciden de tek tıkla değiştirilebilir.'),
           check('anaSayfaTanitimGizle', true, 'Ana sayfadaki tanıtım kutularını gizle', 'E-Duruşma ve UYAP SMS kartları, indirme bağlantıları kutusu ve görsel kaydırıcı Avukat Portalı ana sayfasında gösterilmez. Kapatınca sayfa UYAP’taki gibi görünür.'),
           check('anaSayfaDurusma', true, 'Bugün ve bu hafta duruşmalar', 'Ana sayfanın üstündeki Legaluga şeridinde bugünkü ve önümüzdeki 7 günün duruşmalarını gösterir. Basınca dosya açılır.'),
           check('anaSayfaHizli', true, 'Hızlı işlemler', 'Dosya sorgulama ve Legaluga panelindeki dosyalar, duruşmalar ve yeni evraklar için kısayollar.'),
