@@ -340,7 +340,7 @@
     },
     {
       "path": "src/extension/ui.js",
-      "sha256": "0cf6c5fb8d39ee57e7e641c8c29f09bfb081d1e34c39e1ea645051deefbfb406"
+      "sha256": "4292f05baaba186fffbfe0390fb195039a46b84780d144403f89e032c8a04572"
     },
     {
       "path": "src/extension/vault-crypto.js",
@@ -724,7 +724,7 @@
     },
     {
       "path": "tests/erisilebilirlik.test.js",
-      "sha256": "c172494254e76f2f69157ceb1e9e8a997336783db712e32ad0e6de312f532d36"
+      "sha256": "c93554bd5c69f6251cef5999d4eed9e77a020968df8b11375837f9a98a2b0a5e"
     },
     {
       "path": "tests/eyp-paketi.test.js",

@@ -137,6 +137,26 @@ const EK_TEMA_SIMGELERI = Object.fromEntries(EK_TEMALAR.flatMap(t => [
 // Zemin degradesinin opak durakları (saydamlık taşıyan #rrggbbaa ve transparent sayılmaz).
 const duraklar = deger => (deger || '').match(/#(?:[0-9a-f]{6}|[0-9a-f]{3})(?![0-9a-f])/gi) || [];
 
+// Lite simge yazmaz (renkler panelin kendisi): --tema-* okuyan kural Lite'ta tanımsız değişkene düşüp zemini saydam bırakırdı.
+test('--tema-* simgelerini okuyan panel kuralları Lite\'ı dışlar ya da tek bir renkli temaya bağlıdır', () => {
+  const okuyan = PANEL.filter(r => /var\(--tema-/.test(r.govde));
+  assert.ok(okuyan.length >= 5, 'tema şeridi ve zemin kuralları bulunamadı');
+  assert.deepEqual(okuyan.filter(r => !/:not\(\[data-tema=lite\]\)|\[data-tema=(?!lite\])[\w-]+\]/.test(r.secici)).map(r => r.secici), []);
+});
+
+// Yılbaşı karı kristaldir: eklentinin kendi ekranlarında ve ön izleme kartında yuvarlak nokta (radial-gradient) kar yok.
+test('Yılbaşı zemini ve ön izlemesi kristal kar kullanır; Lite kartı Varsayılan ile aynı renktedir', () => {
+  const yilbasi = PANEL.filter(r => /data-tema=yilbasi\]/.test(r.secici));
+  assert.ok(yilbasi.length >= 3);
+  for (const r of yilbasi) assert.ok(!/radial-gradient\(#fff/.test(r.govde), `yuvarlak kar: ${r.secici}`);
+  for (const r of yilbasi.filter(r => /--(?:tema|ti)-fon:/.test(r.govde)))
+    assert.match(decodeURIComponent(/url\("data:image\/svg\+xml,([^"]+)"\)/.exec(r.govde)?.[1] || ''), /<path d="M/, `kristal döşeme: ${r.secici}`);
+  // Lite sayfanın görünüşünü değiştirmez: kartı Varsayılan'ın renkleriyle çizilir, yalnız köşede şimşek işareti taşır.
+  const kart = t => bildirimler(PANEL.find(r => !r.kosul && r.secici === `.uhd .ti-ekran[data-tema=${t}]`).govde);
+  for (const ad of ['ti-fon', 'ti-serit', 'ti-menu', 'ti-hero', 'ti-kart']) assert.equal(kart('lite').get(`--${ad}`), kart('yok').get(`--${ad}`), ad);
+  assert.ok(PANEL.some(r => r.secici === '.uhd .ti-ekran[data-tema=lite]::after'), 'şimşek işareti');
+});
+
 test('Cam ve Yılbaşı temalarının her biri açık ve koyu kipte aynı simgeleri yazar', () => {
   const ekSecici = /^\.uhd\[data-theme=(?:light|dark)\]\[data-tema=([\w-]+)\]$/;
   assert.deepEqual([...new Set(PANEL.filter(r => ekSecici.test(r.secici)).map(r => ekSecici.exec(r.secici)[1]))], EK_TEMALAR);
