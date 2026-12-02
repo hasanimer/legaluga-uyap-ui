@@ -32,7 +32,7 @@
     },
     {
       "path": "README.md",
-      "sha256": "407ea627a5c94b9e8abc90e4eab404fb63f46ff5929dca87374b8e459a483c00"
+      "sha256": "29ec236e0bf01eb4f252085432ec6465d68d8a0ddecde816d92dd913dace5b1d"
     },
     {
       "path": "SECURITY.md",
@@ -76,7 +76,7 @@
     },
     {
       "path": "docs/images/04-indirme-ilerlemesi.png",
-      "sha256": "8976a9fa958692f5a85f1f6cdf22dcfb7899d789e432337733bfd6c107cf701b"
+      "sha256": "b0071d6519c9968b198b6a3675dd38bec09b1020701a34e0b2d39cc7e1c9611e"
     },
     {
       "path": "docs/images/05-dosya-ozeti.png",
@@ -88,7 +88,7 @@
     },
     {
       "path": "docs/images/07-evrak-turu-secimi.png",
-      "sha256": "b4f39d5ee3ad7c7ed5d0f23a0db2ec69ec7a9389118a403817e359f3eb2fda15"
+      "sha256": "3e96c0c2db099892e9530ba5c82424bb66e039caef297628961b94b0e0a258bd"
     },
     {
       "path": "docs/images/08-banka-cevaplari.png",
