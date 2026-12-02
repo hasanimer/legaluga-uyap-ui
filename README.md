@@ -12,6 +12,8 @@ Bu depo arayüzü, genel araçları ve yerel şifreleme altyapısını **MIT lis
 
 Görseller gerçek arayüz bileşenlerinden **örnek verilerle** hazırlanmıştır; gerçek kişi, dava veya UYAP oturumu içermez.
 
+[İlk kurulum](#ilk-kurulum) · [Günlük kullanım](#günlük-kullanım) · [Evrak önizleme ve dışa aktarma](#evrak-önizleme-ve-dışa-aktarma) · [Toplu indirme](#toplu-indirme-ve-ilerleme) · [Verileriniz](#verileriniz-ve-şifreleme)
+
 ## İlk kurulum
 
 1. Mağaza bağlantısından **Chrome'a ekle**'ye basın; Legaluga simgesini araç çubuğuna sabitleyin.
@@ -46,20 +48,29 @@ UYAP sekmesinde Legaluga simgesi veya **Alt+Shift+D** paneli açar. Panel yeni k
 - **Daralt:** Yargı türü, dosya durumu, müvekkil ve yeni evrak filtrelerini kullanın; sonuçları uygunluğa, açılış tarihine veya dosya numarasına göre sıralayın.
 - **Aç:** **UYAP’tan aç** dosya ekranını, **Legaluga ile aç** doğrudan evrakları açar. Kişi adına tıklayarak aynı adın geçtiği dosyaları görebilirsiniz.
 - **Takip et:** **Duruşmalarım** ve **Yeni evrak** görünümlerini kullanın. Yeni evrak takibini ayarlardan açın; ilk tarama başlangıç listesi oluşturur.
-- **Dilekçe şablonu:** Kartta ya da dosya ekranının üst çubuğunda **Dilekçe şablonu (UDF)** mahkeme hitabı, esas numarası ve kayıttaki taraflarla vekilleri yazılı, gövdesi boş bir UDF dilekçe indirir; imza bölümüne Ayarlar'daki ad, baro ve sicil yazılır. UYAP'a istek atılmaz; dilekçeyi UYAP Doküman Editörü'nde tamamlayıp imzalamak ve göndermek size kalır.
 
-Arama kutusunda **↑ ↓** ile sonuç seçin, **Enter** ile açın, **Esc** ile geri dönün. Arama ve filtreler kayıtlı yerel veriler üzerinde çalışır. Güncelleme ve yeni belge okuma için UYAP bağlantısı gerekir.
+Arama kutusunda **↑ ↓** ile sonuç seçin, **Enter** ile açın, **Esc** ile geri dönün. Arama ve filtreler kayıtlı yerel veriler üzerinde çalışır. Güncelleme ve yeni belge okuma için UYAP bağlantısı gerekir. UYAP sekmesinde oturum kapandığında panelde ve bildirimlerde dosya bilgileri gizlenir.
+
+**Ayarlar → UYAP ana sayfası → Ana sayfa teması** altında **Cam · Berrak**, **Cam · Derin**, **Cam · Renkli** ve **Yılbaşı · Kış Masalı** seçeneklerini bulabilirsiniz. Temayı UYAP ana sayfasındaki Legaluga şeridinden de değiştirebilirsiniz. Temalar cihazda uygulanır.
 
 Müvekkil etiketi, ayarlardaki vekil adıyla dosyanın taraf/vekil kaydının eşleşmesine dayanır. Etiket görünmüyorsa önce bu adı kontrol edin. Aynı adlı farklı kişiler otomatik olarak ayırt edilemeyebilir; savcılık dosyalarında UYAP taraf bilgisini vermediğinde müvekkil eşlemesi yapılamaz.
 
 ![Dosya arama: sonuç kartları, müvekkil bilgisi, notlar ve evrak açma düğmeleri — örnek veriler](docs/images/03-dosya-arama.png)
+
+### Duruşma çakışmaları, dilekçeler ve not hatırlatmaları
+
+- **Mazeret dilekçesi.** **Duruşmalarım → Çakışma kontrolünü aç** seçeneğini kullanın. Çakışan duruşmanın satırında **Mazeret dilekçesi hazırla** düğmesine basın. Taslak alanlarını düzenleyin ve **Metni kopyala** veya **UDF indir** seçeneğini kullanın.
+- **Dosyaya ait dilekçe şablonu.** Dosya kartındaki veya dosya ekranının üst çubuğundaki **Dilekçe şablonu (UDF)**, mahkeme hitabını, esas numarasını ve kayıttaki taraflarla vekilleri yerleştirir. Dilekçe gövdesini UYAP Doküman Editörü’nde tamamlayabilirsiniz.
+- **Not hatırlatması.** Dosya notunu düzenlerken **Hatırlat** alanına tarih girin ve notu kaydedin. Panel, tarihi gelen veya geçen notların sayısını gösterir. **Göster** ile bu notları listeleyin. Tarihi temizleyip kaydederek hatırlatmayı kaldırabilirsiniz. Hatırlatma tarihi sizin seçiminizdir ve hukuki süre hesabı yapılmaz.
+
+Dilekçeler cihazda hazırlanır. Ayarlar’a girdiğiniz isteğe bağlı baro ve baro sicil numarası imza bölümünde kullanılır. Dilekçeyi imzalama ve UYAP’a gönderme adımlarını siz tamamlarsınız.
 
 ## Dosya ekranı
 
 | Sekme | Ne gösterir? |
 |---|---|
 | **Özet** | Dosya bilgileri, son hareketler ve taraflar; icra dosyalarında UYAP'ın hesap ve tahsilat başlıkları ile tutarları. |
-| **Evrak** | İlk açılışta en yeni 20 evrak; Tüm evraklar içinde dosya ve tür klasörleri; PDF, UDF ve TIFF görüntüleme. |
+| **Evrak** | İlk açılışta en yeni 20 evrak. Tüm evraklar içinde dosya ve tür klasörleri. PDF, UDF, TIFF ve EYP önizleme. |
 | **Banka sorgusu** | İcra dosyasında borçlu seçimi, banka sorgusu, talep kontrolü ve banka cevapları. |
 | **Tebligat sorgusu** | Seçilebilir tebligat zarfları, içerik ve barkod, eşleşen mazbatanın olayları ve isteğe bağlı resmî hizmet sorgusu. |
 | **Safahat** | Son kaydedilmiş işlem listesi ve kullanıcı düğmeyle başlattığında güncel UYAP kaydı. |
@@ -72,7 +83,7 @@ Masaüstünde **Özet** ana pencereye sığacak şekilde düzenlenir; uzun hesap
 
 Evrak ilk açılışta belgeyi otomatik istemez; listeden seçince önizleme açılır. Belirli evrakı açma ve Sırayla oku doğrudan ilgili belgeyi açar. **Evraklar** başlığındaki **Yenile** listeyi tekrar alır. Pencere başlığındaki **Tam ekran** kullanılabilir alanı sağ panele kadar doldurur; panel kapalıysa ekranın tamamına yayılır. Sağdaki Legaluga simgesi açık belgeyi kapatmadan paneli yeniden açar. Evrak ekranında arama üstte tam genişlikte, grup ve tarih kontrolleri ayrı satırlardadır. **Temizle** aramayı kaldırır; listede aramaya uyan evrak ve ek sayısı ayrı ayrı görünür. Seçili evrak vurgulanır; belge başlığı uzun olduğunda satıra yayılır. Dar pencerede liste ile önizleme alt alta yerleşir.
 
-**Evrak** klasöründeki sayı UYAP'ın kuralıyla evrak sayısıdır (evrak = UYAP listesindeki kayıt, ek = evrakın ek listesindeki girdi); ek varsa "· 3 ek" diye ayrıca yazılır. Listede ayrıca gelen evrak, başka evrakın eki olsa da kendi satırında görünür (UYAP gibi); ekin kopyası ana evrakın altında da durur. UYAP listesinin teyidi normal eşleşmede görünmez; eksik veya doğrulanamayan liste uyarısı işlemleri durdurmaz. Ekler ana evrakın klasöründe kalır ve kapalı başlar (kartın yeni evrakının ekleri açık gelir). Ekli ana evrak küçük **▸** işareti taşır. Kapalı ana evrak satırına tıklayınca evrak yanda görüntülenir ve ekleri açılır; açık satıra yeniden tıklayınca yalnız ekleri kapanır, görüntülenen evrak değişmez. **Enter** veya **Boşluk** aynı işlemi yapar; paket modunda Boşluk evrakı işaretler. Arama, ana evrakıyla birlikte eşleşen ekleri açar; aramayı temizleyince önceki açık/kapalı durum geri gelir, aramada eki seçilen ana evrakın ekleri ise açık kalır. **← →** ile kapalı bir eke gelince ana evrakın ekleri açılır. **Son 20 evrak** en yeni 20 evrakı dosya ayrımı olmadan düz listeler; **Tüm evraklar** önce dosya, talimat ve diğer esas gruplarını, sonra evrak türüne göre klasörleri açar. **Liste** düğmesi düz liste görünümüne geçer. Klasörler evrak türüne göre alfabetik sıralanır; **Tarih ↓ / ↑** klasör içindeki ve düz listedeki tarih sırasını değiştirir, ekler ana evrakının altında kalır. Klavyede **↑ ↓** ile gezin, **→ / ←** ile klasörü ya da ana evrakın eklerini açıp kapatın (ekteyken **←** ana evraka döner). Yalnız sağ/sol oklarla ekleri açıp kapatmak evrak istemez. Kapalı ekler, **Listelenenleri seç** ve toplu indirmedeki **Evrak sekmesinde listelenenler** kapsamında kalır.
+**Evrak** klasöründeki sayı UYAP'ın kuralıyla evrak sayısıdır (evrak = UYAP listesindeki kayıt, ek = evrakın ek listesindeki girdi); ek varsa "· 3 ek" diye ayrıca yazılır. Listede ayrıca gelen evrak, başka evrakın eki olsa da kendi satırında görünür (UYAP gibi); ekin kopyası ana evrakın altında da durur. UYAP listesinin teyidi normal eşleşmede görünmez; eksik veya doğrulanamayan liste uyarısı işlemleri durdurmaz. Ekler ana evrakın klasöründe kalır ve kapalı başlar (kartın yeni evrakının ekleri açık gelir). Ekli ana evrak küçük **▸** işareti taşır. Kapalı ana evrak satırına tıklayınca evrak yanda görüntülenir ve ekleri açılır; açık satıra yeniden tıklayınca yalnız ekleri kapanır, görüntülenen evrak değişmez. **Enter** veya **Boşluk** aynı işlemi yapar; paket modunda Boşluk evrakı işaretler. Arama, ana evrakıyla birlikte eşleşen ekleri açar; aramayı temizleyince önceki açık/kapalı durum geri gelir, aramada eki seçilen ana evrakın ekleri ise açık kalır. **← →** ile kapalı bir eke gelince ana evrakın ekleri açılır. **Son 20 evrak** en yeni 20 evrakı dosya ayrımı olmadan düz listeler; **Tüm evraklar** önce dosya, talimat ve diğer esas gruplarını, sonra evrak türüne göre klasörleri açar. **Liste** düğmesi düz liste görünümüne geçer. Klasörler evrak türüne göre alfabetik sıralanır; **Tarih ↓ / ↑** klasör içindeki ve düz listedeki tarih sırasını değiştirir, ekler ana evrakının altında kalır. Klavyede **↑ ↓** ile gezin, **→ / ←** ile klasörü ya da ana evrakın eklerini açıp kapatın (ekteyken **←** ana evraka döner). Yalnız sağ/sol oklarla ekleri açıp kapatmak evrak istemez. Duruşma paketinde **Listelenenleri seç** kapalı ekleri de kapsar.
 
 UDF ve TIFF önizlemesi belgeyi cihazınızda işler. Kaynak kullanım sınırını aşan evrak önizlenmez; özgün dosya indirme seçeneği korunur. UDF'nin sayfa düzeni resmî editörden farklı olabilir; e-imza doğrulaması yapılmaz. Okunamayan veya desteklenmeyen belgede özgün dosyayı indirip uygun araçla açın. Dosya ekranındaki özet ve önizlemeyi resmî belgeyi kontrol ederek kullanın.
 
@@ -88,6 +99,12 @@ Dar panelde sekme metni ve sayaçlar sıkışmaz. Satıra sığmayan sekmelere y
 
 ![Safahat: kaydedilen işlem listesi, alınma tarihi ve yeni sorgu için kalan süre — örnek veriler](docs/images/10-kaydedilen-safahat.png)
 
+## Evrak önizleme ve dışa aktarma
+
+- **Elektronik Yazışma Paketi (EYP).** `.eyp` dosyaları ve UYAP’ın `.zip` adıyla sunduğu tanınan EYP gönderileri cihazda açılır. Üst yazıyı ve ekleri görüntüleyicide seçin. **Aslını indir** paketi, **PDF indir** desteklenen seçili belgeyi kaydeder. Özgün UDF için **UDF olarak indir** seçeneğini kullanın.
+- **Markdown.** **Markdown olarak indir**, açık UDF veya uygun, tek sütunlu ve metin katmanlı PDF evrakın `.md` kopyasını cihazda üretir. UDF’nin başlıkları, listeleri ve tabloları aktarılır. Görseller dosyaya gömülmez. Taranmış, çok sütunlu veya tablo yoğun PDF’lerde görüntüleyici dönüşümün neden yapılamadığını gösterir.
+- **UYAP ekranından PDF.** UYAP’ın kendi evrak ekranında açık belge UDF ise **PDF Olarak İndir**, cihazda yazı tipleri gömülü bir PDF üretir. Dönüşüm başarısız olursa aynı düğmeye yeniden basarak UYAP’ın PDF’ini indirebilirsiniz. Bu özelliği **Ayarlar → Evrak görüntüleyici** bölümünden kapatabilirsiniz.
+
 ## Evraktaki karar atıfları
 
 **1.19.47** sürümünde açtığınız evrakın okunabilir metnindeki karar künyeleri cihazınızda taranır. Önizleme çubuğundaki **Atıflar** düğmesi listeyi açıp kapatır; aynı künye tek satırda, tekrar sayısıyla gösterilir. Yargıtay, Danıştay, Anayasa Mahkemesi ve tanınabilen bölge adliye mahkemesi künyeleri aranır. Bulunan künye, kararın gerçekten var olduğunu veya alıntının doğru olduğunu doğrulamaz; kaynak kararı kontrol edin.
@@ -100,7 +117,7 @@ Dar panelde sekme metni ve sayaçlar sıkışmaz. Satıra sığmayan sekmelere y
 | **HTML** | Güvenli önizlemede künyeler görsel olarak altı çizili gösterilir ve Atıflar listesine eklenir. Belge çerçevesindeki çizgiler tıklanmaz; işlemleri listeden yapın. |
 | **TXT / XML** | Okunabilir metinden Atıflar listesi hazırlanır; evrakta alt çizgi veya atfın yerine kaydırma yoktur. |
 | **Metin katmanlı PDF** | Sayfa metni paket içindeki yerel PDF işçisiyle okunur ve listelenir. PDF görünümüne alt çizgi eklenmez; satırdan kaynak sayfaya gidilmez. |
-| **Taranmış PDF / TIFF / resim** | Metin katmanı olan PDF (doğuştan yazılmış ya da hazır OCR katmanı) mevcut taramayla okunur. Hiç metin katmanı yoksa, TIFF ve resimde **Taranmış belgede atıfı ara** çıkar; okuma kendiliğinden başlamaz. Karma PDF'te okunabilen sayfalar korunur, boş sayfalar atlanır ve atlanan sayfa sayısı gösterilir. Boş sayfalar için otomatik OCR yoktur. |
+| **Taranmış PDF / TIFF / resim** | Metin katmanı bulunmayan PDF, TIFF ve resimlerde **Taranmış belgede atıfı ara** düğmesi cihazda optik karakter tanımayı (OCR) başlatır. Karma PDF’lerde okunabilen metin kullanılır ve metin katmanı bulunmayan sayfaların sayısı gösterilir. |
 
 UDF'de **300 karakteri aşmayan** bir künye seçtiğinizde seçimin yanında **Kararı bul** çıkar; bağlantıyı tıklayınca arama sayfası açılır. Listede **↑ ↓**, **Home / End** ile görünen atıflar arasında gezin, satır odaktayken **Enter** ile tam metin bağlantısını açın, **Boşluk** ile künyeyi seçin. **Tab** satırın düğmelerine geçer. **Esc** önce açık atıf menüsünü, seçim bağlantısını veya atıf panelini kapatır; Atıflar alanında **← →** evrakı değiştirmez.
 
@@ -150,27 +167,33 @@ Yalnız seçtiğiniz barkod ilgili resmî hizmete gönderilir. **Durdur** veya d
 
 ## Toplu indirme ve ilerleme
 
-**Toplu indir** içinde tüm evrakları, son 20'yi, yeni evrakları veya Evrak sekmesinde listelenenleri seçin. **Evrak türleri** filtresinde **Tüm türler**, **Yalnız seçtiklerim** veya **Seçtiklerimi hariç tut** seçeneklerini kullanın. Filtre UYAP belge türüne göre çalışır; PDF/UDF dosya biçimi filtresi değildir.
+### Evrakları seçme ve ZIP oluşturma
 
-**Ekleri de indir** açıksa seçilen ana evrakın ekleri de alınır. Ana evrak dışlanırsa bağlı ekleri de çıkar; bir ekin türünü ayrıca dışlayabilirsiniz. Aynı belge hem kendi satırında hem bir evrakın eki olarak seçilirse yalnız bir kez indirilir. Bu seçeneği kapatırsanız hiçbir ek alınmaz. Başlatmadan önce ana evrak, ek ve toplam sayısını kontrol edin.
+1. Dosya ekranında **Toplu indir → Hangi evraklar?** bölümünden dosya klasörlerini, evrak türü klasörlerini, tek tek evrakları ve ekleri işaretleyin. **Tümünü seç**, **Seçimi temizle**, **Son 20** ve **Yeni** hazır seçimlerini kullanabilirsiniz. **Ağaçta ara** yalnız görünen satırları süzer ve seçiminizi korur.
+2. **Ekleri de indir** açıkken ekler ana evrakın altında görünür ve ayrı ayrı işaretlenebilir. Bu seçenek kapalıyken yalnız ana evraklar indirilir. **Klasör düzeninde indir** seçeneği, evrakları ZIP içinde dosya ve tür klasörlerine yerleştirir.
+3. Seçili evrak ve ek sayısını kontrol edin. **ZIP olarak indir** veya **Parçalı indir** düğmesine basın. Başlattığınız indirme bu seçimi kullanır.
 
-![Toplu indir: yalnız seçili evrak türleri, ekler ve indirme öncesi toplam — örnek veriler](docs/images/07-evrak-turu-secimi.png)
+![Toplu indir ekranında klasör ağacından evrak ve ek seçimi, örnek veriler](docs/images/07-evrak-turu-secimi.png)
 
-100'den fazla evrakta parçalı indirme otomatik seçilir; küçük listelerde de açabilirsiniz. Parçalar en çok **100 evrak veya yaklaşık 32 MiB** olacak şekilde hazırlanır. Büyük bir evrak tek başına ayrı parçaya konabilir; **tek evrak 128 MiB'yi aşarsa** açıklamayla durulur. Dosyalar UYAP'tan alınan özgün biçim ve baytlarla ZIP'e yazılır.
+100’den fazla evrak seçildiğinde parçalı indirme otomatik işaretlenir. Daha küçük seçimlerde de bu seçeneği açabilirsiniz. Her parça en çok **100 evrak veya yaklaşık 32 MiB** içerir. Daha büyük bir evrak ayrı parçaya konabilir ve tek evrak için **128 MiB** üst sınır uygulanır. ZIP’e evrakların özgün dosyaları yazılır. Klasör düzeniyle indirdiğiniz parçaları aynı klasöre çıkarabilirsiniz.
 
-UYAP sekmeleri ortak istek kuyruğunu kullanır; aynı anda tek istek yürür. Başarılı toplu isteklerin başlangıçları arasında en az **1,2 saniye** vardır; aktarım süresi bu aralığa dahildir. Hata veya iptalden sonra en az 1,2 saniye beklenir. Evraklar arasında ayrıca beklenir ve belirli sayıda evraktan sonra mola verilir; bu tempo dosyanın **Toplu indir** sekmesindeki **İndirme temposu** alanından seçilir ve bütün dosyalar için geçerlidir: **Temkinli** (varsayılan), **Hızlı** ya da bekleme ve mola değerlerini sizin girdiğiniz **Özel**. Seçilen tempo için 100 evraklık bekleme tahmini aynı yerde gösterilir. Kısa aralık indirmeyi hızlandırır ama UYAP'ın otomatik etkinlik korumasına takılma olasılığını artırır; koruma devreye girerse otomatik işlemler durur ve kendiliğinden devam etmez. UYAP hız ya da hizmet sınırı bildirirse indirme durur ve sunucunun bekleme süresi, yoksa en az bir dakika uygulanır.
+**Toplu indir → İndirme temposu** bölümünden **Temkinli** (varsayılan), **Hızlı** veya **Özel** seçeneğini kullanabilirsiniz. Özel tempoda evraklar arasındaki beklemeyi, mola sıklığını ve mola süresini belirleyin. Aynı bölüm 100 evrak için bekleme tahminini gösterir. UYAP güvenlik koruması işlemi durdurursa paneldeki durumu takip edin.
 
-**Parçalı indirme, dosya penceresi veya Legaluga paneli kapansa da UYAP sekmesi açıkken sürer.** **↓ İndirmeler** panelinden sıradaki işleri, kaydedilen evrakları ve mevcut parçayı izleyin; **Duraklat / Devam et** ile yönetin. İlerleme yüzdesi diske kaydı doğrulanmış evraklara dayanır; mevcut parçada alınanlar ayrıca gösterilir. Tek ZIP indirmesi de dosya penceresi kapalıyken sürer ve tamamlanınca iner; kartı ilerlemeyi gösterir ve **Durdur** sunar. Tek ZIP'te alınan evraklar yalnız sekmenin belleğindedir: sekme kapanır ya da sayfa yenilenirse indirme durur ve ZIP oluşturulmaz.
+### İlerlemeyi izleme ve indirmeyi sürdürme
 
-UYAP sayfası yenilenirse aynı sekmede geçerli oturumla aktif indirme kaydedilmiş planına yeniden bağlanır. Devam eden Chrome ZIP kaydı kesinleşmeden aynı aralık yeniden indirilmez; henüz diske kaydedilmemiş parça yeniden alınabilir. Sekme veya tarayıcı tamamen kapanırsa tamamlanan parçalar korunur; aynı dosyada **Toplu indir → Kaldığı yerden devam et** ile sürdürün. Manuel duraklatma veya oturum/güvenlik hatası kendiliğinden yeni sorgu başlatmaz. Gerekirse **Dosyayı aç** ile duraklayan işin kaynağını yeniden bağlayın.
+Canlı ilerleme çubuğu dosya penceresinin üstünde görünür. Dosya penceresi ve Legaluga paneli kapalıyken çubuk UYAP ekranının sağ altına geçer. Yüzde, alınan evrakı gösterir. Parçalı indirmede diske kaydedilmiş evrak sayısı ayrıca yazılır. Çubuktan mevcut evrakı, etkin süreyi ve varsa kalan mola süresini izleyebilir, **Duraklat** veya **Durdur** düğmesini kullanabilir ve **İndirmeler** ekranına geçebilirsiniz.
 
-Devam edilen iş başlangıçta kaydedilen planı kullanır; sonradan değiştirdiğiniz kapsam ve tür seçimleri o planı değiştirmez. **Yeni indirme planı** ilerlemeyi onayınızla sıfırlar; bilgisayarınızdaki ZIP'leri silmez. **Son parçayı klasörde göster** tamamlanmış parçayı kaydedildiği klasörde gösterir.
+![Canlı indirme çubuğunda alınan ve kaydedilen evraklar, süre ve duraklatma düğmesi, örnek veriler](docs/images/04-indirme-ilerlemesi.png)
 
-![İndirmeler: diske kaydedilen ilerleme, mevcut ZIP parçası, duraklatma ve devam etme — örnek veriler](docs/images/04-indirme-ilerlemesi.png)
+- **Parçalı indirme.** Sayfa yenilendiğinde geçerli UYAP oturumuyla kayıtlı plana yeniden bağlanılır. Sekme veya tarayıcı kapanırsa diske yazılmış parçalar korunur. **İndirmeler** ekranında iş **Yarım kaldı** olarak görünür. Açık bir UYAP sekmesinden **Kaldığı yerden devam et** düğmesine basın. Dosyanın yeniden açılması gerekirse karttaki **Dosyayı aç** düğmesini kullanın. Bir evrak tekrar tekrar alınamıyorsa sunulan **Bu evrakı atla ve sürdür** seçeneği o evrakın yerine ZIP’e bir not ekler.
+- **Tek ZIP.** Dosya penceresini kapattığınızda indirme aynı UYAP sekmesinde sürer ve tamamlandığında ZIP kaydedilir. Sekme kapanır veya sayfa yenilenirse bellekteki evraklar kaybolur. Bu durumda indirmeyi baştan başlatın.
+- **İndirme geçmişi.** **İndirmeler** ekranı süren, tamamlanan ve yarım kalan işleri UYAP sekmeleri arasında eşitler. **Son parçayı klasörde göster** ile kaydedilen son ZIP’i bulabilirsiniz. Geçmiş kartındaki **Kaldır** kaydı ve varsa planı siler. Cihazınıza inmiş ZIP’ler yerinde kalır.
+
+**Kaldığı yerden devam et** ilk seçimi ve ZIP düzenini kullanır. Evrak seçimini değiştirmek için **Yeni indirme planı** oluşturun. Mevcut planın ilerlemesi onayınızla sıfırlanır.
 
 ## Verileriniz ve şifreleme
 
-Dosya indeksi, notlar, tercihler, safahat ve banka takip özetleri bu Chrome profilinde yerel olarak saklanır. Oturum ve dosya belgeleri geliştiricinin sunucusuna aktarılmaz. **Tam metni aç / Seçilenleri aç / Kararı bul** bağlantısını tıklarsanız yalnız karar künyesi alanları Legaluga karar arama sayfasına aktarılır; belge yüklenmez. Atıf paneli açıldığında en çok 20 tanınmış karar künyesi Legaluga künye havuzuna (`legaluga.com/havuz`) kendiliğinden sorulur; belge metni, taraf ve dosya bilgisi gönderilmez. Belge okuma UYAP'a, canlı tebligat sorgusu ilgili resmî hizmete bağlanır.
+Dosya indeksi, notlar, tercihler, safahat ve banka takip özetleri bu Chrome profilinde yerel olarak saklanır. Aynı profilde farklı UYAP hesapları kullanıldığında her hesabın dosya listesi ve notları ayrı tutulur. Oturum ve dosya belgeleri geliştiricinin sunucusuna aktarılmaz. **Tam metni aç / Seçilenleri aç / Kararı bul** bağlantısını tıklarsanız yalnız karar künyesi alanları Legaluga karar arama sayfasına aktarılır; belge yüklenmez. Atıf paneli açıldığında en çok 20 tanınmış karar künyesi Legaluga künye havuzuna (`legaluga.com/havuz`) kendiliğinden sorulur; belge metni, taraf ve dosya bilgisi gönderilmez. Belge okuma UYAP'a, canlı tebligat sorgusu ilgili resmî hizmete bağlanır.
 
 Yerel kayıtlar **AES-256-GCM** ile şifrelenir. Dışa aktarılamayan anahtar uzantının bu profildeki IndexedDB alanında tutulur. Şifreleme kodunun açık olması kullanıcı anahtarını veya belgelerini kaynak deposuna açmaz; ele geçirilmiş bir tarayıcı profilinden tam koruma garantisi de vermez.
 
