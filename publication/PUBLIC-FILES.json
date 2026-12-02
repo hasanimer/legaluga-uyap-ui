@@ -340,7 +340,7 @@
     },
     {
       "path": "src/extension/ui.js",
-      "sha256": "4d1b6eca5f44fe34be6a69801a54736fd60f45ffac7cdb5121d4cfe6d1f1b41e"
+      "sha256": "bcd575d75dba383f9bc286b439abadd2472bc81bc0563a1812b75f023469a962"
     },
     {
       "path": "src/extension/vault-crypto.js",
