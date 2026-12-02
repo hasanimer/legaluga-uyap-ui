@@ -3,7 +3,7 @@
   "name": "Legaluga UYAP Asistanı",
   "short_name": "Legaluga UYAP",
   "version": "1.19.73",
-  "description": "UYAP dosyalarını bulun, evrakı okuyun. Künyeler seçiminizle Legaluga/Danıştay’a; isteğe bağlı hata raporları Sentry’ye gider.",
+  "description": "UYAP Avukat Portalı için dosya arama, evrak önizleme, toplu indirme, duruşma ve tebligat takibi. Veriler cihazda şifreli kalır.",
   "homepage_url": "https://legaluga.com",
   "icons": {
     "16": "icons/icon-16.png",
