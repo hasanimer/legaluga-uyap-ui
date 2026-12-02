@@ -394,8 +394,9 @@
         if (!used.has(key)) { used.add(key); return dir + '/' + name; }
       }
     };
+    // Ana evrak [anahtar, dosya grubu, aynı bilgili gruptaki sıra] ile tekildir; ek, kendi ana evrakının klasörüne girer.
     const mainPath = main => {
-      const id = JSON.stringify([main.k, main.dosya || '']);
+      const id = JSON.stringify([main.k, main.dosya || '', main.grupSira || 0]);
       if (!mains.has(id)) mains.set(id, take(`${root}/evraklar/${yon(main)}/${kategori(main.tur || main.e?.tur)}`, mainBase(main), EK_ROOM));
       return mains.get(id);
     };

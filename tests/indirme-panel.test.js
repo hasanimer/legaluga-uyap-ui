@@ -72,7 +72,7 @@ test('yüzde alınan evrakları sayar, diske kaydedilen sayı ayrı yazılır; �
   assert.equal(h.field('status', 'file-a').textContent, 'Evraklar alınıyor');
   assert.equal(h.field('percent', 'file-a').textContent, '%2');
   assert.equal(h.field('progress', 'file-a').attrs.value, '2');
-  assert.match(h.field('saved', 'file-a').textContent, /277 \/ 10\.840 evrak alındı · 230 diske kaydedildi/);
+  assert.match(h.field('saved', 'file-a').textContent, /277 \/ 10\.840 evrak işlendi · 230 diske kaydedildi/);
   assert.match(h.field('received', 'file-a').textContent, /47.*henüz kaydedilmedi/);
   assert.equal(h.field('bytes', 'file-a').textContent, 'Bu parça: 2 MiB');
   assert.equal(h.field('elapsed', 'file-a').textContent, 'Etkin süre: 1 dk 20 sn');
@@ -86,7 +86,7 @@ test('ilk parça diske yazılmadan da yüzde alınan evrakla ilerler; doğrulanm
   const state = job({ status: 'running', phase: 'saving', saved: 0, total: 100, partCount: 0, inPart: 40 });
   const h = harness([state]);
   assert.equal(h.field('percent', 'file-a').textContent, '%40');
-  assert.match(h.field('saved', 'file-a').textContent, /40 \/ 100 evrak alındı · 0 diske kaydedildi/);
+  assert.match(h.field('saved', 'file-a').textContent, /40 \/ 100 evrak işlendi · 0 diske kaydedildi/);
   assert.equal(h.field('status', 'file-a').textContent, 'ZIP diske kaydediliyor');
   assert.equal(h.field('folder', 'file-a').hidden, true);
   h.update([job({ status: 'complete', saved: 100, total: 100, partCount: 1,
@@ -141,7 +141,7 @@ test('duraklatılan fetch/paketleme/kayıt bitene kadar Devam et çalışmaz; pr
     assert.equal(h.field('status', 'file-a').textContent, 'Duraklatılıyor…', phase);
     assert.equal(h.field('control', 'file-a').textContent, 'Duraklatılıyor…', phase);
     assert.equal(h.field('control', 'file-a').disabled, true, phase);
-    assert.match(h.field('saved', 'file-a').textContent, /247 \/ 10\.840 evrak alındı · 200 diske kaydedildi/);
+    assert.match(h.field('saved', 'file-a').textContent, /247 \/ 10\.840 evrak işlendi · 200 diske kaydedildi/);
     await h.field('control', 'file-a').click();
   }
   assert.equal(h.calls.filter(call => call[0] === 'pause').length, 1);
@@ -311,14 +311,41 @@ test('atlanan evrak sayısı ayrı not olarak görünür ve bildirilir; tamamlan
   assert.equal(h.field('skipped').hidden, true);
   h.update([{ ...state, saved: 300, partCount: 3, skipped: 2 }]);
   assert.equal(h.field('skipped').hidden, false);
-  assert.match(h.field('skipped').textContent, /^2 evrak indirilemediği için atlandı; ZIP içinde yerine “İNDİRİLEMEDİ” notu var\./);
-  assert.match(h.field('live').textContent, /2 evrak indirilemediği için atlandı/);
-  h.update([{ ...state, status: 'complete', phase: 'idle', saved: 10840, partCount: 109, skipped: 2 }]);
+  assert.equal(h.field('skipped').textContent, '2 evrak indirilemedi; ZIP içinde yerine “İNDİRİLEMEDİ” notu var.');
+  assert.doesNotMatch(h.field('skipped').textContent, /elle aç/);
+  // İşlenen 300 hedefin 2'si not: diske kaydedilen belge 298.
+  assert.match(h.field('saved').textContent, /300 \/ 10\.840 evrak işlendi · 298 diske kaydedildi/);
+  assert.match(h.field('live').textContent, /300 \/ 10\.840 evrak işlendi\. 2 evrak indirilemedi;/);
+  h.update([{ ...state, status: 'complete', phase: 'idle', saved: 10840, partCount: 109, skipped: 210, skippedEk: 205, dusen: 9 }]);
   assert.equal(h.field('status').textContent, 'Tamamlandı (eksik)');
   assert.equal(h.field('skipped').hidden, false);
+  assert.match(h.field('saved').textContent, /10\.840 \/ 10\.840 evrak işlendi · 10\.630 diske kaydedildi/);
+  assert.equal(h.field('skipped').textContent, '210 evrak indirilemedi (205’i ek); ZIP içinde yerine “İNDİRİLEMEDİ” notu var. 9 evrak aynı bilgileri taşıdığı için ayrı ayrı alınamadı.');
+  // Yalnız plana alınamayan evrak varsa iş yine eksik tamamlanmıştır.
+  h.update([{ ...state, status: 'complete', phase: 'idle', saved: 10840, partCount: 109, skipped: 0, dusen: 1 }]);
+  assert.equal(h.field('status').textContent, 'Tamamlandı (eksik)');
+  assert.equal(h.field('skipped').textContent, '1 evrak aynı bilgileri taşıdığı için ayrı ayrı alınamadı.');
   h.update([{ ...state, status: 'complete', phase: 'idle', saved: 10840, partCount: 109, skipped: 0 }]);
   assert.equal(h.field('status').textContent, 'Tamamlandı'); assert.equal(h.field('skipped').hidden, true);
   h.api.destroy();
+});
+
+test('dosya ekranı sayımı inen, notla geçilen (iyelik ekiyle kaçı ek) ve plana alınamayan evrakı ayırır; sıfır olan kısım yazılmaz', () => {
+  const context = vm.createContext({}); vm.runInContext(source, context);
+  const { sayimMetni, kartSayimi } = context.UHDBulkPanel;
+  assert.equal(sayimMetni({ saved: 712, skipped: 210, skippedEk: 205, dusen: 9 }),
+    '502 evrak indi. 210 evrak indirilemedi (205’i ek); ZIP içinde yerine “İNDİRİLEMEDİ” notu var. 9 evrak aynı bilgileri taşıdığı için ayrı ayrı alınamadı.');
+  for (const [ek, metin] of [[1, '1’i'], [6, '6’sı'], [10, '10’u'], [40, '40’ı'], [100, '100’ü'], [1000, '1.000’i']])
+    assert.match(sayimMetni({ saved: 2000, skipped: 1500, skippedEk: ek }), new RegExp(`\\(${metin.replace('.', '\\.')} ek\\)`));
+  assert.equal(sayimMetni({ saved: 3, skipped: 0, dusen: 0 }), '3 evrak indi.');
+  assert.equal(sayimMetni({ saved: 3, skipped: 3 }, { inen: false }), '3 evrak indirilemedi; ZIP içinde yerine “İNDİRİLEMEDİ” notu var.');
+  assert.equal(sayimMetni({}), '');
+  // Motor özeti yoksa kayıtlı plandan sayılır: notlar parça kayıtlarından, ek olanlar hedeflerden; alanı olmayan eski planda düşen 0.
+  const plan = { cursor: 3, status: 'paused', targets: [{ k: 'a' }, { k: 'a|ek|0', ana: { k: 'a' } }, { k: 'b' }, { k: 'c' }], parts: [{ skipped: [1, 2] }] };
+  assert.equal(kartSayimi(null, plan), '1 evrak indi. 2 evrak indirilemedi (1’i ek); ZIP içinde yerine “İNDİRİLEMEDİ” notu var.');
+  assert.equal(kartSayimi(null, { ...plan, parts: [{}] }), '', 'süren işte inemeyen yoksa ilerleme yeter');
+  assert.equal(kartSayimi(null, { ...plan, cursor: 4, status: 'complete', parts: [{}], dusen: 2 }), '4 evrak indi. 2 evrak aynı bilgileri taşıdığı için ayrı ayrı alınamadı.');
+  assert.equal(kartSayimi({ saved: 5, skipped: 1, status: 'complete' }, plan), '4 evrak indi. 1 evrak indirilemedi; ZIP içinde yerine “İNDİRİLEMEDİ” notu var.');
 });
 
 test('takılan evrak için atlama düğmesi yalnız motor bildirince görünür ve o evrakın kimliğiyle ister', async () => {
@@ -703,4 +730,34 @@ test('İndirmeler paneli kartında etkin süre saniye saniye güncellenir ve iş
   onNext([job({ status: 'paused', phase: 'idle', elapsedMs: 16000 })]);
   assert.equal(timers.size, 0, 'duraklatılınca zamanlayıcı kapanır');
   api.destroy();
+});
+
+test('parça beklenen adla kaydedilmediyse (başka eklenti adı değiştirdiyse) kart dürüstçe uyarır ve diskteki gerçek adı gösterir', () => {
+  const context = vm.createContext({}); vm.runInContext(source, context);
+  const { adUyarisi } = context.UHDBulkPanel;
+  const id = '12345678-aaaa-4bbb-8ccc-1234567890ab', beklenen = 'Sentetik Birim_2031-100_Parça_0002_12345678.zip';
+  const uyari = 'Parçalar beklenen adla kaydedilmedi; başka bir indirme eklentisi adı değiştiriyor olabilir. ' +
+    'Son parça diskte “88774b7f-1d2e-4c3b-9a8f-0123456789ab.zip” adıyla kayıtlı.';
+  const son = filename => ({ downloadId: 3, filename, completedAt: 1900000000000 });
+  assert.equal(adUyarisi({ id, lastPart: son('88774b7f-1d2e-4c3b-9a8f-0123456789ab.zip') }), uyari);
+  // Beklenen ad, Chrome’un aynı ada eklediği “ (1)” ve ayrıştırılmış (NFD) Türkçe harf uyarı vermez.
+  for (const ad of [beklenen, beklenen.replace(/\.zip$/, ' (1).zip'), beklenen.normalize('NFD')]) assert.equal(adUyarisi({ id, lastPart: son(ad) }), '');
+  // Başka planın parça adı da beklenen değildir.
+  assert.match(adUyarisi({ id, lastPart: son(beklenen.replace('12345678.zip', 'abcdef12.zip')) }), /^Parçalar beklenen adla kaydedilmedi/);
+  // Son parça, plan kimliği ya da adı yoksa, tek ZIP’te ve kimliği plan kimliği biçiminde olmayan kayıtta uyarı yazılmaz.
+  for (const state of [{ id, lastPart: null }, { id: '', lastPart: son('x.zip') }, { id, lastPart: son('') }, { id: 'plan-a', lastPart: son('x.zip') },
+    { id, kind: 'zip', lastPart: son('x.zip') }]) assert.equal(adUyarisi(state), '');
+  // Motor özeti yoksa kayıtlı planın son parçasına bakılır.
+  assert.equal(adUyarisi(null, { id, parts: [{ filename: beklenen }, { filename: '88774b7f-1d2e-4c3b-9a8f-0123456789ab.zip' }] }), uyari);
+  assert.equal(adUyarisi(null, { id, parts: [{ filename: beklenen }] }), '');
+  assert.equal(adUyarisi(null, { id, parts: [] }), '');
+
+  const h = harness([job({ id, status: 'complete', saved: 10840, partCount: 2, lastPart: son(beklenen) })]);
+  assert.equal(h.field('filename', 'file-a').hidden, true);
+  h.update([job({ id, status: 'complete', saved: 10840, partCount: 2, lastPart: son('<b>88774b7f-1d2e-4c3b-9a8f-0123456789ab.zip') })]);
+  assert.equal(h.field('filename', 'file-a').hidden, false);
+  assert.equal(h.field('filename', 'file-a').textContent, uyari.replace('“88774b7f', '“<b>88774b7f'));
+  assert.equal(h.all().some(node => node.tag === 'b'), false);
+  assert.equal(h.field('folder', 'file-a').hidden, false, 'gerçek klasörü son parçayı klasörde göster açar');
+  h.api.destroy();
 });

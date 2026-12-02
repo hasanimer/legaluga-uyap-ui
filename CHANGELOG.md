@@ -2,6 +2,14 @@
 
 Legaluga UYAP Asistanı sürüm notları; en yeni sürüm üsttedir. Mağazada yayımlanan sürüm ayrıca kontrol edilmelidir; buradaki yeni özelliklerin tamamı mağaza sürümünde henüz bulunmayabilir.
 
+## 1.19.71
+
+**Toplu indirmede atlanan evraklar:** Evrak numarası olmayan tebliğ mazbataları ve aynı anda onaylanan ilamlar gibi aynı bilgileri taşıyan evraklar artık tek evrağa indirgenmez; her biri ayrı ve liste sırasıyla iner, sıra doğrulanamazsa yanlış belge indirmek yerine notla atlanır. Aynı ana evrağın aynı adlı ekleri, liste yenilendikten sonra da ek sayısı ve ad sırası tutuyorsa sırasıyla iner; tek evrak görünümünde ve Tebligat'ta eski katı eşleştirme sürer.
+
+**Doğru bitiş sayıları:** Bitiş iletisi, karttaki durum ve İndirmeler paneli inen, indirilemediği için notla atlanan (kaçının ek olduğu) ve ayrı alınamayan evrak sayılarını ayrı yazar; notlu evraklar artık "diske kaydedildi" sayılmaz.
+
+**Parça adları:** Parçalı indirmedeki ZIP parçası başka bir indirme eklentisi yüzünden farklı adla (ör. rastgele kimlikle) kaydedilirse uyarı ve gerçek dosya adı gösterilir; böyle bir parça yarıda kalmış sayılıp yeniden indirilmez.
+
 ## 1.19.70
 
 **Canlı indirme barı (UYAP ekranı ve dosya penceresi):** Toplu indirme (parçalı ve tek ZIP) sürerken dosya penceresinin üstünde tüm sekmelerde sabit duran canlı ilerleme barı ve panel ile dosya penceresi kapalıyken UYAP ekranının sağ altında beliren yüzen canlı indirme barı eklendi. Yüzde, alınan/kaydedilen evrak sayısı, o an inen evrak başlığı, saniye saniye akan etkin süre ile mola geri sayımı ve tek tıkla **Duraklat / Durdur** ile **İndirmeler** geçişi sunar; İndirmeler kartlarındaki etkin süre de artık saniye saniye güncellenir.

@@ -52,6 +52,7 @@
       rec: { dosyaNo: metin(value.rec?.dosyaNo, 100), birimAdi: metin(value.rec?.birimAdi, 220) },
       status, phase: EVRELER.has(value.phase) ? value.phase : 'idle',
       saved: Math.min(sayi(value.saved), total || sayi(value.saved)), total, skipped: sayi(value.skipped), missing: sayi(value.missing),
+      skippedEk: Math.min(sayi(value.skippedEk), sayi(value.skipped)), dusen: sayi(value.dusen),
       inPart: sayi(value.inPart), partCount: sayi(value.partCount), partBytes: sayi(value.partBytes),
       currentTitle: metin(value.currentTitle, 220), error: metin(value.error, 400),
       elapsedMs: sayi(value.elapsedMs), etaMs: sayi(value.etaMs), restUntil: sayi(value.restUntil), retryAt: sayi(value.retryAt),
@@ -97,7 +98,7 @@
   function ayniPlandan(item, prev) {
     if (!prev || prev.id !== item.id || item.tur !== 'bulk') return;
     item.saved = Math.max(item.saved, prev.saved); item.partCount = Math.max(item.partCount, prev.partCount);
-    item.skipped = Math.max(item.skipped, prev.skipped);
+    item.skipped = Math.max(item.skipped, prev.skipped); item.skippedEk = Math.max(item.skippedEk, prev.skippedEk); item.dusen = item.dusen || prev.dusen;
     if (!item.lastPart || (prev.lastPart && prev.lastPart.completedAt > item.lastPart.completedAt)) item.lastPart = prev.lastPart;
   }
   function kaydetGecisi(ogeler, islem, now, koy) {
@@ -116,20 +117,22 @@
   // plan: service worker'da kurulan plan (etiketiyle, plan yazısıyla aynı commit'te). yalnizYoksa: geçmişte kaydı olmayan eski
   // planın bir kez özetlenmesi. Parça kayıtları geçmişe yazılmaz; ilerlemeyi işin sahibi sekme yazar.
   const etiket = rec => nesne(rec) && rec.dosyaNo ? rec : null;
+  // skippedEk: notla geçilenlerin kaçı ek; dusen: planda aynı bilgileri taşıdığı için ayrı hedef olamayan evrak sayısı.
   function planSayilari(job) {
     const parts = Array.isArray(job.parts) ? job.parts : [], total = job.targets.length;
-    return { parts, son: parts.at(-1), total, saved: Math.min(sayi(job.cursor), total),
-      skipped: parts.reduce((sum, part) => sum + (Array.isArray(part?.skipped) ? part.skipped.length : 0), 0) };
+    const atlanan = parts.flatMap(part => Array.isArray(part?.skipped) ? part.skipped : []);
+    return { parts, son: parts.at(-1), total, saved: Math.min(sayi(job.cursor), total), skipped: atlanan.length,
+      skippedEk: atlanan.filter(i => job.targets[i]?.ana != null).length, dusen: sayi(job.dusen) };
   }
   function planGecisi(ogeler, islem, now, koy) {
     const job = nesne(islem.job) ? islem.job : null, fileKey = kimlik(job?.fileKey, 500);
     if (!fileKey || !kimlik(job.id) || !Array.isArray(job.targets) || (islem.yalnizYoksa && ogeler[fileKey])) return;
-    const prev = ogeler[fileKey], ayni = !!prev && prev.id === job.id, { parts, son, total, saved, skipped } = planSayilari(job);
+    const prev = ogeler[fileKey], ayni = !!prev && prev.id === job.id, { parts, son, total, saved, skipped, skippedEk, dusen } = planSayilari(job);
     const base = ayni ? prev : { anahtar: fileKey, tur: 'bulk', fileKey, id: job.id, rec: prev?.rec, status: 'paused', phase: 'idle',
-      saved: 0, partCount: 0, skipped: 0, updatedAt: 0, basladi: sayi(job.createdAt) || now };
+      saved: 0, partCount: 0, skipped: 0, skippedEk: 0, updatedAt: 0, basladi: sayi(job.createdAt) || now };
     const rec = etiket(islem.rec) || base.rec, bitti = saved === total && !job.pendingDownload;
     const item = oge({ ...base, rec, total, saved: Math.max(saved, base.saved), partCount: Math.max(parts.length, base.partCount),
-      skipped: Math.max(skipped, base.skipped), persistentPending: !!job.pendingDownload,
+      skipped: Math.max(skipped, base.skipped), skippedEk: Math.max(skippedEk, base.skippedEk), dusen, persistentPending: !!job.pendingDownload,
       lastPart: son ? { downloadId: son.downloadId, filename: son.filename, completedAt: son.completedAt } : base.lastPart,
       status: bitti ? 'complete' : base.status, phase: bitti ? 'idle' : base.phase, error: bitti ? '' : base.error,
       updatedAt: Math.max(sayi(job.updatedAt), base.updatedAt) || now });
