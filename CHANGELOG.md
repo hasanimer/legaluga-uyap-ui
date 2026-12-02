@@ -2,6 +2,14 @@
 
 Legaluga UYAP Asistanı sürüm notları; en yeni sürüm üsttedir. Mağazada yayımlanan sürüm ayrıca kontrol edilmelidir; buradaki yeni özelliklerin tamamı mağaza sürümünde henüz bulunmayabilir.
 
+## 1.19.72
+
+**Temalar giriş sayfasında da:** Cam · Berrak, Cam · Derin, Cam · Renkli ve Yılbaşı · Kış Masalı temaları artık oturum açmadan önceki UYAP giriş sayfasında da uygulanır. Giriş sayfasının sol altındaki küçük tema simgesinin üzerine gelince ya da klavyeyle odaklanınca açılan seçiciden tema tek tıkla değiştirilir; seçim ana sayfa ve Ayarlar'la aynı ayardır. Giriş düğmelerine ve UYAP'ın açık/koyu geçişine dokunulmaz.
+
+**Daha güzel temalar:** Dört tema giriş ve ana sayfada yenilendi. Cam · Renkli gerçekten renkli bir zemin ve canlı bir hale kazandı; Cam · Derin'de ışıklı başlık alanı koyu zeminden ayrıldı; Cam · Berrak daha uyumlu bir safir-menekşe paletine geçti; Yılbaşı · Kış Masalı giriş sayfasında ışık zinciri, ay, kulübe, çamlar, karlı tepeler ve çelenkli portal simgeleriyle zenginleşti. Okunabilirlik iki kipte de gözden geçirildi; klavye odağı ve "şeffaflığı azalt" tercihi korunur.
+
+**Ayarlar'da tema ön izlemesi:** **Ayarlar → UYAP ana sayfası** bölümünde her tema için küçük bir ön izleme kartı gösterilir; karta basmak temayı seçer.
+
 ## 1.19.71
 
 **Toplu indirmede atlanan evraklar:** Evrak numarası olmayan tebliğ mazbataları ve aynı anda onaylanan ilamlar gibi aynı bilgileri taşıyan evraklar artık tek evrağa indirgenmez; her biri ayrı ve liste sırasıyla iner, sıra doğrulanamazsa yanlış belge indirmek yerine notla atlanır. Aynı ana evrağın aynı adlı ekleri, liste yenilendikten sonra da ek sayısı ve ad sırası tutuyorsa sırasıyla iner; tek evrak görünümünde ve Tebligat'ta eski katı eşleştirme sürer.
