@@ -16,13 +16,18 @@
   const VARSAYILAN_PUNTO = 12;
   const GORSEL = '*(UDF belgesindeki görsel)*';
   const SAYFA_SONU = '---';
+  // Kötü niyetli UDF'ye karşı sınırlar: tablo, görüntüleyicinin de çizdiği en çok 64 sütunla yazılır (udf.js
+  // SINIR.sutun); toplam çıktı 4 MiB karakteri aşınca kalan içerik yazılmaz. Çeviri UYAP sekmesinde eş zamanlı
+  // çalışır; sınırsız tablo genişletmesi sekmeyi dakikalarca dondurup belleği tüketebiliyordu.
+  const SUTUN_SINIRI = 64;
+  const CIKTI_SINIRI = 4 * 1024 * 1024;
   const ILETI = Object.freeze({
     GORSEL_ATLANDI: 'Görseller dosyaya gömülmedi; yerlerine metin yer tutucusu yazıldı.',
     UST_ALT_BILGI_ATLANDI: 'Üst/alt bilgi çıktıya alınmadı.',
     YERLESIM_TABLOSU_DUZLESTIRILDI: 'Kenarlıksız yerleşim tabloları düz metne çevrildi.',
     BIRLESIK_HUCRE_BOLUNDU: 'Birleştirilmiş hücreler ayrı sütunlara bölündü.',
     SEKME_HIZASI_KAYBOLDU: 'Sekmeyle yapılan hizalamalar düz boşluğa indirgendi.',
-    BELGE_KESILDI: 'Belge görüntüleyicinin sınırında kesildi; Markdown kopyası eksik olabilir.'
+    BELGE_KESILDI: 'Belge görüntüleyicinin ya da Markdown kopyasının boyut sınırında kesildi; kopya eksik olabilir.'
   });
 
   // Satır içi Markdown anlamı taşıyan karakterler kaçırılır. < ve > ham HTML ya da alıntı olmasın diye listededir;
@@ -54,6 +59,16 @@
       satirIci: false,
       // Yazılan son liste maddesinin düzeyi; liste dışında -1.
       listeDuzeyi: -1,
+      // Toplam çıktı bütçesi: harca() bütçe yetmezse false döner ve çıktı kesilmiş sayılır.
+      kalan: CIKTI_SINIRI,
+      kesildi: false,
+      // hucreMetni iç içe düzeyi: | kaçışı ve boşluk sıkıştırma yalnız en dıştaki hücrede yapılır.
+      hucreDerinlik: 0,
+      harca(n) {
+        if (this.kesildi || n > this.kalan) { this.kesildi = true; return false; }
+        this.kalan -= n;
+        return true;
+      },
       uyar(kod) {
         const x = sayac.get(kod);
         if (x) x.adet++;
@@ -177,15 +192,18 @@
     return `${girinti}${p.liste.tur === 'numara' ? '1.' : '-'} ${icerik}`;
   }
 
-  // Hücre içeriği tek satıra iner; | kaçırılır. İçteki tablo hücre metinlerine düzleşir.
+  // Hücre içeriği tek satıra iner; | kaçırılır. İçteki tablo hücre metinlerine düzleşir. İç içe hücre ham metin
+  // döner: boşluk sıkıştırma ve | kaçışı en dıştaki hücrede bir kez yapılır (her düzeyde yinelemek kaçışı katlayıp
+  // iç içe tablolarda çıktıyı düzey sayısı kadar büyütüyordu).
   function hucreMetni(hucre, ctx) {
     if (!hucre) return '';
     const onceki = ctx.satirIci;
     ctx.satirIci = true;
+    ctx.hucreDerinlik++;
     try {
-      return (Array.isArray(hucre.bloklar) ? hucre.bloklar : []).map(b => blokYaz(b, ctx)).filter(Boolean).join(' ')
-        .replace(/\s+/g, ' ').replace(/\|/g, '\\|').trim();
-    } finally { ctx.satirIci = onceki; }
+      const ham = (Array.isArray(hucre.bloklar) ? hucre.bloklar : []).map(b => blokYaz(b, ctx)).filter(Boolean).join(' ');
+      return ctx.hucreDerinlik > 1 ? ham : ham.replace(/\s+/g, ' ').replace(/\|/g, '\\|').trim();
+    } finally { ctx.hucreDerinlik--; ctx.satirIci = onceki; }
   }
 
   // Kenarlıksız tablo evrakta veri değil yerleşim aracıdır; tabloya çevirmek ilk satırı sahte başlık yapar.
@@ -203,30 +221,49 @@
     if (!satirlar.length) return '';
     if (ctx.satirIci) return satirlar.map(s => (Array.isArray(s) ? s : []).map(h => hucreMetni(h, ctx)).filter(Boolean).join(' ')).filter(Boolean).join(' ');
     if (!t.kenar) return yerlesimYaz(t, ctx);
+    // colSpan modelin sütun sayısı içinde açılır; rowSpan yüzünden o sayıyı aşan hücre yine yazılır (görüntüleyici ve
+    // PDF de yazar). Satır, kötü niyetli girdiye karşı hiçbir durumda SUTUN_SINIRI'ni aşmaz.
+    const sutun = Math.min(SUTUN_SINIRI, Math.max(1, Math.trunc(Number(t.sutun)) || SUTUN_SINIRI));
+    // 1. geçiş yalnız sayılarla yerleşimi kurar (hücre → sütun, satır genişliği); hücre metni burada üretilmez.
     const kalan = [];   // sütun → üstteki rowSpan'in daha kaplayacağı satır sayısı
-    const izgara = satirlar.map(satir => {
-      const out = [];
+    const yerlesim = satirlar.map(satir => {
+      const hucreler = [];
       let k = 0;
-      const atla = () => { while (kalan[k] > 0) { kalan[k]--; out.push(''); k++; } };
+      const atla = () => { while (k < SUTUN_SINIRI && kalan[k] > 0) { kalan[k]--; k++; } };
       for (const h of Array.isArray(satir) ? satir : []) {
         atla();
-        const cs = Math.max(1, Number(h && h.cs) || 1), rs = Math.max(1, Number(h && h.rs) || 1);
-        if (cs > 1 || rs > 1) ctx.uyar('BIRLESIK_HUCRE_BOLUNDU');
-        out.push(hucreMetni(h, ctx));
-        for (let i = 0; i < cs; i++) {
-          if (i) out.push('');
-          if (rs > 1) kalan[k + i] = rs - 1;
-        }
+        if (k >= SUTUN_SINIRI) { ctx.uyar('BELGE_KESILDI'); break; }
+        const csHam = Math.max(1, Number(h && h.cs) || 1), rs = Math.max(1, Number(h && h.rs) || 1);
+        if (csHam > 1 || rs > 1) ctx.uyar('BIRLESIK_HUCRE_BOLUNDU');
+        const cs = Math.min(csHam, Math.max(1, sutun - k), SUTUN_SINIRI - k);
+        hucreler.push([h, k]);
+        if (rs > 1) for (let i = 0; i < cs; i++) kalan[k + i] = rs - 1;
         k += cs;
       }
       atla();
       for (let i = k; i < kalan.length; i++) if (kalan[i] > 0) kalan[i]--;
-      return out;
+      return { hucreler, genislik: k };
     });
-    const genislik = Math.max(...izgara.map(s => s.length));
+    const genislik = Math.min(SUTUN_SINIRI, yerlesim.reduce((m, y) => Math.max(m, y.genislik), 0));
     if (!genislik) return '';
-    const satir = s => `| ${Array.from({ length: genislik }, (_, i) => s[i] ?? '').join(' | ')} |`;
-    return [satir(izgara[0]), satir(Array(genislik).fill('---')), ...izgara.slice(1).map(satir)].join('\n');
+    const satir = hucreler => {
+      const s = Array(genislik).fill('');
+      for (const [h, k] of hucreler) s[k] = hucreMetni(h, ctx);
+      return `| ${s.join(' | ')} |`;
+    };
+    // 2. geçiş: satırlar bütçe yettikçe, tam satır olarak yazılır ve burada harcanır (bloklariYaz yeniden saymaz);
+    // bütçe bitince kalan hücrelerin metni üretilmez. Başlık ve ayraç sığmazsa tablo hiç yazılmaz.
+    const out = [];
+    for (const s of [satir(yerlesim[0].hucreler), `| ${Array(genislik).fill('---').join(' | ')} |`]) {
+      if (!ctx.harca(s.length + 1)) return '';
+      out.push(s);
+    }
+    for (let i = 1; i < yerlesim.length; i++) {
+      const s = satir(yerlesim[i].hucreler);
+      if (!ctx.harca(s.length + 1)) break;
+      out.push(s);
+    }
+    return out.join('\n');
   }
 
   function blokYaz(b, ctx) {
@@ -237,16 +274,32 @@
     return '';
   }
 
+  // Bütçeye sığmayan metin kalan bütçe kadar, varsa son tam satırında kesilir; sonda eşi kalmayan kaçış işareti atılır.
+  function kirp(metin, ctx) {
+    let out = metin.slice(0, ctx.kalan);
+    const satirSonu = out.lastIndexOf('\n');
+    if (satirSonu > 0) out = out.slice(0, satirSonu);
+    if (/(^|[^\\])(\\\\)*\\$/.test(out)) out = out.slice(0, -1);
+    ctx.kalan = 0;
+    ctx.kesildi = true;
+    return out;
+  }
+
   // Ardışık liste maddeleri tek satır sonuyla birleşir; yoksa GFM listeyi gevşek sayar, her maddeyi paragrafa sarar.
   function bloklariYaz(bloklar, ctx, parcalar) {
     // Liste sayfa sonunda, üst/alt bilgide ve liste dışı her blokta biter (hücredeki maddeler de saymaz).
     ctx.listeDuzeyi = -1;
     for (const b of Array.isArray(bloklar) ? bloklar : []) {
+      // Bloklar arası ayraç (en çok 2 karakter) önceden ayrılır; bloğun kendi harcadığı (tablo satırları) yeniden sayılmaz.
+      if (!ctx.harca(2)) break;
+      const once = ctx.kalan;
       const liste = !!(b && b.t === 'p' && b.liste);
       if (!liste) ctx.listeDuzeyi = -1;
-      const metin = blokYaz(b, ctx);
+      let metin = blokYaz(b, ctx);
       if (!liste) ctx.listeDuzeyi = -1;
+      if (metin && !ctx.kesildi && !ctx.harca(Math.max(0, metin.length - (once - ctx.kalan)))) metin = kirp(metin, ctx);
       if (metin) parcalar.push({ metin, liste });
+      if (ctx.kesildi) break;
     }
     ctx.listeDuzeyi = -1;
   }
@@ -266,7 +319,13 @@
     const parcalar = [];
     try { bloklariYaz(bloklar, ctx, parcalar); } finally { ctx.satirIci = onceki; }
     const govde = birlestir(parcalar);
-    return govde ? `> **${etiket}:** ${govde.split('\n').join('\n> ')}` : '';
+    if (!govde) return '';
+    // Alıntı öneki (başlık ve satır başına "> ") da bütçeden düşer; sığmazsa alıntı son tam satırında kesilir.
+    const alinti = `> **${etiket}:** ${govde.split('\n').join('\n> ')}`;
+    const ek = alinti.length - govde.length;
+    if (ctx.harca(ek)) return alinti;
+    ctx.kalan += govde.length;
+    return kirp(alinti, ctx);
   }
 
   // model: udf.oku() sonucu. secenekler.ustAltBilgiDahil: false ise üst/alt bilgi yazılmaz (varsayılan: yazılır).
@@ -278,14 +337,18 @@
     const govdeBasi = parcalar.length;
     const bolumler = model && Array.isArray(model.bolumler) ? model.bolumler : [];
     for (const bolum of bolumler) {
+      if (ctx.kesildi) break;
       // Sayfa sonu yatay çizgi olur; boş bölümler tek çizgiye iner, gövdenin başında ve sonunda çizgi yazılmaz.
-      if (parcalar.length > govdeBasi && parcalar[parcalar.length - 1].metin !== SAYFA_SONU) parcalar.push({ metin: SAYFA_SONU, liste: false });
+      if (parcalar.length > govdeBasi && parcalar[parcalar.length - 1].metin !== SAYFA_SONU) {
+        if (!ctx.harca(SAYFA_SONU.length + 2)) break;
+        parcalar.push({ metin: SAYFA_SONU, liste: false });
+      }
       bloklariYaz(bolum, ctx, parcalar);
     }
     while (parcalar.length > govdeBasi && parcalar[parcalar.length - 1].metin === SAYFA_SONU) parcalar.pop();
     const alt = ekBilgiYaz(model && model.alt, 'Alt bilgi', ctx);
     if (alt) parcalar.push({ metin: alt, liste: false });
-    if (model && model.kesildi) ctx.uyar('BELGE_KESILDI');
+    if ((model && model.kesildi) || ctx.kesildi) ctx.uyar('BELGE_KESILDI');
     const markdown = birlestir(parcalar).trim();
     return { markdown: markdown ? markdown + '\n' : '', uyarilar: ctx.uyarilar() };
   }

@@ -2,6 +2,14 @@
 
 Legaluga UYAP Asistanı sürüm notları; en yeni sürüm üsttedir. Mağazada yayımlanan sürüm ayrıca kontrol edilmelidir; buradaki yeni özelliklerin tamamı mağaza sürümünde henüz bulunmayabilir.
 
+## 1.19.73
+
+**Güvenlik düzeltmesi:** Özel hazırlanmış bir UDF evrakı, evrak görüntüleyicide açıldığında Markdown kopyasını üretirken UYAP sekmesini uzun süre dondurabiliyordu. Tablo dönüşümü artık görüntüleyicinin sütun sınırını izler ve Markdown kopyası 4 MiB ile sınırlıdır; sınır aşılırsa kopyanın kesildiği belirtilir. Olağan evrakların Markdown çıktısı değişmez.
+
+**Markdown kopyası:** İç içe tablolardaki | işareti artık tek kez kaçırılır; satır taşan birleşik hücreler kaybolmaz.
+
+1.19.72'deki temaların giriş sayfasında da uygulanması, yenilenen temalar ve Ayarlar'daki tema ön izlemesi bu sürümde de geçerlidir.
+
 ## 1.19.72
 
 **Temalar giriş sayfasında da:** Cam · Berrak, Cam · Derin, Cam · Renkli ve Yılbaşı · Kış Masalı temaları artık oturum açmadan önceki UYAP giriş sayfasında da uygulanır. Giriş sayfasının sol altındaki küçük tema simgesinin üzerine gelince ya da klavyeyle odaklanınca açılan seçiciden tema tek tıkla değiştirilir; seçim ana sayfa ve Ayarlar'la aynı ayardır. Giriş düğmelerine ve UYAP'ın açık/koyu geçişine dokunulmaz.
