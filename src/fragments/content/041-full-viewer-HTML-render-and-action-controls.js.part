@@ -8,11 +8,11 @@
       const items = tum.map(x => {
         const ek = x.ekIndis == null ? null : x.ana?.e?.ekEvrakListesi?.[x.ekIndis];
         const ekId = ek?.evrakId == null ? '' : String(ek.evrakId);
-        // Ek kimliği liste yenilenip aynı adlı eklerin sırası değişince de sabit kalır.
+        // Ek kimliği liste yenilenip aynı adlı eklerin sırası değişince de sabit kalır. Aynı bilgili evraklar aynı kimliği alır (seçilmez).
         const fingerprint = x.ekIndis == null ? `ana\n${x.k}\n${x.dosya}` : `ek\n${x.ana.k}\n${x.ana.dosya}\n${ekId || `${x.ekIndis}\n${x.tur}`}`;
         if (!session.ids.has(fingerprint)) session.ids.set(fingerprint, crypto.randomUUID());
         const id = session.ids.get(fingerprint);
-        session.idByKey?.set(x.k + '\n' + x.dosya, id);
+        session.idByKey?.set(paketAnahtar(x), id);
         targets.set(id, { x, ekId });
         return { id, selectable: !!x.k && (!x.ana || !!ekId) };
       });

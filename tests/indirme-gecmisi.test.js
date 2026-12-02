@@ -46,6 +46,21 @@ test('aynı planda diske kaydedilen sayı ve parça sayısı geri gitmez; yeni p
   assert.equal(d.ogeler['file-a'].saved, 0);
 });
 
+test('geçmiş notla geçilen ekleri ve plana alınamayan evrak sayısını ayrı tutar; alanı olmayan eski plan 0 sayılır', () => {
+  // 3. ve 7. hedef ek, 5. hedef ana evrak; üçü de notla geçildi. Planda 2 evrak aynı bilgileri taşıdığı için yok.
+  const targets = Array.from({ length: 300 }, (_, i) => [3, 7].includes(i) ? { k: `${i}|ek|0`, ana: { k: String(i) } } : { k: String(i) });
+  let d = G.uygula(null, { tur: 'plan', job: plan({ targets, dusen: 2, parts: [{ downloadId: 8, filename: 'b.zip', completedAt: 1990, skipped: [3, 5, 7] }] }) }, 3000);
+  assert.equal(d.ogeler['file-a'].skipped, 3); assert.equal(d.ogeler['file-a'].skippedEk, 2); assert.equal(d.ogeler['file-a'].dusen, 2);
+  // Sekmenin özeti alanları taşır; aynı planın eski özeti sayıları geri almaz.
+  d = kaydet(d, [G.ozetten(ozet({ saved: 150, skipped: 1, skippedEk: 0, dusen: 2 }), { oturum: 'tab-a', now: 3001 })], 3001);
+  assert.equal(d.ogeler['file-a'].skippedEk, 2); assert.equal(d.ogeler['file-a'].dusen, 2);
+  // Ek sayısı atlanan sayıyı aşamaz; alanı olmayan eski plan ve özet 0 sayılır.
+  assert.equal(G.oge({ ...d.ogeler['file-a'], skipped: 1, skippedEk: 5 }).skippedEk, 1);
+  const eski = G.uygula(null, { tur: 'plan', job: plan() }, 3000).ogeler['file-a'];
+  assert.equal(eski.skipped, 1); assert.equal(eski.skippedEk, 0); assert.equal(eski.dusen, 0);
+  assert.equal(G.ozetten(ozet(), { oturum: 'tab-a', now: 1000 }).dusen, 0);
+});
+
 test('service worker parça kaydı sekme kapalıyken de ilerlemeyi ve tamamlanmayı yazar; plan silinince kayıt düşer', () => {
   let d = kaydet(null, [G.ozetten(ozet(), { oturum: 'tab-a', now: 1000 })], 1000);
   d = G.uygula(d, { tur: 'plan', job: plan({ cursor: 300 }) }, 4000);

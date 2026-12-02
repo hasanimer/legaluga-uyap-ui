@@ -24,7 +24,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "74262a23930469207931aa73ac6882ffd368b3016a0a5812b6f500650db84f05"
+      "sha256": "e278920818a3c92929356786115af401ad9fe9e39c414a065fdf1179b64b74ce"
     },
     {
       "path": "LICENSE",
@@ -32,7 +32,7 @@
     },
     {
       "path": "README.md",
-      "sha256": "29ec236e0bf01eb4f252085432ec6465d68d8a0ddecde816d92dd913dace5b1d"
+      "sha256": "8299a941aca41f5aa8218c9c83eefba9d653c52ce1eeefe7e3c49002855b3cc0"
     },
     {
       "path": "SECURITY.md",
@@ -60,7 +60,7 @@
     },
     {
       "path": "docs/PRIVACY.md",
-      "sha256": "6f43a4343fd2b1e42105fbdaa62f79f6d76ec4d1af5d93657603d5fec8d2f31b"
+      "sha256": "3b614a24a21807078b67cfda0b33a4a29b1d70a9dc923774efffa6cab9d6f43c"
     },
     {
       "path": "docs/images/01-uyap-baglantisi.png",
@@ -112,11 +112,11 @@
     },
     {
       "path": "package.json",
-      "sha256": "50661ea78f865e8cc346a22e5cf14b5f853a19f802aaf0d4367e9db4b60fd193"
+      "sha256": "f8cc01182a2be26a94bdd4b7b44ecd8ec219e4f446184641c890cceed4bea7f3"
     },
     {
       "path": "publication/FRAGMENTS.json",
-      "sha256": "1c6012adfd14e20bf495f829dabea0e0b976d4ec7a02a0a844cdcf5c76a2928b"
+      "sha256": "be1b58356b01b141f25d0bd03ca7e9fc1624edffb26892ca1c9c1344a06f2273"
     },
     {
       "path": "publication/PUBLIC-FILES.json",
@@ -220,7 +220,7 @@
     },
     {
       "path": "src/extension/evrak-zip.js",
-      "sha256": "77a503a0af0f31289f6e91670cf8b3275bac8ef1033714101503c9052ed652ab"
+      "sha256": "01869cd51a238e2af4424d350e621901565f0b49f0da70781ace1d58de84ac1e"
     },
     {
       "path": "src/extension/hesap-kimligi.js",
@@ -244,15 +244,15 @@
     },
     {
       "path": "src/extension/indirme-gecmisi.js",
-      "sha256": "9708826830a28728cb1540847b7ee0445442a830ecf3a201241e636a423ed7c7"
+      "sha256": "a748d45eea1a4abf9e8a1fa78fff768abe8f25103a76c49a166c11d5065326ff"
     },
     {
       "path": "src/extension/indirme-agaci.js",
-      "sha256": "a0dfd95f5e62eedbde28f2a7731aa2dc5dd17ab016452719db7b2ede2ecdc6bf"
+      "sha256": "d09a350681377f2a54493d7a2622b0163081aeac10d06c64041e109d3aebec9c"
     },
     {
       "path": "src/extension/indirme-panel.js",
-      "sha256": "a32dda704fcdec1f0ecd9e2cc76b17fee7bf2c4075f0a49640f67f4f8c59bae2"
+      "sha256": "39a6fd6d6aa3b9c802b8f26705eb77acbcd26d36c9f631313ce41a0b5c843658"
     },
     {
       "path": "src/extension/kunye-ayikla.js",
@@ -260,7 +260,7 @@
     },
     {
       "path": "src/extension/manifest.json",
-      "sha256": "56a611486517917e82f0d822a205ccb9e364e18f21ddc6b3ae48c9fd3423fe3b"
+      "sha256": "b4a68a9f7e31e7c7817c14e5d46b79158edb5b6f477d0b71ec1cfb927f6164ba"
     },
     {
       "path": "src/extension/mazeret-dilekcesi.js",
@@ -312,7 +312,7 @@
     },
     {
       "path": "src/extension/storage.js",
-      "sha256": "c98c086c44f9cc6f67444ba0b9c3dd454b464ff73b829403d0e1c330cf6c5480"
+      "sha256": "ddd31fbb42cd34f08a38bdcb9469d61a5e2e41ae06d7746ec278abfcda2c3650"
     },
     {
       "path": "src/extension/tabs.js",
@@ -340,7 +340,7 @@
     },
     {
       "path": "src/extension/ui.js",
-      "sha256": "5e7e477ac36c37ac820a6d1131f0dbe8c60a3881a4c5d6d112da60e2e050f7c0"
+      "sha256": "afdc7f4ea0ed0b4ce9da0f41ce1c522b7d213b58609d642ac5892ac01fb55e30"
     },
     {
       "path": "src/extension/vault-crypto.js",
@@ -520,11 +520,11 @@
     },
     {
       "path": "src/fragments/common/015.js.part",
-      "sha256": "3e0d0fd4f119cb34b4c4ba61c215ba12c6f24e41c5646310193e5de01e279b63"
+      "sha256": "0b232ad9ffb83d4fe6cee7c509a3ef3b75435d94ec1d8623fcff789d2cd25725"
     },
     {
       "path": "src/fragments/content/001-bootstrap-shared-request-safety.js.part",
-      "sha256": "f8f86125c8046f81fd9446e9b2ec1dd5fed9fb8a5031d7bb4eb0854ed33cd665"
+      "sha256": "f93dd4767c1d0a8c459c2730e4c14c3b1c8578d2efc1126c614684b3d7e6bd8b"
     },
     {
       "path": "src/fragments/content/003-bootstrap-shared-request-safety.js.part",
@@ -568,7 +568,7 @@
     },
     {
       "path": "src/fragments/content/025-document-source-and-attachment-identity-validators.js.part",
-      "sha256": "2b9608f3adc7f4ac598a04112b95ed83faf8d03979908b013eb444c1c16a9ff4"
+      "sha256": "e39b8c8d8750f279e3144b3ad6bc39494233859cbf41d5751a53eefa0700cab4"
     },
     {
       "path": "src/fragments/content/027-document-view-command-abort-guards.js.part",
@@ -588,11 +588,11 @@
     },
     {
       "path": "src/fragments/content/039-full-viewer-HTML-render-and-action-controls.js.part",
-      "sha256": "bea3076df58296b381448d51123dd989906b544c9f40c1e1d614985e8e0a33eb"
+      "sha256": "4364ae94f3b79dffa7c7b3c6adfeab1c9ad36b1e7d015c965a9087c7245d41ee"
     },
     {
       "path": "src/fragments/content/041-full-viewer-HTML-render-and-action-controls.js.part",
-      "sha256": "7a53d8ccb8ee473c4b08becbc7513628ab7fbf34a7adc006485a36aa25a693b3"
+      "sha256": "bad977e15b4033147beabc933d56ca9dc7f2d4391c1645e38cbd34f61b4d6947"
     },
     {
       "path": "src/fragments/content/043-full-viewer-HTML-render-and-action-controls.js.part",
@@ -688,11 +688,11 @@
     },
     {
       "path": "tests/indirme-gecmisi.test.js",
-      "sha256": "aff091b01b7a11d5903d16d98d9f9e8c8d16e6f74d00f91095a307ab25fcc7fb"
+      "sha256": "016de5f330a1a82f631a667e7c587d10444fc441f20fc75500d7ce44b823978b"
     },
     {
       "path": "tests/indirme-panel.test.js",
-      "sha256": "6ba0d33b642cc0e593aafabd0691b2ee0648cc5384dd1af167b193dbe186b2c7"
+      "sha256": "24229eda7d9cb43857639e09569785f449b1585ea69cb434781dc1862a818eaf"
     },
     {
       "path": "tests/onboarding-ui.test.js",
@@ -716,7 +716,7 @@
     },
     {
       "path": "tests/ui-downloads.test.js",
-      "sha256": "ba4f126fac67b65e2c8f0c675df4304888ffeb62c8f9dda836ca3d620be18285"
+      "sha256": "f2b3bf0015f14f2b5f253a9bcf66362674dee94f45a22fd7c928f2d0524aadd2"
     },
     {
       "path": "tests/update-inventory.test.js",
@@ -736,7 +736,7 @@
     },
     {
       "path": "tests/indirme-agaci.test.js",
-      "sha256": "37615cc487855692e6e795311d7a4c28f4e3ea3d99858de7567000b0dd4c9cbc"
+      "sha256": "4704fea4d6055c558c7cf733c100fba26d3cec37a9850bce51d7ba0cb880802f"
     },
     {
       "path": "tests/zip-yardimci.js",

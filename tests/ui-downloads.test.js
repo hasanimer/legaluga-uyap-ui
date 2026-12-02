@@ -77,11 +77,14 @@ test('mini durum alınan evrakla ilerler; diske kaydedilen sayı ayrı yazılır
   const mini = h.find('.download-mini'), progress = mini.querySelector('progress');
   assert.equal(mini.hidden, false);
   assert.equal(progress.value, 75);
-  assert.match(mini.textContent, /2031\/100.*75\/100 alındı · 25 diske kaydedildi/);
+  assert.match(mini.textContent, /2031\/100.*75\/100 işlendi · 25 diske kaydedildi/);
   assert.equal(h.field('percent').textContent, '%75');
+  // "İNDİRİLEMEDİ" notuyla geçilen hedef işlenmiş sayılır ama diske kaydedilen belge değildir.
+  h.update([job({ skipped: 5 })]);
+  assert.match(mini.textContent, /75\/100 işlendi · 20 diske kaydedildi/);
   h.update([job({ saved: 25, inPart: 75, phase: 'saving' })]);
   assert.equal(progress.value, 100);
-  assert.match(mini.textContent, /ZIP diske kaydediliyor.*100\/100 alındı · 25 diske kaydedildi/);
+  assert.match(mini.textContent, /ZIP diske kaydediliyor.*100\/100 işlendi · 25 diske kaydedildi/);
   await mini.click();
   assert.equal(h.find('.download-area').hidden, false);
   assert.equal(h.field('status').textContent, 'ZIP diske kaydediliyor');
@@ -93,7 +96,7 @@ test('duraklatma geçişinde mini görünür kalır; prefix kaydı bittiğinde v
   for (const phase of ['fetching', 'packing', 'saving']) {
     h.update([job({ status: 'paused', phase, persistentPending: false })]);
     assert.equal(mini.hidden, false, phase);
-    assert.match(mini.textContent, /Duraklatılıyor….*75\/100 alındı · 25 diske kaydedildi/);
+    assert.match(mini.textContent, /Duraklatılıyor….*75\/100 işlendi · 25 diske kaydedildi/);
     assert.equal(progress.value, 75, phase);
     assert.equal(h.find('.downloads-toggle .dl-n').textContent, '↓ 1');
     assert.equal(h.field('control').disabled, true, phase);

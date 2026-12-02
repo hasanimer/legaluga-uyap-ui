@@ -58,6 +58,43 @@
     : value >= 1024 ? `${(value / 1024).toLocaleString('tr-TR', { maximumFractionDigits: 1 })} KiB` : `${fmt(value)} B`;
   const zipLabels = { running: 'İndiriliyor', paused: 'Durduruldu', complete: 'ZIP indirildi', error: 'İndirme durdu' };
   const isZip = state => state?.kind === 'zip';
+  // Sayının okunuşuna göre iyelik eki, kesme işaretiyle (evrak teyidi metniyle aynı TDK kuralı; panel common.js'siz sayfalarda da çizilir): 205’i, 210’u.
+  const iyelik = n => {
+    const v = number(n), birler = ['', 'i', 'si', 'ü', 'ü', 'i', 'sı', 'si', 'i', 'u'], onlar = ['', 'u', 'si', 'u', 'ı', 'si', 'ı', 'i', 'i', 'ı'];
+    return `${fmt(v)}’${v === 0 ? 'ı' : v % 10 ? birler[v % 10] : v % 100 ? onlar[Math.floor(v / 10) % 10] : v % 1000 ? 'ü' : v % 1e6 ? 'i' : v % 1e9 ? 'u' : 'ı'}`;
+  };
+  // Parçalı indirmenin sayımı. saved planın ilerlemesidir ve "İNDİRİLEMEDİ" notuyla geçilen hedefleri de sayar: inen belge
+  // saved - skipped'tır. Notla geçilenler (kaçı ek) ve aynı bilgileri taşıdığı için plana ayrı alınamayanlar (dusen) ayrı söylenir;
+  // sıfır olan kısım yazılmaz. inen false: inen sayı yazılmaz (ilerleme satırı onu zaten gösteriyor).
+  function sayimMetni(state, { inen: inenYaz = true } = {}) {
+    const saved = number(state?.saved), skipped = Math.min(number(state?.skipped), saved), ek = Math.min(number(state?.skippedEk), skipped);
+    const inen = saved - skipped, dusen = number(state?.dusen), cumleler = [];
+    if (inenYaz && inen) cumleler.push(`${fmt(inen)} evrak indi.`);
+    if (skipped) cumleler.push(`${fmt(skipped)} evrak indirilemedi${ek ? ` (${iyelik(ek)} ek)` : ''}; ZIP içinde yerine “İNDİRİLEMEDİ” notu var.`);
+    if (dusen) cumleler.push(`${fmt(dusen)} evrak aynı bilgileri taşıdığı için ayrı ayrı alınamadı.`);
+    return cumleler.join(' ');
+  }
+  // Dosya ekranının Toplu indir kartı ve iletisi. Motor özeti yoksa saklanan plandan sayılır: notlar parça kayıtlarından, düşen
+  // sayı planın dusen alanından (alanı olmayan eski planda 0). Tamamlanınca inen sayı da yazılır; sürerken ilerleme sayısı zaten
+  // gösterildiğinden yalnız inemeyen evrak varsa.
+  function kartSayimi(state, job) {
+    const notlar = state ? [] : (Array.isArray(job?.parts) ? job.parts : []).flatMap(part => Array.isArray(part?.skipped) ? part.skipped : []);
+    const sayim = state || { saved: job?.cursor, skipped: notlar.length, skippedEk: notlar.filter(i => job?.targets?.[i]?.ana != null).length, dusen: job?.dusen };
+    const tamam = (state ? state.status : job?.status) === 'complete';
+    return sayimMetni(sayim, { inen: tamam || number(sayim.skipped) > 0 || number(sayim.dusen) > 0 });
+  }
+  // Parça “…_Parça_0001_<planın ilk 8 hanesi>.zip” adıyla istenir; Chrome kaydındaki gerçek ad bu kalıpta değilse adı başka bir
+  // indirme eklentisi değiştirmiş olabilir (ör. indirme adresinden türeyen GUID adı); o zaman dosyaya özel klasör de çoğu kez
+  // yok sayılır. Uyarı gerçek adı gösterir, klasörü “Son parçayı klasörde göster” açar; Chrome’un aynı ada eklediği “ (1)”
+  // beklenen sayılır. Motor özeti yoksa kayıtlı planın son parçasına bakılır; son parça ya da plan kimliği yoksa (tek ZIP,
+  // eski kayıt) uyarı yazılmaz.
+  function adUyarisi(state, job) {
+    const id = state ? state.id : job?.id, son = state ? state.lastPart : Array.isArray(job?.parts) ? job.parts.at(-1) : null;
+    const ad = literal(son?.filename, 300).normalize('NFC');
+    if (isZip(state) || !ad || typeof id !== 'string' || !/^[0-9a-f]{8}/i.test(id)) return '';
+    if (new RegExp(`_Parça_\\d{4}_${id.slice(0, 8)}(?: \\(\\d+\\))?\\.zip$`, 'iu').test(ad)) return '';
+    return `Parçalar beklenen adla kaydedilmedi; başka bir indirme eklentisi adı değiştiriyor olabilir. Son parça diskte “${ad}” adıyla kayıtlı.`;
+  }
   const rowKey = state => isZip(state) && typeof state.key === 'string' && state.key.startsWith('zip:') ? state.key : state.fileKey;
   const pausing = state => !isZip(state) && state.status === 'paused' && state.phase !== 'idle' && !state.persistentPending;
   // Mola: motor UYAP’a yük bindirmemek için evrak aralarında bekler; iş takılmış görünmesin diye açıkça yazılır.
@@ -68,7 +105,7 @@
   const phaseText = (state, simdi = Date.now()) => state.yarim ? 'Yarım kaldı' : stopping(state) ? 'Durduruluyor…' : pausing(state) ? 'Duraklatılıyor…'
     : resting(state, simdi) ? 'Mola veriliyor' : state.status === 'running' || state.status === 'queued' ? phases[state.phase] || labels[state.status]
     : isZip(state) ? state.status === 'complete' && number(state.missing) ? 'ZIP indirildi (eksik)' : zipLabels[state.status] || 'Durum bekleniyor'
-    : state.status === 'complete' && number(state.skipped) ? 'Tamamlandı (eksik)' : labels[state.status] || 'Durum bekleniyor';
+    : state.status === 'complete' && (number(state.skipped) || number(state.dusen)) ? 'Tamamlandı (eksik)' : labels[state.status] || 'Durum bekleniyor';
   const canliSure = (state, goruldu, simdi) => {
     const taban = number(state?.elapsedMs);
     if (!state || state.status !== 'running' || state.yarim || pausing(state) || stopping(state)) return taban;
@@ -167,8 +204,9 @@
     const stuck = state => state.status === 'error' && state.stuck && Object.hasOwn(STUCK, state.stuck.neden) &&
       typeof state.stuck.jobId === 'string' && state.stuck.jobId && Number.isSafeInteger(state.stuck.cursor) && state.stuck.cursor >= 0 ? state.stuck : null;
     // Motor, taze listede kimliği kesin doğrulanamayan evrakı yanlış belge indirmemek için atlar ve yerine not koyar.
+    // İnen sayı ilerleme satırında yazılıdır; burada yalnız inemeyenler söylenir.
     const skippedText = state => isZip(state) ? number(state.missing) ? `${fmt(state.missing)} evrak alınamadı; adları ve nedenleri ZIP içindeki indirme raporunda.` : ''
-      : number(state.skipped) ? `${fmt(state.skipped)} evrak indirilemediği için atlandı; ZIP içinde yerine “İNDİRİLEMEDİ” notu var. Bu evrakları UYAP’ta elle açabilirsiniz.` : '';
+      : sayimMetni(state, { inen: false });
     const stateError = state => literal(state.error, 400);
     const removable = state => typeof manager.forget === 'function' && !state.uzak && !active(state) && !state.persistentPending && !stopping(state);
     const remoteText = state => state.uzak ? 'Bu indirme başka bir UYAP sekmesinde sürüyor; ilerleme canlı yansır. Duraklatırsanız o sekmede durur.'
@@ -215,6 +253,7 @@
       const last = el('span', data('last'));
       const current = el('p', data('current', { class: 'bdp-current' }));
       const skipped = el('p', data('skipped', { class: 'bdp-current', hidden: true }));
+      const named = el('p', data('filename', { class: 'bdp-current', hidden: true }));
       const error = el('p', data('error', { class: 'bdp-error', hidden: true }));
       const remote = el('p', data('remote', { class: 'bdp-remote', hidden: true }));
       const control = el('button', data('control', { type: 'button' }));
@@ -225,9 +264,9 @@
       const card = el('div', data('job', { class: 'bdp-card', role: 'listitem', 'data-file-key': fileKey, 'data-job-key': jobKey, 'aria-labelledby': titleId }),
         el('div', { class: 'bdp-top' }, el('div', { class: 'bdp-file' }, title, court), status),
         el('div', { class: 'bdp-saved' }, saved, percent), progress,
-        el('div', { class: 'bdp-meta' }, parts, received, measured, duration, eta, last), current, remote, skipped, error,
+        el('div', { class: 'bdp-meta' }, parts, received, measured, duration, eta, last), current, remote, skipped, named, error,
         el('div', { class: 'bdp-actions' }, control, skip, open, folder, remove));
-      const row = { card, title, court, status, saved, percent, progress, parts, received, measured, duration, eta, last, current, remote, skipped, error,
+      const row = { card, title, court, status, saved, percent, progress, parts, received, measured, duration, eta, last, current, remote, skipped, named, error,
         control, skip, open, folder, remove, confirm: null, state: null, seenAt: 0, pending: null, issue: '', stamp: '', alive: true };
       const call = async (name, fn) => {
         if (destroyed || !row.alive || row.pending?.name === name) return;
@@ -292,7 +331,9 @@
       row.title.textContent = label;
       row.court.textContent = literal(state.rec?.birimAdi, 220);
       row.status.textContent = phaseText(state);
-      const text = `${fmt(fetched)} / ${fmt(total)} evrak alındı${zip ? '' : ` · ${fmt(saved)} diske kaydedildi`}`;
+      // Parçalı indirmede işlenen hedef notla geçilenleri de sayar; diske kaydedilen sayı yalnız inen belgelerdir.
+      const text = zip ? `${fmt(fetched)} / ${fmt(total)} evrak alındı`
+        : `${fmt(fetched)} / ${fmt(total)} evrak işlendi · ${fmt(saved - Math.min(number(state.skipped), saved))} diske kaydedildi`;
       row.saved.textContent = text;
       row.percent.textContent = `%${percent}`;
       row.progress.setAttribute('value', percent);
@@ -318,6 +359,8 @@
       if (resting(state)) row.current.hidden = false;
       row.skipped.textContent = skippedText(state);
       row.skipped.hidden = !row.skipped.textContent;
+      row.named.textContent = adUyarisi(state);
+      row.named.hidden = !row.named.textContent;
       const takilan = stuck(state);
       const message = row.issue || stuckText(state) || stateError(state);
       row.error.hidden = !message;
@@ -389,7 +432,7 @@
         row.seenAt = now();
         if (previous && previous.status !== state.status && ['running', 'queued', 'complete'].includes(state.status)) row.issue = '';
         drawRow(row);
-        if (row.stamp && row.stamp !== stamp) announcements.push(`${row.title.textContent}: ${phaseText(state)}. ${fmt(state.saved)} / ${fmt(state.total)} evrak ${isZip(state) ? 'alındı' : 'kaydedildi'}.${skippedText(state) ? ' ' + skippedText(state) : ''}${sorun ? ' ' + sorun : ''}`);
+        if (row.stamp && row.stamp !== stamp) announcements.push(`${row.title.textContent}: ${phaseText(state)}. ${fmt(state.saved)} / ${fmt(state.total)} evrak ${isZip(state) ? 'alındı' : 'işlendi'}.${skippedText(state) ? ' ' + skippedText(state) : ''}${sorun ? ' ' + sorun : ''}`);
         row.stamp = stamp;
       }
       for (const [jobKey, row] of rows) if (!present.has(jobKey)) {
@@ -681,7 +724,7 @@
       el('p', { class: 'dp-muted', 'data-tempo': 'aciklama' }, 'Evraklar arasındaki bekleme ve molalar. Bu seçim kaydedilir ve bütün dosyalardaki toplu indirmeler için geçerlidir. Temkinli tempo varsayılandır. Kısa aralık indirmeyi hızlandırır ama UYAP’ın otomatik etkinlik korumasına takılma olasılığını artırır; koruma devreye girerse bütün otomatik işlemler yine durur, kendiliğinden devam etmez ve kilidi Ayarlar’daki “Otomatik işlemleri yeniden aç” düğmesiyle elle açmanız gerekir.'),
       ozelKutu, tahmin, hata, el('style', null, TEMPO_CSS));
   }
-  const api = { CSS, BAR_CSS, mount, yuzenBar, ekranBari, planEngeli, bosPlan, tempoAyari, tempoTahmini };
+  const api = { CSS, BAR_CSS, mount, yuzenBar, ekranBari, planEngeli, bosPlan, sayimMetni, kartSayimi, adUyarisi, tempoAyari, tempoTahmini };
   globalThis.UHDBulkPanel = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })();

@@ -1,14 +1,24 @@
-  function evrakBul(list, key, group, index) {
+  // grup ({ sira, boyu }, yalnız toplu indirme verir): aynı bilgileri taşıyan evraklardan liste sırasıyla kaçıncısı; aday sayısı
+  // plandakiyle aynıysa o sıradaki aday alınır, değilse sıra doğrulanamaz. Grup verilmezse (tek evrak) belirsizlik hatadır.
+  function evrakBul(list, key, group, index, grup = null) {
     const candidates = index?.list === list && index.count === list.length && index.byKey instanceof Map
       ? index.byKey.get(key) || [] : list.filter(x => evrakKey(x) === key);
     const grouped = group ? candidates.filter(x => x.dosyaGrubu === group) : [];
     // Son 20 yanıtı grup taşımayabilir; açık bir hedef başka bilinen dosya grubuna taşınmaz.
     const unknown = group ? candidates.filter(x => !x.dosyaGrubu) : [];
     const matches = grouped.length ? grouped : group ? unknown : candidates;
+    if (grup && matches.length && matches.length !== grup.boyu) throw kimlikHatasi(`Aynı bilgileri taşıyan ${grup.boyu} evraktan ${grup.sira}. sıradaki; listede bu bilgilerle ${matches.length} evrak var, sırası doğrulanamadı; Güncelle’ye basıp tekrar deneyin.`);
+    if (grup && matches.length) return matches[grup.sira - 1];
     if (matches.length > 1) throw kimlikHatasi('Aynı bilgileri taşıyan birden fazla evrak var; yanlış evrakı açmamak için dosyayı UYAP’ta açın.');
     if (!matches[0]) throw kimlikHatasi('Evrak dosyanın evrak listesinde bulunamadı; Güncelle’ye basıp tekrar deneyin.');
     return matches[0];
   }
+  // Hedefin plandaki aynı bilgili evrak grubu; alanı olmayan eski plan ve tek evrak için null. grupAnahtari: ek hedefi ana evrakının
+  // grubuna girer. grupHatasi: grubun öbür üyeleri başka liste yanıtından alındı ve bu üye o yanıttan alınamadı.
+  const grupBilgisi = x => Number.isInteger(x?.grupBoyu) && x.grupBoyu > 1 && Number.isInteger(x.grupSira) && x.grupSira > 0 && x.grupSira <= x.grupBoyu ? { sira: x.grupSira, boyu: x.grupBoyu } : null;
+  const grupAnahtari = hedef => { const a = hedef.ana || hedef, g = grupBilgisi(a); return g ? JSON.stringify([a.k, a.dosya || '', g.boyu]) : null; };
+  const grupHatasi = hedef => { const g = grupBilgisi(hedef.ana || hedef);
+    return kimlikHatasi(`Aynı bilgileri taşıyan ${g.boyu} evraktan ${g.sira}. sıradaki${hedef.ana ? 'nin eki' : ''}; grubun öbür evrakları başka bir liste yanıtından alındığı için sırası doğrulanamadı.`); };
 
   // İndirme okuyucusunun kendi liste kopyası: adaylar korunur; aynı anahtar tek evraka indirgenmez.
   function evrakIndeksi(list) {
@@ -39,16 +49,16 @@
   }
 
   // Yalnız ana evrakın ekEvrakListesi'nde olan ek (1.19.4): ana evrak anahtarıyla bulunur, ek sırasıyla alınır. UYAP'ın ek
-  // düğümü gibi görüntüleme adresine ekin kendi evrakId'si ve ana evrakın dosya kimliği verilir.
-  function ekBul(list, hedef, index) {
-    const ana = evrakBul(list, hedef.ana.k, hedef.ana.dosya, index);
+  // düğümü gibi görüntüleme adresine ekin kendi evrakId'si ve ana evrakın dosya kimliği verilir. grupla: toplu indirme ana evrakı
+  // aynı bilgili grubundaki sırasıyla bulur (evrakBul grup). toplu: yalnız toplu indirme okuyucusu ve tek ZIP verir (topluEkSirasi).
+  function ekBul(list, hedef, index, grupla = false, toplu = false) {
+    const ana = evrakBul(list, hedef.ana.k, hedef.ana.dosya, index, grupla ? grupBilgisi(hedef.ana) : null);
     const liste = Array.isArray(ana.ekEvrakListesi) ? ana.ekEvrakListesi : [];
     // Önce ilk listedeki kimlik aranır; aynı adlı ekler sırayla eşleştirilmez. UYAP bütün kimlikleri
     // yenilediyse yalnız ana evrakın kimlik değişimi ve iki listedeki tek açık ek adı birlikte yeterlidir.
-    const ilkAna = hedef.ana.e;
-    const { kimlik, adTekil, kimliksiz: ilkKimliksiz } = ekIlkBilgisi(hedef);
-    let ek, kimlikEksik = true;
-    if (kimlik != null && kimlik !== '') {
+    const ilkAna = hedef.ana.e, { kimlik, adTekil, kimliksiz: ilkKimliksiz } = ekIlkBilgisi(hedef);
+    let ek, kimlikEksik = true; const kimlikVar = kimlik != null && kimlik !== '';
+    if (kimlikVar) {
       const aynilar = liste.filter(k => k && String(k.evrakId) === String(kimlik));
       kimlikEksik = aynilar.length === 0;
       ek = aynilar.length === 1 ? aynilar[0] : null;
@@ -61,8 +71,9 @@
       const yeniAynilar = liste.filter(k => ekAdi(k && k.ekTuru) === beklenenAd);
       if (yeniAynilar.length === 1) ek = yeniAynilar[0];
     }
+    if (!ek && toplu && kimlikVar && kimlikEksik && anaKimligiYenilendi) ek = topluEkSirasi(hedef, liste);
     // UYAP'ın kimliksiz verdiği ek (evrakId'siz) hiçbir listede açılamaz; ayrı ve anlaşılır iletiyle bildirilir.
-    const kimliksizEk = ek ? ek.evrakId == null || ek.evrakId === '' : (kimlik == null || kimlik === '') && ilkKimliksiz;
+    const kimliksizEk = ek ? ek.evrakId == null || ek.evrakId === '' : !kimlikVar && ilkKimliksiz;
     if (kimliksizEk) throw kimlikHatasi('Ek, UYAP’ta açılabilir bir kimlikle verilmiyor; eki UYAP’ta açmayı deneyin.', true);
     if (!ek) throw kimlikHatasi('Ek, ana evrakın ek listesinde bulunamadı; Güncelle’ye basıp tekrar deneyin.', true);
     return { evrakId: ek.evrakId, dosyaId: ana.dosyaId, dosyaGrubu: ana.dosyaGrubu, tur: hedef.tur, onaylandigiTarih: ana.onaylandigiTarih };

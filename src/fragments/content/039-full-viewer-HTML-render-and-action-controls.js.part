@@ -237,7 +237,8 @@
       belgePdf: () => belgePdfRun || globalThis.UHD.belgePdf?.mesgul?.(), teyit: () => teyitAlim };
     const mesgul = (...adlar) => adlar.some(ad => !!isler[ad]());
     const PAKET_MAX = 100;
-    const paketAnahtar = x => x.k + '\n' + x.dosya;
+    // Aynı bilgili evrakların satırları (ve ekleri) gruptaki sırayla ayrışır; grubu olmayan satırın anahtarı değişmez.
+    const paketAnahtar = x => x.k + '\n' + x.dosya + (x.grupSira ? '\n' + x.grupSira : '');
     // Pakete alınabilen: anahtarı olan evrak; ek ise UYAP'ın verdiği kendi kimliğiyle.
     const paketAlinir = x => { if (!x || !x.k) return false; if (!x.ana) return true; const id = x.ana.e?.ekEvrakListesi?.[x.ekIndis]?.evrakId; return id != null && id !== ''; };
     const yakinlik = { mod: 'sigdir', oran: 1 };
@@ -257,21 +258,21 @@
       yeni = null;
       // Ekler ana evrakın hemen ardından gelir (1.19.4); ek satırının anahtarı ana evrakınkinden türer. Listedeki her evrak
       // kendi satırındadır, başka evrakın eki olsa da (1.19.43, UYAP ağacı gibi).
-      tum = ekleriYerlestir(kaynak.list.map((e, i) => ({ ...oge(evrakKey(e) || '', e && e.dosyaGrubu, e), i })).filter(x => x.k)
+      tum = ekleriYerlestir(ayniBilgiliGruplar(kaynak.list.map((e, i) => ({ ...oge(evrakKey(e) || '', e && e.dosyaGrubu, e), i })).filter(x => x.k))
         .sort((a, b) => onayTs(b) - onayTs(a) || a.i - b.i), onayTs)
         .map(x => x.ekIndis == null ? x : { k: `${x.ana.k}|ek|${x.ekIndis}`, dosya: x.ana.dosya, e: null, tur: x.ekTuru, onay: x.ana.onay, no: x.ana.no, gonderen: '', ana: x.ana, ekIndis: x.ekIndis,
-          ekId: x.ana.e?.ekEvrakListesi?.[x.ekIndis]?.evrakId });
+          ekId: x.ana.e?.ekEvrakListesi?.[x.ekIndis]?.evrakId, ...(x.ana.grupSira ? { grupSira: x.ana.grupSira, grupBoyu: x.ana.grupBoyu } : {}) });
       if (!kaynak.list.kilit && o.baglam && o.baglam.ad === 'yeni' && Array.isArray(o.baglam.liste) && o.baglam.liste.length) {
         const bul = (k, d) => tum.find(x => x.k === k && (!d || !x.dosya || x.dosya === d));
         const gorulen = new Set();
         yeni = o.baglam.liste.filter(x => x && typeof x.k === 'string' && x.k).slice(0, GEZINME_MAX)
           .map(x => bul(x.k, x.dosya) || oge(x.k.slice(0, 300), typeof x.dosya === 'string' ? x.dosya.slice(0, 300) : '', null))
-          .filter(x => { const a = x.k + '\n' + x.dosya; if (gorulen.has(a)) return false; gorulen.add(a); return true; })
+          .filter(x => { const a = paketAnahtar(x); if (gorulen.has(a)) return false; gorulen.add(a); return true; })
           .map((x, i) => ({ x, i })).sort((a, b) => onayTs(b.x) - onayTs(a.x) || a.i - b.i).map(({ x }) => x);
         // Yeni evrakın ekleri de onun ardından gelir: sırayla okurken ekler de açılır, "görüldü say" en son ekten sonra çıkar.
         const alindi = new Set();
-        yeni = yeni.flatMap(a => [a, ...tum.filter(x => x.ana && x.ana.k === a.k && (!a.dosya || !x.dosya || x.dosya === a.dosya))])
-          .filter(x => { const a = x.k + '\n' + x.dosya; if (alindi.has(a)) return false; alindi.add(a); return true; });
+        yeni = yeni.flatMap(a => [a, ...tum.filter(x => x.ana && x.ana.k === a.k && (!a.dosya || !x.dosya || x.dosya === a.dosya) && (!a.grupSira || x.grupSira === a.grupSira))])
+          .filter(x => { const a = paketAnahtar(x); if (alindi.has(a)) return false; alindi.add(a); return true; });
         // Yeni evrakın ekleri açık gelir: son ek görünür, End ve son satıra tıklama ona ulaşır. Her ana evrakın ekleri ekranda bir kez
         // açılır; kullanıcının sonradan kapattığı ekler liste yenilense de kapalı kalır.
         for (const a of yeni.filter(x => x.ana).map(x => paketAnahtar(x.ana))) if (!yeniAcilanEk.has(a)) { yeniAcilanEk.add(a); acikEkler.add(a); }
@@ -346,7 +347,7 @@
       const liste = grupListesi(grup);
       gorunen = t.length ? liste.filter(x => { const m = aranan(x); return t.every(w => m.includes(w)); }) : liste;
     }
-    const ayni = (a, b) => !!a && !!b && a.k === b.k && (!a.dosya || !b.dosya || a.dosya === b.dosya);
+    const ayni = (a, b) => !!a && !!b && a.k === b.k && (!a.dosya || !b.dosya || a.dosya === b.dosya) && (!a.grupSira || !b.grupSira || a.grupSira === b.grupSira);
     function gruplariCiz() {
       // Yeni ve Tümü: gösterilen UYAP evrakı (kayıt) sayısı; ekler ayrıca sayılır (UYAP'ın kuralı).
       const secenek = [yeni && ['yeni', `Yeni (${fmtNum(evrakSayim(yeni).evrak)})`], ['son20', 'Son 20'], ['tumu', `Tüm evraklar (${fmtNum(evrakSayim(tum).evrak)})`]].filter(Boolean);
@@ -574,21 +575,27 @@
     }
     // Duruşma paketi "Listelenenleri seç" de aynı belgeyi bir kez alır (tekBelge kuralı): pakette olan ya da listelenen ana satırla
     // aynı kimlikteki ek kopyası, aynı ekin sonraki kopyaları ve ek kopyası pakette olan belgenin kendi satırı alınmaz. Elle
-    // işaretleme serbesttir.
+    // işaretleme serbesttir. belgeAnahtari: dosya grubu ve UYAP kimliği (ek satırında ekin kendi kimliği); kimliksiz satırda null.
+    const belgeAnahtari = x => { const v = x.ana ? x.ekId : x.e?.evrakId; return v == null || v === '' ? null : x.dosya + '\n' + String(v); };
     function paketGorunenYeni() {
       const secili = new Set(paketSecili), pakette = tum.filter(x => secili.has(paketAnahtar(x)));
-      const belge = x => { const v = x.ana ? x.ekId : x.e?.evrakId; return v == null || v === '' ? null : x.dosya + '\n' + String(v); };
-      const alinmis = new Set(pakette.map(belge).filter(Boolean));
+      const alinmis = new Set(pakette.map(belgeAnahtari).filter(Boolean));
       return tekBelge([...pakette, ...gorunen.filter(x => paketAlinir(x) && !secili.has(paketAnahtar(x)))])
-        .filter(x => !secili.has(paketAnahtar(x)) && !alinmis.has(belge(x)));
+        .filter(x => !secili.has(paketAnahtar(x)) && !alinmis.has(belgeAnahtari(x)));
     }
-    function zipTargets(selection = zipSelection()) {
-      const gorulen = new Set();
-      return tekBelge(tum.filter(x => {
-        const a = x.k + '\n' + x.dosya;
-        if (gorulen.has(a) || (!selection.includeAttachments && (x.ana || x.yetimEk)) || selection.keys.has(a) === (selection.mode === 'haric')) return false;
-        gorulen.add(a); return true;
-      }));
+    function zipTargets(selection = zipSelection()) { return zipHedefleri(selection).hedefler; }
+    // Plan [anahtar, dosya grubu, gruptaki sıra] üçlüsünü ve aynı UYAP kimliğini taşıyan ana satırı (listede iki kez geçen belge)
+    // bir kez alır; ek satırı ikizleri de seçimdeyse ek özetini alır. dusen: bu yüzden düşen ve belgesi hedeflerde gelmeyen satırlar.
+    function zipHedefleri(selection = zipSelection()) {
+      const gorulen = new Set(), dusenler = [];
+      const hedefler = topluEkOzetleri(tekBelge(tum.filter(x => {
+        const a = paketAnahtar(x), b = !x.ana && belgeAnahtari(x);
+        if ((!selection.includeAttachments && (x.ana || x.yetimEk)) || selection.keys.has(a) === (selection.mode === 'haric')) return false;
+        if (gorulen.has(a) || (b && gorulen.has(b))) { dusenler.push(x); return false; }
+        gorulen.add(a); if (b) gorulen.add(b); return true;
+      })));
+      const alinan = new Set(hedefler.map(belgeAnahtari).filter(Boolean));
+      return { hedefler, dusen: dusenler.filter(x => !alinan.has(belgeAnahtari(x))).length };
     }
     function zipAgacCiz() {
       const kismi = !!(kaynak?.list.morePages || kaynak?.list.scopeUnknown);
@@ -621,9 +628,9 @@
       bulkCard.hidden = !bulkJob && !bulkState && !bulkIssue;
       if (bulkJob || bulkState) {
         const last = bulkState ? bulkState.lastPart : bulkJob.parts.at(-1);
-        bulkStatus.textContent = `${fmtNum(bulkState?.saved ?? bulkJob.cursor)}/${fmtNum(bulkState?.total ?? bulkJob.targets.length)} evrak diske kaydedildi · ${fmtNum(bulkState?.partCount ?? bulkJob.parts.length)} ZIP parçası${last ? ` · Son kayıt: ${new Date(last.completedAt).toLocaleString('tr-TR', { dateStyle: 'short', timeStyle: 'short' })}` : ''}. ` +
+        bulkStatus.textContent = `${fmtNum(bulkState?.saved ?? bulkJob.cursor)}/${fmtNum(bulkState?.total ?? bulkJob.targets.length)} evrak işlendi · ${fmtNum(bulkState?.partCount ?? bulkJob.parts.length)} ZIP parçası${last ? ` · Son kayıt: ${new Date(last.completedAt).toLocaleString('tr-TR', { dateStyle: 'short', timeStyle: 'short' })}` : ''}. ` +
           (bulkState?.persistentPending || bulkJob?.pendingDownload ? 'Chrome indirmesi henüz tamamlanmadı. Durumunu kontrol edebilirsiniz.' : savedPlan ? 'Devam etmek kaydedilmiş kapsamı kullanır; yukarıdaki seçimler bu planı değiştirmez.' : 'Bu indirme tamamlandı.') +
-          (bulkAtlanan() ? ` ${bulkAtlanan()}` : '') + (bulkIssue ? ` ${bulkIssue}` : '');
+          (bulkSayimMetni() ? ` ${bulkSayimMetni()}` : '') + (bulkIssue ? ` ${bulkIssue}` : '');
       } else bulkStatus.textContent = bulkIssue;
       bulkResume.hidden = !savedPlan;
       bulkResume.textContent = bulkState?.persistentPending || bulkJob?.pendingDownload ? 'İndirme durumunu kontrol et' : 'Kaldığı yerden devam et';
@@ -645,14 +652,8 @@
       zipStatus.classList.toggle('err', error);
     }
     const zipTitle = x => zipTools.documentName(rec, x, 'bin').replace(/\.bin$/i, '');
-    // Motor, taze listede kimliği kesin doğrulanamayan evrakı yanlış belge indirmemek için atlar ve yerine not koyar.
-    // Sayı kayıtlı parçalardan gelir; motor kaydı yoksa saklanan plandaki parça kayıtları okunur.
-    function bulkAtlanan() {
-      const atlanan = bulkState ? bulkState.skipped : (Array.isArray(bulkJob?.parts) ? bulkJob.parts : [])
-        .reduce((sum, part) => sum + (Array.isArray(part?.skipped) ? part.skipped.length : 0), 0);
-      return Number.isSafeInteger(atlanan) && atlanan > 0
-        ? `${fmtNum(atlanan)} evrak indirilemediği için atlandı; ZIP içinde yerine “İNDİRİLEMEDİ” notu var. Bu evrakları UYAP’ta elle açabilirsiniz.` : '';
-    }
+    // İşlenen sayı notları da sayar (tamamlanınca yazılmaz); sayım inen, notla geçilen ve düşen evrakı ayırır, ardından parça adı uyarısı.
+    const bulkSayimMetni = () => [globalThis.UHDBulkPanel?.kartSayimi?.(bulkState, bulkJob), globalThis.UHDBulkPanel?.adUyarisi?.(bulkState, bulkJob)].filter(Boolean).join(' ');
     // Motor, kalıcı olarak alınamayan evrakı (boş dönen, 128 MiB’ı aşan ya da UYAP’ın reddettiği) özetinde bildirir; atlama yalnız onun için sunulur.
     function bulkTakilan() {
       const t = bulkState?.status === 'error' ? bulkState.stuck : null;
@@ -681,7 +682,8 @@
       const stage = { waiting: 'Sırada', fetching: 'Evraklar alınıyor', packing: 'ZIP hazırlanıyor', saving: 'ZIP diske kaydediliyor' }[bulkState.phase];
       const result = bulkState.status === 'complete' ? 'İndirme tamamlandı.' : bulkState.status === 'error' ? bulkState.error :
         bulkState.status === 'paused' && !active ? (bulkState.error || 'Duraklatıldı. Kaldığı yerden devam edebilirsiniz.') : stage || 'İndirme sürüyor';
-      zipMessage(`${result} ${fmtNum(bulkState.saved)}/${fmtNum(bulkState.total)} evrak diske kaydedildi${bulkState.inPart > 0 ? ` · ${fmtNum(bulkState.inPart)} evrak alındı, henüz diske yazılmadı` : ''}.${bulkEk()}${bulkAtlanan() ? ` ${bulkAtlanan()}` : ''}`, bulkState.status === 'error');
+      const ilerleme = bulkState.status === 'complete' ? '' : ` ${fmtNum(bulkState.saved)}/${fmtNum(bulkState.total)} evrak işlendi${bulkState.inPart > 0 ? ` · ${fmtNum(bulkState.inPart)} evrak alındı, henüz diske yazılmadı` : ''}.`;
+      zipMessage(`${result}${ilerleme}${bulkEk()}${bulkSayimMetni() ? ` ${bulkSayimMetni()}` : ''}`, bulkState.status === 'error');
       const signature = `${bulkState.id}|${bulkState.saved}|${bulkState.partCount}|${bulkState.status}`;
       if (!active && signature !== bulkFinished) { bulkFinished = signature; bulkLoad(true); }
       zipSync();

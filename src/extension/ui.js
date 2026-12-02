@@ -487,6 +487,10 @@
       globalThis.UHDBulkPanel.mount(downloadArea, { manager: opts.downloads, openFile: opts.openDownload, showPart: opts.showDownloadPart });
       btnDownloads.addEventListener('click', () => showDownloads(downloadArea.hidden));
       downloadMini.addEventListener('click', () => showDownloads());
+      // Parçalı indirmede işlenen hedef “İNDİRİLEMEDİ” notlarını da sayar; diske kaydedilen yalnız inen belgelerdir.
+      const sayi = n => n.toLocaleString('tr-TR');
+      const miniSayim = (state, fetched, saved, total) => state.kind === 'zip' ? `${sayi(fetched)}/${sayi(total)} alındı`
+        : `${sayi(fetched)}/${sayi(total)} işlendi · ${sayi(saved - Math.min(Number.isSafeInteger(state.skipped) ? state.skipped : 0, saved))} diske kaydedildi`;
       opts.downloads.subscribe(states => {
         const active = states.filter(state => !state.yarim && (['running', 'queued'].includes(state.status) || state.status === 'paused' && state.phase !== 'idle' && !state.persistentPending));
         const state = active.find(entry => entry.status === 'running') || active[0];
@@ -497,7 +501,7 @@
         const saved = Math.min(state.saved || 0, state.total || 0), total = state.total || 0;
         const fetched = state.kind === 'zip' ? saved : Math.min(total, saved + (state.inPart || 0));   // alınan evrakla ilerler
         const phase = state.status === 'paused' ? 'Duraklatılıyor…' : { waiting: 'Sırada', fetching: 'Evraklar alınıyor', packing: 'ZIP hazırlanıyor', saving: 'ZIP diske kaydediliyor' }[state.phase] || 'İndiriliyor';
-        downloadText.textContent = `${state.rec?.dosyaNo || 'Dosya'} · ${phase} · ${fetched.toLocaleString('tr-TR')}/${total.toLocaleString('tr-TR')} alındı${state.kind === 'zip' ? '' : ` · ${saved.toLocaleString('tr-TR')} diske kaydedildi`}`;
+        downloadText.textContent = `${state.rec?.dosyaNo || 'Dosya'} · ${phase} · ${miniSayim(state, fetched, saved, total)}`;
         downloadProgress.value = total ? Math.floor(100 * fetched / total) : 0;
         downloadProgress.setAttribute('aria-label', 'Alınan evraklar');
       });

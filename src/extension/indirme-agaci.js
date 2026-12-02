@@ -4,11 +4,12 @@
 // satırları ve klasörleri dosya ekranı verir, seçim yalnız bu ekranda tutulur, hiçbir yere yazılmaz.
 // Seçim modeli { mod: 'haric' | 'dahil', keys }: 'haric' kümedekiler dışında her şeyi seçer. Varsayılan 'haric' ve boş küme
 // "tüm evraklar"dır; tam liste sonradan gelince yeni satırlar da seçili sayılır. 'dahil' yalnız kümedekileri seçer.
-// Anahtar dosya ekranının paket anahtarıdır (evrak anahtarı + satır sonu + dosya grubu).
+// Anahtar dosya ekranının paket anahtarıdır (evrak anahtarı + satır sonu + dosya grubu; aynı bilgili evrak grubundaki satırda
+// ve onun eklerinde ayrıca satır sonu + gruptaki sıra).
 (() => {
   'use strict';
   if (globalThis.UHDIndirmeAgaci) return;
-  const anahtar = x => x.k + '\n' + x.dosya;
+  const anahtar = x => x.k + '\n' + x.dosya + (x.grupSira ? '\n' + x.grupSira : '');
   const ekMi = x => !!(x?.ana || x?.yetimEk);
 
   const satirSecili = (s, x) => !(ekMi(x) && !s.ekler) && (s.mod === 'haric' ? !s.keys.has(anahtar(x)) : s.keys.has(anahtar(x)));

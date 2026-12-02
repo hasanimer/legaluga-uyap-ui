@@ -106,6 +106,58 @@
     return sonuc;
   }
 
+  // Aynı evrak anahtarını taşıyan kayıtlar (evrak numarası 0 olan mazbatalar, aynı anda onaylanan ilamlar) ayrı satır ve ayrı
+  // indirme hedefidir. Satır { k, dosya } liste sırasında verilir. Evrak açılırken eşleşen adaylar (dosya grubu varsa aynı
+  // gruptakiler, yoksa anahtarı taşıyan hepsi; evrakBul kuralı) birden çoksa satıra adaylar arasındaki liste sırası (grupSira,
+  // 1'den) ve aday sayısı (grupBoyu) yazılır; anahtar (k) değişmez. Tek adaylı satır olduğu gibi döner. Dosya grubu boş satırın
+  // adayları başka gruptakileri de içeriyorsa (Son 20 yedeği aynı kaydı grupsuz yeniden verir) grup yazılmaz: belirsizlik kalır.
+  function ayniBilgiliGruplar(satirlar) {
+    const rows = Array.isArray(satirlar) ? satirlar : [], adaylar = new Map();
+    for (const x of rows) if (x && x.k) { if (!adaylar.has(x.k)) adaylar.set(x.k, []); adaylar.get(x.k).push(x); }
+    return rows.map(x => {
+      const ayni = x && x.k ? adaylar.get(x.k).filter(y => !x.dosya || y.dosya === x.dosya) : [];
+      return ayni.length > 1 && ayni.every(y => y.dosya === x.dosya) ? { ...x, grupSira: ayni.indexOf(x) + 1, grupBoyu: ayni.length } : x;
+    });
+  }
+
+  // Görünen ek adı (evrak ekranındaki ekAdi ve indirme planındaki ad ile aynı temizlik): görünmeyen biçim karakterleri atılır,
+  // denetim karakterleri ve boşluklar tek boşluğa iner.
+  const ekAdi = value => String(value || '').replace(/\p{Cf}/gu, '').replace(/[\p{Cc}\s]+/gu, ' ').trim();
+  // Ana evrakın ek adlarının liste sırasıyla kısa özeti (16 onaltılık hane; FNV-1a'nın iki tohumu). Sıraya duyarlıdır: adları aynı
+  // ama sırası farklı iki liste farklı özet verir. Adsız ek boş adla girer; kimlikler girmez (UYAP her yanıtta yeniden şifreler).
+  function ekKarmasi(liste) {
+    const metin = JSON.stringify((Array.isArray(liste) ? liste : []).map(k => ekAdi(k && typeof k === 'object' ? k.ekTuru : '')));
+    let a = 0x811c9dc5, b = 0x9747b28c;
+    for (let i = 0; i < metin.length; i++) { const c = metin.charCodeAt(i); a = Math.imul(a ^ c, 0x01000193); b = Math.imul(b ^ c, 0x5bd1e995); b ^= b >>> 15; }
+    return (a >>> 0).toString(16).padStart(8, '0') + (b >>> 0).toString(16).padStart(8, '0');
+  }
+  // Toplu indirme seçimi (ana evrakın ekEvrakListesi'ni taşıyan satırlar): ek satırı ana evrakın ek sayısını ve ek adı özetini
+  // (anaEkSayisi, anaEkKarma) yalnız ana evrakın o adı taşıyan bütün ekleri (ikizleri; adsız ekler kendi aralarında) seçimdeyse
+  // alır. Okuyucu UYAP kimlikleri yeniledikten sonra ikizleri ancak böyle sırasıyla alır: sıra karışsa da yabancı ya da seçilmemiş
+  // ek inmez. Satır kopyalanır; özet almayan satır olduğu gibi döner.
+  function topluEkOzetleri(hedefler) {
+    const rows = Array.isArray(hedefler) ? hedefler : [], secili = new Map(), ozet = new Map();
+    const liste = x => x && x.ana && Number.isInteger(x.ekIndis) && x.ekIndis >= 0 && Array.isArray(x.ana.e?.ekEvrakListesi) &&
+      x.ekIndis < x.ana.e.ekEvrakListesi.length ? x.ana.e.ekEvrakListesi : null;
+    const bilgi = l => {
+      if (!ozet.has(l)) { const adlar = l.map(k => ekAdi(k && typeof k === 'object' ? k.ekTuru : '')), sayi = new Map();
+        for (const a of adlar) sayi.set(a, (sayi.get(a) || 0) + 1);
+        ozet.set(l, { adlar, sayi, karma: ekKarmasi(l) }); }
+      return ozet.get(l);
+    };
+    const anahtar = (x, l) => JSON.stringify([x.ana.k, x.ana.dosya || '', x.ana.grupSira || 0, bilgi(l).adlar[x.ekIndis]]);
+    for (const x of rows) { const l = liste(x); if (l) { const a = anahtar(x, l); if (!secili.has(a)) secili.set(a, new Set()); secili.get(a).add(x.ekIndis); } }
+    return rows.map(x => {
+      const l = liste(x), o = l && bilgi(l);
+      return o && secili.get(anahtar(x, l)).size === o.sayi.get(o.adlar[x.ekIndis]) ? { ...x, anaEkSayisi: l.length, anaEkKarma: o.karma } : x;
+    });
+  }
+  // Toplu indirmede (ekBul toplu; tek evrak ve tebligat vermez) kimlikleri yenilenmiş ek: hedef ek özetini taşıyorsa ve yenilenen
+  // ana evrakın ek sayısı ile sıralı ek adı özeti aynıysa ek sırasıyla alınır; özeti olmayan eski plan hedefi için null (katı kural).
+  // Sınır: özet aynı adlı iki ekin yer değiştirmesini göremez; ikizlerin hepsi planda olduğundan yabancı ya da seçilmemiş ek inmez.
+  const topluEkSirasi = (hedef, liste) => hedef && Array.isArray(liste) && hedef.anaEkSayisi === liste.length && typeof hedef.anaEkKarma === 'string' &&
+    hedef.anaEkKarma === ekKarmasi(liste) ? liste[hedef.ekIndis] ?? null : null;
+
   // Sayının okunuşuna göre iyelik eki, kesme işaretiyle: 3’ü, 6’sı, 9’u, 10’u, 11’i, 20’si, 47’si, 100’ü, 1.000’i (TDK).
   // Son sıfır olmayan basamağın (ya da basamak adının: yüz, bin, milyon, milyar) okunuşu belirler; 0 → 0’ı (sıfırı).
   function sayiIyelik(n) {
@@ -520,5 +572,5 @@
     });
   }
 
-  globalThis.UHD = { onayIste, belgeStili, TURLER, taramaKapsami, kurulumGerekli, TARAMA_BAYAT_MS, taramaCanli, TARAF_V, SON_ACILAN_MAX, CBS, ILLER, ilSirasi, cbsIlleri, cbsKapsam, ilAdi, evrakKilidi, dosyaTurAdi, ORIGIN, BRAND, norm, nameKey, detectMyName, myKeys, isClient, passFilter, fileNoQuery, search, openPath, fmtNum, fmtDate, fmtTrDate, csvCell, csvDosyaNo, evrakKey, trDateTs, parseEvraklar, diffEvrak, unseenEvrak, sonEvrak, lastEvrak, personFiles, parseSafahat, checkBalanceSnapshot, checkBalanceStore, checkSafahatSnapshot, checkSafahatStore, safahatState, safahatFileKey, SAFAHAT_REFRESH_MS, SAFAHAT_LEASE_MS, sonIslemOf, fmtTL, trTitle, cleanDurum, cleanBirim, vergiAktarimi, kunyeOf, toastPlan, openErrorPlan, htmlKodlamasi, ekleriYerlestir, evrakKategorileri, evrakSayim, evrakTeyit, evrakTeyitMetni, sayiIyelik, noteText, noteRemind, noteRemindDue, notSekmesiIsareti, noteDisplay, noteEditor, evrakTakipAcik, evrakIziniAyir, evrakIziniGom, BACKUP_APP, BACKUP_FORMAT, BACKUP_KEYS, checkBackup, todayIso, daysLeft, parseDurusma, upcomingDurusmalar, dosyaDurusmalari, durusmaGunu, durusmaOzeti, adliyeAdi, CAKISMA_DK, durusmaCakismalari, uyapDate, durusmaIcs, ihbarCevabiMi, bankaAdi, bankaUnvanAdi };
+  globalThis.UHD = { onayIste, belgeStili, TURLER, taramaKapsami, kurulumGerekli, TARAMA_BAYAT_MS, taramaCanli, TARAF_V, SON_ACILAN_MAX, CBS, ILLER, ilSirasi, cbsIlleri, cbsKapsam, ilAdi, evrakKilidi, dosyaTurAdi, ORIGIN, BRAND, norm, nameKey, detectMyName, myKeys, isClient, passFilter, fileNoQuery, search, openPath, fmtNum, fmtDate, fmtTrDate, csvCell, csvDosyaNo, evrakKey, trDateTs, parseEvraklar, diffEvrak, unseenEvrak, sonEvrak, lastEvrak, personFiles, parseSafahat, checkBalanceSnapshot, checkBalanceStore, checkSafahatSnapshot, checkSafahatStore, safahatState, safahatFileKey, SAFAHAT_REFRESH_MS, SAFAHAT_LEASE_MS, sonIslemOf, fmtTL, trTitle, cleanDurum, cleanBirim, vergiAktarimi, kunyeOf, toastPlan, openErrorPlan, htmlKodlamasi, ekleriYerlestir, evrakKategorileri, evrakSayim, evrakTeyit, evrakTeyitMetni, ayniBilgiliGruplar, ekAdi, ekKarmasi, topluEkOzetleri, topluEkSirasi, sayiIyelik, noteText, noteRemind, noteRemindDue, notSekmesiIsareti, noteDisplay, noteEditor, evrakTakipAcik, evrakIziniAyir, evrakIziniGom, BACKUP_APP, BACKUP_FORMAT, BACKUP_KEYS, checkBackup, todayIso, daysLeft, parseDurusma, upcomingDurusmalar, dosyaDurusmalari, durusmaGunu, durusmaOzeti, adliyeAdi, CAKISMA_DK, durusmaCakismalari, uyapDate, durusmaIcs, ihbarCevabiMi, bankaAdi, bankaUnvanAdi };
 })();

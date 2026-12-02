@@ -95,3 +95,17 @@ test('Yeni seçimi yalnız ağaçta bulunan evrakları sayar ve seçer', () => {
   t.agac.guncelle({ satirlar: l.rows, klasorler: klasorler(l), son20: l.rows, yeni: [kayip] });
   assert.equal(t.dugme('secim-yeni').hidden, true);
 });
+
+test('aynı bilgileri taşıyan evrakların (aynı anahtar) satırları gruptaki sırayla ayrı seçilir; grubu olmayan satırın anahtarı değişmez', () => {
+  const t = kur(), ana = sira => satir('0', 'Kapalı E-Tebliğ Mazbatası', { grupSira: sira, grupBoyu: 2 });
+  const [a1, a2] = [ana(1), ana(2)], ek = a => ({ ...satir('0', 'Tebliğ belgesi'), k: `${a.k}|ek|0`, ana: a, ekIndis: 0, grupSira: a.grupSira, grupBoyu: 2 });
+  const rows = [a1, ek(a1), a2, ek(a2)];
+  t.agac.guncelle({ satirlar: rows, son20: rows, yeni: [a2], klasorler: () => [{ key: '["dosya","2031/100"]', title: 'Dosya 2031/100',
+    categories: [{ key: 'mazbata', title: 'Kapalı E-Tebliğ Mazbatası', items: rows }] }] });
+  assert.equal(t.dugme('secim-yeni').textContent, 'Yeni (1)');
+  t.dugme('secim-yeni').events.click[0]();
+  assert.equal(t.agac.secili(a2), true); assert.equal(t.agac.secili(a1), false); assert.equal(t.agac.secili(ek(a1)), false);
+  const { anahtar } = require('../src/extension/indirme-agaci.js');
+  assert.equal(anahtar(a1), `${a1.k}\n2031/100\n1`); assert.equal(anahtar(ek(a2)), `${a1.k}|ek|0\n2031/100\n2`);
+  assert.equal(anahtar(satir('1', 'Dilekçe')), '1|01.10.2026|Dilekçe\n2031/100');
+});

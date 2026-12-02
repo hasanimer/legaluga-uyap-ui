@@ -63,8 +63,8 @@
       "source": "common.js",
       "order": 15,
       "path": "src/fragments/common/015.js.part",
-      "sha256": "3e0d0fd4f119cb34b4c4ba61c215ba12c6f24e41c5646310193e5de01e279b63",
-      "bytes": 39323,
+      "sha256": "0b232ad9ffb83d4fe6cee7c509a3ef3b75435d94ec1d8623fcff789d2cd25725",
+      "bytes": 43978,
       "purpose": "Generic UI/search/list/date helpers and auditable local-data/permission boundaries"
     },
     {
@@ -119,8 +119,8 @@
       "source": "content.js",
       "order": 1,
       "path": "src/fragments/content/001-bootstrap-shared-request-safety.js.part",
-      "sha256": "f8f86125c8046f81fd9446e9b2ec1dd5fed9fb8a5031d7bb4eb0854ed33cd665",
-      "bytes": 1398,
+      "sha256": "f93dd4767c1d0a8c459c2730e4c14c3b1c8578d2efc1126c614684b3d7e6bd8b",
+      "bytes": 1450,
       "purpose": "bootstrap-shared-request-safety"
     },
     {
@@ -207,8 +207,8 @@
       "source": "content.js",
       "order": 23,
       "path": "src/fragments/content/025-document-source-and-attachment-identity-validators.js.part",
-      "sha256": "2b9608f3adc7f4ac598a04112b95ed83faf8d03979908b013eb444c1c16a9ff4",
-      "bytes": 5581,
+      "sha256": "e39b8c8d8750f279e3144b3ad6bc39494233859cbf41d5751a53eefa0700cab4",
+      "bytes": 7473,
       "purpose": "document-source-and-attachment-identity-validators"
     },
     {
@@ -247,16 +247,16 @@
       "source": "content.js",
       "order": 33,
       "path": "src/fragments/content/039-full-viewer-HTML-render-and-action-controls.js.part",
-      "sha256": "bea3076df58296b381448d51123dd989906b544c9f40c1e1d614985e8e0a33eb",
-      "bytes": 60499,
+      "sha256": "4364ae94f3b79dffa7c7b3c6adfeab1c9ad36b1e7d015c965a9087c7245d41ee",
+      "bytes": 61427,
       "purpose": "full-viewer-HTML-render-and-action-controls"
     },
     {
       "source": "content.js",
       "order": 35,
       "path": "src/fragments/content/041-full-viewer-HTML-render-and-action-controls.js.part",
-      "sha256": "7a53d8ccb8ee473c4b08becbc7513628ab7fbf34a7adc006485a36aa25a693b3",
-      "bytes": 1673,
+      "sha256": "bad977e15b4033147beabc933d56ca9dc7f2d4391c1645e38cbd34f61b4d6947",
+      "bytes": 1725,
       "purpose": "full-viewer-HTML-render-and-action-controls"
     },
     {
