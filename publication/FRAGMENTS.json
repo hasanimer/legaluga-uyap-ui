@@ -31,8 +31,8 @@
       "source": "common.js",
       "order": 7,
       "path": "src/fragments/common/007.js.part",
-      "sha256": "c2c55c52e5bf14921afb79edf6bd7a8260ecf46c8b7ca5a3be2d0ab5ebf78176",
-      "bytes": 4325,
+      "sha256": "f94e598284e87a98e2c013b7401d42e57c47b986aaab9d861a5cec236596f25e",
+      "bytes": 4849,
       "purpose": "Generic UI/search/list/date helpers and auditable local-data/permission boundaries"
     },
     {
@@ -247,8 +247,8 @@
       "source": "content.js",
       "order": 33,
       "path": "src/fragments/content/039-full-viewer-HTML-render-and-action-controls.js.part",
-      "sha256": "4364ae94f3b79dffa7c7b3c6adfeab1c9ad36b1e7d015c965a9087c7245d41ee",
-      "bytes": 61427,
+      "sha256": "4b7f42484eb4598f61429612fcb52c56e4901877e1c45cbbfd7f0a07e33a2524",
+      "bytes": 61726,
       "purpose": "full-viewer-HTML-render-and-action-controls"
     },
     {

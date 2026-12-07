@@ -116,7 +116,7 @@
     },
     {
       "path": "publication/FRAGMENTS.json",
-      "sha256": "ab8c57cace735a3aeb1bb6d13a0ee1a158d9b3402fa41c24f0c642e5493729e3"
+      "sha256": "fd2411979dac70240814128cad1e266f2c29585c91f94661724aad4f61de779c"
     },
     {
       "path": "publication/PUBLIC-FILES.json",
@@ -340,7 +340,7 @@
     },
     {
       "path": "src/extension/ui.js",
-      "sha256": "ca8d3464f59b82dd5e71e1629fc32704b7220e865e90303b5935d42688febed7"
+      "sha256": "423c8e58ef891eea86c145049100e45fe668d9ac31dcbad909a72e7c13152edb"
     },
     {
       "path": "src/extension/vault-crypto.js",
@@ -536,7 +536,7 @@
     },
     {
       "path": "src/fragments/common/007.js.part",
-      "sha256": "c2c55c52e5bf14921afb79edf6bd7a8260ecf46c8b7ca5a3be2d0ab5ebf78176"
+      "sha256": "f94e598284e87a98e2c013b7401d42e57c47b986aaab9d861a5cec236596f25e"
     },
     {
       "path": "src/fragments/common/009.js.part",
@@ -620,7 +620,7 @@
     },
     {
       "path": "src/fragments/content/039-full-viewer-HTML-render-and-action-controls.js.part",
-      "sha256": "4364ae94f3b79dffa7c7b3c6adfeab1c9ad36b1e7d015c965a9087c7245d41ee"
+      "sha256": "4b7f42484eb4598f61429612fcb52c56e4901877e1c45cbbfd7f0a07e33a2524"
     },
     {
       "path": "src/fragments/content/041-full-viewer-HTML-render-and-action-controls.js.part",
