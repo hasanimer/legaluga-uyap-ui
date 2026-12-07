@@ -116,7 +116,7 @@
     },
     {
       "path": "publication/FRAGMENTS.json",
-      "sha256": "4cd5bfec02cb559d0727fe57952a28c59b5bdf64b3b1332462f12f0a416c4b14"
+      "sha256": "c12512bf5b0456535f07d60723f43f9aa3c3fd2e1ba9190b13847b70b1235792"
     },
     {
       "path": "publication/PUBLIC-FILES.json",
@@ -552,7 +552,7 @@
     },
     {
       "path": "src/fragments/content/005-context-invalidation-and-progress-boundaries.js.part",
-      "sha256": "a902fb6836599c387d067628b6375afc2934961fd71657d91e2e810de7aed902"
+      "sha256": "591dc3a6c423357052ae7aa80dd2627a63eda195e42e5f84c4713f90d65be928"
     },
     {
       "path": "src/fragments/content/007-setup-profile-DOM-boundary.js.part",
