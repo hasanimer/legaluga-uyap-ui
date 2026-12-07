@@ -1,13 +1,23 @@
   // İlk tarama başlangıç sayılır (yeni evrak yok). Sonrakilerde önceki taramalarda görülmemiş anahtarlar yenidir.
   // seen birleşim olarak tutulur; böylece listeden bir kez düşüp geri gelen evrak yeniden "yeni" sayılmaz.
+  // Aynı anahtarı taşıyan evraklar (evrak no'su 0 olan mazbatalar, aynı anda onaylanan ilamlar) liste sırasıyla sayılır: ikincisi
+  // ve sonrakiler seen'de `anahtar#n` olarak tutulur; çok borçlu icra dosyasında sonradan gelen aynı anahtarlı mazbata da yeni
+  // olur. Sayım işareti (EVRAK_TEKRAR_IZI) olmayan eski izde tekrarlar ilk karşılaştırmada sessizce kaydedilir, sahte "yeni" olmaz.
+  const EVRAK_TEKRAR_IZI = '#tekrar';
   function diffEvrak(prevSeen, items) {
-    const uniq = new Map();
-    for (const i of items) if (!uniq.has(i.k)) uniq.set(i.k, i);
+    const uniq = new Map(), adet = new Map();
+    for (const i of items) {
+      const n = (adet.get(i.k) || 0) + 1;
+      adet.set(i.k, n);
+      uniq.set(n === 1 ? i.k : `${i.k}#${n}`, i);
+    }
     const prev = Array.isArray(prevSeen) ? new Set(prevSeen) : null;
-    const yeni = prev ? [...uniq.values()].filter(i => !prev.has(i.k)) : [];
+    const sayimli = !!prev && prev.has(EVRAK_TEKRAR_IZI);
+    const yeni = prev ? [...uniq].filter(([id, i]) => !prev.has(id) && (sayimli || id === i.k)).map(([, i]) => i) : [];
     yeni.sort((a, b) => trDateTs(b.onay) - trDateTs(a.onay));
     const seen = prev ? [...prev] : [];
-    for (const k of uniq.keys()) if (!prev || !prev.has(k)) seen.push(k);
+    for (const id of uniq.keys()) if (!prev || !prev.has(id)) seen.push(id);
+    if (!sayimli) seen.push(EVRAK_TEKRAR_IZI);
     return { seen, yeni };
   }
 
@@ -23,12 +33,13 @@
   }
 
   // Kayıtta sonEvrak yoksa (1.1.0'da taranmış dosyalar) görülen evrak anahtarlarından çıkarılır:
-  // anahtar "birimEvrakNo|onay tarihi|tür" biçimindedir.
+  // anahtar "birimEvrakNo|onay tarihi|tür" biçimindedir (aynı anahtarın tekrarı "#n" ekiyle; sayım işareti evrak değildir).
   function lastEvrak(r) {
     if (r.sonEvrak) return r.sonEvrak;
     if (!Array.isArray(r.evrakSeen) || !r.evrakSeen.length) return null;
-    return sonEvrak(r.evrakSeen.map(k => {
-      const [, onay, ...tur] = String(k).split('|');
+    return sonEvrak(r.evrakSeen.filter(k => k !== EVRAK_TEKRAR_IZI).map(id => {
+      const k = String(id).replace(/#\d+$/, '');
+      const [, onay, ...tur] = k.split('|');
       return { k, onay, tur: tur.join('|') };
     }));
   }

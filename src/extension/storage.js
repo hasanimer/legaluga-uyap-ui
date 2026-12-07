@@ -846,11 +846,20 @@
     checkMessage({ operation, args });
     if (broker) return broker(operation, args);
     for (let deneme = 0; ; deneme++) {
-      const result = await chrome.runtime.sendMessage({ type: 'uhd-storage', operation, args, ...(bagliHesap ? { hesap: bagliHesap } : {}) });
+      // Worker yeniden başlarken ya da yanıt kanalı kapanınca sendMessage Chrome'un çerçevesiz, kodsuz hatasıyla düşer; bu hata
+      // yanıtsız depo (depo-yanitsiz) sayılır: okuma yinelenir, yazı yinelenmez. Bağlam geçersizleşmesi olduğu gibi iletilir.
+      let result, gonderimHatasi = null;
+      try {
+        result = await chrome.runtime.sendMessage({ type: 'uhd-storage', operation, args, ...(bagliHesap ? { hesap: bagliHesap } : {}) });
+      } catch (error) {
+        if (/context invalidated|Extension context/i.test(String(error?.message || error))) throw error;
+        gonderimHatasi = error;
+        result = undefined;
+      }
       if (result?.ok) return result;
       const code = typeof result?.code === 'string' ? result.code : result ? 'depo-acilamadi' : 'depo-yanitsiz';
       if (!GECICI.has(code) || !OKUMALAR.has(operation) || deneme >= TEKRAR_MS.length)
-        throw Object.assign(new Error(result?.error || 'Şifreli depolama yanıt vermedi. Sayfayı yenileyin.'), { code });
+        throw Object.assign(new Error(result?.error || 'Şifreli depolama yanıt vermedi. Sayfayı yenileyin.', gonderimHatasi ? { cause: gonderimHatasi } : undefined), { code });
       await new Promise(resolve => { setTimeout(resolve, TEKRAR_MS[deneme]); });
     }
   }

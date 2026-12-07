@@ -116,7 +116,7 @@
     },
     {
       "path": "publication/FRAGMENTS.json",
-      "sha256": "6eaaeeb02a67f5e712c758278e6e17a009d183e0ae647b9f052e67133bdd6bb4"
+      "sha256": "ab8c57cace735a3aeb1bb6d13a0ee1a158d9b3402fa41c24f0c642e5493729e3"
     },
     {
       "path": "publication/PUBLIC-FILES.json",
@@ -312,7 +312,7 @@
     },
     {
       "path": "src/extension/storage.js",
-      "sha256": "ddd31fbb42cd34f08a38bdcb9469d61a5e2e41ae06d7746ec278abfcda2c3650"
+      "sha256": "6f355fdb7929c3664be8fd1cb93dcbd2a6c133ef4c06be72e195c73bf20531ec"
     },
     {
       "path": "src/extension/tabs.js",
@@ -357,42 +357,6 @@
     {
       "path": "src/extension/vendor/FONTKIT.UPSTREAM.md",
       "sha256": "7315fcc54511f5ffc906969c39333f93cd47f5217ab014fe45acff14bd5ec4c0"
-    },
-    {
-      "path": "src/extension/vendor/HEARING-NOTICE.md",
-      "sha256": "ef18472cb308b15549e7292e3827d7b5b23144b3f143ac5b125a395ee3103243"
-    },
-    {
-      "path": "src/extension/vendor/PDF-LIB.LICENSE",
-      "sha256": "f2c9fc00fdb66eb99ac156ba52d734af66d8d309f65753ae809ad34ee2883bcb"
-    },
-    {
-      "path": "src/extension/vendor/PDF-PAKO.LICENSE",
-      "sha256": "a04665b3b2de56c66730c1f720f528175739e4104f79073614aa611da1e85539"
-    },
-    {
-      "path": "src/extension/vendor/PDF-STANDARD-FONTS.LICENSE",
-      "sha256": "45cc2bb9957ed43f5c7f5eb1912f9f670730394d614079510477cae626194649"
-    },
-    {
-      "path": "src/extension/vendor/PDF-UPNG.LICENSE",
-      "sha256": "c1fb8861eca211bf5aea574358aba7039396c0c1824c2a1477cc126d398efd89"
-    },
-    {
-      "path": "src/extension/vendor/PDFJS.LICENSE",
-      "sha256": "0d542e0c8804e39aa7f37eb00da5a762149dc682d7829451287e11b938e94594"
-    },
-    {
-      "path": "src/extension/vendor/SENTRY.LICENSE",
-      "sha256": "f3df0b92efcd9d8cc0de5a36c151569a12a647d65b851abbb696ef7b13dee10b"
-    },
-    {
-      "path": "src/extension/vendor/UTIF.LICENSE",
-      "sha256": "1146d33b606080b55575e1dc9c730321b999d5a5fd9b47f9eadd65872514d9da"
-    },
-    {
-      "path": "src/extension/vendor/UTIF.js",
-      "sha256": "a7748b18ad3ba26da7c594407ea2b34b7fe28deb0b851e02c291a6391008287f"
     },
     {
       "path": "src/extension/vendor/fontkit.umd.js",
@@ -451,20 +415,88 @@
       "sha256": "058ea80864aef09a23f45cbec2bb5400bc3dfbdea01c3f10538a21fcb497fb74"
     },
     {
+      "path": "src/extension/vendor/HEARING-NOTICE.md",
+      "sha256": "ef18472cb308b15549e7292e3827d7b5b23144b3f143ac5b125a395ee3103243"
+    },
+    {
       "path": "src/extension/vendor/hearing-vendor.json",
       "sha256": "75d737b3983fe9d7d57f53a403600209ef75a71d155850465895aa9d81396db4"
+    },
+    {
+      "path": "src/extension/vendor/PDF-LIB.LICENSE",
+      "sha256": "f2c9fc00fdb66eb99ac156ba52d734af66d8d309f65753ae809ad34ee2883bcb"
     },
     {
       "path": "src/extension/vendor/pdf-lib.min.js",
       "sha256": "0f9a5cad07941f0826586c94e089d89b918c46e5c17cf2d5a3c6f666e3bc694f"
     },
     {
+      "path": "src/extension/vendor/PDF-PAKO.LICENSE",
+      "sha256": "a04665b3b2de56c66730c1f720f528175739e4104f79073614aa611da1e85539"
+    },
+    {
+      "path": "src/extension/vendor/PDF-STANDARD-FONTS.LICENSE",
+      "sha256": "45cc2bb9957ed43f5c7f5eb1912f9f670730394d614079510477cae626194649"
+    },
+    {
+      "path": "src/extension/vendor/PDF-UPNG.LICENSE",
+      "sha256": "c1fb8861eca211bf5aea574358aba7039396c0c1824c2a1477cc126d398efd89"
+    },
+    {
       "path": "src/extension/vendor/pdfjs-reader.js",
       "sha256": "1f1d4361b0aec3a0acf0939e04708235bbfb13ac00900966a1de41f87046543a"
     },
     {
+      "path": "src/extension/vendor/PDFJS.LICENSE",
+      "sha256": "0d542e0c8804e39aa7f37eb00da5a762149dc682d7829451287e11b938e94594"
+    },
+    {
       "path": "src/extension/vendor/sentry.bundle.js",
       "sha256": "fd7b42ff1056e5e3c7607565aee2a95134913a34c9e9e45b611caf3f52a1f5f1"
+    },
+    {
+      "path": "src/extension/vendor/SENTRY.LICENSE",
+      "sha256": "f3df0b92efcd9d8cc0de5a36c151569a12a647d65b851abbb696ef7b13dee10b"
+    },
+    {
+      "path": "src/extension/vendor/UTIF.js",
+      "sha256": "a7748b18ad3ba26da7c594407ea2b34b7fe28deb0b851e02c291a6391008287f"
+    },
+    {
+      "path": "src/extension/vendor/UTIF.LICENSE",
+      "sha256": "1146d33b606080b55575e1dc9c730321b999d5a5fd9b47f9eadd65872514d9da"
+    },
+    {
+      "path": "src/extension/vendor/tesseract/UPSTREAM.md",
+      "sha256": "de3fb3c0139c7cd1c4f58ef5b2cd579cb469665e975c73fdf64fec430c65bb4f"
+    },
+    {
+      "path": "src/extension/vendor/tesseract/TESSERACT-CORE.LICENSE",
+      "sha256": "c6596eb7be8581c18be736c846fb9173b69eccf6ef94c5135893ec56bd92ba08"
+    },
+    {
+      "path": "src/extension/vendor/tesseract/tesseract-core-simd-lstm.wasm.js",
+      "sha256": "ce20eda9533cbed1e6c2b4276fbae1e0adc61b6754b5513084be601787b457cf"
+    },
+    {
+      "path": "src/extension/vendor/tesseract/tesseract.min.js",
+      "sha256": "a8e29918d098b2b06e1012bdaeffb4aec0445c5d5654709023e0bd1f442a80e8"
+    },
+    {
+      "path": "src/extension/vendor/tesseract/tesseract.min.js.LICENSE.txt",
+      "sha256": "cdf963ced7d25a0f98901a547647b4d6e2dbe0197fd78c87a059a87b0e542fe2"
+    },
+    {
+      "path": "src/extension/vendor/tesseract/tur.traineddata.gz",
+      "sha256": "384ba0dc28040451b7818d7d60e0a88df0d3003fa5a01d713a468779bc3d8c04"
+    },
+    {
+      "path": "src/extension/vendor/tesseract/worker.min.js",
+      "sha256": "aca1229639fc9907d86f96e825955a2b7c5716d17f3bc3acd71f9c7ab66181fc"
+    },
+    {
+      "path": "src/extension/vendor/tesseract/worker.min.js.LICENSE.txt",
+      "sha256": "45f54171aeaa1d10c0c1a66f374b7bba1f02472b1487fbe892eec04f840002ac"
     },
     {
       "path": "src/fragments/background/002.js.part",
@@ -504,7 +536,7 @@
     },
     {
       "path": "src/fragments/common/007.js.part",
-      "sha256": "24fc496274523159037859d59e55803d27ac894706cad087d3ba5059148241ef"
+      "sha256": "c2c55c52e5bf14921afb79edf6bd7a8260ecf46c8b7ca5a3be2d0ab5ebf78176"
     },
     {
       "path": "src/fragments/common/009.js.part",
@@ -745,38 +777,6 @@
     {
       "path": "tests/fixtures/yedek-v2.json",
       "sha256": "52c33a9eca0c44eb53bb8b327d9e6ee767cdb173b0316d6b882e6e75b0d5ea86"
-    },
-    {
-      "path": "src/extension/vendor/tesseract/UPSTREAM.md",
-      "sha256": "de3fb3c0139c7cd1c4f58ef5b2cd579cb469665e975c73fdf64fec430c65bb4f"
-    },
-    {
-      "path": "src/extension/vendor/tesseract/TESSERACT-CORE.LICENSE",
-      "sha256": "c6596eb7be8581c18be736c846fb9173b69eccf6ef94c5135893ec56bd92ba08"
-    },
-    {
-      "path": "src/extension/vendor/tesseract/tesseract-core-simd-lstm.wasm.js",
-      "sha256": "ce20eda9533cbed1e6c2b4276fbae1e0adc61b6754b5513084be601787b457cf"
-    },
-    {
-      "path": "src/extension/vendor/tesseract/tesseract.min.js",
-      "sha256": "a8e29918d098b2b06e1012bdaeffb4aec0445c5d5654709023e0bd1f442a80e8"
-    },
-    {
-      "path": "src/extension/vendor/tesseract/tesseract.min.js.LICENSE.txt",
-      "sha256": "cdf963ced7d25a0f98901a547647b4d6e2dbe0197fd78c87a059a87b0e542fe2"
-    },
-    {
-      "path": "src/extension/vendor/tesseract/tur.traineddata.gz",
-      "sha256": "384ba0dc28040451b7818d7d60e0a88df0d3003fa5a01d713a468779bc3d8c04"
-    },
-    {
-      "path": "src/extension/vendor/tesseract/worker.min.js",
-      "sha256": "aca1229639fc9907d86f96e825955a2b7c5716d17f3bc3acd71f9c7ab66181fc"
-    },
-    {
-      "path": "src/extension/vendor/tesseract/worker.min.js.LICENSE.txt",
-      "sha256": "45f54171aeaa1d10c0c1a66f374b7bba1f02472b1487fbe892eec04f840002ac"
     },
     {
       "path": "tests/changelog-denetimi.js",
