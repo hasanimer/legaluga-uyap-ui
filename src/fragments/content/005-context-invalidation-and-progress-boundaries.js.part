@@ -42,11 +42,11 @@
     stopInvalidatedContext();
     return false;
   }
-  function scheduled(task) {
+  function scheduled(task, deneme = 0) { // geçici/yanıtsız depo hatası (worker uyanırken) bir kez 15 sn sonra yinelenir
     if (!contextAvailable()) return;
     Promise.resolve().then(task).catch(error => {
       if (invalidated(error) || !contextAvailable()) stopInvalidatedContext();
-      else { globalThis.UHDReporter?.report(error, 'scheduled'); console.error('Legaluga zamanlı işlem hatası:', error); }
+      else if (!deneme && (error?.code === 'depo-gecici' || error?.code === 'depo-yanitsiz')) setTimeout(() => scheduled(task, 1), 15000); else { globalThis.UHDReporter?.report(error, 'scheduled'); console.error('Legaluga zamanlı işlem hatası:', error); }
     });
   }
 

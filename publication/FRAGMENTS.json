@@ -135,8 +135,8 @@
       "source": "content.js",
       "order": 5,
       "path": "src/fragments/content/005-context-invalidation-and-progress-boundaries.js.part",
-      "sha256": "a902fb6836599c387d067628b6375afc2934961fd71657d91e2e810de7aed902",
-      "bytes": 2293,
+      "sha256": "591dc3a6c423357052ae7aa80dd2627a63eda195e42e5f84c4713f90d65be928",
+      "bytes": 2523,
       "purpose": "context-invalidation-and-progress-boundaries"
     },
     {
