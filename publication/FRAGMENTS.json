@@ -31,8 +31,8 @@
       "source": "common.js",
       "order": 7,
       "path": "src/fragments/common/007.js.part",
-      "sha256": "24fc496274523159037859d59e55803d27ac894706cad087d3ba5059148241ef",
-      "bytes": 3469,
+      "sha256": "c2c55c52e5bf14921afb79edf6bd7a8260ecf46c8b7ca5a3be2d0ab5ebf78176",
+      "bytes": 4325,
       "purpose": "Generic UI/search/list/date helpers and auditable local-data/permission boundaries"
     },
     {
