@@ -1,4 +1,6 @@
-  // İlk tarama başlangıç sayılır (yeni evrak yok). Sonrakilerde önceki taramalarda görülmemiş anahtarlar yenidir.
+  // İlk tarama başlangıç sayılır. Sonrakilerde önceki taramalarda görülmemiş anahtarlar yenidir.
+  // İlk taramada (önceki iz yokken) geriyeGun > 0 verilirse onay tarihi son geriyeGun gün içindeki evrak (bugün dahil, gün
+  // olarak) yeni sayılır; daha eskisi ve tarihi okunamayanı yalnız başlangıca girer. İz varken geriyeGun dikkate alınmaz.
   // seen birleşim olarak tutulur; böylece listeden bir kez düşüp geri gelen evrak yeniden "yeni" sayılmaz.
   // Aynı anahtarı taşıyan evraklar (evrak no'su 0 olan mazbatalar, aynı anda onaylanan ilamlar) liste sırasıyla sayılır: ikincisi
   // ve sonrakiler seen'de `anahtar#n` olarak tutulur; çok borçlu icra dosyasında sonradan gelen aynı anahtarlı mazbata da yeni
@@ -6,7 +8,7 @@
   // Yeni evrak, dosya grubunda aynı anahtarlı birden çok evrak varsa oradaki sırasını (grupSira, ayniBilgiliGruplar ile aynı kural)
   // taşır: Yeni ekranı ilk eşleşen satırı değil onu açar. Sıra UYAP'ın liste sırasıdır.
   const EVRAK_TEKRAR_IZI = '#tekrar';
-  function diffEvrak(prevSeen, items) {
+  function diffEvrak(prevSeen, items, { geriyeGun = 0, simdi = Date.now() } = {}) {
     const uniq = new Map(), adet = new Map(), grup = new Map(), grupAdet = new Map();
     for (const i of items) grupAdet.set(i.k + '\n' + i.dosya, (grupAdet.get(i.k + '\n' + i.dosya) || 0) + 1);
     for (const i of items) {
@@ -17,7 +19,13 @@
     }
     const prev = Array.isArray(prevSeen) ? new Set(prevSeen) : null;
     const sayimli = !!prev && prev.has(EVRAK_TEKRAR_IZI);
-    const yeni = prev ? [...uniq].filter(([id, i]) => !prev.has(id) && (sayimli || id === i.k)).map(([, i]) => i) : [];
+    let yeni = [];
+    if (prev) yeni = [...uniq].filter(([id, i]) => !prev.has(id) && (sayimli || id === i.k)).map(([, i]) => i);
+    else if (geriyeGun > 0) {
+      // trDateTs günü UTC gece yarısı olarak verir; bugün de yerel tarihin aynı biçimidir.
+      const bugun = new Date(simdi), sinir = Date.UTC(bugun.getFullYear(), bugun.getMonth(), bugun.getDate()) - geriyeGun * 86400000;
+      yeni = [...uniq.values()].filter(i => { const ts = trDateTs(i.onay); return ts > 0 && ts >= sinir; });
+    }
     yeni.sort((a, b) => trDateTs(b.onay) - trDateTs(a.onay));
     const seen = prev ? [...prev] : [];
     for (const id of uniq.keys()) if (!prev || !prev.has(id)) seen.push(id);

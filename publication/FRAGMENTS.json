@@ -31,8 +31,8 @@
       "source": "common.js",
       "order": 7,
       "path": "src/fragments/common/007.js.part",
-      "sha256": "f94e598284e87a98e2c013b7401d42e57c47b986aaab9d861a5cec236596f25e",
-      "bytes": 4849,
+      "sha256": "195c2ec0c40023f70651d8e244f11258a9e523f920daa51a98c12dd0b24ba8e3",
+      "bytes": 5526,
       "purpose": "Generic UI/search/list/date helpers and auditable local-data/permission boundaries"
     },
     {
@@ -55,16 +55,16 @@
       "source": "common.js",
       "order": 13,
       "path": "src/fragments/common/013.js.part",
-      "sha256": "90595e7f9a2582a4dd9fba20e20806213c317d2595dc2f17e87ea836875eb5cf",
-      "bytes": 21024,
+      "sha256": "6b6b7333abb0c3703cd0355ec90e7fb6e5800eca809d0ad309dc5dc28dd8f334",
+      "bytes": 21767,
       "purpose": "Generic UI/search/list/date helpers and auditable local-data/permission boundaries"
     },
     {
       "source": "common.js",
       "order": 15,
       "path": "src/fragments/common/015.js.part",
-      "sha256": "0b232ad9ffb83d4fe6cee7c509a3ef3b75435d94ec1d8623fcff789d2cd25725",
-      "bytes": 43978,
+      "sha256": "8858bd3c0cbe246e913e558cd62354e4381b6e04f203c07ae4cb7633c492fdf5",
+      "bytes": 43998,
       "purpose": "Generic UI/search/list/date helpers and auditable local-data/permission boundaries"
     },
     {
@@ -119,8 +119,8 @@
       "source": "content.js",
       "order": 1,
       "path": "src/fragments/content/001-bootstrap-shared-request-safety.js.part",
-      "sha256": "f93dd4767c1d0a8c459c2730e4c14c3b1c8578d2efc1126c614684b3d7e6bd8b",
-      "bytes": 1450,
+      "sha256": "dc443fd4c8604ed681bdf16e632e96fa0e157a03a036b525d86820d22952ddfe",
+      "bytes": 1470,
       "purpose": "bootstrap-shared-request-safety"
     },
     {

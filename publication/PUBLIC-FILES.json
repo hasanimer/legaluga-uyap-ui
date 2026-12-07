@@ -116,7 +116,7 @@
     },
     {
       "path": "publication/FRAGMENTS.json",
-      "sha256": "b77f84aa4ea76b0354a19446865803d071a87681a6aaabd357f84cb2664262a0"
+      "sha256": "4cd5bfec02cb559d0727fe57952a28c59b5bdf64b3b1332462f12f0a416c4b14"
     },
     {
       "path": "publication/PUBLIC-FILES.json",
@@ -264,7 +264,7 @@
     },
     {
       "path": "src/extension/onboarding.js",
-      "sha256": "5834336e9b6bc14562b0e72c3efcc0992e29e241be15ee472dd4fbf5e4635663"
+      "sha256": "c72c389db4199c1059dc1ad6de50e1fba69d2d43bd55c63f28a48412d5a11ebe"
     },
     {
       "path": "src/extension/options.css",
@@ -336,7 +336,7 @@
     },
     {
       "path": "src/extension/ui.js",
-      "sha256": "423c8e58ef891eea86c145049100e45fe668d9ac31dcbad909a72e7c13152edb"
+      "sha256": "90b0a30cf46707d5da38561a30086d0c84e52701c85ce28c5f44805f691e3e8b"
     },
     {
       "path": "src/extension/vault-crypto.js",
@@ -524,7 +524,7 @@
     },
     {
       "path": "src/fragments/common/007.js.part",
-      "sha256": "f94e598284e87a98e2c013b7401d42e57c47b986aaab9d861a5cec236596f25e"
+      "sha256": "195c2ec0c40023f70651d8e244f11258a9e523f920daa51a98c12dd0b24ba8e3"
     },
     {
       "path": "src/fragments/common/009.js.part",
@@ -536,15 +536,15 @@
     },
     {
       "path": "src/fragments/common/013.js.part",
-      "sha256": "90595e7f9a2582a4dd9fba20e20806213c317d2595dc2f17e87ea836875eb5cf"
+      "sha256": "6b6b7333abb0c3703cd0355ec90e7fb6e5800eca809d0ad309dc5dc28dd8f334"
     },
     {
       "path": "src/fragments/common/015.js.part",
-      "sha256": "0b232ad9ffb83d4fe6cee7c509a3ef3b75435d94ec1d8623fcff789d2cd25725"
+      "sha256": "8858bd3c0cbe246e913e558cd62354e4381b6e04f203c07ae4cb7633c492fdf5"
     },
     {
       "path": "src/fragments/content/001-bootstrap-shared-request-safety.js.part",
-      "sha256": "f93dd4767c1d0a8c459c2730e4c14c3b1c8578d2efc1126c614684b3d7e6bd8b"
+      "sha256": "dc443fd4c8604ed681bdf16e632e96fa0e157a03a036b525d86820d22952ddfe"
     },
     {
       "path": "src/fragments/content/003-bootstrap-shared-request-safety.js.part",
@@ -716,7 +716,7 @@
     },
     {
       "path": "tests/onboarding-ui.test.js",
-      "sha256": "f821c662a3406429a14eeed8eee0149fa89f78c05dca59fc25037ae536ed206f"
+      "sha256": "48484aa93e22f85fbb05c2c1d815fb89b0e4bd3e56dc9c337d2a6f5a35d317eb"
     },
     {
       "path": "tests/panel-kilidi.test.js",
