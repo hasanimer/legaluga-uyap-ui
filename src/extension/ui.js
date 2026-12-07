@@ -2823,6 +2823,8 @@
           prefSelect('taramaDurum', 'tum', 'Taranacak dosya durumu', [['tum', 'Açık ve kapalı dosyalar'], ['acik', 'Yalnız açık dosyalar'], ['kapali', 'Yalnız kapalı dosyalar']]),
           el('div', { class: 'hint' }, 'Bu seçimler UYAP’tan alınacak dosyaları belirler. Kapsam dışındaki önceki kayıtlar korunur; arama filtreleri kayıtlı listeyi daraltır. Süren taramada kapsam değişmez; yeni seçim bir sonraki güncellemede uygulanır.'),
           check('evrakTakip', evrakTakipAcik(prefs, records), 'Yeni evrakları bul', 'Her açık dosya için UYAP’a bir istek daha gider; dosya sayısına göre güncelleme belirgin uzar.'),
+          prefSelect('ilkTaramaGeriyeGun', '7', 'İlk taramada geriye dönük göster', [['kapali', 'Kapalı'], ['7', 'Son 7 gün'], ['15', 'Son 15 gün'], ['30', 'Son 30 gün']]),
+          el('div', { class: 'hint' }, 'Bir dosyanın evrakına ilk kez bakılırken onay tarihi bu süre içindeki evraklar “yeni” gösterilir; daha eskileri ve tarihi okunamayanlar başlangıç sayılır. Evrakına daha önce bakılmış dosyalar etkilenmez. Kapalıyken ilk taramada yeni evrak gösterilmez.'),
           check('safahatTakipOptIn', false, 'Son işlemi (safahat) kartta göster', 'Son elle çekilen ve kaydedilen safahattan en yeni işlemi kartta gösterir. Tarama safahat sorgusu yapmaz. Safahat sekmesindeki düğmeyle güncellenir.'),
           prefSelect('otoGuncelle', 'kapali', 'Otomatik güncelleme', [['kapali', 'Kapalı'], ['6s', '6 saatte bir'], ['gunluk', 'Günde bir']]),
           el('div', { class: 'hint' }, 'Otomatik güncelleme yalnız UYAP sekmesi açıkken, son güncellemenin üzerinden bu süre geçtiyse başlar.'),

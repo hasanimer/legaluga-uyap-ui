@@ -7,7 +7,7 @@
   const { el, TURLER, ILLER, norm } = globalThis.UHD;
   const DEFAULTS = {
     taramaDurum: 'tum', savcilik: 'kapali', myName: '', baro: '', baroSicil: '', tema: 'auto', panelSabit: true,
-    acilisSekme: 'yok', evrakTakip: false, safahatTakipOptIn: false, otoGuncelle: 'kapali',
+    acilisSekme: 'yok', evrakTakip: false, ilkTaramaGeriyeGun: '7', safahatTakipOptIn: false, otoGuncelle: 'kapali',
     durusmaBildirim: true, cakismaBildirim: true, duyuruBildirim: true, oturumAcik: false, indirmeTempo: 'temkinli', hataRaporu: false
   };
   const OPTIONS = {
@@ -17,6 +17,7 @@
     tema: [['auto'], ['light'], ['dark']],
     acilisSekme: [['yok'], ['evrak'], ['taraf']],
     otoGuncelle: [['kapali'], ['6s'], ['gunluk']],
+    ilkTaramaGeriyeGun: [['kapali'], ['7'], ['15'], ['30']],
     indirmeTempo: [['temkinli'], ['hizli'], ['ozel']]
   };
   const labelOf = (key, value) => OPTIONS[key].find(([code]) => code === value)?.[1] || value;

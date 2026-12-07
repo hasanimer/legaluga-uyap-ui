@@ -135,6 +135,17 @@
     return (records || []).some(r => r && r.evrakSeen);
   }
 
+  // İlk taramada geriye dönük yeni evrak (gün; Ayarlar → Güncelleme). Yalnız evrak izi olmayan dosyanın ilk evrak listesinde
+  // uygulanır (diffEvrak). Seçilmemişse 7 gün; "kapali" ve tanınmayan değerde 0: ilk liste yalnız başlangıç olur.
+  // Kayıt verilirse tabanlı dosyada 0: görülen evrak (evrakSeen) ya da son evrak (sonEvrak) kaydı olan dosya, izi okunamamış
+  // olsa da tabanlıdır; karşılaştırması değişmez.
+  function ilkTaramaGeriyeGun(prefs, kayit) {
+    if (kayit && (Array.isArray(kayit.evrakSeen) || kayit.sonEvrak != null)) return 0;
+    const secim = prefs && prefs.ilkTaramaGeriyeGun;
+    if (secim == null) return 7;
+    return ['7', '15', '30'].includes(secim) ? Number(secim) : 0;
+  }
+
   // Evrak izi (uhdEvrakIzi: { kayıtKey: [görülen evrak anahtarı] }): görülen evrak anahtarları dizin kayıtlarında değil ayrı
   // anahtarda tutulur; dizin ve yayını küçülür, izi yalnız tarama okur ve yazar. Eski kayıttaki iz (evrakSeen: geçiş öncesi profil
   // ya da yedek) buraya taşınır; ikisi de doluysa birleşir (önce ayrı anahtardaki sıra), görülen evrak yeniden "yeni" sayılmaz.

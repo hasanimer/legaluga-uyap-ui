@@ -9,7 +9,7 @@ const plain = value => JSON.parse(JSON.stringify(value));
 const { Node, all } = require('./dom-taklidi.js')();
 
 // Kurulumda sorulmayan tercihler ve yeni kullanıcıda yazılan varsayılanları.
-const SORULMAYAN = { tema: 'auto', panelSabit: true, acilisSekme: 'yok', evrakTakip: false, safahatTakipOptIn: false,
+const SORULMAYAN = { tema: 'auto', panelSabit: true, acilisSekme: 'yok', evrakTakip: false, ilkTaramaGeriyeGun: '7', safahatTakipOptIn: false,
   otoGuncelle: 'kapali', durusmaBildirim: true, cakismaBildirim: true, duyuruBildirim: true, oturumAcik: false, indirmeTempo: 'temkinli',
   hataRaporu: false };
 
