@@ -71,8 +71,8 @@
       "source": "background.js",
       "order": 2,
       "path": "src/fragments/background/002.js.part",
-      "sha256": "fe211cbca92fd53f87489f1019997add20333e285105e871f4b0b2179f93b2a8",
-      "bytes": 183,
+      "sha256": "dd8e2c03be99bc216f5b002d0c854cdf73ddc8ab8ab51498fc84af4613ae8944",
+      "bytes": 176,
       "purpose": "Service worker script bootstrap: the complete importScripts list of shared, storage, telemetry and engine scripts"
     },
     {

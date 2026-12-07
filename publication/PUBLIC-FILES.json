@@ -56,11 +56,11 @@
     },
     {
       "path": "docs/DEVELOPMENT.md",
-      "sha256": "0c31ff3f3bb5aa92a24654b332d172f6cc372a92a7ecc5ad301f28931e882665"
+      "sha256": "01778b7b750c21c991c6fb760e239fa90fe5c33f543474c28589d610a6976e04"
     },
     {
       "path": "docs/PRIVACY.md",
-      "sha256": "e39fb0a5596050ff81798d6ff1fcf102eac0667f34074361c1fe0f3792155ae7"
+      "sha256": "b94e073b119b65ba514a4439e46b0e7006ff02af19547fef017283063a238262"
     },
     {
       "path": "docs/images/01-uyap-baglantisi.png",
@@ -116,7 +116,7 @@
     },
     {
       "path": "publication/FRAGMENTS.json",
-      "sha256": "fd2411979dac70240814128cad1e266f2c29585c91f94661724aad4f61de779c"
+      "sha256": "b77f84aa4ea76b0354a19446865803d071a87681a6aaabd357f84cb2664262a0"
     },
     {
       "path": "publication/PUBLIC-FILES.json",
@@ -129,10 +129,6 @@
     {
       "path": "scripts/build-hearing-vendor.mjs",
       "sha256": "9b4667c482478905810eaa71de891050bb5acaa8715eff5b15453052d256de7c"
-    },
-    {
-      "path": "scripts/build-sentry.mjs",
-      "sha256": "6bfe2d363f2b1427b45e86cf2efb42d1bfaefe963138da9d6df76a265793048a"
     },
     {
       "path": "scripts/hearing-pdfjs-compat.mjs",
@@ -307,8 +303,8 @@
       "sha256": "fa0db8e0645f903cdccf2de6e31433fe5e368a235d5750561ab7895c28feccb2"
     },
     {
-      "path": "src/extension/sentry-client.mjs",
-      "sha256": "89fb2fde13d43d5b3b0770d331a8196df758d54fffc500a0801c394cfbe29cbd"
+      "path": "src/extension/sentry-client.js",
+      "sha256": "f765f68368579a60c92e11a6fb823df56157bcbd011ca68113b7e4cec7297adc"
     },
     {
       "path": "src/extension/storage.js",
@@ -324,7 +320,7 @@
     },
     {
       "path": "src/extension/telemetry.js",
-      "sha256": "b7959ec623436c7fd5f97dee67f3dc73e9a9fa8fed9dc23cb056c1bf735a5181"
+      "sha256": "b6ee0283c41f3369aa9c618dfbf64e2e832183898a54582d5bffd40272fd22b0"
     },
     {
       "path": "src/extension/tiff.js",
@@ -451,14 +447,6 @@
       "sha256": "0d542e0c8804e39aa7f37eb00da5a762149dc682d7829451287e11b938e94594"
     },
     {
-      "path": "src/extension/vendor/sentry.bundle.js",
-      "sha256": "fd7b42ff1056e5e3c7607565aee2a95134913a34c9e9e45b611caf3f52a1f5f1"
-    },
-    {
-      "path": "src/extension/vendor/SENTRY.LICENSE",
-      "sha256": "f3df0b92efcd9d8cc0de5a36c151569a12a647d65b851abbb696ef7b13dee10b"
-    },
-    {
       "path": "src/extension/vendor/UTIF.js",
       "sha256": "a7748b18ad3ba26da7c594407ea2b34b7fe28deb0b851e02c291a6391008287f"
     },
@@ -500,7 +488,7 @@
     },
     {
       "path": "src/fragments/background/002.js.part",
-      "sha256": "fe211cbca92fd53f87489f1019997add20333e285105e871f4b0b2179f93b2a8"
+      "sha256": "dd8e2c03be99bc216f5b002d0c854cdf73ddc8ab8ab51498fc84af4613ae8944"
     },
     {
       "path": "src/fragments/background/010.js.part",
