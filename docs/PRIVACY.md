@@ -54,7 +54,7 @@ Teknik hata raporlama başlangıçta **kapalıdır**. Ayarlardan açarsanız sı
 
 Rapor, izin verilen sabit işlem adı, hata türü/kodu ve HTTP durumu, uzantı kaynak dosyası/satırı, sürüm, olay kimliği/zamanı ve teknik SDK/ortam bilgileriyle sınırlıdır. Ham hata mesajı, kişi/dosya bilgisi, UYAP yanıtı, belge, barkod, sayfa adresi, çerez veya oturum bilgisi rapora eklenmez. Otomatik gezinme, davranış analitiği, ekran/oturum kaydı ve performans izleme kapalıdır.
 
-**Ağ bağlantısı Sentry'ye IP adresinizi gösterir.** SDK olayına kullanıcı/IP alanı eklenmez; bu durum raporların tamamen anonim olduğu garantisi değildir. İstekler saat başına en fazla 20 denemeyle sınırlıdır; aynı hata kısa aralıklarla tekrar gönderilmez. Hizmetteki raporların saklama süresi Sentry proje ve plan ayarlarına bağlıdır; eklenti bunları otomatik sildirmez. İlgili talepler için `info@legaluga.com` adresine başvurabilirsiniz.
+**Ağ bağlantısı Sentry'ye IP adresinizi gösterir.** Rapora kullanıcı/IP alanı eklenmez; bu durum raporların tamamen anonim olduğu garantisi değildir. İstekler saat başına en fazla 20 denemeyle sınırlıdır; aynı hata kısa aralıklarla tekrar gönderilmez. Hizmetteki raporların saklama süresi Sentry proje ve plan ayarlarına bağlıdır; eklenti bunları otomatik sildirmez. İlgili talepler için `info@legaluga.com` adresine başvurabilirsiniz.
 
 Raporlamayı kapatmak sonraki gönderimleri durdurur; başlamış isteği veya önceden gönderilen raporları silmez. Yerel verileri silmek de Sentry'deki önceki raporları silmez.
 
