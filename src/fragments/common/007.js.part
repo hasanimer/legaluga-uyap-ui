@@ -3,13 +3,17 @@
   // Aynı anahtarı taşıyan evraklar (evrak no'su 0 olan mazbatalar, aynı anda onaylanan ilamlar) liste sırasıyla sayılır: ikincisi
   // ve sonrakiler seen'de `anahtar#n` olarak tutulur; çok borçlu icra dosyasında sonradan gelen aynı anahtarlı mazbata da yeni
   // olur. Sayım işareti (EVRAK_TEKRAR_IZI) olmayan eski izde tekrarlar ilk karşılaştırmada sessizce kaydedilir, sahte "yeni" olmaz.
+  // Yeni evrak, dosya grubunda aynı anahtarlı birden çok evrak varsa oradaki sırasını (grupSira, ayniBilgiliGruplar ile aynı kural)
+  // taşır: Yeni ekranı ilk eşleşen satırı değil onu açar. Sıra UYAP'ın liste sırasıdır.
   const EVRAK_TEKRAR_IZI = '#tekrar';
   function diffEvrak(prevSeen, items) {
-    const uniq = new Map(), adet = new Map();
+    const uniq = new Map(), adet = new Map(), grup = new Map(), grupAdet = new Map();
+    for (const i of items) grupAdet.set(i.k + '\n' + i.dosya, (grupAdet.get(i.k + '\n' + i.dosya) || 0) + 1);
     for (const i of items) {
-      const n = (adet.get(i.k) || 0) + 1;
+      const n = (adet.get(i.k) || 0) + 1, g = i.k + '\n' + i.dosya, sira = (grup.get(g) || 0) + 1;
       adet.set(i.k, n);
-      uniq.set(n === 1 ? i.k : `${i.k}#${n}`, i);
+      grup.set(g, sira);
+      uniq.set(n === 1 ? i.k : `${i.k}#${n}`, grupAdet.get(g) > 1 ? { ...i, grupSira: sira } : i);
     }
     const prev = Array.isArray(prevSeen) ? new Set(prevSeen) : null;
     const sayimli = !!prev && prev.has(EVRAK_TEKRAR_IZI);

@@ -263,10 +263,12 @@
         .map(x => x.ekIndis == null ? x : { k: `${x.ana.k}|ek|${x.ekIndis}`, dosya: x.ana.dosya, e: null, tur: x.ekTuru, onay: x.ana.onay, no: x.ana.no, gonderen: '', ana: x.ana, ekIndis: x.ekIndis,
           ekId: x.ana.e?.ekEvrakListesi?.[x.ekIndis]?.evrakId, ...(x.ana.grupSira ? { grupSira: x.ana.grupSira, grupBoyu: x.ana.grupBoyu } : {}) });
       if (!kaynak.list.kilit && o.baglam && o.baglam.ad === 'yeni' && Array.isArray(o.baglam.liste) && o.baglam.liste.length) {
-        const bul = (k, d) => tum.find(x => x.k === k && (!d || !x.dosya || x.dosya === d));
+        // Aynı anahtarlı evraklardan ikincisi ve sonrakiler grupSira ile ayrılır; satır yoksa ilk eşleşen kullanılır.
+        const eslesir = (x, k, d) => x.k === k && (!d || !x.dosya || x.dosya === d);
+        const bul = (k, d, s) => (s > 1 && tum.find(x => eslesir(x, k, d) && x.grupSira === s)) || tum.find(x => eslesir(x, k, d));
         const gorulen = new Set();
         yeni = o.baglam.liste.filter(x => x && typeof x.k === 'string' && x.k).slice(0, GEZINME_MAX)
-          .map(x => bul(x.k, x.dosya) || oge(x.k.slice(0, 300), typeof x.dosya === 'string' ? x.dosya.slice(0, 300) : '', null))
+          .map(x => bul(x.k, x.dosya, Number.isInteger(x.grupSira) ? x.grupSira : 0) || oge(x.k.slice(0, 300), typeof x.dosya === 'string' ? x.dosya.slice(0, 300) : '', null))
           .filter(x => { const a = paketAnahtar(x); if (gorulen.has(a)) return false; gorulen.add(a); return true; })
           .map((x, i) => ({ x, i })).sort((a, b) => onayTs(b.x) - onayTs(a.x) || a.i - b.i).map(({ x }) => x);
         // Yeni evrakın ekleri de onun ardından gelir: sırayla okurken ekler de açılır, "görüldü say" en son ekten sonra çıkar.

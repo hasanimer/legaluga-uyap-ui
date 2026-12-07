@@ -1424,8 +1424,10 @@
     // güncellemeyle gelen evrak yeni kalır).
     const yeniBaglam = r => {
       const u = unseenEvrak(r, goruldu);
-      return u.length ? { ad: 'yeni', liste: u.map(y => ({ k: y.k, dosya: y.dosya || '' })), kadar: Math.max(...u.map(y => y.at || 0)) } : null;
+      return u.length ? { ad: 'yeni', liste: u.map(yeniOge), kadar: Math.max(...u.map(y => y.at || 0)) } : null;
     };
+    // Aynı anahtarlı evraklardan hangisi olduğu (grupSira) da taşınır.
+    const yeniOge = y => ({ k: y.k, dosya: y.dosya || '', ...(Number.isInteger(y.grupSira) && y.grupSira > 1 ? { grupSira: y.grupSira } : {}) });
 
     function evrakBlock(r, toks) {
       const u = unseenEvrak(r, goruldu);
@@ -1433,7 +1435,7 @@
       const seenBtn = el('button', { class: 'btn sm', 'data-focus': 'seen', title: 'Bu dosyadaki yeni evrakları görüldü say', 'aria-label': 'Yeni evrakları görüldü say' }, icon('check'));
       seenBtn.addEventListener('click', e => { e.stopPropagation(); markSeen([r.key], true); });
       // Görüntüleyicide Önceki/Sonraki bu kartın yeni evrakları arasında gezer (gösterilmeyenler dahil).
-      const baglam = { ad: 'yeni', liste: u.map(y => ({ k: y.k, dosya: y.dosya || '' })) };
+      const baglam = { ad: 'yeni', liste: u.map(yeniOge) };
       const makeLine = y => {
         // UYAP listeyi onay tarihine göre sıralar; sisteme gönderim tarihi farklıysa o da yazılır.
         const tarih = y.gonderim && y.gonderim !== y.onay ? `Onay ${fmtTrDate(y.onay)} (sisteme gönderim ${fmtTrDate(y.gonderim)})` : `Onay ${fmtTrDate(y.onay)}`;
