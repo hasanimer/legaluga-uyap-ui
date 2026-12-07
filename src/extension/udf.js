@@ -528,8 +528,10 @@
   }
 
   // Alan değerindeki HTML kalıntısı düz metne çevrilir; sonuç yalnız metin düğümü olarak kullanılır.
-  const htmlsiz = v => v.replace(/\r\n?/g, '\n').replace(/<\s*br\b[^>]*>/gi, '\n')
-    .replace(/<\s*\/\s*(p|div|tr|table|li)\s*>/gi, '\n').replace(/<[^>]*>/g, '')
+  // Son ">"den sonra hiçbir etiket kapanamaz; "[^>]*>" yalnız öncesine uygulanır ki ">" içermeyen "<" dizisi taramayı karesel büyütmesin.
+  const etikette = (v, re, yeni) => { const son = v.lastIndexOf('>') + 1; return v.slice(0, son).replace(re, yeni) + v.slice(son); };
+  const htmlsiz = v => etikette(etikette(v.replace(/\r\n?/g, '\n'), /<\s*br\b[^>]*>/gi, '\n')
+    .replace(/<\s*\/\s*(p|div|tr|table|li)\s*>/gi, '\n'), /<[^>]*>/g, '')
     .split('\n').map(x => x.trim()).filter(Boolean).join('\n');
 
   // ---------------------------------------------------------------- model
