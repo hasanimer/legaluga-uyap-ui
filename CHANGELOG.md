@@ -2,6 +2,14 @@
 
 Legaluga UYAP Asistanı sürüm notları; en yeni sürüm üsttedir. Mağazada yayımlanan sürüm ayrıca kontrol edilmelidir; buradaki yeni özelliklerin tamamı mağaza sürümünde henüz bulunmayabilir.
 
+## 1.19.74
+
+**Yeni evrak daha güvenilir bulunur:** Güncelleme sırasında bağlantı kısa süre koparsa (ör. Mac uykudan uyanırken, Wi-Fi ya da VPN değişince) güncelleme artık "Sürdür"e basılmasını beklemez; birkaç dakika sonra, bağlantı gelince kaldığı yerden kendiliğinden sürer. Önceden kalan dosyalara (çoğu kez sırada sonda olan icra dosyaları) bakılmıyor, günlük otomatik güncelleme de başlamıyordu. UYAP hâlâ erişilemiyorsa güncelleme hiçbir evraka bakmadan "tamamlandı" demez, beklemeye devam eder. Uzun süre duraklamış bir güncelleme sürdürülünce daha önce bakılmış dosyaların evrakına da yeniden bakılır.
+
+**Aynı bilgili evraklar:** Çok borçlu icra dosyalarında evrak numarası olmayan tebliğ mazbataları gibi aynı bilgileri taşıyan evraklardan sonradan gelen de artık "yeni evrak" sayılır; dosya ekranının "Yeni" grubunda her biri kendi satırında görünür. Güncellemeden sonra daha önce görülmüş evraklar yeniden "yeni" görünmez.
+
+**Dosya listesi alınamayınca:** UYAP'ın dosya listesinin bir sayfası hata verirse sayfa bir kez daha istenir, sonraki sayfalar yine taranır; evrakına bakılamayan açık dosya sayısı güncelleme özetinde ayrıca söylenir.
+
 ## 1.19.73
 
 **Güvenlik düzeltmesi:** Özel hazırlanmış bir UDF evrakı, evrak görüntüleyicide açıldığında Markdown kopyasını üretirken UYAP sekmesini uzun süre dondurabiliyordu. Tablo dönüşümü artık görüntüleyicinin sütun sınırını izler ve Markdown kopyası 4 MiB ile sınırlıdır; sınır aşılırsa kopyanın kesildiği belirtilir. Olağan evrakların Markdown çıktısı değişmez.
