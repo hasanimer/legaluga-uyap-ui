@@ -180,7 +180,7 @@
     },
     {
       "path": "src/extension/durusma-paketi-metin.js",
-      "sha256": "71855e4b4a49e5634c21547862c4a487c8a3b2118849df133a4007d5a76c51e1"
+      "sha256": "2a16e96e1caa98e02958dc6c55306f1be99e2cb5152c82c7bea0e64df60da191"
     },
     {
       "path": "src/extension/durusma-paketi-model.js",
@@ -332,7 +332,7 @@
     },
     {
       "path": "src/extension/udf.js",
-      "sha256": "93c9c4060f99041ed4673ed321212af13f584ab4eb60832f6ce6ab33412ca53e"
+      "sha256": "a68535d163eb52742fefe3bca62d31b3b7f4b5184228aa0028319fc7c6d7de3a"
     },
     {
       "path": "src/extension/ui.js",

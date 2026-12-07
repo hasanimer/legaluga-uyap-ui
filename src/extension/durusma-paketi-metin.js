@@ -36,7 +36,7 @@
     if (!ornek.trim()) return 'unknown';
     const t = ornek.replace(/^\s+/, '');
     if (/^<\?xml\b/i.test(t)) return /<(html|xhtml)\b/i.test(t.slice(0, 2048)) ? 'html' : 'xml';
-    if (/^(<!--[\s\S]*?-->\s*)*<!doctype\s+html\b/i.test(t) || /^<(html|head|body|table|div|p|span|font|center|h[1-6])\b/i.test(t)) return 'html';
+    if (/^<!doctype\s+html\b/i.test(t) || yorumArdiDoctype(t) || /^<(html|head|body|table|div|p|span|font|center|h[1-6])\b/i.test(t)) return 'html';
     if (/^<[A-Za-z_][\w:.-]*[\s>/]/.test(t)) return 'xml';
     // Düz metin: NUL yok, denetim karakterleri seyrek.
     let denetim = 0;
@@ -46,6 +46,15 @@
       if (c < 32 && c !== 9 && c !== 10 && c !== 13 && c !== 12) denetim++;
     }
     return denetim / ornek.length < 0.01 ? 'text' : 'unknown';
+  }
+
+  // Baştaki yorum(lar)ın ardından doctype: yorum kapanışı tek geçişte aranır. Eski "(yorum)*doctype" ifadesi art arda yorumları
+  // üstel sayıda biçimde gruplayabildiği için birkaç yüz baytlık evrakta bitmiyordu.
+  function yorumArdiDoctype(t) {
+    if (!t.startsWith('<!--')) return false;
+    const re = /-->\s*<!doctype\s+html\b/gi;
+    re.lastIndex = 4;
+    return re.test(t);
   }
 
   // Kodlama: bayt sırası işareti, Content-Type, belgedeki beyan; yoksa UTF-8 denenir, olmazsa Windows-1254 (Türkçe).
@@ -142,19 +151,41 @@
     'caption', 'figure', 'figcaption', 'main', 'nav', 'aside', 'title']);
   const KALINLAR = new Set(['b', 'strong', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'caption']);
 
+  // Açılıştan kapanışına kadar olan bloklar tek boşluğa iner (ilk: yalnız ilki). Kapanışı olmayan açılış yerinde kalır ve aynı kapanış
+  // bir daha aranmaz: kapanmayan açılışları yineleyen evrak taramayı karesel büyütemez.
+  function blokSil(s, ac, kapanis, ilk = false) {
+    const yok = new Set();
+    let out = '', i = 0, m;
+    while ((m = ac.exec(s))) {
+      const ad = (m[1] || '').toLowerCase();
+      if (yok.has(ad)) continue;
+      const son = kapanis(s, ac.lastIndex, ad);
+      if (son < 0) { yok.add(ad); continue; }
+      out += s.slice(i, m.index) + ' ';
+      i = ac.lastIndex = son;
+      if (ilk) break;
+    }
+    return out + s.slice(i);
+  }
+
+  // Son ">"den sonra hiçbir etiket tamamlanamaz: kuyruk yalnız metin ve "<" olarak okunur, öncesinde "[^>]*>" her denemede eşleşir.
+  function* htmlBelirtecleri(govde) {
+    const son = govde.lastIndexOf('>') + 1;
+    yield* govde.slice(0, son).matchAll(/<\/?([a-zA-Z][\w:-]*)\b[^>]*>|<![^>]*>|<\?[^>]*>|([^<]+)|</g);
+    yield* govde.slice(son).matchAll(/()([^<]+)|</g);
+  }
+
   // HTML: görünen metin, blok öğeleri paragraf, tablo satırı tek paragraf (hücreler " | " ile), kalın yazı korunur.
   function html(metin) {
     const p = paragraflar();
-    const govde = metin.replace(/<!--[\s\S]*?-->/g, ' ')
-      .replace(/<(script|style|noscript|template|object|iframe|svg|math)\b[\s\S]*?<\/\1\s*>/gi, ' ')
-      .replace(/<head\b[\s\S]*?<\/head\s*>/i, ' ');
+    const etiketSonu = (s, i, ad) => { const re = new RegExp(`</${ad}\\s*>`, 'gi'); re.lastIndex = i; return re.test(s) ? re.lastIndex : -1; };
+    const govde = blokSil(blokSil(blokSil(metin, /<!--/g, (s, i) => { const k = s.indexOf('-->', i); return k < 0 ? -1 : k + 3; }),
+      /<(script|style|noscript|template|object|iframe|svg|math)\b/gi, etiketSonu), /<(head)\b/gi, etiketSonu, true);
     // th ve dt kapanışı HTML'de isteğe bağlıdır: kalınlıkları sayaçla değil, sonraki hücre/satır/tanım sınırında biter.
     let kalin = 0, pre = 0, liste = 0, hucre = false, th = false, dt = false;
     const dis = [];
     const kalinMi = () => kalin > 0 || th || dt;
-    const re = /<\/?([a-zA-Z][\w:-]*)\b[^>]*>|<![^>]*>|<\?[^>]*>|([^<]+)|</g;
-    let m;
-    while ((m = re.exec(govde))) {
+    for (const m of htmlBelirtecleri(govde)) {
       if (m[2] != null || m[0] === '<') {
         let t = varlik(m[2] != null ? m[2] : '<');
         t = pre ? t : t.replace(/\s+/g, ' ');
@@ -193,13 +224,74 @@
     return p.sonuc();
   }
 
+  // XML belirteçleri: [tümü, CDATA, kapanış adı, açılış adı, öznitelik metni, "/" (tek etiket), metin]; tamamlanmayan "<" tek başına döner.
+  // Yorum, işlem yönergesi ve DOCTYPE atlanır. Elle taranır, çünkü tek düzenli ifade başarısız her denemede metnin sonuna dek gidiyordu:
+  // kapanışı olmayan blok bir kez aranır, tamamlanmayan etiket denemelerinin toplam taraması bütçeyle sınırlıdır (aşılırsa kalan düz metin).
+  function* xmlBelirtecleri(s) {
+    const n = s.length, ETIKET_ADI = /[^\s/>!?]+/y, KAPANIS = /<\/([^\s>]+)\s*/y, BOSLUK = /\s*/y, OZ_ADI = /[^\s=/>]+\s*/y, DUZ = /[^>[]*/y;
+    const yok = new Set(), sonlar = new Map();
+    const sonuncu = ch => { if (!sonlar.has(ch)) sonlar.set(ch, s.lastIndexOf(ch)); return sonlar.get(ch); };
+    const bosluk = i => { BOSLUK.lastIndex = i; BOSLUK.exec(s); return BOSLUK.lastIndex; };
+    // Dönüşler: { son, b }. son: bitiş konumu, tamamlanmıyorsa -(vazgeçilen konum) - 1; b: varsa üretilecek belirteç.
+    const blok = (i, acilisBoyu, kapanis) => {
+      const k = yok.has(kapanis) ? -1 : s.indexOf(kapanis, i + acilisBoyu);
+      if (k < 0) { yok.add(kapanis); return { son: -i - 2 }; }
+      return { son: k + kapanis.length, b: acilisBoyu === 9 ? [s.slice(i, k + 3), s.slice(i + 9, k)] : null };
+    };
+    const bildirim = i => s.startsWith('![CDATA[', i + 1) ? blok(i, 9, ']]>') : s.startsWith('!--', i + 1) ? blok(i, 4, '-->')
+      : s[i + 1] === '?' ? blok(i, 2, '?>') : null;
+    const doctype = i => {
+      for (let j = i + 9; ;) {
+        DUZ.lastIndex = j; DUZ.exec(s); j = DUZ.lastIndex;
+        if (s[j] === '>') return { son: j + 1 };
+        if (j >= n || j >= sonuncu(']')) return { son: -j - 1 };
+        j = s.indexOf(']', j + 1) + 1;
+      }
+    };
+    const kapanis = i => {
+      KAPANIS.lastIndex = i;
+      const m = KAPANIS.exec(s), j = KAPANIS.lastIndex;
+      if (!m) return null;
+      return s[j] === '>' ? { son: j + 1, b: [s.slice(i, j + 1), undefined, m[1]] } : { son: -j - 1 };
+    };
+    const acilis = i => {
+      ETIKET_ADI.lastIndex = i + 1;
+      const ad = ETIKET_ADI.exec(s), adSonu = ETIKET_ADI.lastIndex;
+      if (!ad) return null;
+      for (let j = adSonu, oz = j; ;) {
+        const k = bosluk(j), tek = s[k] === '/' && s[k + 1] === '>' ? '/' : '';
+        if (tek || s[k] === '>') return { son: k + tek.length + 1, b: [s.slice(i, k + tek.length + 1), undefined, undefined, ad[0], s.slice(adSonu, oz), tek] };
+        OZ_ADI.lastIndex = k;
+        if (k === j || !OZ_ADI.exec(s)) return { son: -k - 1 };
+        if (s[OZ_ADI.lastIndex] !== '=') return { son: -OZ_ADI.lastIndex - 1 };
+        const t = bosluk(OZ_ADI.lastIndex + 1);
+        if (s[t] !== '"' && s[t] !== "'" || t >= sonuncu(s[t])) return { son: -t - 1 };
+        j = oz = s.indexOf(s[t], t + 1) + 1;
+      }
+    };
+    const etiket = i => s.startsWith('!DOCTYPE', i + 1) && !/\w/.test(s[i + 9] || '') ? doctype(i)
+      : s[i + 1] === '/' ? kapanis(i) : s[i + 1] === '!' ? null : acilis(i);
+    const butce = 2 * n + 4096;
+    let israf = 0;
+    for (let i = 0; i < n;) {
+      if (s[i] !== '<') {
+        const k = s.indexOf('<', i), son = k < 0 ? n : k, yazi = s.slice(i, son);
+        yield [yazi, undefined, undefined, undefined, undefined, undefined, yazi];
+        i = son; continue;
+      }
+      const r = bildirim(i) || (israf > butce ? null : etiket(i)) || { son: -i - 2 };
+      if (r.son > 0) { if (r.b) yield r.b; i = r.son; continue; }
+      israf += -r.son - 1 - i;
+      yield ['<'];
+      i++;
+    }
+  }
+
   // XML: öğe ağacı girintili "ad: değer" satırlarıyla; öznitelikler öğenin altında. Ad kalın yazılır.
   function xml(metin) {
     const kok = { ad: '', oz: [], cocuk: [], yazi: '' };
     const yigin = [kok];
-    const re = /<!\[CDATA\[([\s\S]*?)\]\]>|<!--[\s\S]*?-->|<\?[\s\S]*?\?>|<!(?:DOCTYPE)\b(?:[^>[]|\[[\s\S]*?\])*>|<\/([^\s>]+)\s*>|<([^\s/>!?]+)((?:\s+[^\s=/>]+\s*=\s*(?:"[^"]*"|'[^']*'))*)\s*(\/?)>|([^<]+)|</g;
-    let m;
-    while ((m = re.exec(metin))) {
+    for (const m of xmlBelirtecleri(metin)) {
       const ust = yigin.at(-1);
       if (m[1] != null) { ust.yazi += m[1]; continue; }
       if (m[6] != null) { ust.yazi += varlik(m[6]); continue; }
