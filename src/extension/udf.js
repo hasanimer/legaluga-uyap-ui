@@ -140,7 +140,7 @@
   // Görüntüleyicinin esnek çözümlemesi korunur; PDF dışa aktarma için kaybolabilecek
   // özellikleri ayrı tanıyla bildirir. Dar profil dışındaki XML aynen reddedilir.
   // Süre, oku'nun başlangıcından sayılır: model ve profil aynı okuma bütçesini paylaşır.
-  function paketProfili(kok, signal, { baslangic = performance.now(), sure = SINIR.sure } = {}) {
+  function paketProfili(kok, signal, { baslangic = performance.now(), sure = /** @type {number} */ (SINIR.sure) } = {}) {
     const issues = []; let unsupported = 0, yaklasik = 0;
     // Tanılarda belge metni/öznitelik değeri tutulmaz; yalnız özellik, yapısal konum ve sabit sözlükten neden vardır.
     const issue = (code, path, message, neden) => {
@@ -297,7 +297,7 @@
         if (!['1', '2', 'portrait', 'landscape'].includes(String(oz(node, 'paperOrientation') || '1').toLowerCase()))
           issue('page-orientation', path, 'UDF kâğıt yönü geçersiz.', 'page');
         const size = sayfaAyari({ children: [node] });
-        for (const [key, max] of [['leftMargin', size.en], ['rightMargin', size.en], ['topMargin', size.boy], ['bottomMargin', size.boy]]) {
+        for (const [key, max] of /** @type {Array<[string, number]>} */ ([['leftMargin', size.en], ['rightMargin', size.en], ['topMargin', size.boy], ['bottomMargin', size.boy]])) {
           const raw = oz(node, key);
           if (raw != null && (!Number.isFinite(sayi(raw)) || sayi(raw) < 0 || sayi(raw) > max * 0.4))
             issue('page-margin', path, 'UDF sayfa kenar boşluğu geçersiz veya desteklenen aralığın dışında.', 'page');
@@ -542,6 +542,7 @@
     ARROW: '→', DASH: '–', LINE: '–', SQUARE: '▪' });
 
   function romen(n) {
+    /** @type {Array<[number, string]>} */
     const t = [[1000, 'm'], [900, 'cm'], [500, 'd'], [400, 'cd'], [100, 'c'], [90, 'xc'], [50, 'l'], [40, 'xl'], [10, 'x'], [9, 'ix'], [5, 'v'], [4, 'iv'], [1, 'i']];
     let s = '';
     for (const [d, h] of t) while (n >= d) { s += h; n -= d; }
@@ -584,7 +585,7 @@
     return n;
   }
 
-  function modelKur(doc, { baslangic, signal, sure = SINIR.sure }) {
+  function modelKur(doc, { baslangic, signal, sure = /** @type {number} */ (SINIR.sure) }) {
     const kok = doc.documentElement;
     const havuz = (cocuk(kok, 'content') || { textContent: '' }).textContent;
     const govde = cocuk(kok, 'elements');
@@ -887,7 +888,7 @@
 
   // Blobu okur ve düz JS modeli döndürür; XML belgesine ait hiçbir düğüm modelde kalmaz.
   // sure: okuma bütçesi (ms). Önizleme varsayılan 8 sn ile çalışır; PDF dönüşümü daha uzun bir süre geçirir.
-  async function oku(blob, { signal, paket = false, sure } = {}) {
+  async function oku(blob, { signal, paket = false, sure } = /** @type {{ signal?: AbortSignal, paket?: boolean, sure?: number }} */ ({})) {
     const baslangic = performance.now();
     const butce = Number.isFinite(sure) && sure > 0 ? Math.min(sure, SINIR.sureUst) : SINIR.sure;
     try { new DecompressionStream('deflate-raw'); } catch { throw hata('desteklenmiyor'); }
@@ -1008,14 +1009,16 @@
     return toplam;
   }
 
-  function ciz(model, { signal, kaydirma } = {}) {
+  function ciz(model, { signal, kaydirma } = /** @type {{ signal?: AbortSignal, kaydirma?: any }} */ ({})) {
     gorunumDenetle(model, signal);
     const E = (etiket, sinif) => { const e = document.createElement(etiket); if (sinif) e.className = sinif; return e; };
     const { sayfa, taban } = model;
     const tabanAile = aileListesi(taban.aile);
     const olcum = document.createElement('canvas').getContext('2d');
     const bitmapler = new Set();
-    let gozlemci = null, bitti = false;
+    /** @type {boolean | string} */
+    let bitti = false;
+    let gozlemci = null;
     const bekleyen = new Map();   // tuval → çizim işi
 
     const kok = E('div', 'udf');
@@ -1279,7 +1282,7 @@
     const bitis = (async () => {
       while (sira < isler.length) {
         await bekle();
-        if (iptalMi(signal) || bitti === 'birakildi') return false;
+        if (iptalMi(signal) || /** @type {boolean | string} */ (bitti) === 'birakildi') return false;
         const t = performance.now();
         while (sira < isler.length && performance.now() - t < 12) isler[sira++]();
       }

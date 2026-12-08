@@ -22,7 +22,8 @@
   };
   const labelOf = (key, value) => OPTIONS[key].find(([code]) => code === value)?.[1] || value;
 
-  function mountOnboarding(container, { prefs = {}, hasFiles = false, onConnection, onOpenUyap, onComplete } = {}) {
+  function mountOnboarding(container, { prefs = /** @type {Record<string, any>} */ ({}), hasFiles = false, onConnection, onOpenUyap, onComplete } = /** @type {{ prefs?: Record<string, any>, hasFiles?: boolean, onConnection?: any, onOpenUyap?: any, onComplete?: any }} */ ({})) {
+    /** @type {Record<string, any>} */
     const draft = { ...DEFAULTS };
     for (const key of Object.keys(DEFAULTS)) {
       if (OPTIONS[key]) {
@@ -64,7 +65,7 @@
     const group = (title, ...children) => el('fieldset', { class: 'setup-card' }, el('legend', null, title), ...children);
     const focus = () => { if (!destroyed) heading?.focus(); };
     // Bağlantı adımı yeniden çizilince odaktaki düğme DOM'dan çıkar; odak içerideyse yeni başlığa taşınır.
-    const odakIcinde = () => { const etkin = root.getRootNode?.()?.activeElement; return !!etkin && root.contains(etkin); };
+    const odakIcinde = () => { const kok = /** @type {Document | ShadowRoot | null} */ (root.getRootNode?.()); const etkin = kok?.activeElement; return !!etkin && root.contains(etkin); };
     const showError = text => {
       if (destroyed) return;
       errorBox.textContent = text;
@@ -271,7 +272,7 @@
           if (globalThis.UHDStorage?.patchPrefs) savedPrefs = await globalThis.UHDStorage.patchPrefs(patch);
           else {
             const { uhdPrefs = {} } = await chrome.storage.local.get('uhdPrefs');
-            savedPrefs = { ...uhdPrefs, ...patch };
+            savedPrefs = { .../** @type {Record<string, any>} */ (uhdPrefs), ...patch };
             await chrome.storage.local.set({ uhdPrefs: savedPrefs });
           }
           savedPrefs = { ...prefs, ...patch, ...(savedPrefs || {}) };

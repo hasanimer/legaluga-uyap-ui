@@ -199,6 +199,7 @@
     });
   }
   // Köprü açılmadan verilen ret: iptal, süren iş, desteklenmeyen biçim, geçersiz kaynak.
+  /** @param {any} is @param {{ blob?: any, signal?: any, container?: any }} secenek */
   function onDenetim(is, { blob, signal, container }, bicim = () => null) {
     if (signal?.aborted) return new DOMException('Durduruldu.', 'AbortError');
     if (active) return is.hata('document-busy');
@@ -209,6 +210,7 @@
     return null;
   }
   // Çok büyük kaynak, kopmuş eklenti bağlamı ve eksik köprü.
+  /** @param {any} is @param {{ blob?: any }} secenek */
   function sonDenetim(is, { blob }) {
     if (blob.size > SINIR.kaynak) return is.hata('source-limit');
     if (!uzantiBagli()) return is.hata('document-context');
@@ -216,6 +218,7 @@
     return null;
   }
   // model/diagnostics önizleme kapsamında sınırlı olabilir; UDF her zaman çerçevede paket:true ile yeniden okunur.
+  /** @param {{ blob?: any, ext?: string, container?: any, signal?: any, title?: string, onProgress?: any }} [secenek] */
   function donustur(secenek = {}) {
     const { blob, ext } = secenek;
     // Çerçevedeki UDF okuyucusu 40 MB üstünü zaten reddeder; köprü açılmadan somut nedenle döner.
@@ -225,6 +228,7 @@
   }
   // PDF evrakının Markdown kopyası: baytların kopyası çerçevedeki işçiye gider, PDF.js ile okunur ve bu cihazda çevrilir.
   // Sonuç { markdown, warnings }; üretilmediyse hata `code` (md-…) ve nedeni söyleyen ileti taşır.
+  /** @param {{ blob?: any, container?: any, signal?: any, onProgress?: any }} [secenek] */
   function markdown(secenek = {}) {
     const ret = onDenetim(MD_ISI, secenek) || sonDenetim(MD_ISI, secenek);
     return ret ? Promise.reject(ret) : calistir(MD_ISI, secenek);

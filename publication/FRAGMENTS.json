@@ -6,7 +6,7 @@
     {
       "source": "common.js",
       "order": 1,
-      "path": "src/fragments/common/001.js.part",
+      "path": "src/fragments/common/001-turler-ve-arama.js.part",
       "sha256": "461c4d32f4208d9f39b0c13f704448d680ca22449e2c16888fd864322ea5e2ce",
       "bytes": 18608,
       "purpose": "Generic UI/search/list/date helpers and auditable local-data/permission boundaries"
@@ -14,7 +14,7 @@
     {
       "source": "common.js",
       "order": 3,
-      "path": "src/fragments/common/003.js.part",
+      "path": "src/fragments/common/003-evrak-baslik.js.part",
       "sha256": "d16e95b4a07786f1108718e01670c9d97a999aaf583e86c786612bd9a46e7c66",
       "bytes": 67,
       "purpose": "Generic UI/search/list/date helpers and auditable local-data/permission boundaries"
@@ -22,7 +22,7 @@
     {
       "source": "common.js",
       "order": 5,
-      "path": "src/fragments/common/005.js.part",
+      "path": "src/fragments/common/005-tarih-yardimcisi.js.part",
       "sha256": "30f003d7f71eae04046ca0680cf526f19c7599e6d1c179d87ab64b8e41449183",
       "bytes": 230,
       "purpose": "Generic UI/search/list/date helpers and auditable local-data/permission boundaries"
@@ -30,7 +30,7 @@
     {
       "source": "common.js",
       "order": 7,
-      "path": "src/fragments/common/007.js.part",
+      "path": "src/fragments/common/007-evrak-farki.js.part",
       "sha256": "195c2ec0c40023f70651d8e244f11258a9e523f920daa51a98c12dd0b24ba8e3",
       "bytes": 5526,
       "purpose": "Generic UI/search/list/date helpers and auditable local-data/permission boundaries"
@@ -38,7 +38,7 @@
     {
       "source": "common.js",
       "order": 9,
-      "path": "src/fragments/common/009.js.part",
+      "path": "src/fragments/common/009-durusma-yardimcilari.js.part",
       "sha256": "9476b4f8dd8536268287f354adce157561046619ce6d079467aa58aba9a540c6",
       "bytes": 4621,
       "purpose": "Generic UI/search/list/date helpers and auditable local-data/permission boundaries"
@@ -46,7 +46,7 @@
     {
       "source": "common.js",
       "order": 11,
-      "path": "src/fragments/common/011.js.part",
+      "path": "src/fragments/common/011-durusma-ics-ve-gorulmeyen.js.part",
       "sha256": "b6fb2100642daf684b21d0877983fcec0a17a4f03a02bedc5d95dcf3645140a1",
       "bytes": 2311,
       "purpose": "Generic UI/search/list/date helpers and auditable local-data/permission boundaries"
@@ -54,7 +54,7 @@
     {
       "source": "common.js",
       "order": 13,
-      "path": "src/fragments/common/013.js.part",
+      "path": "src/fragments/common/013-safahat-ve-bakiye.js.part",
       "sha256": "6b6b7333abb0c3703cd0355ec90e7fb6e5800eca809d0ad309dc5dc28dd8f334",
       "bytes": 21767,
       "purpose": "Generic UI/search/list/date helpers and auditable local-data/permission boundaries"
@@ -62,7 +62,7 @@
     {
       "source": "common.js",
       "order": 15,
-      "path": "src/fragments/common/015.js.part",
+      "path": "src/fragments/common/015-evrak-kategorileri-ve-ihrac.js.part",
       "sha256": "8858bd3c0cbe246e913e558cd62354e4381b6e04f203c07ae4cb7633c492fdf5",
       "bytes": 43998,
       "purpose": "Generic UI/search/list/date helpers and auditable local-data/permission boundaries"
@@ -70,7 +70,7 @@
     {
       "source": "background.js",
       "order": 2,
-      "path": "src/fragments/background/002.js.part",
+      "path": "src/fragments/background/002-import-scripts.js.part",
       "sha256": "dd8e2c03be99bc216f5b002d0c854cdf73ddc8ab8ab51498fc84af4613ae8944",
       "bytes": 176,
       "purpose": "Service worker script bootstrap: the complete importScripts list of shared, storage, telemetry and engine scripts"
@@ -78,7 +78,7 @@
     {
       "source": "background.js",
       "order": 4,
-      "path": "src/fragments/background/010.js.part",
+      "path": "src/fragments/background/010-hata-raporu.js.part",
       "sha256": "ef30d7ead747713c91832104ee5d55f9b53c442aecdf7ce3449e7bbdcd66a191",
       "bytes": 2492,
       "purpose": "Generic opt-in technical-report budget, serialization and extension sender gate"
@@ -86,7 +86,7 @@
     {
       "source": "background.js",
       "order": 5,
-      "path": "src/fragments/background/011.js.part",
+      "path": "src/fragments/background/011-kurulum-temizligi.js.part",
       "sha256": "9defdba8a0ebc1a94b69f39b843dce218dd0eb3e674e16732f143f9df901b680",
       "bytes": 489,
       "purpose": "Installation preferences, launcher state, setup portal on first install and retired preference/session cleanup"
@@ -94,7 +94,7 @@
     {
       "source": "background.js",
       "order": 7,
-      "path": "src/fragments/background/015.js.part",
+      "path": "src/fragments/background/015-gonderici-dogrulama.js.part",
       "sha256": "40fc9e1a31a3c71aab09ffeb640eb738780fa20910185223b53e6cdf6986aec5",
       "bytes": 686,
       "purpose": "Extension/current main-frame/origin/document-lifecycle authorization"
@@ -102,7 +102,7 @@
     {
       "source": "background.js",
       "order": 9,
-      "path": "src/fragments/background/017.js.part",
+      "path": "src/fragments/background/017-durusma-paketi-kanali.js.part",
       "sha256": "fe6671f7cab38148ef1cd527d00ae4e8fed16cf4c4e374de67f53be37331f469",
       "bytes": 1144,
       "purpose": "Iframe channel runtime, nonce, secret format, origin and active-frame authorization; secret relay only to a current UYAP main frame"
@@ -110,7 +110,7 @@
     {
       "source": "background.js",
       "order": 10,
-      "path": "src/fragments/background/019.js.part",
+      "path": "src/fragments/background/019-panel-ve-vergi-iletileri.js.part",
       "sha256": "fc55d0b41164cd157b3b4ba2526feb244a45fadc5fd5ee58e3617f536e36e001",
       "bytes": 6414,
       "purpose": "Panel-ready, popup focus-tab, page-zoom and shortcut messages with sender authorization; panel toggle, popup fallback and one-time Vergi Takibi handoff"
