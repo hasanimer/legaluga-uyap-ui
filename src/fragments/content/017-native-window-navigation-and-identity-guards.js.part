@@ -366,4 +366,3 @@
   // Dosyanın UYAP'taki güncel durumu: { sorguDurum } (0 açık, 1 kapalı), bulunamazsa null, sorgu yorumlanamazsa undefined.
   // İstek UYAP'ın kendi Dosya Yıl/No alanlarının gönderdiği dosyaYil/dosyaSira ile daraltılır. Yalnız kaydın kendisi
   // (birim, numara ve dosya türü) sayılır: başka mahkemedeki ya da aynı mahkemede başka türdeki aynı numaralı dosya açılmaz.
-  

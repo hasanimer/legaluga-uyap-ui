@@ -29,4 +29,3 @@
       paketSession = null;
       zipSync();
     }
-    

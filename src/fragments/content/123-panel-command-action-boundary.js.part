@@ -1,4 +1,4 @@
-function panelCommand(action, view) {
+  function panelCommand(action, view) {
     if (!panel || !contextAvailable()) return false;
     if (action === 'toggle' && !panel.hidden) {
       if (panel.contains(shadowRoot.activeElement)) closePanel(true);

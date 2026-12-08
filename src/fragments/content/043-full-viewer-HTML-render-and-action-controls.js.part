@@ -1,4 +1,3 @@
-
     // ------------------------------------------------ Duruşma paketi: Evrak listesinde seçim
     // Sıra: tarih (liste en yenisi önce, ekler ana evrakın ardında; eskiden yeniyede ana evrak grupları ters çevrilir ve ek
     // ana evrakının ardında kalır), işaretleme sırası ya da elle düzenlenen sıra.

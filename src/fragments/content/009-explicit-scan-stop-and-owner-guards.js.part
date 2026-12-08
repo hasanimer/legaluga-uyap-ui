@@ -1,4 +1,4 @@
-async function stopUpdate() {
+  async function stopUpdate() {
     if (job) job.stop = true;
     if (globalThis.UHDStorage && await globalThis.UHDStorage.cancelSetupScan()) return;
     const { uhdJob: j, uhdProgress: p, uhdScanEpoch: epoch } = await chrome.storage.local.get(['uhdJob', 'uhdProgress', 'uhdScanEpoch']);

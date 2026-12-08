@@ -1,4 +1,3 @@
-
     function bankCardAdd(p) {
       if (!bankChecks || !bankAPI || !globalThis.UHDStorage?.mergeBankCheck) return;
       if (!bankCard) {
