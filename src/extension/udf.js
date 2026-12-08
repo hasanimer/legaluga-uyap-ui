@@ -876,6 +876,15 @@
       return false;
     }
   }
+  // UYAP form evrakını (ör. e-duruşma talep formu) ZIP paketi olmadan, düz content.xml baytı olarak da verir. ZIP imzası
+  // taşımayan ve BOM/boşluktan sonra "<?xml" ya da "<template" ile başlayan girdi doğrudan content.xml sayılır; XML
+  // önsöz denetimi (xmlCozumle) ve model sınırları ZIP içindekiyle aynıdır.
+  function duzXmlMi(u8) {
+    if (u8.length >= 2 && u8[0] === 0x50 && u8[1] === 0x4b) return false;
+    const bas = metneCevir(u8.subarray(0, 512)).metin.replace(/^\uFEFF/, '').replace(/^[\x20\t\r\n]+/, '');
+    return /^<(\?xml[\x20\t\r\n?]|template[\x20\t\r\n/>])/.test(bas);
+  }
+
   // Blobu okur ve düz JS modeli döndürür; XML belgesine ait hiçbir düğüm modelde kalmaz.
   // sure: okuma bütçesi (ms). Önizleme varsayılan 8 sn ile çalışır; PDF dönüşümü daha uzun bir süre geçirir.
   async function oku(blob, { signal, paket = false, sure } = {}) {
@@ -885,11 +894,17 @@
     if (!blob || blob.size > SINIR.paket) throw hata('boyut', 'paket');
     const u8 = new Uint8Array(await blob.arrayBuffer());
     iptalDenetle(signal);
-    const zip = zipGirdileri(u8), girdiler = zip.liste;
-    const icerik = girdiler.filter(g => g.ad.replace(/^(\.?\/)+/, '').toLowerCase() === 'content.xml');
-    if (!icerik.length) throw hata('content-xml-yok');
-    if (icerik.length > 1) throw hata('belirsiz');
-    const bayt = await girdiAc(zip, icerik[0], signal);
+    let zip = null, girdiler = [], icerik = [], bayt;
+    if (duzXmlMi(u8)) {
+      if (u8.length > SINIR.icerik) throw hata('boyut', 'düz XML');
+      bayt = u8;
+    } else {
+      zip = zipGirdileri(u8); girdiler = zip.liste;
+      icerik = girdiler.filter(g => g.ad.replace(/^(\.?\/)+/, '').toLowerCase() === 'content.xml');
+      if (!icerik.length) throw hata('content-xml-yok');
+      if (icerik.length > 1) throw hata('belirsiz');
+      bayt = await girdiAc(zip, icerik[0], signal);
+    }
     iptalDenetle(signal);
     const { metin, kodlama } = metneCevir(bayt);
     const xml = xmlCozumle(metin);

@@ -332,7 +332,7 @@
     },
     {
       "path": "src/extension/udf.js",
-      "sha256": "a68535d163eb52742fefe3bca62d31b3b7f4b5184228aa0028319fc7c6d7de3a"
+      "sha256": "7ced4f558b54ff8fbb944fe7bb3b19d8d0df91dad7d58d53d7c2eac3c18925f6"
     },
     {
       "path": "src/extension/ui.js",
