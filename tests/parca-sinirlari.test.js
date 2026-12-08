@@ -2,7 +2,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const { DERLENMEZ, SATIR_SONU_YOK, ihlaller, karsilastir, ACIK_ISTISNALAR } = require('./parca-sinirlari');
+const { DERLENMEZ, SATIR_SONU_YOK, PARCA_ADI, ihlaller, karsilastir, ACIK_ISTISNALAR } = require('./parca-sinirlari');
 
 // Kural ve açık istisnalar tests/parca-sinirlari.js içindedir; açık parçaların listesi publication/FRAGMENTS.json'dan okunur.
 const root = path.join(__dirname, '..');
@@ -34,4 +34,6 @@ test('açık parçalar derlenir ve satır sonuyla biter; bugünkü istisnalar ya
   const { yeni, fazla } = karsilastir(bulunan, ACIK_ISTISNALAR);
   assert.deepEqual(yeni, [], 'parça sınırını iki tam deyimin arasına, bir satır sonunun ardına alın');
   assert.deepEqual(fazla, [], 'artık kurala uyan ya da bulunmayan parçayı tests/parca-sinirlari.js istisnalarından çıkarın');
+  const gecersizAd = fragments.map(f => f.path).filter(yol => !PARCA_ADI.test(path.basename(yol)));
+  assert.deepEqual(gecersizAd, [], 'açık parça adı NNN-konu.js.part biçiminde olmalı');
 });

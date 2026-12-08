@@ -275,7 +275,7 @@
   // duyur: ekran okuyucu duyurusu; acikMi: "Evraktaki karar atıflarını işaretle" ayarı. PDF için: motorKabi görünmez motor
   // çerçevesinin konduğu öğe; kopru: çağrı anında duruşma paketi köprüsü (UHD.durusmaPaketiBridge); mesgulMu: köprüyü başka
   // bir belge işi (duruşma paketi, banka/tebligat okuması, toplu indirme…) kullanıyor mu? Köprü tekildir: açmak onu kapatırdı.
-  function olustur({ el, onbar, eylemler, kutu, kok, kimlik = 'ek', duyur = () => {}, acikMi = () => true,
+  function olustur({ el, onbar, eylemler, kutu, kok, kimlik = 'ek', duyur = /** @type {(mesaj?: string, hata?: boolean) => void} */ (() => {}), acikMi = () => true,
     motorKabi = kutu, kopru = () => globalThis.UHD?.durusmaPaketiBridge, mesgulMu = () => false, resmiAramaMi = () => false,
     havuzBekleme = 300, havuzSure = 16000, havuzDenetle = null }) {
     const id = `${kimlik}-atif`;
@@ -975,6 +975,7 @@
         no: p.no,
         metin: O.duzelt(ocrDenetimTemiz(p.metin))
       })).filter(p => p.metin.trim());
+      /** @type {string[]} */
       const notlar = [ILETI.ocrNot, onbellek.sayfaKesildi && ILETI.ocrKesik].filter(Boolean);
       if (!sayfalar.length) {
         goster(ILETI.ocrYok);

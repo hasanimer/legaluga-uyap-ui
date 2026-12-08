@@ -8,6 +8,7 @@
 const vm = require('node:vm');
 
 const DERLENMEZ = 'derlenmez', SATIR_SONU_YOK = 'satır sonu yok';
+const PARCA_ADI = /^\d{3}[a-z]?-[A-Za-z0-9][A-Za-z0-9-]*\.js\.part$/;
 // Seçeneklerden birinin bütün sarmallarıyla derlenen parça kurala uyar.
 const SECENEKLER = [
   [['', '']],
@@ -47,8 +48,8 @@ const ACIK_ISTISNALAR = Object.freeze({
   'src/fragments/content/125-panel-ready-message-boundary.js.part': ['satır sonu yok'],
   'src/fragments/content/129-session-protection-lifecycle-and-visible-safety-gates.js.part': ['derlenmez'],
   // common.js
-  'src/fragments/common/001.js.part': ['derlenmez'],
-  'src/fragments/common/015.js.part': ['derlenmez']
+  'src/fragments/common/001-turler-ve-arama.js.part': ['derlenmez'],
+  'src/fragments/common/015-evrak-kategorileri-ve-ihrac.js.part': ['derlenmez']
 });
 
-module.exports = { DERLENMEZ, SATIR_SONU_YOK, ihlaller, karsilastir, ACIK_ISTISNALAR };
+module.exports = { DERLENMEZ, SATIR_SONU_YOK, PARCA_ADI, ihlaller, karsilastir, ACIK_ISTISNALAR };

@@ -116,7 +116,7 @@
     },
     {
       "path": "publication/FRAGMENTS.json",
-      "sha256": "830ee38b416e4c82b34f017d94ca9d69f0e0a53e88e14de408f78c0ab61722d0"
+      "sha256": "ee897ca7d824359c11f131a63cf4a48641aaeb24243a9dc0a07e227338541c0e"
     },
     {
       "path": "publication/PUBLIC-FILES.json",
@@ -160,11 +160,11 @@
     },
     {
       "path": "src/extension/atif-paneli.js",
-      "sha256": "a743f653b1af4a1237f265a10e7901174073d9c2a1a20ff6834bb51c75d0753c"
+      "sha256": "3448d13288d3d9724512eaf5748e6e2564ee75ff1b609186fec943c7e8c8f081"
     },
     {
       "path": "src/extension/belge-pdf.js",
-      "sha256": "53113b830ebd94f25a6b446883c197490bdaa38f0526efdde4998ce1fb0a1e3c"
+      "sha256": "80e50d10fb370cd9a379b2078484097aae3934483f50e458c8cff7ccce20cafa"
     },
     {
       "path": "src/extension/dilekce-sablonu.js",
@@ -264,7 +264,7 @@
     },
     {
       "path": "src/extension/onboarding.js",
-      "sha256": "c72c389db4199c1059dc1ad6de50e1fba69d2d43bd55c63f28a48412d5a11ebe"
+      "sha256": "5e66c6e6dbeae9502338b4f4c82585514c8c7f29a3ffca0f556bd8ab346cd0c5"
     },
     {
       "path": "src/extension/options.css",
@@ -332,11 +332,11 @@
     },
     {
       "path": "src/extension/udf.js",
-      "sha256": "7ced4f558b54ff8fbb944fe7bb3b19d8d0df91dad7d58d53d7c2eac3c18925f6"
+      "sha256": "ada28eaec5accbf9d97743a4e797a9c76ef5c76298aded7a48e32e9783f30cd4"
     },
     {
       "path": "src/extension/ui.js",
-      "sha256": "90b0a30cf46707d5da38561a30086d0c84e52701c85ce28c5f44805f691e3e8b"
+      "sha256": "a29a87c85882106cc95c67101248388eaeb59a1b36280b2a2c4f9c0e1cd1d316"
     },
     {
       "path": "src/extension/vault-crypto.js",
@@ -487,59 +487,59 @@
       "sha256": "45f54171aeaa1d10c0c1a66f374b7bba1f02472b1487fbe892eec04f840002ac"
     },
     {
-      "path": "src/fragments/background/002.js.part",
+      "path": "src/fragments/background/002-import-scripts.js.part",
       "sha256": "dd8e2c03be99bc216f5b002d0c854cdf73ddc8ab8ab51498fc84af4613ae8944"
     },
     {
-      "path": "src/fragments/background/010.js.part",
+      "path": "src/fragments/background/010-hata-raporu.js.part",
       "sha256": "ef30d7ead747713c91832104ee5d55f9b53c442aecdf7ce3449e7bbdcd66a191"
     },
     {
-      "path": "src/fragments/background/011.js.part",
+      "path": "src/fragments/background/011-kurulum-temizligi.js.part",
       "sha256": "9defdba8a0ebc1a94b69f39b843dce218dd0eb3e674e16732f143f9df901b680"
     },
     {
-      "path": "src/fragments/background/015.js.part",
+      "path": "src/fragments/background/015-gonderici-dogrulama.js.part",
       "sha256": "40fc9e1a31a3c71aab09ffeb640eb738780fa20910185223b53e6cdf6986aec5"
     },
     {
-      "path": "src/fragments/background/017.js.part",
+      "path": "src/fragments/background/017-durusma-paketi-kanali.js.part",
       "sha256": "fe6671f7cab38148ef1cd527d00ae4e8fed16cf4c4e374de67f53be37331f469"
     },
     {
-      "path": "src/fragments/background/019.js.part",
+      "path": "src/fragments/background/019-panel-ve-vergi-iletileri.js.part",
       "sha256": "fc55d0b41164cd157b3b4ba2526feb244a45fadc5fd5ee58e3617f536e36e001"
     },
     {
-      "path": "src/fragments/common/001.js.part",
+      "path": "src/fragments/common/001-turler-ve-arama.js.part",
       "sha256": "461c4d32f4208d9f39b0c13f704448d680ca22449e2c16888fd864322ea5e2ce"
     },
     {
-      "path": "src/fragments/common/003.js.part",
+      "path": "src/fragments/common/003-evrak-baslik.js.part",
       "sha256": "d16e95b4a07786f1108718e01670c9d97a999aaf583e86c786612bd9a46e7c66"
     },
     {
-      "path": "src/fragments/common/005.js.part",
+      "path": "src/fragments/common/005-tarih-yardimcisi.js.part",
       "sha256": "30f003d7f71eae04046ca0680cf526f19c7599e6d1c179d87ab64b8e41449183"
     },
     {
-      "path": "src/fragments/common/007.js.part",
+      "path": "src/fragments/common/007-evrak-farki.js.part",
       "sha256": "195c2ec0c40023f70651d8e244f11258a9e523f920daa51a98c12dd0b24ba8e3"
     },
     {
-      "path": "src/fragments/common/009.js.part",
+      "path": "src/fragments/common/009-durusma-yardimcilari.js.part",
       "sha256": "9476b4f8dd8536268287f354adce157561046619ce6d079467aa58aba9a540c6"
     },
     {
-      "path": "src/fragments/common/011.js.part",
+      "path": "src/fragments/common/011-durusma-ics-ve-gorulmeyen.js.part",
       "sha256": "b6fb2100642daf684b21d0877983fcec0a17a4f03a02bedc5d95dcf3645140a1"
     },
     {
-      "path": "src/fragments/common/013.js.part",
+      "path": "src/fragments/common/013-safahat-ve-bakiye.js.part",
       "sha256": "6b6b7333abb0c3703cd0355ec90e7fb6e5800eca809d0ad309dc5dc28dd8f334"
     },
     {
-      "path": "src/fragments/common/015.js.part",
+      "path": "src/fragments/common/015-evrak-kategorileri-ve-ihrac.js.part",
       "sha256": "8858bd3c0cbe246e913e558cd62354e4381b6e04f203c07ae4cb7633c492fdf5"
     },
     {
@@ -776,11 +776,11 @@
     },
     {
       "path": "tests/parca-sinirlari.js",
-      "sha256": "910eb99217d48895599c51674ca71e34539f1285588782b3c80630fca01b2109"
+      "sha256": "bfc63e92c1b84e1d4847640674e72b0b0147c578a557b8f784fcd183b6d0488d"
     },
     {
       "path": "tests/parca-sinirlari.test.js",
-      "sha256": "adffb1c38f94b104b79f85af89ded0faba433bf6cdd7e0d4a1330c4b5be362d5"
+      "sha256": "59fda6fde22050935d7d684e53d5a52719a16b1a816dbdad18a035d8ec825f36"
     },
     {
       "path": "tests/pdf-markdown.test.js",

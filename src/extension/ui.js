@@ -691,7 +691,7 @@
       const yama = k && typeof k === 'object' ? k : { [k]: v };
       if (globalThis.UHDStorage) { prefs = await UHDStorage.patchPrefs(yama); return; }
       const { uhdPrefs } = await chrome.storage.local.get('uhdPrefs');
-      const next = { ...(uhdPrefs || {}), ...yama };
+      const next = { .../** @type {Record<string, any>} */ (uhdPrefs || {}), ...yama };
       await chrome.storage.local.set({ uhdPrefs: next });
       prefs = next;
     }
@@ -736,7 +736,7 @@
               const previousJob = pendingJob, previousProgress = progress;
               try {
                 const statePrefsRevision = prefsRevision;
-                const latest = await chrome.storage.local.get(['uhdJob', 'uhdProgress', 'uhdPrefs']);
+                const latest = /** @type {Record<string, any>} */ (await chrome.storage.local.get(['uhdJob', 'uhdProgress', 'uhdPrefs']));
                 scanStateRead = true;
                 if (pendingJob === previousJob) pendingJob = latest.uhdJob || null;
                 if (progress === previousProgress) progress = latest.uhdProgress || null;
@@ -1498,7 +1498,7 @@
       // aynı koşul (onlyIf) depo kuyruğunda da uygulanır.
       const undo = async () => {
         const stored = globalThis.UHDStorage ? goruldu : (await chrome.storage.local.get('uhdEvrakGoruldu')).uhdEvrakGoruldu;
-        const cur = { ...(stored || goruldu) }, set = {}, remove = [];
+        const cur = { .../** @type {Record<string, any>} */ (stored || goruldu) }, set = {}, remove = [];
         for (const k of keys) {
           if (k in prev) set[k] = prev[k]; else remove.push(k);
           if (cur[k] !== written[k]) continue;
@@ -1777,6 +1777,7 @@
     }
 
     // Asıl dosyanın yanında yürüyen dosyalar kartta ayrıca belirtilir: talimat ya da değişik iş dosyası olduğu dosya ekranı açılmadan görünsün.
+    /** @type {Array<[RegExp, string]>} */
     const TUR_ETIKET = [[/talimat|istinabe/, 'Talimat'], [/degisik is|^d(\. ?| )is\b/, 'Değişik İş']];
     function turEtiket(r) {
       if (r.yargiTuru === CBS.kod) {
@@ -2504,7 +2505,7 @@
       if (!opts.onCbsScan || !opts.onCbsDirectory) return null;
       const s = cbsScanSelection;
       const il = el('select', { 'aria-label': 'Bir kez taranacak il', 'data-pref': 'cbsScanIl' },
-        el('option', { value: '' }, 'İl seçin'), ILLER.map((ad, i) => [ad, i + 1]).sort((a, b) => a[0].localeCompare(b[0], 'tr'))
+        el('option', { value: '' }, 'İl seçin'), ILLER.map((ad, i) => /** @type {[string, number]} */ ([ad, i + 1])).sort((a, b) => a[0].localeCompare(b[0], 'tr'))
           .map(([ad, n]) => el('option', { value: String(n) }, ad)));
       il.value = s.ilKodu;
       const birim = el('select', { 'aria-label': 'Bir kez taranacak başsavcılık', 'data-pref': 'cbsScanBirim' });
@@ -2692,7 +2693,7 @@
         return el('span', { class: 'tag' }, ILLER[n - 1], x);
       }));
       const ilSec = el('select', { 'aria-label': 'Eklenecek il', 'data-pref': 'savcilikIlSec' }, el('option', { value: '' }, 'İl seçin'),
-        ILLER.map((ad, i) => [ad, i + 1]).sort((a, b) => a[0].localeCompare(b[0], 'tr')).map(([ad, n]) => el('option', { value: String(n) }, ad)));
+        ILLER.map((ad, i) => /** @type {[string, number]} */ ([ad, i + 1])).sort((a, b) => a[0].localeCompare(b[0], 'tr')).map(([ad, n]) => el('option', { value: String(n) }, ad)));
       const ilEkle = el('button', { class: 'btn sm' }, 'Ekle');
       ilEkle.addEventListener('click', async () => {
         const n = Number(ilSec.value);
@@ -2702,7 +2703,7 @@
       });
       // Bir sonraki Güncelle'de aranacak iller (başsavcılık rehberi varsa kayıtlardan hesaplanır).
       const kapsamYazi = el('div', { class: 'hint', 'aria-live': 'polite' });
-      chrome.storage.local.get('uhdCbsRehber').then(({ uhdCbsRehber: rehber }) => {
+      chrome.storage.local.get('uhdCbsRehber').then(/** @param {Record<string, any>} res */ ({ uhdCbsRehber: rehber }) => {
         if (!rehber || !Array.isArray(rehber.iller)) { kapsamYazi.textContent = 'İller ilk Güncelle’de UYAP’tan alınır.'; return; }
         const kapsam = globalThis.UHD.cbsKapsam(rehber, records, prefs);
         kapsamYazi.textContent = kapsam.length ? `Sonraki Güncelle’de aranacak iller: ${kapsam.map(il => ilAdi(il.ad)).join(', ')}.` : 'Aranacak il yok; aşağıdan il ekleyin.';
@@ -2958,7 +2959,7 @@
       const pending = pendingJob, priorProgress = progress;
       if (!pending?.id) return;
       try {
-        const { uhdScanEpoch: epoch } = await chrome.storage.local.get('uhdScanEpoch');
+        const { uhdScanEpoch: epoch } = /** @type {{ uhdScanEpoch?: string | null }} */ (await chrome.storage.local.get('uhdScanEpoch'));
         await globalThis.UHDStorage.stopScan({ jobId: pending.id, epoch, owner: priorProgress?.owner ?? null,
           running: !!priorProgress?.running, beat: priorProgress?.beat ?? null, stop: false });
       } catch { setNotice('Güncelleme iptal edilemedi. Tekrar deneyin.', 'err'); }
@@ -3024,7 +3025,7 @@
       const okuma = chrome.storage.local.get(dizinOkundu ? ['uhdIndex', ...kucuk] : kucuk)
         .then(v => (dizinOkundu || !globalThis.UHD.kurulumGerekli(v.uhdPrefs, null) ? v
           : chrome.storage.local.get('uhdIndex').then(d => { dizinOkundu = true; return { ...v, ...d }; })));
-      return okuma.then(v => {
+      return okuma.then(/** @param {Record<string, any>} v */ v => {
         const tazeleme = loaded;
         if (loadFailed) setNotice('');
         loaded = true;
@@ -3086,7 +3087,7 @@
       if (!dizin && ch.uhdEvrakGoruldu) computeYeni();
       if (ch.uhdEvrakGoruldu) filtre = redraw = true;
       if (ch.uhdNotes) { notes = ch.uhdNotes.newValue || {}; redraw = true; }
-      if (ch.uhdRecent) recent = ch.uhdRecent.newValue || [];
+      if (ch.uhdRecent) recent = /** @type {any[]} */ (ch.uhdRecent.newValue) || [];
       if (ch.uhdProgress) {
         progress = ch.uhdProgress.newValue || null;
         if (!records.length) redraw = true;   // ilk kullanım ekranındaki düğmenin durumu
