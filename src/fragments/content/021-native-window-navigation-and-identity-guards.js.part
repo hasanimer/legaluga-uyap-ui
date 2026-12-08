@@ -1,5 +1,4 @@
 
-
   // Dosya açma bildirimi. Durdur düğmesi yerinde kalır, adım değişince yalnız metin değişir (Tab ile gelen kullanıcının
   // odağı kaybolmaz). Aynı adım 5 sn'den uzun sürerse geçen süre yazılır; 15 sn'den uzun sürerse UYAP'ın yavaş olduğu
   // söylenir ve "Baştan başlat" sunulur. Aynı dosyaya yeniden basılınca da "Baştan başlat" hemen çıkar.

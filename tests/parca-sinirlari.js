@@ -32,20 +32,12 @@ function karsilastir(bulunan, istisnalar) {
 }
 
 // Açık parçaların bugünkü istisnaları (yol ui/ köküne göre). Parça birleştirmek ya da yeniden adlandırmak listeyi de günceller.
+// Satır sonu istisnası kalmadı: her açık ve özel parça artık satır sonuyla biter.
 const ACIK_ISTISNALAR = Object.freeze({
   // content.js
   'src/fragments/content/001-bootstrap-shared-request-safety.js.part': ['derlenmez'],
-  'src/fragments/content/007-setup-profile-DOM-boundary.js.part': ['satır sonu yok'],
-  'src/fragments/content/009-explicit-scan-stop-and-owner-guards.js.part': ['satır sonu yok'],
-  'src/fragments/content/017-native-window-navigation-and-identity-guards.js.part': ['satır sonu yok'],
-  'src/fragments/content/019-native-window-navigation-and-identity-guards.js.part': ['satır sonu yok'],
   'src/fragments/content/039-full-viewer-HTML-render-and-action-controls.js.part': ['derlenmez'],
-  'src/fragments/content/041-full-viewer-HTML-render-and-action-controls.js.part': ['satır sonu yok'],
-  'src/fragments/content/087-full-viewer-HTML-render-and-action-controls.js.part': ['satır sonu yok'],
-  'src/fragments/content/095-full-viewer-HTML-render-and-action-controls.js.part': ['satır sonu yok'],
   'src/fragments/content/118-viewer-list-loading-retry-and-error-controls.js.part': ['derlenmez'],
-  'src/fragments/content/123-panel-command-action-boundary.js.part': ['satır sonu yok'],
-  'src/fragments/content/125-panel-ready-message-boundary.js.part': ['satır sonu yok'],
   'src/fragments/content/129-session-protection-lifecycle-and-visible-safety-gates.js.part': ['derlenmez'],
   // common.js
   'src/fragments/common/001-turler-ve-arama.js.part': ['derlenmez'],

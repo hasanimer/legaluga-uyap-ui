@@ -1,4 +1,3 @@
-
     function bankaCiz() {
       bankDraw();
       if (!bankaKart || closed) return;

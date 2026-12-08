@@ -116,7 +116,7 @@
     },
     {
       "path": "publication/FRAGMENTS.json",
-      "sha256": "ee897ca7d824359c11f131a63cf4a48641aaeb24243a9dc0a07e227338541c0e"
+      "sha256": "584240bdceca5bb05fca54a5a594db037686fa7aa5e02a9f653fea4ff76e6930"
     },
     {
       "path": "publication/PUBLIC-FILES.json",
@@ -148,7 +148,7 @@
     },
     {
       "path": "scripts/validate-public.mjs",
-      "sha256": "d643e799507e39351bef0cddaf906fde921e1ccb9f1046f62e8c7336db980519"
+      "sha256": "e09f90a1c0db674ad56ea23e25ac318657535def1a5536c6427e7e6f3c62cb43"
     },
     {
       "path": "src/extension/atif-ocr.js",
@@ -256,7 +256,7 @@
     },
     {
       "path": "src/extension/manifest.json",
-      "sha256": "6995846311af24b07625e4322014088752656a77dee8f29d5fa3da8d34022e03"
+      "sha256": "75938aa8efe9b44449762931163e971f9766e1ff9b0e9173ec2f2caebcb48c07"
     },
     {
       "path": "src/extension/mazeret-dilekcesi.js",
@@ -320,7 +320,7 @@
     },
     {
       "path": "src/extension/telemetry.js",
-      "sha256": "b6ee0283c41f3369aa9c618dfbf64e2e832183898a54582d5bffd40272fd22b0"
+      "sha256": "f6acb73abb02be5e2d071d87e03a297f3cdd829a9c8e37ac54f6169431469c5b"
     },
     {
       "path": "src/extension/tiff.js",
@@ -556,11 +556,11 @@
     },
     {
       "path": "src/fragments/content/007-setup-profile-DOM-boundary.js.part",
-      "sha256": "d60dd6387584b7d1077486941abd601a46af6b2ba6a270b11ff59b3bd523166a"
+      "sha256": "649ea004e84dbec1de7af5847da97eadb94e37ac7f90f7e32f24dd77e1e88897"
     },
     {
       "path": "src/fragments/content/009-explicit-scan-stop-and-owner-guards.js.part",
-      "sha256": "8f469ab3411e1cf9c788dff3dbb76ae614cfe3db0a0d1bfa1d66c013a9d2687f"
+      "sha256": "5963c4042e8ff0ef93f284e7f2d2da76908db441a2c4debd49d3b0f7e86c35dd"
     },
     {
       "path": "src/fragments/content/013-native-window-navigation-and-identity-guards.js.part",
@@ -572,15 +572,15 @@
     },
     {
       "path": "src/fragments/content/017-native-window-navigation-and-identity-guards.js.part",
-      "sha256": "2887b0960061e81cea4cfb7f74145ebd8f9f8ee8e4ef10babd4fe7c88be1561f"
+      "sha256": "9e57c4274eda4d908c778b494ccbb4127997c4a13873b7d7d1581c3ae84c94ba"
     },
     {
       "path": "src/fragments/content/019-native-window-navigation-and-identity-guards.js.part",
-      "sha256": "384df43e0983fe0fecce2153d161bc61225811daa2238b02d65850b46a0ce7f9"
+      "sha256": "28dbe76c4a3800a32c80c9dadb76c3fb69e97b64cc01fbf4e6e0403776a18efb"
     },
     {
       "path": "src/fragments/content/021-native-window-navigation-and-identity-guards.js.part",
-      "sha256": "97e08642c590f32cf9d07fd8a69405b7a250c021c77c88eb2502436cb81652d6"
+      "sha256": "99a4b807edf9ccef448c72ba41d0ec39ebb7ab83758eee4b21eed6f3189672a1"
     },
     {
       "path": "src/fragments/content/023-page-shell-full-CSS-docking-and-panel-controls.js.part",
@@ -612,11 +612,11 @@
     },
     {
       "path": "src/fragments/content/041-full-viewer-HTML-render-and-action-controls.js.part",
-      "sha256": "bad977e15b4033147beabc933d56ca9dc7f2d4391c1645e38cbd34f61b4d6947"
+      "sha256": "6a09b0450c8d842a804a2c6964140bc07d5c0c8ab85062d78996ad36a29425a0"
     },
     {
       "path": "src/fragments/content/043-full-viewer-HTML-render-and-action-controls.js.part",
-      "sha256": "1f1ada55466fa24e1ac01e39ba81e897c36d974f77bebe8373cee883a78bdaff"
+      "sha256": "d71ba76ce836152a974a4c062384043b5832194b1dd04581d7a073f21a9cd390"
     },
     {
       "path": "src/fragments/content/046-original-document-download-and-package-start-controls.js.part",
@@ -628,7 +628,7 @@
     },
     {
       "path": "src/fragments/content/063-full-viewer-HTML-render-and-action-controls.js.part",
-      "sha256": "d8be17e9d5a7e55e1aebf97890458fb7589fbdd0f4093f31490077669af64aaa"
+      "sha256": "51fa4540f2455040c05c89a56ad458c52da6e17a99ce0eff65c2bdad605fbd07"
     },
     {
       "path": "src/fragments/content/067-full-viewer-HTML-render-and-action-controls.js.part",
@@ -636,19 +636,19 @@
     },
     {
       "path": "src/fragments/content/083-full-viewer-HTML-render-and-action-controls.js.part",
-      "sha256": "afef4a179fdc8dda21531d6cefd70101ebcee2c7915884396c9a095377841ce7"
+      "sha256": "5f12ef4bf65c34b6af3f98266d65895481ae0df82b0e9265be473790edb3aac4"
     },
     {
       "path": "src/fragments/content/085-full-viewer-HTML-render-and-action-controls.js.part",
-      "sha256": "69cb4a17da9716514978361b559ec9a47d02d032266ae8fb6f233d3a00dc851d"
+      "sha256": "ab696b62c2514f87adabc8db69ca9ec70218d9d9d30a0a56635f8cf9d98b51fd"
     },
     {
       "path": "src/fragments/content/087-full-viewer-HTML-render-and-action-controls.js.part",
-      "sha256": "ead93de60846dc5555d5de4d50aa08a50b3e727aded406faa9b49b4be1e7fdda"
+      "sha256": "0fba64120d8ba3089f3ede91b42f11ec481ad0f9553488061e36273feab6a03a"
     },
     {
       "path": "src/fragments/content/095-full-viewer-HTML-render-and-action-controls.js.part",
-      "sha256": "e5daff420580eef6545ca33ef43428893a3777914511d24477c2cde69182608f"
+      "sha256": "6e456870741161ac32b3003b734549ae18dc166b9251411d0e7357afd7cd73b3"
     },
     {
       "path": "src/fragments/content/099-full-viewer-HTML-render-and-action-controls.js.part",
@@ -672,11 +672,11 @@
     },
     {
       "path": "src/fragments/content/123-panel-command-action-boundary.js.part",
-      "sha256": "fdc28f201eee629b1c2c67776fe760e053ad13f61085675c849de0bd7e4b38a4"
+      "sha256": "b3f08c117390d5653f78fadc5fcdb5f934bbf9b78836bb8997a1a19c9e28e0f2"
     },
     {
       "path": "src/fragments/content/125-panel-ready-message-boundary.js.part",
-      "sha256": "37f6e2658355d75dac4b9ea3543cd2d0f044423c89434bbac4ae3555cb08935d"
+      "sha256": "9bcc00d85f1daf3927e4708fcb40d22c1401ae3d5edf090e0ca1d07d8bb1e272"
     },
     {
       "path": "src/fragments/content/127-session-protection-lifecycle-and-visible-safety-gates.js.part",
@@ -776,7 +776,7 @@
     },
     {
       "path": "tests/parca-sinirlari.js",
-      "sha256": "bfc63e92c1b84e1d4847640674e72b0b0147c578a557b8f784fcd183b6d0488d"
+      "sha256": "b6c19fee732d1dafa6c7e664bfdbbb941374fc1e0f2e0d88a10620fdeedb66b5"
     },
     {
       "path": "tests/parca-sinirlari.test.js",

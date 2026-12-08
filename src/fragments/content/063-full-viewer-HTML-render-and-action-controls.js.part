@@ -1,4 +1,3 @@
-
     function bankDraw() {
       if (!bankCard || closed) return;
       const { select, load, query, requests, stop, status, rows } = bankCard;
