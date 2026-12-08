@@ -41,7 +41,8 @@
   const phases = { waiting: 'Sırada', fetching: 'Evraklar alınıyor', packing: 'ZIP hazırlanıyor', saving: 'ZIP diske kaydediliyor', idle: '' };
   const literal = (value, max = 220) => typeof value === 'string' ? value.replace(/\s+/g, ' ').trim().slice(0, max) : '';
   const number = value => Number.isSafeInteger(value) && value >= 0 ? value : 0;
-  const fmt = value => number(value).toLocaleString('tr-TR');
+  // tr-TR gruplaması 1000'den başlar; küçük sayılarda yerel biçimlendiricinin pahalı ilk kurulumuna gerek yok.
+  const fmt = value => { const v = number(value); return v < 1000 ? String(v) : v.toLocaleString('tr-TR'); };
   const elapsed = value => {
     const seconds = Math.floor(number(value) / 1000), minutes = Math.floor(seconds / 60), hours = Math.floor(minutes / 60);
     return hours ? `${hours} sa ${minutes % 60} dk` : minutes ? `${minutes} dk ${seconds % 60} sn` : `${seconds} sn`;

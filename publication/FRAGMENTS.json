@@ -367,8 +367,8 @@
       "source": "content.js",
       "order": 64,
       "path": "src/fragments/content/121-toast-announcement-and-runtime-action-UI.js.part",
-      "sha256": "385d0822212b28dfaa3eaf232af3bba878d155fdfd89ad344aa11ad1d978bec8",
-      "bytes": 18921,
+      "sha256": "52f5aba1f114a7c12f1f2595fabe107aa8c5f9aecf9540f383a91481578bec99",
+      "bytes": 18968,
       "purpose": "toast-announcement-and-runtime-action-UI"
     },
     {

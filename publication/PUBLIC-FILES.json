@@ -116,7 +116,7 @@
     },
     {
       "path": "publication/FRAGMENTS.json",
-      "sha256": "584240bdceca5bb05fca54a5a594db037686fa7aa5e02a9f653fea4ff76e6930"
+      "sha256": "6d4959bd8e04d45d3093f862b3c7f28a56217023158a4a0c6d87f8c67676582c"
     },
     {
       "path": "publication/PUBLIC-FILES.json",
@@ -248,7 +248,7 @@
     },
     {
       "path": "src/extension/indirme-panel.js",
-      "sha256": "39a6fd6d6aa3b9c802b8f26705eb77acbcd26d36c9f631313ce41a0b5c843658"
+      "sha256": "e703625c27b9929b64d4b2cfe938849a012131207cc5bff35946ab548f1b954a"
     },
     {
       "path": "src/extension/kunye-ayikla.js",
@@ -340,7 +340,7 @@
     },
     {
       "path": "src/extension/vault-crypto.js",
-      "sha256": "20f09dd3e93da149cf481eb9bb7d1b01ab97a1efce0b866bcb96e609bf956334"
+      "sha256": "82a601fa07caee00ec512b82461bc9b907c6a7508c699b49ac1738da5b24a525"
     },
     {
       "path": "src/extension/vendor/FONTKIT-APACHE-2.0.LICENSE",
@@ -668,7 +668,7 @@
     },
     {
       "path": "src/fragments/content/121-toast-announcement-and-runtime-action-UI.js.part",
-      "sha256": "385d0822212b28dfaa3eaf232af3bba878d155fdfd89ad344aa11ad1d978bec8"
+      "sha256": "52f5aba1f114a7c12f1f2595fabe107aa8c5f9aecf9540f383a91481578bec99"
     },
     {
       "path": "src/fragments/content/123-panel-command-action-boundary.js.part",
@@ -712,7 +712,7 @@
     },
     {
       "path": "tests/indirme-panel.test.js",
-      "sha256": "24229eda7d9cb43857639e09569785f449b1585ea69cb434781dc1862a818eaf"
+      "sha256": "c666d9d323941f5a5f6d833beb4d0d8a1d9b548a37a11412b583dae80203486c"
     },
     {
       "path": "tests/onboarding-ui.test.js",

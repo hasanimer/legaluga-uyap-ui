@@ -40,6 +40,7 @@ function harness(states = [], options = {}) {
     resume(key, extra) { calls.push(extra === undefined ? ['resume', key] : ['resume', key, JSON.parse(JSON.stringify(extra))]); return options.resume?.(key, extra); },
     ...(options.forget ? { forget(key) { calls.push(['forget', key]); return options.forget(key); } } : {})
   };
+  options.baglam?.(context);
   vm.runInContext(source, context);
   const api = context.UHDBulkPanel.mount(container, { manager,
     ...(options.callbacks === false ? {} : {
@@ -62,6 +63,27 @@ test('boş İndirmeler alanı işi başlatmadan abonelik kurar ve açık boş du
   assert.equal(h.field('panel').attrs['aria-labelledby'], h.all().find(node => node.tag === 'h3').attrs.id);
   assert.equal(h.field('list').attrs.role, 'list');
   h.api.destroy();
+});
+
+test('1000 altındaki sayılar yerel biçimlendirici kurulmadan yazılır; çıktı tr-TR biçimiyle aynı kalır', () => {
+  let cagri = 0;
+  const h = harness([], { baglam: context => {
+    const proto = vm.runInContext('Number.prototype', context), asil = proto.toLocaleString;
+    proto.toLocaleString = function (...args) { cagri++; return asil.apply(this, args); };
+  } });
+  assert.equal(h.field('count').textContent, '0 indirme');
+  assert.equal(cagri, 0, 'gizli panelin ilk çiziminde toLocaleString çağrılmaz');
+  h.update([job({ saved: 20, total: 100 }), job({ id: 'plan-b', fileKey: 'file-b', status: 'running', saved: 999, total: 999, partCount: 3 })]);
+  assert.equal(h.field('count').textContent, '2 indirme · 1 sürüyor');
+  assert.equal(cagri, 0);
+  h.update([job({ saved: 1000, total: 10840 })]);
+  assert.match(h.field('saved', 'file-a').textContent, /1\.000 \/ 10\.840 evrak işlendi/);
+  assert.ok(cagri > 0);
+  h.api.destroy();
+  const context = vm.createContext({}); vm.runInContext(source, context);
+  const { sayimMetni } = context.UHDBulkPanel;
+  for (const n of [...Array.from({ length: 999 }, (_, i) => i + 1), 1000, 1234, 10840, 999999, 1000000, Number.MAX_SAFE_INTEGER])
+    assert.equal(sayimMetni({ saved: n }), `${n.toLocaleString('tr-TR')} evrak indi.`);
 });
 
 test('yüzde alınan evrakları sayar, diske kaydedilen sayı ayrı yazılır; ölçülen parça boyutu ayrı görünür', () => {
