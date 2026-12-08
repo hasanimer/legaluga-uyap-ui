@@ -16,16 +16,28 @@
     for (let i = 0; i < bytes.length; i += 8192) text += String.fromCharCode.apply(null, bytes.subarray(i, i + 8192));
     return btoa(text);
   };
-  function un64(text, max = MAX_BYTES + 16) {
-    // Uzun şifreli planlarda tekrar eden Base64 grupları RegExp stackini taşırabilir.
-    // Alphabet ve sondaki padding ayrı doğrulanır; atob'un boşluk kabulüne güvenilmez.
-    if (typeof text !== 'string' || text.length > Math.ceil(max / 3) * 4 || text.length % 4 || /[^A-Za-z0-9+/=]/.test(text)) throw new Error('Şifreli veri biçimi geçersiz.');
-    const padding = text.endsWith('==') ? 2 : text.endsWith('=') ? 1 : 0, firstPadding = text.indexOf('=');
-    if (firstPadding >= 0 && firstPadding !== text.length - padding) throw new Error('Şifreli veri biçimi geçersiz.');
-    const binary = atob(text);
-    if (binary.length > max) throw new Error('Şifreli veri sınırı aşıldı.');
-    const out = new Uint8Array(binary.length);
+  const invalidBase64 = () => new Error('Şifreli veri biçimi geçersiz.');
+  // fromBase64 ASCII boşluklarını yok sayar; çıktı uzunluğu her karakterin Base64 verisi olarak çözüldüğünü doğrular.
+  const nativeUn64 = (text, padding) => {
+    let out;
+    try { out = Uint8Array.fromBase64(text, { lastChunkHandling: 'strict' }); } catch (e) { throw e instanceof SyntaxError ? invalidBase64() : e; }
+    if (out.length !== text.length / 4 * 3 - padding) throw invalidBase64();
+    return out;
+  };
+  const fallbackUn64 = text => {
+    // atob'un boşluk kabulüne güvenilmez; alfabe ayrıca doğrulanır.
+    if (/[^A-Za-z0-9+/=]/.test(text)) throw invalidBase64();
+    const binary = atob(text), out = new Uint8Array(binary.length);
     for (let i = 0; i < binary.length; i++) out[i] = binary.charCodeAt(i);
+    return out;
+  };
+  function un64(text, max = MAX_BYTES + 16) {
+    // Uzun şifreli planlarda tekrar eden Base64 grupları RegExp stackini taşırabilir; sondaki padding ayrı doğrulanır.
+    if (typeof text !== 'string' || text.length > Math.ceil(max / 3) * 4 || text.length % 4) throw invalidBase64();
+    const padding = text.endsWith('==') ? 2 : text.endsWith('=') ? 1 : 0, firstPadding = text.indexOf('=');
+    if (firstPadding >= 0 && firstPadding !== text.length - padding) throw invalidBase64();
+    const out = typeof Uint8Array.fromBase64 === 'function' ? nativeUn64(text, padding) : fallbackUn64(text);
+    if (out.length > max) throw new Error('Şifreli veri sınırı aşıldı.');
     return out;
   }
   const random = length => crypto.getRandomValues(new Uint8Array(length));

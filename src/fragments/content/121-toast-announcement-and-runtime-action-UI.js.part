@@ -264,11 +264,11 @@
 
   function compactAnnouncement() {
     duyuruQueued = false;
-    if (contextGone) return;
+    const body = !contextGone && document.getElementById('duyuruicerik');
+    if (!body) return;
     const login = isLoginPage();
     if (!login && (!compactDuyuru || !announcementEl)) return;
-    const body = document.getElementById('duyuruicerik');
-    const pop = body && body.closest('.dx-overlay-content');
+    const pop = body.closest('.dx-overlay-content');
     if (!pop || !visible(pop) || closingAnnouncements.has(pop)) return;
     const buttons = [...pop.querySelectorAll('.dx-button, button')].filter(b => !body.contains(b) && !b.disabled && b.getAttribute('aria-disabled') !== 'true');
     // Yalnız "Kapat": "Tekrar Gösterme" UYAP'ta duyuruyu oturum boyunca susturur, kullanıcı adına basılmaz.
@@ -297,7 +297,7 @@
   }
 
   function queueAnnouncement() {
-    if ((compactDuyuru || isLoginPage()) && !duyuruQueued && !contextGone) {
+    if (!duyuruQueued && !contextGone && (compactDuyuru || (document.getElementById('duyuruicerik') && isLoginPage()))) {
       duyuruQueued = true;
       setTimeout(() => { compactAnnouncement(); announcementRouteChanged(); placeAnnouncement(); }, 50);
     }
