@@ -699,6 +699,8 @@ ${(globalThis.UHD.udf && globalThis.UHD.udf.CSS) || ''}${(globalThis.UHD.tiff &&
   const dockCandidates = new Set(), dockCandidateRoots = new Set();
   let dockCandidatesReady = false;
   let dockFixedIds = 0;
+  // Gözlemcinin gördüğü, ölçüm girdisini değiştirebilecek kayıt (bkz. dockInputRecord) ve son tam ölçümdeki belge boyutu.
+  let dockDirty = false, dockSizeKey = '';
   const DOCK_FIXED_ATTR = 'data-legaluga-dock-fixed';
 
   function restoreDockFixed(node, original) {
@@ -716,6 +718,7 @@ ${(globalThis.UHD.udf && globalThis.UHD.udf.CSS) || ''}${(globalThis.UHD.tiff &&
 
   // UYAP satır ve sekme değişimlerinde bütün belgeyi yeniden taramak pahalıdır. İlk açılışta sabit öğeler
   // bulunur; sonraki ölçümlerde yalnız yeni alt ağaçlar ve kendi stili değişen öğeler keşfedilir.
+  // Sabit öğe kümesi değiştiyse true döner.
   function collectDockCandidates() {
     if (!dockCandidatesReady) {
       dockCandidateRoots.add(document.body);
@@ -723,6 +726,7 @@ ${(globalThis.UHD.udf && globalThis.UHD.udf.CSS) || ''}${(globalThis.UHD.tiff &&
     }
     const roots = [...dockCandidateRoots].filter(node => node?.isConnected);
     dockCandidateRoots.clear();
+    const before = dockCandidates.size;
     for (const root of roots) {
       if (roots.some(other => other !== root && other.contains?.(root))) continue;
       for (const node of [root, ...root.querySelectorAll('*')]) {
@@ -730,9 +734,13 @@ ${(globalThis.UHD.udf && globalThis.UHD.udf.CSS) || ''}${(globalThis.UHD.tiff &&
         if (getComputedStyle(node).position === 'fixed') dockCandidates.add(node);
       }
     }
+    let changed = dockCandidates.size !== before;
     for (const node of dockCandidates) {
-      if (!node.isConnected || getComputedStyle(node).position !== 'fixed') dockCandidates.delete(node);
+      if (node.isConnected && getComputedStyle(node).position === 'fixed') continue;
+      dockCandidates.delete(node);
+      changed = true;
     }
+    return changed;
   }
 
   function viewportFixed(node) {
@@ -844,6 +852,7 @@ ${(globalThis.UHD.udf && globalThis.UHD.udf.CSS) || ''}${(globalThis.UHD.tiff &&
       for (const node of dockFixed.keys()) if (node.isConnected) getComputedStyle(node).width;
       dockMeasureStyle.remove();
     }
+    dockSizeKey = dockSizes();
     if (overlayOpen()) queueMicrotask(syncOverlays);
   }
 
@@ -1006,6 +1015,39 @@ ${(globalThis.UHD.udf && globalThis.UHD.udf.CSS) || ''}${(globalThis.UHD.tiff &&
     dockFrame = requestAnimationFrame(fitPageBesidePanel);
   }
 
+  // Kendi kurallarımız takılıyken de okunabilen boyutlar. Belge uzayıp kısalınca UYAP'ın doğal kaydırma çubuğu, onunla
+  // gövdenin doğal genişliği değişebilir; boyut aynıysa satır yenilenmesi ölçüm girdilerini değiştirmemiştir. Gövdeye
+  // yazdığımız min-height kısa içerikte scrollHeight'ı sabit tutar; içeriğin gerçek boyu gövdenin sabit olmayan
+  // çocuklarının konum ve boy toplamından izlenir (boydan boya sabit menü bu boyu gizlemesin).
+  function dockSizes() {
+    const root = document.documentElement, body = document.body;
+    let flow = 0;
+    for (const child of body.children) if (!dockCandidates.has(child)) flow += child.offsetTop + child.offsetHeight;
+    return [window.innerWidth, window.innerHeight, root.scrollHeight, root.clientWidth, root.clientHeight, body.scrollHeight, flow].join(' ');
+  }
+
+  // Ölçümün okuduğu doğal değerler (gövdenin zoom'u ve genişliği, menünün ölçeği, içeriğin sol payı, sabit öğelerin
+  // konumu) şu öğelerin kendisinden, atalarından ya da içeriğinden gelir: <html>, gövde ve doğrudan çocukları, sol menü,
+  // sabit öğeler. Ana içerik kabından yalnız sol payı okunur: kabın kendisi, doğrudan çocukları ve ataları girdidir,
+  // torunları değildir (UYAP'ta bütün sayfa bu kabın içindedir). Başka yerdeki değişim (satırların yenilenmesi, hücre
+  // stilleri) bu değerleri ancak belgenin boyutunu ya da sabit öğe kümesini değiştirerek etkiler; onlar ölçümden önce
+  // ayrıca denetlenir.
+  function dockInputRecord(record, anchors, content) {
+    const target = record.target;
+    if (!target?.contains || target === document.body || target === document.documentElement || target === content) return true;
+    const above = node => record.type === 'attributes' && target.contains(node);
+    return (content && above(content)) || anchors.some(anchor => anchor.contains(target) || above(anchor));
+  }
+
+  // DOM değişimi sessizleşince: girdiler aynıysa UYAP'ın yerleşimi de üretilen kurallar da aynıdır; kurallar sökülüp
+  // sayfa baştan ölçülmez. Açma ya da sürükleme sürerken karar ertelenir; bekleyen bilgi (dockDirty, yeni kökler) kalır.
+  function fitPanelAfterChanges() {
+    if (!panel || panel.hidden || opening || panelMode !== 'dock' || gripDrag !== null) return;
+    if (!dockFrame && !dockDirty && !collectDockCandidates() && dockSizeKey === dockSizes()) return;
+    dockDirty = false;
+    schedulePanelFit();
+  }
+
   function resizePanelDock() {
     // Bir medya sorgusu position:fixed'i DOM degismeden acip kapatabilir.
     dockCandidateRoots.add(document.body);
@@ -1013,7 +1055,7 @@ ${(globalThis.UHD.udf && globalThis.UHD.udf.CSS) || ''}${(globalThis.UHD.tiff &&
   }
 
   // DevExtreme fare ve odak durumunu sınıfla değiştirir; bunlar sayfanın yerleşimini değiştirmez.
-  // Diğer sınıflar, stiller ve yeni/kaldırılan öğeler eskisi gibi tam ölçümü tetikler.
+  // Diğer sınıflar, stiller ve yeni/kaldırılan öğeler gecikmeli denetimi tetikler (bkz. fitPanelAfterChanges).
   function dockLayoutRecord(record) {
     // Modal boyutu ayrı, dar kapsamlı ölçümle güncellenir. Satırların yüklenmesi ya da DevExtreme'in
     // animasyon stilleri gövdenin zoom'unu kaldırıp yeniden uygulamayı gerektirmez.
@@ -1042,11 +1084,18 @@ ${(globalThis.UHD.udf && globalThis.UHD.udf.CSS) || ''}${(globalThis.UHD.tiff &&
         } else if (record.target === document.documentElement) dockCandidateRoots.add(document.body);
         else if (record.attributeName !== 'hidden' && record.target?.nodeType === 1) dockCandidateRoots.add(record.target);
       }
+      if (!dockDirty) {
+        const anchors = [document.getElementById('av-sidebar-wrapper'), ...dockCandidates].filter(Boolean), content = document.getElementById('page-content-wrapper');
+        dockDirty = records.some(record => dockInputRecord(record, anchors, content));
+      }
       clearTimeout(dockTimer);
       // SweetAlert2 kabı görünüm alanı genişliğinde (panelin altında, ortada) açılır; 120 ms beklenmeden bir sonraki karede
       // yatay kilide alınır. Gecikmeli ölçüm yine de yapılır.
-      if (records.some(r => [...r.addedNodes].some(n => n.nodeType === 1 && n.classList.contains('swal2-container')))) schedulePanelFit();
-      dockTimer = setTimeout(schedulePanelFit, 120);
+      if (records.some(r => [...r.addedNodes].some(n => n.nodeType === 1 && n.classList.contains('swal2-container')))) {
+        dockDirty = true;
+        schedulePanelFit();
+      }
+      dockTimer = setTimeout(fitPanelAfterChanges, 120);
     });
     dockObserver.observe(document.body, { childList: true, subtree: true, attributes: true, attributeOldValue: true, attributeFilter: ['class', 'style', 'hidden'] });
     // Menü <html> üzerindeki bir sınıfla açılıp kapanabilir. childList izlenmez: eklediğimiz <style> tetiklemesin.
@@ -1070,6 +1119,8 @@ ${(globalThis.UHD.udf && globalThis.UHD.udf.CSS) || ''}${(globalThis.UHD.tiff &&
     dockCandidates.clear();
     dockCandidateRoots.clear();
     dockCandidatesReady = false;
+    dockDirty = false;
+    dockSizeKey = '';
     if (shadowRoot) {
       delete shadowRoot.host.dataset.dock;
       shadowRoot.host.style.removeProperty('--dock-width');
