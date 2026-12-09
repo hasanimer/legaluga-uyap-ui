@@ -31,12 +31,12 @@
   // kayit: { oku(): { ad, at } | null, yaz(deger), sil() } girişin pencere profilinde ortak kaydı; cikista(): oturum kapalı ya da
   // giriş sayfası. dogrulaninca: hesap bu girişte doğrulanınca (değişmese de) bir kez çağrılır; beklemiş ilk tarama o zaman ilerler.
   function izle({ adOku, oturumda, revizyon, depo, kayit, cikista, simdi = Date.now, bildir, dogrulaninca, uyar }) {
-    let rev = null, girisAt = 0, sonAd = '', ayni = 0, adsiz = 0, hazir = false, bekliyor = false, engel = null, engelAt = 0, zorla = false;
+    let rev = null, girisAt = 0, sonAd = '', ayni = 0, adsiz = 0, hazir = false, hesap = null, bekliyor = false, engel = null, engelAt = 0, zorla = false;
     const kayitOku = () => {
       try { const k = kayit?.oku(); return k && typeof k.ad === 'string' && Number.isSafeInteger(k.at) ? k : null; } catch { return null; }
     };
     const kayitYaz = deger => { try { kayit?.yaz(deger); } catch { /* sayfa deposu yoksa giriş anı sekmenin gözlemidir */ } };
-    function sifirla() { sonAd = ''; ayni = 0; adsiz = 0; hazir = false; engel = null; zorla = false; }
+    function sifirla() { sonAd = ''; ayni = 0; adsiz = 0; hazir = false; hesap = null; engel = null; zorla = false; }
     // Oturum revizyonu değişince (yeni giriş ya da çıkış) ya da hesap başka sekmede değişince doğrulama baştan başlar.
     function durumuIzle() {
       const r = revizyon();
@@ -74,6 +74,7 @@
     function sonucIsle(sonuc) {
       if (sonuc?.ok === false) return engelle(sonuc.neden);
       engel = null; hazir = true;
+      hesap = typeof sonuc?.hesap === 'string' ? sonuc.hesap : null;
       if (sonuc?.degisti) bildir?.(sonuc.yeni ? ILETI.yeni : ILETI.degisti, 'degisti', null);
       dogrulaninca?.(sonuc);
       return true;
@@ -99,7 +100,7 @@
     }
     // Kullanıcı bu sekmedeki hesabı seçti: giriş anı şimdiye çekilir, sonraki tur hesabı bu sekmenin adıyla bildirir.
     function buHesabaGec() { zorla = true; engel = null; }
-    return { tur, hazir: () => hazir && revizyon() === rev, engel: () => engel, buHesabaGec };
+    return { tur, hazir: () => hazir && revizyon() === rev, hesap: () => (hazir && revizyon() === rev ? hesap : null), engel: () => engel, buHesabaGec };
   }
 
   // Girişin adı ve anı UYAP'ın sayfa deposunda (pencere profiline özgü) tutulur; yalnız ad ve an yazılır.

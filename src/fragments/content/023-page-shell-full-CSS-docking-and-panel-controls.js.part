@@ -1358,7 +1358,7 @@ ${(globalThis.UHD.udf && globalThis.UHD.udf.CSS) || ''}${(globalThis.UHD.tiff &&
       openDownload,
       showDownloadPart,
       isVisible: () => !!panel && !panel.hidden, kilitli: () => !!panelKilidi?.kilitli(),
-      onOpen: r => openFile(r),
+      onOpen: (r, o) => (o?.newTab ? openFileNewTab(r) : openFile(r)),
       onOpenEvrak: (r, k, group, baglam) => openEvrak(r, k, group, baglam),
       onDosyaPanel: (r, tab, baglam) => openDosyaPanel(r, tab, baglam),
       onSiraylaOku: kuyruk => siraylaOku(kuyruk, 0),

@@ -24,9 +24,22 @@ async function ask(tab, msg) {
   try { return !!(await chrome.tabs.sendMessage(tab.id, msg, { frameId: 0 }))?.ok; } catch { return false; }
 }
 
-async function openRecord(rec) {
+/** @param {UHDKayit} rec @param {{ newTab?: boolean }} [openOpts] */
+async function openRecord(rec, openOpts) {
   const tab = await uyapTab();
   if (!tab) return noTab({ record: rec });
+  if (openOpts?.newTab) {
+    const res = await chrome.runtime.sendMessage({
+      type: 'uhd-open-new-tab', key: rec.key, url: ORIGIN + openPath(rec),
+      ...(Number.isInteger(tab.windowId) ? { windowId: tab.windowId } : {}),
+      ...(Number.isInteger(tab.id) ? { openerTabId: tab.id } : {})
+    }).catch(() => null);
+    if (res?.ok) ui.setNotice('Dosya yeni sekmede açıldı. Sekmeye geçtiğinizde yüklenecek.', 'ok');
+    else ui.setNotice(res?.neden === 'dolu'
+      ? 'Bekleyen çok fazla yeni sekme var. Önce açtığınız sekmelere geçin ya da kapatın.'
+      : 'Dosya yeni sekmede açılamadı. Tekrar deneyin.', 'err');
+    return;
+  }
   if (await ask(tab, { type: 'uhd-open', record: rec })) await focusTab(tab);
   else {
     // Sekme eklenti yüklenmeden önce açılmışsa içerik betiği yoktur: sayfa dosya sorgulama adresine gider, dosya orada açılır.
