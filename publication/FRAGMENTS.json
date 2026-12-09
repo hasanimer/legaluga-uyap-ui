@@ -175,8 +175,8 @@
       "source": "content.js",
       "order": 15,
       "path": "src/fragments/content/017-native-window-navigation-and-identity-guards.js.part",
-      "sha256": "9e57c4274eda4d908c778b494ccbb4127997c4a13873b7d7d1581c3ae84c94ba",
-      "bytes": 22147,
+      "sha256": "89a82d8bafd0d310a460ab3746028cc047a133addd170233ce214dde5e141a01",
+      "bytes": 22310,
       "purpose": "native-window-navigation-and-identity-guards"
     },
     {
@@ -199,8 +199,8 @@
       "source": "content.js",
       "order": 21,
       "path": "src/fragments/content/023-page-shell-full-CSS-docking-and-panel-controls.js.part",
-      "sha256": "03fe5d204edc4bb9cc1f8a926cd0e0a3ec7510aa98d1d8460649460177341986",
-      "bytes": 117478,
+      "sha256": "49b84d550c6deb2477800919642696dcd9353768c9457122c4cebb80adebb040",
+      "bytes": 119695,
       "purpose": "page-shell-full-CSS-docking-and-panel-controls"
     },
     {

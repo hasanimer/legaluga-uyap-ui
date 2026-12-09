@@ -12,8 +12,8 @@
     }, 10000));
   }
 
-  async function waitIdle(btn) {
-    await soft(waitFor(() => /Sorgulan/i.test(btn.textContent) || alertText(), 2500));
+  async function waitIdle(btn, settled) {
+    await soft(waitFor(() => /Sorgulan/i.test(btn.textContent) || btn.classList.contains('dx-state-disabled') || alertText() || captchaOpen() || (settled && settled()), 2500));
     const check = () => {
       if (captchaOpen()) throw new Blocked(CAPTCHA_MSG);
       const a = alertText();
@@ -32,7 +32,7 @@
     guardOpen();
     dataRows().forEach(tr => { tr.dataset.uhdOld = '1'; });
     btn.click();
-    await waitIdle(btn);
+    await waitIdle(btn, () => freshRows().length > 0);
     // Doğrulama penceresi düğme boşa çıktıktan hemen sonra da gelebilir.
     await soft(waitFor(() => { if (captchaOpen()) throw new Blocked(CAPTCHA_MSG); return freshRows().length; }, 4000));
     return btn;
@@ -143,7 +143,7 @@
       if (!more) break;
       const before = dataRows().length;
       more.click();
-      if (queryButton) await waitIdle(queryButton);
+      if (queryButton) await waitIdle(queryButton, () => dataRows().length > before);
       else await soft(waitFor(() => dataRows().length > before || !visible(more), 10000));
       btn = await locateOnGrid(rec);
     }

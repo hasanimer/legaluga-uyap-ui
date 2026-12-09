@@ -180,7 +180,16 @@
 .uhd .mazeret-durum{margin:0;font-size:12px;color:var(--green)}
 .uhd .mazeret-durum.hata{color:var(--red)}
 @media (max-width:760px){.uhd .mazeret{height:94vh}.uhd .mazeret-govde{display:block;overflow:auto}.uhd .mazeret-alanlar{overflow:visible;border-right:0;border-bottom:1px solid var(--line)}.uhd .mazeret-onizleme{overflow:visible}.uhd .mazeret-kagit{padding:22px 18px}.uhd .mazeret-alt{flex-direction:column;align-items:stretch}}
-.uhd .icons{flex:none;display:flex;gap:0}
+.uhd .item.menu-open{position:relative;z-index:10}
+.uhd .card-menu-wrap{position:relative;flex:none}
+.uhd .card-menu-btn[aria-expanded=true]{background:var(--soft);color:var(--accent-text)}
+.uhd .card-menu{position:absolute;top:calc(100% + 4px);right:0;z-index:20;min-width:196px;padding:4px;border:1px solid var(--line2);border-radius:10px;background:var(--card);color:var(--text);box-shadow:0 8px 24px #0003}
+.uhd .card-menu.up{top:auto;bottom:calc(100% + 4px)}
+.uhd .card-menu-item{display:flex;align-items:center;gap:8px;width:100%;min-height:32px;padding:6px 10px;border:0;border-radius:7px;background:none;color:var(--text);font-size:12px;text-align:left;cursor:pointer;white-space:nowrap}
+.uhd .card-menu-item:hover,.uhd .card-menu-item:focus-visible{background:var(--soft);color:var(--accent-text)}
+.uhd .card-menu-item svg{width:15px;height:15px;color:var(--muted)}
+.uhd .card-menu-item:hover svg,.uhd .card-menu-item:focus-visible svg{color:currentColor}
+.uhd .card-menu-sep{height:1px;margin:4px 6px;background:var(--line)}
 .uhd .ifoot{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:4px}
 .uhd .ifoot .open{margin-left:auto}
 .uhd .ifoot .open[aria-busy=true]{cursor:progress}
@@ -428,7 +437,8 @@
     filter: '<path d="M4 7h16M7 12h10M10 17h4"/>',
     back: '<path d="M15 18l-6-6 6-6"/>',
     check: '<path d="M20 6 9 17l-5-5"/>',
-    doc: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>'
+    doc: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>',
+    more: '<circle cx="12" cy="5" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="19" r="1.5" fill="currentColor" stroke="none"/>'
   };
   function icon(name) {
     const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
@@ -545,6 +555,7 @@
     container.append(...(globalThis.UHD.belgeStili(container, css) ? [] : [el('style', null, css)]), root);
     function showDownloads(on = true) {
       if (!hasDownloads) return;
+      if (on && typeof closeCardMenu === 'function') closeCardMenu();
       downloadArea.hidden = !on;
       root.classList.toggle('downloads-open', on);
       btnDownloads.classList.toggle('on', on);
@@ -612,6 +623,7 @@
     let current = [];
     let sel = 0;
     let editing = null;        // notu düzenlenen kayıt
+    let openMenu = null;       // açık dosya seçenekleri menüsü ({ btn, menu, wrap, row })
     const noteDrafts = new Map();
     let manualNotice = false;
     let undoNotice = false;    // görünen bildirim “Geri al” taşıyor: bilgi amaçlı bildirim onun yerine geçmez
@@ -1634,13 +1646,15 @@
     }
 
     // Dosyanın boş dilekçe şablonu (dilekce-sablonu.js): kayıttaki birim, esas numarası ve taraflarla UDF indirir; UYAP'a
-    // istek atmaz. Hızlı pencerede ve oturumsuz panel kilitliyken çıkmaz.
-    function sablonDugmesi(r) {
+    // istek atmaz. Hızlı pencerede ve oturumsuz panel kilitliyken çıkmaz; kartın seçenekler (⋮) menüsünde yer alır.
+    function sablonDugmesi(r, onSec) {
       const modul = globalThis.UHD.dilekceSablonu, kilitli = () => !!(opts.kilitli && opts.kilitli());
       if (!modul || quick || kilitli()) return null;
-      const b = el('button', { type: 'button', class: 'btn sm', 'data-focus': 'sablon', title: 'Mahkeme, esas numarası ve tarafları yazılı boş dilekçeyi UDF olarak indirir. Legaluga dilekçeyi göndermez.' }, 'Dilekçe şablonu (UDF)');
+      const b = el('button', { type: 'button', class: 'card-menu-item', role: 'menuitem', tabindex: '-1', 'data-focus': 'sablon', title: 'Mahkeme, esas numarası ve tarafları yazılı boş dilekçeyi UDF olarak indirir. Legaluga dilekçeyi göndermez.' },
+        icon('doc'), el('span', null, 'Dilekçe şablonu (UDF)'));
       b.addEventListener('click', async e => {
         e.stopPropagation();
+        onSec?.();
         if (kilitli()) return;
         try {
           await modul.indir({ kayit: r, adlar: myName(), baro: String(pref('baro', '') || ''), sicil: String(pref('baroSicil', '') || ''), bugun: todayIso() });
@@ -1797,18 +1811,110 @@
       return el('div', { class: 'son', title: 'Son kaydedilen safahata göre en yeni işlem; safahat elle güncellenir' }, el('span', { class: 'k' }, 'Son işlem: '), el('b', null, fmtTrDate(r.sonIslem.tarih)), r.sonIslem.tur ? ` · ${r.sonIslem.tur}` : '');
     }
 
-    async function copyText(btn, text) {
+    async function copyText(btn, text, revertIcon = 'copy') {
       try {
         await navigator.clipboard.writeText(text);
         btn.classList.add('done');
         btn.replaceChildren(icon('check'));
-        setTimeout(() => { btn.classList.remove('done'); btn.replaceChildren(icon('copy')); }, 1500);
+        if (typeof say === 'function') say('Künye kopyalandı.');
+        setTimeout(() => { btn.classList.remove('done'); btn.replaceChildren(icon(revertIcon)); }, 1500);
       } catch {
         btn.title = 'Kopyalanamadı';
       }
     }
 
-    // Kart: 1) dosya no, durum ve tür etiketleri, simge düğmeleri 2) mahkeme 3) not 4) yakın duruşma ya da son işlem
+    function closeCardMenu(restoreFocus = false) {
+      if (!openMenu) return;
+      const { btn, menu, row } = openMenu;
+      openMenu = null;
+      menu.hidden = true;
+      menu.classList.remove('up');
+      btn.setAttribute('aria-expanded', 'false');
+      btn.classList.remove('on');
+      row?.classList.remove('menu-open');
+      if (restoreFocus) btn.focus({ preventScroll: true });
+    }
+
+    function positionCardMenu(btn, menu) {
+      if (typeof list?.getBoundingClientRect !== 'function' || typeof menu.getBoundingClientRect !== 'function') return;
+      const listRect = list.getBoundingClientRect();
+      const btnRect = btn.getBoundingClientRect();
+      const menuHeight = menu.getBoundingClientRect().height || menu.offsetHeight || 0;
+      const below = listRect.bottom - btnRect.bottom;
+      const above = btnRect.top - listRect.top;
+      if (menuHeight && below < menuHeight + 8 && above > below) menu.classList.add('up');
+    }
+
+    function openCardMenu(entry, focusIndex = null) {
+      if (openMenu && openMenu.wrap !== entry.wrap) closeCardMenu();
+      const row = entry.getRow ? entry.getRow() : entry.row;
+      openMenu = { ...entry, row };
+      entry.menu.classList.remove('up');
+      entry.menu.hidden = false;
+      entry.btn.setAttribute('aria-expanded', 'true');
+      entry.btn.classList.add('on');
+      row?.classList.add('menu-open');
+      positionCardMenu(entry.btn, entry.menu);
+      if (focusIndex == null) return;
+      const items = [...entry.menu.querySelectorAll('[role="menuitem"]')];
+      const target = items[focusIndex < 0 ? items.length - 1 : focusIndex];
+      target?.focus({ preventScroll: true });
+    }
+
+    function menuKeydown(e, entry) {
+      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeCardMenu(true); return; }
+      if (e.key === 'Tab') { closeCardMenu(); return; }
+      const items = [...entry.menu.querySelectorAll('[role="menuitem"]')];
+      if (!items.length) return;
+      const cur = items.indexOf(e.target);
+      let next = -1;
+      if (e.key === 'ArrowDown') next = (cur + 1) % items.length;
+      else if (e.key === 'ArrowUp') next = (cur - 1 + items.length) % items.length;
+      else if (e.key === 'Home') next = 0;
+      else if (e.key === 'End') next = items.length - 1;
+      if (next < 0) return;
+      e.preventDefault();
+      e.stopPropagation();
+      items[next].focus({ preventScroll: true });
+    }
+
+    function kartMenusu(r, i, getRow) {
+      const kunye = kunyeOf(r);
+      const btn = el('button', { type: 'button', class: 'ib card-menu-btn', 'data-focus': 'more',
+        'aria-haspopup': 'menu', 'aria-expanded': 'false', title: 'Dosya seçenekleri', 'aria-label': 'Dosya seçenekleri' }, icon('more'));
+      const mi = (name, label, title, fn, focusKey) => {
+        const b = el('button', { type: 'button', class: 'card-menu-item', role: 'menuitem', tabindex: '-1', title, 'data-focus': focusKey },
+          icon(name), el('span', null, label));
+        b.addEventListener('click', e => { e.stopPropagation(); closeCardMenu(); fn(); });
+        return b;
+      };
+      const hasNote = !!notes[r.key];
+      const menu = el('div', { class: 'card-menu', role: 'menu', 'aria-label': 'Dosya seçenekleri', hidden: true },
+        mi('note', hasNote ? 'Notu düzenle' : 'Not ekle', hasNote ? 'Notu düzenle (yalnız bu bilgisayarda)' : 'Not ekle (yalnız bu bilgisayarda)',
+          () => { editing = r.key; sel = i; render(); }, 'note'),
+        sablonDugmesi(r, () => closeCardMenu()),
+        mi('copy', 'Künyeyi kopyala', `Künyeyi kopyala: ${kunye}`, () => copyText(btn, kunye, 'more'), 'copy'),
+        el('div', { class: 'card-menu-sep', role: 'separator' }),
+        mi('hide', 'Dosyayı gizle', 'Bu dosyayı aramalarda gösterme (Ayarlar’dan yeniden gösterilebilir)', () => hideFile(r), 'hide'));
+      const wrap = el('div', { class: 'card-menu-wrap' }, btn, menu);
+      const entry = { btn, menu, wrap, getRow };
+      btn.addEventListener('click', e => {
+        e.stopPropagation();
+        if (openMenu && openMenu.wrap === wrap) closeCardMenu();
+        else openCardMenu(entry, e.detail === 0 ? 0 : null);
+      });
+      btn.addEventListener('keydown', e => {
+        if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+        e.preventDefault();
+        e.stopPropagation();
+        openCardMenu(entry, e.key === 'ArrowDown' ? 0 : -1);
+      });
+      menu.addEventListener('click', e => e.stopPropagation());
+      menu.addEventListener('keydown', e => menuKeydown(e, entry));
+      return wrap;
+    }
+
+    // Kart: 1) dosya no, durum ve tür etiketleri, seçenekler (⋮) menüsü 2) mahkeme 3) not 4) yakın duruşma ya da son işlem
     // 5) taraflar (tek satır) 6) yeni evrak ya da son evrak (tek satır) 7) Legaluga ile aç ve UYAP’tan aç. Karta tıklamak kartı
     // seçer; dosya yalnız "UYAP’tan aç" ya da Enter ile açılır (açma ağır ve geri alınamaz bir işlemdir). Kart başına tek
     // dolu birincil düğme vardır ve yalnız seçili kartta durur: "Legaluga ile aç". "UYAP’tan aç" seçili kartta da
@@ -1850,20 +1956,6 @@
     function item(r, i, toks, keys, extra) {
       if (quick) return quickItem(r, i, toks, keys, extra);
       const st = stateOf(r);
-      const kunye = kunyeOf(r);
-      const ib = (name, title, fn, cls, focusKey) => {
-        const b = el('button', { class: 'ib' + (cls ? ' ' + cls : ''), title, 'aria-label': title, 'data-focus': focusKey }, icon(name));
-        b.addEventListener('click', e => { e.stopPropagation(); fn(b); });
-        return b;
-      };
-      const icons = el('div', { class: 'icons' },
-        ib('copy', `Künyeyi kopyala: ${kunye}`, b => copyText(b, kunye), '', 'copy'),
-        ib('note', notes[r.key] ? 'Notu düzenle (yalnız bu bilgisayarda)' : 'Not ekle (yalnız bu bilgisayarda)', () => { editing = r.key; sel = i; render(); }, notes[r.key] ? 'on' : '', 'note'),
-        ib('hide', 'Bu dosyayı aramalarda gösterme (Ayarlar’dan yeniden gösterilebilir)', () => hideFile(r), '', 'hide'));
-      // Notu olmayan kartta not alanı görünmez; yazılı düğme notun nereden ekleneceğini gösterir.
-      const noteAdd = !notes[r.key] && editing !== r.key && !noteDrafts.has(r.key)
-        ? el('button', { class: 'btn sm note-add', 'data-focus': 'noteadd', title: 'Not ekle (yalnız bu bilgisayarda)' }, icon('note'), el('span', null, 'Not ekle')) : null;
-      if (noteAdd) noteAdd.addEventListener('click', e => { e.stopPropagation(); editing = r.key; sel = i; render(); });
       // Legaluga ile aç her zaman Evrak sekmesini açar; görülmemiş yeni evraklar önce gelir.
       const u = unseenEvrak(r, goruldu);
       const ekranBtn = opts.onDosyaPanel ? el('button', { class: 'btn sm legaluga-open' + (i === sel ? ' primary' : ''), 'data-focus': 'ekran',
@@ -1883,7 +1975,9 @@
       open.addEventListener('auxclick', e => { if (e.button === 1) { e.preventDefault(); e.stopPropagation(); openRecord(r, { newTab: true }); } });
       const hasYeni = yeniMap.has(r.key);
       const son = !hasYeni && !filter.onlyDurusma ? sonLine(r) : null;
-      const row = el('article', { class: 'item' + (st.cls ? ' ' + st.cls : '') + (i === sel ? ' sel' : ''), 'data-key': r.key, 'data-idx': String(i),
+      let row;
+      const menuWrap = kartMenusu(r, i, () => row);
+      row = el('article', { class: 'item' + (st.cls ? ' ' + st.cls : '') + (i === sel ? ' sel' : ''), 'data-key': r.key, 'data-idx': String(i),
         'aria-current': i === sel ? 'true' : null, 'aria-label': `${r.dosyaNo} ${cleanBirim(r.birimAdi)}` },
         el('div', { class: 'ihead' },
           el('div', { class: 'ititle' },
@@ -1892,7 +1986,7 @@
             turEtiket(r),
             hasYeni ? el('span', { class: 'pill new' }, 'Yeni evrak') : null,
             teyitRozeti(r)),
-          icons),
+          menuWrap),
         el('div', { class: 'birim' }, highlight(cleanBirim(r.birimAdi), toks)),
         noteBlock(r, toks),
         durLine(r) || islemLine(r),
@@ -1900,7 +1994,7 @@
         partyBlock(r, toks, keys),
         !filter.onlyDurusma ? evrakBlock(r, toks) : null,
         son,
-        el('div', { class: 'ifoot' }, noteAdd, sablonDugmesi(r), ekranBtn, open));
+        el('div', { class: 'ifoot' }, ekranBtn, open));
       row.addEventListener('click', e => {
         if (e.target.closest('button, a, input, textarea, select') || String(window.getSelection && window.getSelection()).trim()) return;
         select(i, false, true);
@@ -1955,15 +2049,16 @@
       if (card) return { key: card.dataset.key, idx: card.dataset.idx, f: act.dataset.focus || '' };
       return act.dataset.focus ? { denetim: act.dataset.focus } : null;
     }
+    const gorunur = (x, kap) => { for (let p = x; p && p !== kap; p = p.parentElement || p.parentNode) if (p.hidden) return false; return true; };
     function odagiGeriYukle(rn, restore) {
-      const byFocus = (kap, f) => f && kap && [...kap.querySelectorAll('[data-focus]')].find(x => x.dataset.focus === f);
+      const byFocus = (kap, f) => f && kap && [...kap.querySelectorAll('[data-focus]')].find(x => x.dataset.focus === f && gorunur(x, kap));
       let target;
       if (restore.denetim) target = byFocus(list, restore.denetim);
       else {
         const cards = [...list.querySelectorAll('.item')];
         const next = cards.find(x => x.dataset.key === restore.key && x.dataset.idx === restore.idx) || cards.find(x => x.dataset.key === restore.key);
-        // Silinen notun yerine not düğmesine dönülür; hiçbiri yoksa kartın açma düğmesine.
-        target = next && (byFocus(next, restore.f) || (restore.f === 'noteline' && byFocus(next, 'note')) || next.querySelector('.ifoot .open'));
+        // Silinen notun yerine seçenekler düğmesine dönülür; hiçbiri yoksa kartın açma düğmesine.
+        target = next && (byFocus(next, restore.f) || (restore.f === 'noteline' && byFocus(next, 'more')) || next.querySelector('.ifoot .open'));
       }
       if (target) { target.focus({ preventScroll: true }); if (!restore.denetim) target.scrollIntoView({ block: 'nearest' }); }
       else if (!list.contains(rn.activeElement)) input.focus({ preventScroll: true });
@@ -2020,6 +2115,7 @@
       if (yalnizDizin && imza && imza === listeImzasi) { current = gosterilen; return false; }
       listeImzasi = imza;
       for (const draft of noteDrafts.values()) draft.rich?.destroy?.();
+      closeCardMenu();
       list.replaceChildren();
       current = [];
       if (!loaded || (dizinBayat && !records.length)) {   // kapalı açılan panelin dizini gösterimde okunur
@@ -2468,6 +2564,7 @@
     function openSettings() {
       if (!loaded || loadFailed) return;
       if (hasDownloads && !downloadArea.hidden) showDownloads(false);
+      if (typeof closeCardMenu === 'function') closeCardMenu();
       if (syncSetup()) return;
       settings.hidden = false;
       list.hidden = true;
@@ -2751,7 +2848,7 @@
         const b = el('button', { class: 'btn sm', title: 'Dosya yeniden arama sonuçlarında görünür' }, 'Aramalarda göster');
         b.addEventListener('click', () => unhideFile(k));
         return el('div', { class: 'gz' }, el('span', { title: `${g.dosyaNo} ${g.birimAdi}` }, `${g.dosyaNo} · ${cleanBirim(g.birimAdi)}`), b);
-      }) : el('div', { class: 'hint' }, 'Gizlenen dosya yok. Bir dosyayı, kartının sağ üstündeki üstü çizili göz düğmesiyle aramalardan çıkarabilirsiniz.'));
+      }) : el('div', { class: 'hint' }, 'Gizlenen dosya yok. Bir dosyayı, kartının sağ üstündeki seçenekler (⋮) menüsünden aramalardan çıkarabilirsiniz.'));
 
       const back = el('button', { class: 'btn sm', hidden: optionsPage }, icon('back'), 'Geri');
       back.addEventListener('click', closeSettings);
@@ -2937,7 +3034,8 @@
       if (setupOpen) return;
       e.preventDefault(); e.stopPropagation();
       clearTimeout(typeTimer);
-      if (hasDownloads && !downloadArea.hidden) showDownloads(false);   // çekmece aramayı ve listeyi örter: önce o kapanır
+      if (openMenu) closeCardMenu(true);
+      else if (hasDownloads && !downloadArea.hidden) showDownloads(false);   // çekmece aramayı ve listeyi örter: önce o kapanır
       else if (!settings.hidden) closeSettings();
       else if (person) closePerson();
       else if (input.value) { input.value = ''; sel = 0; shownLimit = LIMIT; render(); input.focus(); }
@@ -2946,6 +3044,11 @@
       else if (opts.onEscape) opts.onEscape();
       else if (opts.onClose) opts.onClose();
     });
+    const icindeMi = (e, kap) => (typeof e.composedPath === 'function' ? e.composedPath().includes(kap) : kap.contains(e.target));
+    const disTikKapat = e => { if (openMenu && !icindeMi(e, openMenu.wrap)) closeCardMenu(); };
+    root.addEventListener('click', disTikKapat);
+    document.addEventListener('click', disTikKapat);
+    window.addEventListener('blur', () => closeCardMenu());
     btnQClear.addEventListener('click', () => { input.value = ''; input.dispatchEvent(new Event('input')); input.focus(); });
     btnHelp.addEventListener('click', () => {
       const kisayol = !shortcut ? '' : quick ? ` ${shortcut} bu pencereyi, UYAP sekmesinde ise paneli açar.` : ` ${shortcut} paneli açıp kapatır.`;
