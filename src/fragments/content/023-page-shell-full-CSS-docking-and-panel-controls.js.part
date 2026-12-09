@@ -661,6 +661,12 @@ ${(globalThis.UHD.udf && globalThis.UHD.udf.CSS) || ''}${(globalThis.UHD.tiff &&
     if (typeof yuzenIndirme !== 'undefined') yuzenIndirme?.guncelle();
   }
 
+  function accessMenuTouched(records, panelEl) {
+    return records.some(r => (r.type === 'attributes'
+      ? (r.target === panelEl || r.target?.contains?.(panelEl) || panelEl.contains?.(r.target))
+      : (panelEl.contains?.(r.target) || [...r.addedNodes, ...r.removedNodes].some(n => n === panelEl || n.contains?.(panelEl)))));
+  }
+
   function observeAccessMenu() {
     accessMenuHeading = findAccessMenuHeading(document.body);
     const observer = new MutationObserver(records => {
@@ -668,16 +674,18 @@ ${(globalThis.UHD.udf && globalThis.UHD.udf.CSS) || ''}${(globalThis.UHD.tiff &&
         accessMenuHeading = null;
         for (const record of records) {
           for (const node of record.addedNodes) {
+            if (node.nodeType !== 1 || node.classList?.contains('dx-overlay-wrapper') || node.closest?.('.dx-overlay-wrapper,.dx-datagrid-rowsview')) continue;
             accessMenuHeading = findAccessMenuHeading(node);
             if (accessMenuHeading) break;
           }
           if (accessMenuHeading) break;
         }
       }
-      if (accessMenuHeading || accessMenuOpen) {
-        clearTimeout(accessMenuTimer);
-        accessMenuTimer = setTimeout(syncAccessMenu, 120);
-      }
+      if (!accessMenuHeading && !accessMenuOpen) return;
+      const panelEl = accessMenuHeading?.closest?.('.ac-panel') || accessMenuHeading;
+      if (!accessMenuOpen && panelEl && !accessMenuTouched(records, panelEl)) return;
+      clearTimeout(accessMenuTimer);
+      accessMenuTimer = setTimeout(syncAccessMenu, 120);
     });
     observer.observe(document.documentElement, {
       childList: true, subtree: true, attributes: true,
@@ -694,7 +702,7 @@ ${(globalThis.UHD.udf && globalThis.UHD.udf.CSS) || ''}${(globalThis.UHD.tiff &&
   // Geçici stil kaldırılınca UYAP'ın kuralları aynen geri gelir; uygulamanın DOM yapısına dokunmadan panel için ayrı
   // alan açılır. Tek istisna: panel kalkınca açık DevExtreme penceresine, DevExtreme'in kendi yazacağı türden bir orta
   // konum (satır içi transform) yazılır (bkz. releaseDockedModals).
-  let dockStyle, dockObserver, dockFrame = 0, dockTimer = 0, dockOverlay = null;
+  let dockStyle, dockObserver, dockFrame = 0, dockModalFrame = 0, dockTimer = 0, dockOverlay = null;
   const dockFixed = new Map();
   const dockCandidates = new Set(), dockCandidateRoots = new Set();
   let dockCandidatesReady = false;
@@ -730,7 +738,7 @@ ${(globalThis.UHD.udf && globalThis.UHD.udf.CSS) || ''}${(globalThis.UHD.tiff &&
     for (const root of roots) {
       if (roots.some(other => other !== root && other.contains?.(root))) continue;
       for (const node of [root, ...root.querySelectorAll('*')]) {
-        if (node.classList.contains('dx-overlay-wrapper')) continue;
+        if (node.classList.contains('dx-overlay-wrapper') || node.closest?.('.dx-overlay-wrapper')) continue;
         if (getComputedStyle(node).position === 'fixed') dockCandidates.add(node);
       }
     }
@@ -811,8 +819,8 @@ ${(globalThis.UHD.udf && globalThis.UHD.udf.CSS) || ''}${(globalThis.UHD.tiff &&
         const boundStatic = 'body>.dx-overlay-wrapper.dx-overlay-shader:not([style*="position: fixed"])>.dx-overlay-content:not(.dx-popup-inherit-height):not(.dx-popup-flex-height)';
         const aw = availableWidth / (zoom / ratio);
         rules.push(`body>.dx-overlay-wrapper:not(.dx-overlay-shader),${fixedModal}{zoom:${1 / ratio}!important}`,
-          `${fixedModal},body>.dx-overlay-wrapper:has(>.dx-overlay-content[data-legaluga-dock-modal]){width:${aw}px!important;max-width:${aw}px!important}`,
-          ...[['', ratio], ['>.dx-popup-content', 1 / ratio], ['>.dx-popup-content>*', ratio]].map(([alt, z]) => `html:not(:has(${fixedModal})) body>.dx-dropdowneditor-overlay>.dx-overlay-content${alt}{zoom:${z}!important}`),
+          `${fixedModal},body>.dx-overlay-wrapper[${DOCK_MODAL_WRAP_ATTR}]{width:${aw}px!important;max-width:${aw}px!important}`,
+          ...[['', ratio], ['>.dx-popup-content', 1 / ratio], ['>.dx-popup-content>*', ratio]].map(([alt, z]) => `html:not([${DOCK_MODAL_OPEN_ATTR}]) body>.dx-dropdowneditor-overlay>.dx-overlay-content${alt}{zoom:${z}!important}`),
           `${boundStatic}{display:flex!important;flex-direction:column!important}`,
           `${boundStatic}>.dx-toolbar{flex:none!important}`,
           `${boundStatic}>.dx-popup-content{flex:1 1 auto!important;height:auto!important;min-height:0!important;max-height:none!important}`);
@@ -868,6 +876,8 @@ ${(globalThis.UHD.udf && globalThis.UHD.udf.CSS) || ''}${(globalThis.UHD.tiff &&
   // Kapanış canlandırmasında (gölge sınıfı kalkmış, pencere görünür) son kural korunur; görünmez olan pencere unutulur ve
   // yeniden açılınca DevExtreme'deki gibi ortadan başlar.
   const DOCK_MODAL_ATTR = 'data-legaluga-dock-modal';
+  const DOCK_MODAL_WRAP_ATTR = 'data-legaluga-dock-modal-wrap';
+  const DOCK_MODAL_OPEN_ATTR = 'data-legaluga-dock-modal-open';
   const DOCK_MODAL_CONTENT = 'body>.dx-overlay-wrapper.dx-overlay-shader[style*="position: fixed"]>.dx-overlay-content';
   const DOCK_MOVE_EVENTS = ['pointerdown', 'pointerup', 'pointercancel', 'keydown', 'keyup'];
   const dockModalPos = new WeakMap(), dockModalFree = new WeakSet(), dockModalSeen = new Set(), dockModalRule = new Map();
@@ -891,10 +901,16 @@ ${(globalThis.UHD.udf && globalThis.UHD.udf.CSS) || ''}${(globalThis.UHD.tiff &&
   }
   function forgetDockedModal(content) {
     content.removeAttribute(DOCK_MODAL_ATTR);
+    content.parentElement?.removeAttribute?.(DOCK_MODAL_WRAP_ATTR);
     dockModalPos.delete(content);
     dockModalFree.delete(content);
     dockModalRule.delete(content);
     dockModalSeen.delete(content);
+  }
+  function setDockModalOpenFlag(on) {
+    const root = document.documentElement;
+    if (on) { if (!root.hasAttribute(DOCK_MODAL_OPEN_ATTR)) root.setAttribute(DOCK_MODAL_OPEN_ATTR, ''); }
+    else if (root.hasAttribute(DOCK_MODAL_OPEN_ATTR)) root.removeAttribute(DOCK_MODAL_OPEN_ATTR);
   }
   function writeDockModalStyle(style, rules) {
     const text = rules.join('\n');
@@ -909,6 +925,13 @@ ${(globalThis.UHD.udf && globalThis.UHD.udf.CSS) || ''}${(globalThis.UHD.tiff &&
     if (dockOverlay && panel && !panel.hidden) {
       const { base } = dockOverlay, aw = dockOverlay.availableWidth / base, vh = innerHeight / base, gap = 8 / base;
       const open = new Set([...document.querySelectorAll(DOCK_MODAL_CONTENT)].filter(c => c.getClientRects().length));
+      const hasOpen = open.size > 0;
+      setDockModalOpenFlag(hasOpen);
+      if (!hasOpen && !dockModalSeen.size) {
+        dockModalSizeStyle = writeDockModalStyle(dockModalSizeStyle, sizes);
+        dockModalStyle = writeDockModalStyle(dockModalStyle, places);
+        return;
+      }
       for (const content of [...dockModalSeen]) {
         if (open.has(content)) continue;
         if (!content.isConnected || !content.getClientRects().length) forgetDockedModal(content);
@@ -925,6 +948,7 @@ ${(globalThis.UHD.udf && globalThis.UHD.udf.CSS) || ''}${(globalThis.UHD.tiff &&
         }
         let id = content.getAttribute(DOCK_MODAL_ATTR);
         if (!id) content.setAttribute(DOCK_MODAL_ATTR, id = String(++dockModalIds));
+        content.parentElement?.setAttribute?.(DOCK_MODAL_WRAP_ATTR, '');
         const own = dockLength(content.style.maxWidth, aw);
         const maxWidth = Math.min(own === null ? Infinity : own, aw - 2 * margin);
         const size = `[${DOCK_MODAL_ATTR}="${id}"]{${vw ? `width:${Math.min(dockLength(content.style.width, aw), maxWidth)}px!important;` : ''}` +
@@ -947,14 +971,21 @@ ${(globalThis.UHD.udf && globalThis.UHD.udf.CSS) || ''}${(globalThis.UHD.tiff &&
         places.push(place);
         dockModalRule.set(content, [size, place]);
       }
-    }
+    } else setDockModalOpenFlag(false);
     dockModalSizeStyle = writeDockModalStyle(dockModalSizeStyle, sizes);
     dockModalStyle = writeDockModalStyle(dockModalStyle, places);
+  }
+  function scheduleDockedModals() {
+    if (dockModalFrame || !dockOverlay || !panel || panel.hidden) return;
+    dockModalFrame = requestAnimationFrame(() => { dockModalFrame = 0; fitDockedModals(); });
   }
   // Kaydırma sürerken DevExtreme konumu ona göre hesapladı (satır içi değer yanlış kalır ve boyut değişmediği için yeniden
   // hesaplanmaz); panel kalkınca açık pencereye DevExtreme'in kendi ortalaması yazılır. Kullanıcının taşıdığı pencerede
   // DevExtreme'in satır içi değeri bırakılır: sonraki sürükleme onun kendi kaydıyla tutarlı başlar.
   function releaseDockedModals() {
+    if (dockModalFrame) cancelAnimationFrame(dockModalFrame);
+    dockModalFrame = 0;
+    setDockModalOpenFlag(false);
     for (const type of DOCK_MOVE_EVENTS) window.removeEventListener(type, trackDockedModalMove, true);
     dockModalMoving = null;
     if (dockModalSizeStyle) dockModalSizeStyle.remove();
@@ -969,12 +1000,15 @@ ${(globalThis.UHD.udf && globalThis.UHD.udf.CSS) || ''}${(globalThis.UHD.tiff &&
       content.style.transform = `translate(${x}px, ${y}px)`;
     }
   }
-  // DevExtreme pencereyi gösterirken aynı görevde konumlar; eşzamanlı sığdırma 120 ms'lik gecikmedeki sıçramayı önler.
-  // Yalnız katmanın kendisi (sarmalayıcı ya da içerik kutusu) izlenir: içteki satırların durum sınıfları (ör. dx-state-hover)
-  // sığdırmayı yeniden çalıştırmaz.
+  // Yalnız gerçek pencere katmanları izlenir: yükleme çarkı (dx-loadpanel-wrapper), açılır liste (dx-dropdowneditor-overlay)
+  // ve iç satırların durum sınıfları sığdırmayı tetiklemez; peş peşe mutasyonlar tek animasyon karesinde birleştirilir.
+  const isModalOverlay = n => n?.nodeType === 1 && n.classList?.contains('dx-overlay-wrapper')
+    && !n.classList.contains('dx-loadpanel-wrapper') && !n.classList.contains('dx-dropdowneditor-overlay');
   const overlayRecord = r => r.type === 'childList'
-    ? [...r.addedNodes].some(n => n.nodeType === 1 && n.classList.contains('dx-overlay-wrapper'))
-    : !!(r.target.classList && (r.target.classList.contains('dx-overlay-wrapper') || r.target.classList.contains('dx-overlay-content')));
+    ? [...r.addedNodes, ...(dockModalSeen.size ? r.removedNodes : [])].some(isModalOverlay)
+    : !!(r.target.classList && (isModalOverlay(r.target)
+      || (r.target.classList.contains('dx-overlay-content') && !r.target.classList.contains('dx-loadpanel-content')
+        && (dockModalSeen.has(r.target) || r.target.parentElement?.classList?.contains('dx-overlay-shader')))));
 
   // Sabit panelin genişliği: kullanıcının sürükleyerek seçtiği değer (uhdPrefs.panelGenislik), yoksa pencerenin %30'u.
   // UYAP'a en az yarım pencere kalır; panel 320 px'ten dar olmaz.
@@ -1075,7 +1109,7 @@ ${(globalThis.UHD.udf && globalThis.UHD.udf.CSS) || ''}${(globalThis.UHD.tiff &&
     window.addEventListener('resize', resizePanelDock);
     for (const type of DOCK_MOVE_EVENTS) window.addEventListener(type, trackDockedModalMove, { capture: true, passive: true });
     if (!dockObserver) dockObserver = new MutationObserver(records => {
-      if (dockOverlay && records.some(overlayRecord)) fitDockedModals();
+      if (dockOverlay && records.some(overlayRecord)) scheduleDockedModals();
       records = records.filter(dockLayoutRecord);
       if (!records.length) return;
       for (const record of records) {

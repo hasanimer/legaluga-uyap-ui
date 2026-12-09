@@ -116,7 +116,7 @@
     },
     {
       "path": "publication/FRAGMENTS.json",
-      "sha256": "b208f0b9c8dfc41e588df3244e1b89cb5340ec7fe37538a455e598068f593e46"
+      "sha256": "691435304808edda0d04ac84b66e811f57284a1d6f71a8b1574b55ffb181c4c4"
     },
     {
       "path": "publication/PUBLIC-FILES.json",
@@ -336,7 +336,7 @@
     },
     {
       "path": "src/extension/ui.js",
-      "sha256": "781eb66ba0ce61f12650d9183a919e6089b8dd04a3a02e0b8b5557f48d731ec6"
+      "sha256": "ab660074f272998f11aa68fb3718074f97350c78ca18dcae1499ba895577e7fb"
     },
     {
       "path": "src/extension/vault-crypto.js",
@@ -572,7 +572,7 @@
     },
     {
       "path": "src/fragments/content/017-native-window-navigation-and-identity-guards.js.part",
-      "sha256": "9e57c4274eda4d908c778b494ccbb4127997c4a13873b7d7d1581c3ae84c94ba"
+      "sha256": "89a82d8bafd0d310a460ab3746028cc047a133addd170233ce214dde5e141a01"
     },
     {
       "path": "src/fragments/content/019-native-window-navigation-and-identity-guards.js.part",
@@ -584,7 +584,7 @@
     },
     {
       "path": "src/fragments/content/023-page-shell-full-CSS-docking-and-panel-controls.js.part",
-      "sha256": "03fe5d204edc4bb9cc1f8a926cd0e0a3ec7510aa98d1d8460649460177341986"
+      "sha256": "49b84d550c6deb2477800919642696dcd9353768c9457122c4cebb80adebb040"
     },
     {
       "path": "src/fragments/content/025-document-source-and-attachment-identity-validators.js.part",
