@@ -1817,9 +1817,11 @@
     // düzenleme ve gizleme UYAP'taki paneldedir.
     function quickItem(r, i, toks, keys, extra) {
       const st = stateOf(r);
-      const open = el('button', { class: 'btn sm open' + (i === sel ? ' primary' : ''), 'data-focus': 'open', title: 'Dosyayı UYAP’ta Pencere Görünümü ile aç (Enter)' },
+      const open = el('button', { class: 'btn sm open' + (i === sel ? ' primary' : ''), 'data-focus': 'open', title: 'Dosyayı UYAP’ta Pencere Görünümü ile aç (Enter · orta tık: yeni sekme)' },
         icon('external'), el('span', null, 'UYAP’tan aç'));
-      open.addEventListener('click', e => { e.stopPropagation(); openRecord(r); });
+      open.addEventListener('click', e => { e.stopPropagation(); if (e.ctrlKey || e.metaKey) { e.preventDefault(); openRecord(r, { newTab: true }); } else openRecord(r); });
+      open.addEventListener('mousedown', e => { if (e.button === 1) { e.preventDefault(); e.stopPropagation(); } });
+      open.addEventListener('auxclick', e => { if (e.button === 1) { e.preventDefault(); e.stopPropagation(); openRecord(r, { newTab: true }); } });
       const row = el('article', { class: 'item quick' + (st.cls ? ' ' + st.cls : '') + (i === sel ? ' sel' : ''), 'data-key': r.key, 'data-idx': String(i),
         'aria-current': i === sel ? 'true' : null, 'aria-label': `${r.dosyaNo} ${cleanBirim(r.birimAdi)}` },
         el('div', { class: 'ihead' },
@@ -1875,8 +1877,10 @@
       });
       const busyText = busy.get(r.key);
       const open = el('button', { class: 'btn sm open' + (i === sel && !ekranBtn ? ' primary' : ''), 'data-focus': 'open', 'aria-busy': busyText ? 'true' : null,
-        title: 'Dosyayı UYAP’ta Pencere Görünümü ile aç (Enter)' }, icon('external'), el('span', null, busyText || 'UYAP’tan aç'));
-      open.addEventListener('click', e => { e.stopPropagation(); openRecord(r); });
+        title: 'Dosyayı UYAP’ta Pencere Görünümü ile aç (Enter · orta tık: yeni sekme)' }, icon('external'), el('span', null, busyText || 'UYAP’tan aç'));
+      open.addEventListener('click', e => { e.stopPropagation(); if (e.ctrlKey || e.metaKey) { e.preventDefault(); openRecord(r, { newTab: true }); } else openRecord(r); });
+      open.addEventListener('mousedown', e => { if (e.button === 1) { e.preventDefault(); e.stopPropagation(); } });
+      open.addEventListener('auxclick', e => { if (e.button === 1) { e.preventDefault(); e.stopPropagation(); openRecord(r, { newTab: true }); } });
       const hasYeni = yeniMap.has(r.key);
       const son = !hasYeni && !filter.onlyDurusma ? sonLine(r) : null;
       const row = el('article', { class: 'item' + (st.cls ? ' ' + st.cls : '') + (i === sel ? ' sel' : ''), 'data-key': r.key, 'data-idx': String(i),
@@ -2207,12 +2211,13 @@
 
     // ------------------------------------------------ kayıt işlemleri
 
-    async function openRecord(r) {
+    async function openRecord(r, openOpts) {
       recent = [r.key, ...recent.filter(k => k !== r.key)].slice(0, SON_ACILAN_MAX);
       // Son açılanlar listesi yazılamazsa dosya yine açılır. Yazım açılıştan önce başlar: popup açılışın sonunda kapanır.
       // UHDStorage varken dosya depo kuyruğunda başa alınır; başka sekmenin açtığı dosya listeden düşmez.
       (async () => (globalThis.UHDStorage ? UHDStorage.pushRecent(r.key, SON_ACILAN_MAX) : chrome.storage.local.set({ uhdRecent: recent })))().catch(() => {});
-      opts.onOpen(r);
+      if (openOpts) opts.onOpen(r, openOpts);
+      else opts.onOpen(r);
     }
 
     // Boş metin notu siler. Silinen not “Geri al” ile önceki metniyle (biçim işaretleri dahil) geri yazılır; arada aynı

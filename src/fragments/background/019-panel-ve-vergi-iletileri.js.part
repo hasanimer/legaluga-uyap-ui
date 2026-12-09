@@ -109,3 +109,134 @@ chrome.runtime.onMessageExternal?.addListener((msg, sender, reply) => {
   })().then(reply, hataYaniti('vergi', { ok: false }, reply));
   return true;
 });
+
+// Orta tık / Ctrl+tık ile yeni sekmede dosya açma: her sekmenin bekleyen dosya anahtarı yalnız kendi tab.id'sine bağlı
+// oturum deposunda tutulur (art arda açılan sekmeler birbirini ezmez; taraf veya müvekkil bilgisi saklanmaz).
+const SEKME_BEKLEYEN_MS = 30 * 60 * 1000;
+const SEKME_BEKLEYEN_AZAMI = 30;
+const SEKME_BEKLEYEN_DENEME = 2;
+const popupSayfasi = sender => sender.id === chrome.runtime.id && !sender.tab &&
+  String(sender.url || '').split(/[?#]/)[0] === chrome.runtime.getURL('popup.html') &&
+  (!sender.documentLifecycle || sender.documentLifecycle === 'active');
+const gecerliUyapAdresi = url => {
+  if (!uyapUrl(url) || url.length > 512) return false;
+  try { return new URL(url).origin === UYAP_ORIGIN; } catch { return false; }
+};
+const gecerliSekmeKaydi = (d, simdi) => !!d && typeof d === 'object' && !Array.isArray(d) &&
+  typeof d.id === 'string' && typeof d.key === 'string' && Number.isFinite(d.expiresAt) && simdi <= d.expiresAt;
+let sekmeBekleyenKuyrugu = Promise.resolve();
+function sekmeBekleyenSirasi(gorev) {
+  const is = sekmeBekleyenKuyrugu.then(gorev);
+  sekmeBekleyenKuyrugu = is.catch(() => {});
+  return is;
+}
+async function sekmeBekleyenOku() {
+  const { uhdTabPending: kayit } = await chrome.storage.session.get('uhdTabPending');
+  const ham = kayit && typeof kayit === 'object' && !Array.isArray(kayit) ? kayit : {};
+  const simdi = Date.now(), gecerli = {};
+  for (const [sekmeId, d] of Object.entries(ham))
+    if (/^\d+$/.test(sekmeId) && gecerliSekmeKaydi(d, simdi)) gecerli[sekmeId] = d;
+  return { ham, gecerli, simdi };
+}
+async function sekmeBekleyenYaz(sonuc) {
+  if (Object.keys(sonuc).length) await chrome.storage.session.set({ uhdTabPending: sonuc });
+  else await chrome.storage.session.remove('uhdTabPending');
+}
+function sekmeBekleyenler(degistir = d => d) {
+  return sekmeBekleyenSirasi(async () => {
+    const { ham, gecerli } = await sekmeBekleyenOku();
+    const sonuc = degistir(gecerli, ham);
+    if (Object.keys(sonuc).length !== Object.keys(ham).length || sonuc !== gecerli) await sekmeBekleyenYaz(sonuc);
+    return sonuc;
+  });
+}
+sekmeBekleyenler().catch(() => {});
+chrome.tabs.onRemoved.addListener(tabId => {
+  sekmeBekleyenler(d => {
+    if (!Object.hasOwn(d, String(tabId))) return d;
+    const yeni = { ...d };
+    delete yeni[String(tabId)];
+    return yeni;
+  }).catch(() => {});
+});
+chrome.tabs.onReplaced?.addListener?.((addedTabId, removedTabId) => {
+  sekmeBekleyenler(d => {
+    const eski = String(removedTabId);
+    if (!Object.hasOwn(d, eski)) return d;
+    const yeni = { ...d, [String(addedTabId)]: d[eski] };
+    delete yeni[eski];
+    return yeni;
+  }).catch(() => {});
+});
+function yeniSekmeOzellikleri(msg, sender) {
+  const ozellik = { url: msg.url, active: false };
+  const tab = sender.tab;
+  // index zorlanmaz: openerTabId ile Chrome art arda açılan sekmeleri soldan sağa doğal sırayla dizer.
+  const opener = tab && Number.isInteger(tab.id) ? tab.id : (Number.isInteger(msg.openerTabId) ? msg.openerTabId : null);
+  const win = tab && Number.isInteger(tab.windowId) ? tab.windowId : (Number.isInteger(msg.windowId) ? msg.windowId : null);
+  if (opener !== null) ozellik.openerTabId = opener;
+  if (win !== null) ozellik.windowId = win;
+  return ozellik;
+}
+chrome.runtime.onMessage.addListener((msg, sender, reply) => {
+  if (msg?.type !== 'uhd-open-new-tab') return;
+  if ((!uyapUstCerceve(sender) && !popupSayfasi(sender)) || !gecerliUyapAdresi(msg.url) ||
+      typeof msg.key !== 'string' || !msg.key || msg.key.length > 256) { reply({ ok: false }); return; }
+  const hesap = typeof msg.hesap === 'string' && /^[0-9a-f]{16}$/.test(msg.hesap) ? msg.hesap : '';
+  sekmeBekleyenSirasi(async () => {
+    const { ham, gecerli, simdi } = await sekmeBekleyenOku();
+    if (Object.keys(gecerli).length >= SEKME_BEKLEYEN_AZAMI) {
+      if (Object.keys(gecerli).length !== Object.keys(ham).length) await sekmeBekleyenYaz(gecerli);
+      return { ok: false, neden: 'dolu' };
+    }
+    const tab = await chrome.tabs.create(yeniSekmeOzellikleri(msg, sender));
+    if (!Number.isInteger(tab?.id)) return { ok: false };
+    gecerli[String(tab.id)] = { id: crypto.randomUUID(), key: msg.key, ...(hesap ? { hesap } : {}), at: simdi, expiresAt: simdi + SEKME_BEKLEYEN_MS, tries: 0 };
+    try {
+      await sekmeBekleyenYaz(gecerli);
+    } catch (error) {
+      // Yazım başarısızsa sahipsiz boş sekme açık bırakılmaz.
+      await chrome.tabs.remove?.(tab.id)?.catch(() => {});
+      throw error;
+    }
+    return { ok: true };
+  }).then(reply, hataYaniti('file-open', { ok: false }, reply));
+  return true;
+});
+async function sekmeBekleyenIslem(msg, tabKey) {
+  const { ham, gecerli } = await sekmeBekleyenOku();
+  const budandi = Object.keys(gecerli).length !== Object.keys(ham).length;
+  if (msg.action === 'get') {
+    if (budandi) await sekmeBekleyenYaz(gecerli);
+    return { ok: true, pending: gecerli[tabKey] || null, expired: !gecerli[tabKey] && !!ham[tabKey] };
+  }
+  const cur = gecerli[tabKey];
+  if (msg.action === 'bump') {
+    if (!cur || cur.id !== msg.id) {
+      if (budandi) await sekmeBekleyenYaz(gecerli);
+      return { ok: true, allowed: false, neden: !cur && ham[tabKey] ? 'suresi-doldu' : 'bulunamadi' };
+    }
+    if ((cur.tries || 0) >= SEKME_BEKLEYEN_DENEME) {
+      delete gecerli[tabKey];
+      await sekmeBekleyenYaz(gecerli);
+      return { ok: true, allowed: false, neden: 'deneme' };
+    }
+    cur.tries = (cur.tries || 0) + 1;
+    await sekmeBekleyenYaz(gecerli);
+    return { ok: true, allowed: true, tries: cur.tries };
+  }
+  if (msg.action === 'clear') {
+    const silindi = !!cur && cur.id === msg.id;
+    if (silindi) delete gecerli[tabKey];
+    if (silindi || budandi) await sekmeBekleyenYaz(gecerli);
+    return { ok: true };
+  }
+  return { ok: false };
+}
+chrome.runtime.onMessage.addListener((msg, sender, reply) => {
+  if (msg?.type !== 'uhd-tab-pending') return;
+  if (!uyapUstCerceve(sender)) { reply({ ok: false }); return; }
+  sekmeBekleyenSirasi(() => sekmeBekleyenIslem(msg, String(sender.tab.id)))
+    .then(reply, hataYaniti('file-open', { ok: false }, reply));
+  return true;
+});
