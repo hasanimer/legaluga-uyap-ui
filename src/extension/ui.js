@@ -663,6 +663,8 @@
     let setupOpen = false;
     let onboarding = null;
     let setupScanNoticeId = null;
+    // İzlenen kurulum taraması bildirimi taramanın başladığını gösterdi mi: bitince kendiliğinden kapanır.
+    let setupScanBasladi = false;
     const dismissedNotices = new Set();
     let durusmaMeta = null;    // uhdDurusmalar: { at, gun, list }
     let durusmaByKey = new Map(); // kayıt key → yaklaşan duruşmalar (sıralı)
@@ -767,7 +769,13 @@
               setNotice(progress?.error ? progress.text : 'Ayarlarınız kaydedildi. UYAP bağlantısı bekleniyor; giriş yaptığınızda seçtiğiniz dosyalar otomatik taranacak.', progress?.error ? 'err' : '',
                 { label: 'UYAP’ı aç', fn: () => opts.onSetupOpenUyap ? opts.onSetupOpenUyap() : chrome.runtime.sendMessage({ type: 'uhd-setup-open' }) });
               setupScanNoticeId = pendingJob?.id || scan.id;
-            } else setNotice(startScan ? (progress?.endedAt && progress.text || 'Seçtiğiniz dosyaların taraması başlatıldı.') : 'Kurulum tamamlandı. Dosyalarınızı taramak istediğinizde Güncelle’ye basabilirsiniz.');
+              setupScanBasladi = false;
+            } else if (startScan && !progress?.endedAt) {
+              // Başlayan tarama bitene dek izlenir: “başlatıldı” bildirimi bitince kapanır, sonuç alt şeritte yazar.
+              setNotice('Seçtiğiniz dosyaların taraması başlatıldı.');
+              setupScanNoticeId = pendingJob?.id || scan?.id || null;
+              setupScanBasladi = running();
+            } else setNotice(startScan ? progress.text || 'Seçtiğiniz dosyaların taraması başlatıldı.' : 'Kurulum tamamlandı. Dosyalarınızı taramak istediğinizde Güncelle’ye basabilirsiniz.');
           }
         });
         onboarding.focus();
@@ -797,7 +805,16 @@
         }
         return;
       }
-      setNotice(running() ? 'Seçtiğiniz dosyaların taraması başlatıldı.' : progress?.text || 'İlk tarama durumu güncellendi.', '', null, true);
+      const id = setupScanNoticeId;
+      if (running()) {
+        setNotice('Seçtiğiniz dosyaların taraması başlatıldı.', '', null, true);
+        setupScanNoticeId = id;
+        setupScanBasladi = true;
+        return;
+      }
+      // Başlamış tarama hatasız bittiyse bildirim kalkar; sonucu alt şerit söyler. Hata ya da iptal metni gösterilir.
+      if (setupScanBasladi && !progress?.error) setNotice('');
+      else setNotice(progress?.text || 'İlk tarama durumu güncellendi.', '', null, true);
     }
 
     const myNames = () => String(prefs.myName || '').split(/[,;]/).map(x => x.trim()).filter(Boolean);
@@ -2184,7 +2201,10 @@
               : { label: 'Güncelle', fn: () => { setNotice(''); opts.onUpdate(false); } };
           }
           const box = el('div', { class: 'empty' }, el('strong', null, text),
-            res.tokens.length ? el('p', null, 'Adın bir bölümünü veya dosya numarasını deneyin. Türkçe karakter kullanmanız gerekmez.') : null);
+            res.tokens.length ? el('p', null, running()
+              // Taraf bilgisi henüz alınmamış dosya adla bulunamaz: tarama sürerken boş sonuç kesin sayılmaz.
+              ? 'Tarama sürüyor; taraf bilgileri henüz alınmamış dosyalar adla bulunamayabilir. Tarama bitince yeniden deneyin.'
+              : 'Adın bir bölümünü veya dosya numarasını deneyin. Türkçe karakter kullanmanız gerekmez.') : null);
           // Arama gizlenen dosyalarla eşleşiyorsa söylenir: gizlenen dosya iz bırakmadan kaybolmasın.
           const gizliEslesen = res.tokens.length && Object.keys(gizli).length
             ? search(records, q, { myName: myName(), notes, filter, yeni: yeniMap, vekilAra: pref('vekilAra', true), limit: Infinity }).items.filter(x => gizli[x.key]) : [];
@@ -2916,7 +2936,7 @@
 
         el('h3', null, 'Evrak görüntüleyici'),
         el('div', { class: 'box' },
-          check('atifIsaretle', true, 'Evraktaki karar atıflarını işaretle', 'Açılan evrakın metni yalnız bu cihazda taranır; bulunan Yargıtay, Danıştay, AYM ve bölge adliye künyeleri Atıflar listesinde gösterilir. “Tam metni aç”a tıkladığınızda yalnız künye bilgisi mcp.legaluga.com’da açılan yeni sekmenin adresine eklenir; evrak metni gönderilmez.'),
+          check('atifIsaretle', true, 'Evraktaki karar atıflarını işaretle', 'Açılan evrakın metni yalnız bu cihazda taranır; bulunan Yargıtay, Danıştay, AYM ve bölge adliye künyeleri Atıflar listesinde gösterilir. Atıflar paneli açıldığında en çok 20 künye Legaluga künye havuzuna (legaluga.com/havuz) sorulur. “Tam metni aç”a tıkladığınızda yalnız künye bilgisi mcp.legaluga.com’da açılan yeni sekmenin adresine eklenir. İkisinde de evrak metni, taraf ve dosya bilgisi gönderilmez.'),
           check('uyapPdfLegaluga', true, 'UYAP’ın “PDF Olarak İndir” düğmesinde Legaluga PDF’ini kullan', 'UYAP’ın kendi ürettiği PDF’te İ, Ş, Ğ gibi harfler eksik çıkabiliyor. Açıkken UDF evrakının PDF’i bu cihazda Legaluga ile üretilir; belge hiçbir yere gönderilmez. Dönüştürülemezse düğmeye yeniden basınca UYAP’ın kendi PDF’i iner.')),
 
         el('h3', null, 'Güncelleme'),

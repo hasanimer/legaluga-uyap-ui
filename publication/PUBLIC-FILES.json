@@ -116,7 +116,7 @@
     },
     {
       "path": "publication/FRAGMENTS.json",
-      "sha256": "691435304808edda0d04ac84b66e811f57284a1d6f71a8b1574b55ffb181c4c4"
+      "sha256": "71c6349aa6f60d3eb755c0a8d605b510cd7de840f60c66a57f64c91bc1435682"
     },
     {
       "path": "publication/PUBLIC-FILES.json",
@@ -336,7 +336,7 @@
     },
     {
       "path": "src/extension/ui.js",
-      "sha256": "ab660074f272998f11aa68fb3718074f97350c78ca18dcae1499ba895577e7fb"
+      "sha256": "32dfb58f2b97a24828206e899f9bc936b9692beb90fe75e308681712da2760a9"
     },
     {
       "path": "src/extension/vault-crypto.js",
@@ -508,7 +508,7 @@
     },
     {
       "path": "src/fragments/background/019-panel-ve-vergi-iletileri.js.part",
-      "sha256": "cb5ec8b3358dabe54ba82208a31338f24edf9d31707d3d9370db1387c42d3570"
+      "sha256": "e78cf82b4d8f84c1f6a0a893896f978027f961a021eb86667fdecdf57f551a00"
     },
     {
       "path": "src/fragments/common/001-turler-ve-arama.js.part",

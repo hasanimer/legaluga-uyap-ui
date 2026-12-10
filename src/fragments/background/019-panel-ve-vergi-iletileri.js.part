@@ -114,7 +114,6 @@ chrome.runtime.onMessageExternal?.addListener((msg, sender, reply) => {
 // oturum deposunda tutulur (art arda açılan sekmeler birbirini ezmez; taraf veya müvekkil bilgisi saklanmaz).
 const SEKME_BEKLEYEN_MS = 30 * 60 * 1000;
 const SEKME_BEKLEYEN_AZAMI = 30;
-const SEKME_BEKLEYEN_DENEME = 2;
 const popupSayfasi = sender => sender.id === chrome.runtime.id && !sender.tab &&
   String(sender.url || '').split(/[?#]/)[0] === chrome.runtime.getURL('popup.html') &&
   (!sender.documentLifecycle || sender.documentLifecycle === 'active');
@@ -191,7 +190,7 @@ chrome.runtime.onMessage.addListener((msg, sender, reply) => {
     }
     const tab = await chrome.tabs.create(yeniSekmeOzellikleri(msg, sender));
     if (!Number.isInteger(tab?.id)) return { ok: false };
-    gecerli[String(tab.id)] = { id: crypto.randomUUID(), key: msg.key, ...(hesap ? { hesap } : {}), at: simdi, expiresAt: simdi + SEKME_BEKLEYEN_MS, tries: 0 };
+    gecerli[String(tab.id)] = { id: crypto.randomUUID(), key: msg.key, ...(hesap ? { hesap } : {}), at: simdi, expiresAt: simdi + SEKME_BEKLEYEN_MS };
     try {
       await sekmeBekleyenYaz(gecerli);
     } catch (error) {
@@ -211,20 +210,6 @@ async function sekmeBekleyenIslem(msg, tabKey) {
     return { ok: true, pending: gecerli[tabKey] || null, expired: !gecerli[tabKey] && !!ham[tabKey] };
   }
   const cur = gecerli[tabKey];
-  if (msg.action === 'bump') {
-    if (!cur || cur.id !== msg.id) {
-      if (budandi) await sekmeBekleyenYaz(gecerli);
-      return { ok: true, allowed: false, neden: !cur && ham[tabKey] ? 'suresi-doldu' : 'bulunamadi' };
-    }
-    if ((cur.tries || 0) >= SEKME_BEKLEYEN_DENEME) {
-      delete gecerli[tabKey];
-      await sekmeBekleyenYaz(gecerli);
-      return { ok: true, allowed: false, neden: 'deneme' };
-    }
-    cur.tries = (cur.tries || 0) + 1;
-    await sekmeBekleyenYaz(gecerli);
-    return { ok: true, allowed: true, tries: cur.tries };
-  }
   if (msg.action === 'clear') {
     const silindi = !!cur && cur.id === msg.id;
     if (silindi) delete gecerli[tabKey];
