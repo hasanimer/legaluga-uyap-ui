@@ -71,16 +71,16 @@
       "source": "background.js",
       "order": 2,
       "path": "src/fragments/background/002-import-scripts.js.part",
-      "sha256": "dd8e2c03be99bc216f5b002d0c854cdf73ddc8ab8ab51498fc84af4613ae8944",
-      "bytes": 176,
+      "sha256": "5e15e3d75e000c51354b59177eb29cb0973dc2920380af0f94d1470a578003df",
+      "bytes": 156,
       "purpose": "Service worker script bootstrap: the complete importScripts list of shared, storage, telemetry and engine scripts"
     },
     {
       "source": "background.js",
       "order": 4,
       "path": "src/fragments/background/010-hata-raporu.js.part",
-      "sha256": "ef30d7ead747713c91832104ee5d55f9b53c442aecdf7ce3449e7bbdcd66a191",
-      "bytes": 2492,
+      "sha256": "68bc4a9252d42cdaa568b946feed6b0537c5ecfb753605151a3764b1e3690906",
+      "bytes": 1048,
       "purpose": "Generic opt-in technical-report budget, serialization and extension sender gate"
     },
     {
@@ -159,8 +159,8 @@
       "source": "content.js",
       "order": 11,
       "path": "src/fragments/content/013-native-window-navigation-and-identity-guards.js.part",
-      "sha256": "3786b2ffafd6651f15d608e93bbf2a85dad84907bb0df770f1a3d15a234928a5",
-      "bytes": 15994,
+      "sha256": "3c30379992a4043863f9474487b754f0056d3ae3303367d77d59d9511a685da9",
+      "bytes": 15996,
       "purpose": "native-window-navigation-and-identity-guards"
     },
     {

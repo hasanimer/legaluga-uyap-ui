@@ -2875,22 +2875,6 @@
       // Kısayol Chrome'un kısayollar sayfasından değiştirilir; o sayfa yalnız eklenti sayfasından açılabilir.
       const kisayolDegistir = optionsPage && chrome.tabs ? el('button', { class: 'btn sm' }, 'Kısayolu değiştir') : null;
       if (kisayolDegistir) kisayolDegistir.addEventListener('click', () => chrome.tabs.create({ url: 'chrome://extensions/shortcuts' }));
-      const reportStatus = el('div', { class: 'hint', role: 'status' });
-      const testReport = el('button', { class: 'btn sm' }, 'Test raporu gönder');
-      testReport.disabled = !pref('hataRaporu', false);
-      testReport.addEventListener('click', async () => {
-        testReport.disabled = true;
-        reportStatus.textContent = 'Test raporu gönderiliyor…';
-        try {
-          const result = await chrome.runtime.sendMessage({ type: 'uhd-error-report', report: {
-            operation: 'test', source: typeof location !== 'undefined' && location.protocol === 'chrome-extension:' ? 'popup' : 'content', type: 'Error', frames: []
-          } });
-          reportStatus.textContent = result?.sent ? 'Sentry test raporunu kabul etti.' :
-            result?.reason === 'limited' ? 'Gönderim sınırına ulaşıldı; daha sonra tekrar deneyin.' :
-            result?.reason === 'disabled' ? 'Önce teknik hata raporlamasını açın.' : 'Test raporu gönderilemedi; bağlantıyı kontrol edin.';
-        } catch { reportStatus.textContent = 'Test raporu gönderilemedi; uzantıyı yeniden yükleyip tekrar deneyin.'; }
-        finally { testReport.disabled = !pref('hataRaporu', false); }
-      });
       kisayolYaz();
       ayarKosu = running();
       settings.replaceChildren(
@@ -2997,15 +2981,10 @@
           el('div', { class: 'gizli-baslik' }, `Gizlenen dosyalar (${fmtNum(gz.length)})`),
           gzBox),
 
-        el('h3', null, 'Hata raporlama'),
-        el('div', { class: 'box' },
-          check('hataRaporu', false, 'Teknik hata raporlarını Sentry’ye gönder', 'Varsayılan olarak kapalıdır. Açıldığında hata türü, işlem, uzantı sürümü ve kod satırı gönderilir. Dosya numarası, kişi adı, evrak, hata metni, sayfa adresi ve oturum bilgileri gönderilmez. Sentry bağlantısı ağ adresinizi görür; rapora kullanıcı bilgisi eklenmez.', () => renderSettings()),
-          testReport, reportStatus),
-
         el('h3', null, 'Hakkında'),
         el('div', { class: 'box' },
           el('div', null, el('b', null, BRAND.name), version ? ` · sürüm ${version}` : ''),
-          el('div', { class: 'hint' }, 'Dosya indeksi, notlar ve banka takip özetleri bu Chrome profilinde şifreli saklanır. Evrak ve banka cevapları tarayıcıda işlenir. Banka sorgusu siz başlatınca çalışır; ücret bildiriliyorsa ayrıca onay gerekir. Talep evrakı kaydı gönderim veya tebliğ kanıtı değildir; cevap bulunmaması talep gönderilmediğini göstermez. Teknik hata raporları yalnız yukarıdaki ayarı açarsanız Sentry’ye gönderilir. Notlar eklentiye aittir; UYAP’taki notlarla ilgisi yoktur.'),
+          el('div', { class: 'hint' }, 'Dosya indeksi, notlar ve banka takip özetleri bu Chrome profilinde şifreli saklanır. Evrak ve banka cevapları tarayıcıda işlenir. Banka sorgusu siz başlatınca çalışır; ücret bildiriliyorsa ayrıca onay gerekir. Talep evrakı kaydı gönderim veya tebliğ kanıtı değildir; cevap bulunmaması talep gönderilmediğini göstermez. Notlar eklentiye aittir; UYAP’taki notlarla ilgisi yoktur.'),
           el('div', { class: 'hint' }, BRAND.disclaimer),
           el('div', { class: 'hint' }, 'Görüş ve öneriler: ', el('a', { href: 'mailto:' + BRAND.email }, BRAND.email)),
           el('div', { class: 'row' },
