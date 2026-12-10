@@ -336,7 +336,7 @@
     },
     {
       "path": "src/extension/ui.js",
-      "sha256": "ab660074f272998f11aa68fb3718074f97350c78ca18dcae1499ba895577e7fb"
+      "sha256": "32dfb58f2b97a24828206e899f9bc936b9692beb90fe75e308681712da2760a9"
     },
     {
       "path": "src/extension/vault-crypto.js",
