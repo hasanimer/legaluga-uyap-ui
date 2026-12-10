@@ -7,8 +7,9 @@ const vm = require('node:vm');
 const source = fs.readFileSync(path.join(__dirname, '../src/extension/hesap-kimligi.js'), 'utf8');
 
 // Sekme taklidi: oturum, oturum revizyonu, üst çubuktaki ad ve saat elle değişir; depo yanıtı sıradan alınır.
-// depo: pencere profilinde ortak giriş kaydı (UYAP'ın sayfa deposu); verilirse kayit bağımlılığı ondan okur.
-function harness({ ad = 'Ayşe Yılmaz', yanitlar = [], depo = null, etkin = () => true } = {}) {
+// depo: pencere profilinde ortak giriş kaydı (eklentinin oturum deposu); verilirse kayit bağımlılığı ondan okur.
+// kayit: verilirse depo yerine doğrudan bu giriş kaydı kullanılır (ör. oturum deposuna giden async kayıt).
+function harness({ ad = 'Ayşe Yılmaz', yanitlar = [], depo = null, kayit = null, etkin = () => true } = {}) {
   const sayfa = { acik: true, rev: 1, ad, saat: 1000 };
   const cagrilar = [], bildirimler = [], dogrulamalar = [];
   const context = vm.createContext({});
@@ -16,6 +17,7 @@ function harness({ ad = 'Ayşe Yılmaz', yanitlar = [], depo = null, etkin = () 
   const iz = context.UHDHesap.izle({
     adOku: () => sayfa.ad, oturumda: () => sayfa.acik, revizyon: () => sayfa.rev, simdi: () => sayfa.saat,
     ...(depo ? { kayit: { oku: () => depo.kayit ?? null, yaz: v => { depo.kayit = v; }, sil: () => { depo.kayit = null; } }, cikista: () => !sayfa.acik } : {}),
+    ...(kayit ? { kayit, cikista: () => !sayfa.acik } : {}),
     depo: { hesapEtkin: () => etkin(), async hesapDegistir(ad, girisAt) {
       cagrilar.push({ ad, girisAt });
       const yanit = yanitlar.length ? yanitlar.shift() : { ok: true, hesap: '0123456789abcdef', degisti: false, yeni: false };
@@ -105,6 +107,26 @@ test('giriş anı pencere profilinde ortaktır: sayfa geçişi ve öteki sekme g
   assert.equal(depo.kayit, null, 'çıkışta kayıt silinir');
 });
 
+test('çıkışta kayıt bir kez silinir; oturum kapalı kaldıkça yeniden istenmez, silinemezse sonraki turda denenir', async () => {
+  let kayitli = null, silme = 0, silmeHatasi = true;
+  const kayit = { oku: async () => kayitli, yaz: async v => { kayitli = v; },
+    sil: async () => { silme++; if (silmeHatasi) throw new Error('SW yanıt vermedi'); kayitli = null; } };
+  const h = harness({ kayit });
+  await h.iz.tur(); await h.iz.tur();
+  assert.deepEqual({ ...kayitli }, { ad: 'Ayşe Yılmaz', at: 1000 });
+  h.sayfa.acik = false;
+  await h.iz.tur();
+  assert.equal(silme, 1); assert.ok(kayitli, 'silinemeyen kayıt kalır');
+  silmeHatasi = false;
+  await h.iz.tur(); await h.iz.tur(); await h.iz.tur();
+  assert.equal(silme, 2, 'başarılı silmeden sonra oturum kapalı turlar yeniden silme istemez');
+  assert.equal(kayitli, null);
+  h.sayfa.acik = true; h.sayfa.rev++; h.sayfa.saat = 5000;
+  await h.iz.tur(); await h.iz.tur();
+  h.sayfa.acik = false; await h.iz.tur();
+  assert.equal(silme, 3, 'yeni girişten sonraki çıkışta yeniden silinir');
+});
+
 test('kayıttaki ad sekmenin üst çubuğundan farklıysa hesap bildirilmez; kullanıcı “Bu hesaba geç” deyince yeni anla bildirilir', async () => {
   const depo = { kayit: { ad: 'Mehmet Demir', at: 5000 } };
   const h = harness({ depo });
@@ -142,16 +164,48 @@ test('başka sekmede hesap değişince doğrulanmış sekme hazır olmaktan çı
   assert.equal(h.cagrilar.length, 2); assert.equal(h.iz.engel(), 'bayat');
 });
 
-test('sayfa kaydı yalnız ad ve anı UYAP sayfa deposunda tutar; depo kullanılırken okunur', () => {
+test('giriş kaydı eklentinin oturum deposuna iletiyle gider; UYAP sayfa deposundaki eski kayıt silinir', async () => {
   const context = vm.createContext({});
   vm.runInContext(source, context);
-  const alan = new Map();
-  let depo = null;
-  const kayit = context.UHDHesap.sayfaKaydi(() => depo);
-  depo = { getItem: k => alan.get(k) ?? null, setItem: (k, v) => alan.set(k, v), removeItem: k => alan.delete(k) };
-  assert.equal(kayit.oku(), null);
-  kayit.yaz({ ad: 'Ayşe Yılmaz', at: 5 });
-  assert.deepEqual([...alan.entries()], [['legalugaHesapGirisi', '{"ad":"Ayşe Yılmaz","at":5}']]);
-  assert.deepEqual({ ...kayit.oku() }, { ad: 'Ayşe Yılmaz', at: 5 });
-  kayit.sil(); assert.equal(alan.size, 0);
+  const alan = new Map([['legalugaHesapGirisi', '{"ad":"Ayşe Yılmaz","at":5}'], ['baskaAnahtar', 'x']]);
+  const sayfaDeposu = { getItem: k => alan.get(k) ?? null, setItem: (k, v) => alan.set(k, v), removeItem: k => alan.delete(k) };
+  const iletiler = [];
+  let kayitli = null, yanitYok = false;
+  const gonder = async ileti => {
+    iletiler.push(JSON.parse(JSON.stringify(ileti)));
+    if (yanitYok) return undefined;
+    if (ileti.islem === 'oku') return { ok: true, kayit: kayitli };
+    if (ileti.islem === 'yaz') kayitli = ileti.deger; else kayitli = null;
+    return { ok: true };
+  };
+  const kayit = context.UHDHesap.oturumKaydi(gonder, () => sayfaDeposu);
+  assert.deepEqual([...alan.keys()], ['baskaAnahtar'], 'önceki sürümün sayfa kaydı silinir, UYAP’ın kendi verisine dokunulmaz');
+  assert.equal(await kayit.oku(), null);
+  await kayit.yaz({ ad: 'Ayşe Yılmaz', at: 5 });
+  assert.deepEqual({ ...(await kayit.oku()) }, { ad: 'Ayşe Yılmaz', at: 5 });
+  await kayit.sil();
+  assert.equal(await kayit.oku(), null);
+  assert.deepEqual(iletiler, [
+    { type: 'uhd-hesap-girisi', islem: 'oku' }, { type: 'uhd-hesap-girisi', islem: 'yaz', deger: { ad: 'Ayşe Yılmaz', at: 5 } },
+    { type: 'uhd-hesap-girisi', islem: 'oku' }, { type: 'uhd-hesap-girisi', islem: 'sil' }, { type: 'uhd-hesap-girisi', islem: 'oku' }]);
+  assert.equal(alan.has('legalugaHesapGirisi'), false, 'sayfa deposuna yeniden yazılmaz');
+  yanitYok = true;
+  await assert.rejects(kayit.oku(), 'yanıtsız okuma “kayıt yok” sayılmaz');
+  assert.doesNotThrow(() => context.UHDHesap.oturumKaydi(gonder, () => { throw new Error('sayfa deposu yok'); }));
+});
+
+test('giriş kaydı okunamazsa tur atlanır, kayıt ezilmez; sonraki turda yeniden denenir', async () => {
+  let kayitli = { ad: 'Ayşe Yılmaz', at: 400 }, bozuk = true;
+  const yazilan = [];
+  const kayit = {
+    oku: async () => { if (bozuk) throw new Error('SW yanıt vermedi'); return kayitli; },
+    yaz: async v => { yazilan.push(v); kayitli = v; }, sil: async () => { kayitli = null; }
+  };
+  const h = harness({ kayit });
+  await h.iz.tur(); assert.equal(await h.iz.tur(), false);
+  assert.deepEqual(h.cagrilar, [], 'okunamayan kayıtla hesap bildirilmez');
+  assert.deepEqual(yazilan, [], 'okunamayan kayıt “yok” sayılıp ezilmez');
+  bozuk = false;
+  assert.equal(await h.iz.tur(), true);
+  assert.deepEqual(h.cagrilar, [{ ad: 'Ayşe Yılmaz', girisAt: 400 }], 'oturum deposundaki giriş anı kullanılır');
 });

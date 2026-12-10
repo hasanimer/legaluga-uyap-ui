@@ -220,7 +220,7 @@
     },
     {
       "path": "src/extension/hesap-kimligi.js",
-      "sha256": "b78ec9fb1630347f6367a4525420e9179d106d628e1f150fd4952ebf2c8bcad5"
+      "sha256": "81cd447d74154f25feeff16e9d0de1a29041658f915170202f216ccf5be7e127"
     },
     {
       "path": "src/extension/icons/icon-128.png",
@@ -752,7 +752,7 @@
     },
     {
       "path": "tests/hesap-kimligi.test.js",
-      "sha256": "0c1f0aed56ff2b25f707a5468385ea491653df89a9fb456b4b2007dfafdebba8"
+      "sha256": "823e6a7d523a81a4a954796fbdc205e69e489fbb824c40f39db649e07dbb41f5"
     },
     {
       "path": "tests/indirme-agaci.test.js",

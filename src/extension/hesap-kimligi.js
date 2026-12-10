@@ -4,9 +4,9 @@
 // hesabın yuvasına ayırır (storage.js). Hesap bu girişte doğrulanana dek tarama, sürdürme, indirme ve bekleyen dosya açma
 // beklemelidir (hazir). Bağımlılıklar parametreyle gelir; content.js bağlar.
 //
-// Giriş anı sekmenin yüklendiği an değil, girişin kendisidir: girişi ilk gören sekme adı ve anı UYAP'ın sayfa deposuna
-// (kayit) yazar; aynı pencere profilindeki öteki sekmeler ve sayfa geçişleri aynı anı kullanır, çıkışta ya da giriş sayfasında
-// kayıt silinir. Böylece iki pencerede (ör. gizli pencere) iki hesap açıkken yalnız daha yeni giriş hesabı alır, sayfa geçişi
+// Giriş anı sekmenin yüklendiği an değil, girişin kendisidir: girişi ilk gören sekme adı ve anı eklentinin oturum deposuna
+// (kayit; normal ve gizli pencere için ayrı) yazar; aynı pencere profilindeki öteki sekmeler ve sayfa geçişleri aynı anı
+// kullanır, çıkışta ya da giriş sayfasında kayıt silinir. Böylece iki pencerede (ör. gizli pencere) iki hesap açıkken yalnız daha yeni giriş hesabı alır, sayfa geçişi
 // hesabı geri almaz. Kayıttaki ad sekmenin üst çubuğundakinden farklıysa sekme eski görünümü gösteriyordur (başka sekmede
 // başka hesapla girilmiş): sayfa yenilenene ya da kullanıcı "Bu hesaba geç" diyene dek hesap bildirilmez.
 (() => {
@@ -28,14 +28,18 @@
   const YENIDEN_MS = 60000;
   const GECICI = new Set(['indirme', 'gecis']), ELLE = new Set(['bayat', 'eski']);
 
-  // kayit: { oku(): { ad, at } | null, yaz(deger), sil() } girişin pencere profilinde ortak kaydı; cikista(): oturum kapalı ya da
+  // kayit: { oku(): { ad, at } | null, yaz(deger), sil() } girişin pencere profilinde ortak kaydı (söz de dönebilir; okuma
+  // hatası “kayıt yok” sayılmaz, tur atlanır); cikista(): oturum kapalı ya da
   // giriş sayfası. dogrulaninca: hesap bu girişte doğrulanınca (değişmese de) bir kez çağrılır; beklemiş ilk tarama o zaman ilerler.
   function izle({ adOku, oturumda, revizyon, depo, kayit, cikista, simdi = Date.now, bildir, dogrulaninca, uyar }) {
     let rev = null, girisAt = 0, sonAd = '', ayni = 0, adsiz = 0, hazir = false, hesap = null, bekliyor = false, engel = null, engelAt = 0, zorla = false;
-    const kayitOku = () => {
-      try { const k = kayit?.oku(); return k && typeof k.ad === 'string' && Number.isSafeInteger(k.at) ? k : null; } catch { return null; }
+    let silindi = false;   // çıkışta kayıt bir kez silinir; oturum kapalıyken her turda yeniden istenmez
+    // undefined: kayıt okunamadı (ör. SW yanıt vermedi). “Yok” sayılıp yazılırsa öteki sekmenin daha yeni girişi ezilebilir.
+    const kayitOku = async () => {
+      if (!kayit) return null;
+      try { const k = await kayit.oku(); return k && typeof k.ad === 'string' && Number.isSafeInteger(k.at) ? k : null; } catch { return undefined; }
     };
-    const kayitYaz = deger => { try { kayit?.yaz(deger); } catch { /* sayfa deposu yoksa giriş anı sekmenin gözlemidir */ } };
+    const kayitYaz = async deger => { silindi = false; try { await kayit?.yaz(deger); } catch { /* yazılamazsa giriş anı sekmenin gözlemidir */ } };
     function sifirla() { sonAd = ''; ayni = 0; adsiz = 0; hazir = false; hesap = null; engel = null; zorla = false; }
     // Oturum revizyonu değişince (yeni giriş ya da çıkış) ya da hesap başka sekmede değişince doğrulama baştan başlar.
     function durumuIzle() {
@@ -56,12 +60,13 @@
       return ayni >= KARARLI_TUR ? ad : '';
     }
     // Girişin anı: kayıttaki ad bu adsa kayıttaki an; kayıt yoksa ya da kullanıcı bu hesabı seçtiyse yazılır (seçimde şimdi).
-    // Kayıt başka adı gösteriyorsa null: sekme eski görünümdedir.
-    function girisAni(ad) {
-      const k = kayitOku();
+    // Kayıt başka adı gösteriyorsa null: sekme eski görünümdedir. Kayıt okunamadıysa undefined: tur atlanır.
+    async function girisAni(ad) {
+      const k = await kayitOku();
+      if (k === undefined) return undefined;
       if (!zorla && k) return k.ad === ad ? k.at : null;
       const at = zorla ? Math.max(simdi(), (k?.at || 0) + 1) : girisAt;
-      kayitYaz({ ad, at });
+      await kayitYaz({ ad, at });
       zorla = false;
       return at;
     }
@@ -80,17 +85,26 @@
       return true;
     }
     const bekle = () => engel && !zorla && (!GECICI.has(engel) || simdi() - engelAt < YENIDEN_MS);
+    // Çıkışta (tur oturum kapalıyken de çağrılır) kayıt bir kez silinir: aynı pencerede sonra başka hesapla girilince eski ad
+    // kalmaz. Silinemezse sonraki turda yeniden denenir.
+    async function cikistaSil() {
+      if (silindi) return;
+      silindi = true;
+      try { await kayit?.sil(); } catch { silindi = false; }
+    }
     async function tur() {
       const acik = oturumda(), r = durumuIzle();
-      if (!acik && cikista?.()) { try { kayit?.sil(); } catch { /* sayfa deposu yok */ } }
+      if (!acik && cikista?.()) await cikistaSil();
       if (!depo?.hesapDegistir) hazir = true;   // hesap ayrımını bilmeyen depo: eski davranış
       if (!acik || hazir || bekliyor || bekle()) return hazir;
       const ad = kararliAd();
       if (!ad) return hazir;
-      const an = girisAni(ad);
-      if (an == null) return engelle('eski');
       bekliyor = true;
       try {
+        const an = await girisAni(ad);
+        if (revizyon() !== r || !oturumda()) return false;
+        if (an === undefined) return hazir;   // kayıt okunamadı: sonraki turda yeniden denenir
+        if (an == null) return engelle('eski');
         const sonuc = await depo.hesapDegistir(ad, an);
         // Yanıt beklenirken oturum değişti: sonuç bu girişin değildir, sonraki tur yeniden doğrular.
         return revizyon() === r && oturumda() ? sonucIsle(sonuc) : false;
@@ -103,11 +117,20 @@
     return { tur, hazir: () => hazir && revizyon() === rev, hesap: () => (hazir && revizyon() === rev ? hesap : null), engel: () => engel, buHesabaGec };
   }
 
-  // Girişin adı ve anı UYAP'ın sayfa deposunda (pencere profiline özgü) tutulur; yalnız ad ve an yazılır.
-  const GIRIS_KAYDI = 'legalugaHesapGirisi';
-  // depo: sayfa deposunu veren işlev (yüklenirken değil, kullanılırken okunur).
-  const sayfaKaydi = depo => ({ oku: () => JSON.parse(depo().getItem(GIRIS_KAYDI) || 'null'),
-    yaz: deger => depo().setItem(GIRIS_KAYDI, JSON.stringify(deger)), sil: () => depo().removeItem(GIRIS_KAYDI) });
+  // Girişin adı ve anı eklentinin oturum deposunda (chrome.storage.session) tutulur: içerik betiği SW'ye iletiyle okur ve
+  // yazar; SW normal ve gizli pencerenin kaydını ayırır. Tarayıcı kapanınca silinir; UYAP'ın sayfa deposuna yazılmaz.
+  // Önceki sürümler kaydı UYAP'ın sayfa deposunda bu adla tutuyordu; kayıt kurulurken bir kez silinir.
+  const ESKI_SAYFA_KAYDI = 'legalugaHesapGirisi';
+  // gonder: iletiyi SW'ye götüren işlev (chrome.runtime.sendMessage); eskiDepo: eski kaydın silineceği sayfa deposunu verir.
+  function oturumKaydi(gonder, eskiDepo) {
+    try { eskiDepo?.()?.removeItem(ESKI_SAYFA_KAYDI); } catch { /* sayfa deposu yok */ }
+    const iste = async (islem, deger) => {
+      const yanit = await gonder({ type: 'uhd-hesap-girisi', islem, ...(deger ? { deger } : {}) });
+      if (!yanit?.ok) throw new Error('Giriş kaydı oturum deposunda işlenemedi.');
+      return yanit.kayit ?? null;
+    };
+    return { oku: () => iste('oku'), yaz: deger => iste('yaz', deger).then(() => {}), sil: () => iste('sil').then(() => {}) };
+  }
 
-  globalThis.UHDHesap = Object.freeze({ ILETI, KARARLI_TUR, ADSIZ_TUR, YENIDEN_MS, izle, sayfaKaydi });
+  globalThis.UHDHesap = Object.freeze({ ILETI, KARARLI_TUR, ADSIZ_TUR, YENIDEN_MS, izle, oturumKaydi });
 })();
