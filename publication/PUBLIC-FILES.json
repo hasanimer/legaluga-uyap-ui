@@ -56,7 +56,7 @@
     },
     {
       "path": "docs/DEVELOPMENT.md",
-      "sha256": "01778b7b750c21c991c6fb760e239fa90fe5c33f543474c28589d610a6976e04"
+      "sha256": "95f45bcc5384adffc1204d7ada616671d69ac42ae5ce38c95f69bfbf79d74da0"
     },
     {
       "path": "docs/PRIVACY.md",
@@ -116,7 +116,7 @@
     },
     {
       "path": "publication/FRAGMENTS.json",
-      "sha256": "71c6349aa6f60d3eb755c0a8d605b510cd7de840f60c66a57f64c91bc1435682"
+      "sha256": "4420894bd9e6f45acffb2de3c7391179dedc21587e26ad3ea62fd5c0ec92b04a"
     },
     {
       "path": "publication/PUBLIC-FILES.json",
@@ -256,7 +256,7 @@
     },
     {
       "path": "src/extension/manifest.json",
-      "sha256": "75938aa8efe9b44449762931163e971f9766e1ff9b0e9173ec2f2caebcb48c07"
+      "sha256": "151e074f80196d5459d0f2eaeb9c40d0c16016642153e896ced629809ef5074d"
     },
     {
       "path": "src/extension/mazeret-dilekcesi.js",
@@ -303,10 +303,6 @@
       "sha256": "fa0db8e0645f903cdccf2de6e31433fe5e368a235d5750561ab7895c28feccb2"
     },
     {
-      "path": "src/extension/sentry-client.js",
-      "sha256": "f765f68368579a60c92e11a6fb823df56157bcbd011ca68113b7e4cec7297adc"
-    },
-    {
       "path": "src/extension/storage.js",
       "sha256": "6f355fdb7929c3664be8fd1cb93dcbd2a6c133ef4c06be72e195c73bf20531ec"
     },
@@ -320,7 +316,7 @@
     },
     {
       "path": "src/extension/telemetry.js",
-      "sha256": "f6acb73abb02be5e2d071d87e03a297f3cdd829a9c8e37ac54f6169431469c5b"
+      "sha256": "5404b4eed5da828947456ea502c73aa70a1b58c14b0c53cf742c636762d30d24"
     },
     {
       "path": "src/extension/tiff.js",
@@ -336,7 +332,7 @@
     },
     {
       "path": "src/extension/ui.js",
-      "sha256": "32dfb58f2b97a24828206e899f9bc936b9692beb90fe75e308681712da2760a9"
+      "sha256": "585e9df2b03fc12a8bb11690ef4fef89d77dfbcaf1ad34ecf582cddcc2920d8a"
     },
     {
       "path": "src/extension/vault-crypto.js",
@@ -488,11 +484,11 @@
     },
     {
       "path": "src/fragments/background/002-import-scripts.js.part",
-      "sha256": "dd8e2c03be99bc216f5b002d0c854cdf73ddc8ab8ab51498fc84af4613ae8944"
+      "sha256": "5e15e3d75e000c51354b59177eb29cb0973dc2920380af0f94d1470a578003df"
     },
     {
       "path": "src/fragments/background/010-hata-raporu.js.part",
-      "sha256": "ef30d7ead747713c91832104ee5d55f9b53c442aecdf7ce3449e7bbdcd66a191"
+      "sha256": "68bc4a9252d42cdaa568b946feed6b0537c5ecfb753605151a3764b1e3690906"
     },
     {
       "path": "src/fragments/background/011-kurulum-temizligi.js.part",
@@ -564,7 +560,7 @@
     },
     {
       "path": "src/fragments/content/013-native-window-navigation-and-identity-guards.js.part",
-      "sha256": "3786b2ffafd6651f15d608e93bbf2a85dad84907bb0df770f1a3d15a234928a5"
+      "sha256": "3c30379992a4043863f9474487b754f0056d3ae3303367d77d59d9511a685da9"
     },
     {
       "path": "src/fragments/content/015-native-window-navigation-and-identity-guards.js.part",
@@ -688,7 +684,7 @@
     },
     {
       "path": "tests/atif-ocr-worker.test.js",
-      "sha256": "1557443733c77c8b239201ab492c1b40f81819a93472b1b017d962a29e31ae87"
+      "sha256": "27d18e662d15eadbbdfcdb34a7f5a4b5f884d27cb1030ebdfdd58c2f167beb88"
     },
     {
       "path": "tests/crypto-invariants.test.js",
@@ -716,7 +712,7 @@
     },
     {
       "path": "tests/onboarding-ui.test.js",
-      "sha256": "48484aa93e22f85fbb05c2c1d815fb89b0e4bd3e56dc9c337d2a6f5a35d317eb"
+      "sha256": "d369eba73a8e225b838c2f3892a78ac916a4ef4b7db64feb2361e0797298bee1"
     },
     {
       "path": "tests/panel-kilidi.test.js",

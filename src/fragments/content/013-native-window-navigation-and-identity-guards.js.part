@@ -198,7 +198,7 @@
     return changed;
   }
   // UYAP formu kendiliğinden yeniden kurduğunda (ör. açık/kapalı anahtarından sonra) alan kısa süre kaybolabilir.
-  // Bu bir eklenti hatası değildir: kullanıcıya "Tekrar dene" sunulur, Sentry'ye raporlanmaz.
+  // Bu bir eklenti hatası değildir: kullanıcıya "Tekrar dene" sunulur, hata raporuna yazılmaz.
   const formYenidenKuruldu = () => Object.assign(
     kindErr(onFormPage() ? 'UYAP’taki Dosya Sorgulama formu yeniden kuruldu; tekrar deneyin.' : 'Dosya Sorgulama ekranından çıkıldı.', 'gecici'),
     { uyap: true });

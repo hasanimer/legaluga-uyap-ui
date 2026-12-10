@@ -1,10 +1,12 @@
 'use strict';
-// Ham hata metni, UYAP yanıtı ve sayfa adresi bu sınırdan dışarı çıkmaz.
+// Yakalanan eklenti hatası yalnız yerel konsola yazılır; uzak bir adrese gönderilmez (10.12.2026'dan beri).
+// Konsola da yalnız süzülmüş alanlar (işlem, hata türü, izinli kod, HTTP durumu, eklenti dosyası:satır) gider; ham hata
+// metni, UYAP yanıtı ve sayfa adresi yazılmaz.
 (() => {
   if (globalThis.UHDReporter) return;
   const FILES = new Set(['background.js', 'common.js', 'content.js', 'popup.js', 'options.js', 'onboarding.js', 'tabs.js', 'ui.js', 'udf.js', 'udf-markdown.js', 'tiff.js', 'kunye-ayikla.js', 'atif-paneli.js',
     'ana-sayfa.js', 'atif-ocr.js', 'banka-api.js', 'banka-takip.js', 'belge-pdf.js', 'dilekce-sablonu.js', 'durusma-paketi-bridge.js', 'durusma-paketi-metin.js', 'durusma-paketi-zip.js',
-    'evrak-indirme.js', 'evrak-indirme-motoru.js', 'evrak-zip.js', 'havuz-denetim.js', 'hesap-kimligi.js', 'icra-toplu-ozet.js', 'indirme-gecmisi.js', 'indirme-panel.js', 'indirme-agaci.js', 'mazeret-dilekcesi.js', 'panel-kilidi.js', 'ptt-report.js', 'sentry-client.js', 'storage.js',
+    'evrak-indirme.js', 'evrak-indirme-motoru.js', 'evrak-zip.js', 'havuz-denetim.js', 'hesap-kimligi.js', 'icra-toplu-ozet.js', 'indirme-gecmisi.js', 'indirme-panel.js', 'indirme-agaci.js', 'mazeret-dilekcesi.js', 'panel-kilidi.js', 'ptt-report.js', 'storage.js',
     'tebligat-barkod.js', 'tebligat-ptt.js', 'tebligat-ui.js', 'uyap-document-native.js', 'uyap-dosya-penceresi.js', 'uyap-kapi.js', 'vault-crypto.js']);
   const TYPES = new Set(['Error', 'TypeError', 'ReferenceError', 'SyntaxError', 'RangeError', 'DOMException', 'Fatal', 'UdfHatasi', 'TiffHatasi']);
   const CODES = new Set(['PRTL_GNL_100026', 'PRTL_GNL_100063', 'giris-sayfasi', 'baska-oturum', 'safahat-art-arda',
@@ -16,12 +18,11 @@
     safahat: 'Safahat görüntüleme hatası', ozet: 'Dosya özeti hatası', 'ozet-kalan-kaydi': 'Dosya özeti kalan kaydı hatası',
     udf: 'UDF görüntüleme hatası', tiff: 'TIFF görüntüleme hatası', html: 'HTML evrak görüntüleme hatası', storage: 'Yerel depolama hatası',
     atif: 'Atıf tarama hatası', havuz: 'Künye havuzu hatası', setup: 'Kurulum bağlantısı hatası', download: 'Parçalı indirme hatası',
-    vergi: 'Vergi Takibi devri hatası', test: 'Legaluga Sentry kurulum testi'
+    vergi: 'Vergi Takibi devri hatası'
   });
   const SOURCES = new Set(['background', 'popup', 'content']);
   const source = typeof document === 'undefined' ? 'background' : location.protocol === 'chrome-extension:' ? 'popup' : 'content';
   const prefix = chrome.runtime.getURL('');
-  let sender = null;
   const safeInteger = n => Number.isInteger(n) && n > 0 && n < 1000000;
   function cleanFrame(frame) {
     if (!frame || !FILES.has(frame.file) || !safeInteger(frame.line)) return null;
@@ -49,19 +50,13 @@
     out.frames = (Array.isArray(value.frames) ? value.frames.slice(0, 10) : []).map(cleanFrame).filter(Boolean);
     return out;
   }
-  function toSentryEvent(value) {
-    const normalized = normalize(value);
-    if (!normalized) return null;
-    const tags = { operation: normalized.operation, source: normalized.source };
-    if (normalized.code) tags.code = normalized.code;
-    if (normalized.status) tags.http_status = String(normalized.status);
-    const exception = { type: normalized.type, value: OPERATIONS[normalized.operation] };
-    if (normalized.frames.length) exception.stacktrace = { frames: normalized.frames.map(f => ({
-      filename: 'app:///' + f.file, lineno: f.line, ...(f.column ? { colno: f.column } : {}), in_app: true
-    })) };
-    const top = normalized.frames.at(-1);
-    return { level: normalized.operation === 'test' ? 'info' : 'error', tags, exception: { values: [exception] },
-      fingerprint: [normalized.operation, normalized.type, normalized.code || '', String(normalized.status || ''), top ? `${top.file}:${top.line}` : ''] };
+  // Konsol satırı: işlem adı, hata türü, varsa kod ve HTTP durumu, ardından en içteki çerçeve önde olmak üzere dosya:satır:sütun.
+  function consoleLine(value) {
+    const parts = [OPERATIONS[value.operation], value.type];
+    if (value.code) parts.push(value.code);
+    if (value.status) parts.push(String(value.status));
+    const stack = (value.frames || []).slice().reverse().map(f => `    at ${f.file}:${f.line}${f.column ? ':' + f.column : ''}`);
+    return [parts.join(' · '), ...stack].join('\n');
   }
   function report(error, operation = 'unhandled') {
     try {
@@ -73,11 +68,10 @@
           error.uyap === true) return;
       const value = normalize({ operation, source, type: error.name, code: error.code, status: error.status, frames: framesOf(error.stack) });
       if (!value) return;
-      const task = sender ? sender(value) : chrome.runtime.sendMessage({ type: 'uhd-error-report', report: value });
-      Promise.resolve(task).catch(() => {}); // raporlama hatası kullanıcı işlemini kesmez
-    } catch { /* geçersizleşen uzantı bağlamında raporlama da durur */ }
+      console.error('Legaluga eklenti hatası:', consoleLine(value));
+    } catch { /* raporlama hatası kullanıcı işlemini kesmez */ }
   }
-  globalThis.UHDReporter = { report, normalize, toSentryEvent, setSender(fn) { sender = fn; } };
+  globalThis.UHDReporter = { report, normalize, consoleLine };
   if (typeof globalThis.addEventListener === 'function') {
     globalThis.addEventListener('error', event => {
       if (framesOf(event.error?.stack).length) report(event.error);

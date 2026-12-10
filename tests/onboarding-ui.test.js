@@ -231,7 +231,7 @@ test('ilk kurulum güvenli varsayılanları gösterir ve tamamlanana kadar ayar 
   // Son adım yalnız vekil adını, baroyu ve sicil numarasını sorar; öbür tercihler sorulmadan varsayılanıyla yazılır ve Ayarlar'dan değiştirilir.
   assert.deepEqual(h.nodes().filter(node => node.attrs['data-pref'] != null).map(node => node.attrs['data-pref']), ['myName', 'baro', 'baroSicil']);
   for (const key of Object.keys(SORULMAYAN)) assert.equal(h.field(key), undefined, key + ' kurulumda sorulmaz');
-  assert.doesNotMatch(h.root.textContent, /Sentry|çakışma/i);
+  assert.doesNotMatch(h.root.textContent, /hata rapor|çakışma/i);
   assert.match(h.root.textContent, /Hepsini daha sonra Ayarlar’dan değiştirebilirsiniz/);
   for (let i = 0; i < 10; i++) await Promise.resolve();
   assert.equal(h.root.textContent.split('Alt+Shift+D').length - 1, 1, 'atanmış kısayol son adımda bir kez anılır');

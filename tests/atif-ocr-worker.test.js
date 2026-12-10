@@ -136,7 +136,7 @@ test('metinsiz PDF çiziminde pdf.js\'in geçici tuvali document olmayan işçid
 // medya) default-src 'self' ile yalnız paketten. Betik yalnız paketten (WebAssembly derlemesi dahil; işçiler script-src'ye
 // düşer). Stil yalnız paketten: arayüz stilini stil dosyası, CSSOM (adoptedStyleSheets) ve sınıfla yazar; satır içi
 // <style> öğesi ve style özniteliği yoktur (JS'ten el.style ataması CSP'ye takılmaz). Ağ: paket, Tesseract çekirdeğinin
-// gömülü wasm'ı (data:), künye havuzu, Sentry alım adresi ve görünmeyen PTT sorgusu. Çerçeve yalnız resmî PTT formu (görünmez Duruşma
+// gömülü wasm'ı (data:), künye havuzu ve görünmeyen PTT sorgusu. Çerçeve yalnız resmî PTT formu (görünmez Duruşma
 // Paketi çerçevesi önizleme göstermez). Kaynaklar yalnız kökendir, yol taşımaz.
 // İçerik betikleri bu politikaya tabi değildir.
 const CSP_IZINLERI = {
@@ -144,7 +144,7 @@ const CSP_IZINLERI = {
   'script-src': ["'self'", "'wasm-unsafe-eval'"],
   'object-src': ["'self'"],
   'style-src': ["'self'"],
-  'connect-src': ["'self'", 'data:', 'https://legaluga.com', 'https://o4511620723703808.ingest.de.sentry.io', 'https://www.ptt.gov.tr'],
+  'connect-src': ["'self'", 'data:', 'https://legaluga.com', 'https://www.ptt.gov.tr'],
   'frame-src': ['https://www.ptt.gov.tr'],
   'base-uri': ["'none'"],
   'form-action': ["'none'"]
