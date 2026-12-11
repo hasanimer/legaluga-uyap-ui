@@ -2,13 +2,21 @@
 
 Legaluga UYAP Asistanı sürüm notları; en yeni sürüm üsttedir. Mağazada yayımlanan sürüm ayrıca kontrol edilmelidir; buradaki yeni özelliklerin tamamı mağaza sürümünde henüz bulunmayabilir.
 
+## 1.19.77
+
+- Dosya kartlarından favorilerinizi ve renkli etiketlerinizi yönetin. Ana ekrandan müvekkillerinize ve günü gelen hatırlatmalara ulaşın.
+- Liste gizliliğiyle arama metnini, taraf adlarını ve notları gizleyin. Dosya numarası, mahkeme adı, etiketler ve hatırlatma tarihi görünür kalır.
+- Hızlı bakış, arama sonuçları ve ilk kurulum ekranları yenilendi. Yılbaşı teması UYAP giriş ekranında gösterilmiyor.
+
 ## 1.19.75
 
 **İlk taramada son günlerin evrakı:** Evrak takibi ilk kez açıldığında ya da bir dosyanın evrakına ilk kez bakıldığında "Yeni" listesi artık boş kalmaz: onay tarihi son 7 gün içindeki evrak "yeni" gösterilir; daha eskileri ve tarihi okunamayanlar başlangıç sayılır. Süre **Ayarlar → Güncelleme → İlk taramada geriye dönük göster** seçeneğinden 15 ya da 30 güne çıkarılabilir veya kapatılabilir. Evrakına daha önce bakılmış dosyalar etkilenmez.
 
 **Uykudan uyanınca zamanlı işler:** Bilgisayar uykudan uyanırken uzantının şifreli deposu birkaç saniye yanıt vermezse otomatik güncelleme ve duruşma hatırlatması gibi zamanlı işler artık hata vermeden 15 saniye sonra bir kez daha denenir.
 
-**Hata raporlama:** İsteğe bağlı teknik hata raporları artık ayrı bir Sentry kitaplığı olmadan, eklentinin kendi küçük göndericisiyle gönderilir. Rapora giren bilgiler değişmedi; seçenek yine varsayılan olarak kapalıdır. Eklenti paketi küçüldü.
+**Hata raporlama:** Sentry entegrasyonu kaldırıldı. Eklenti, teknik hata ayrıntılarını yalnız tarayıcı konsoluna yazar.
+
+**UYAP giriş ekranı:** Giriş ekranından Yılbaşı · Kış Masalı seçeneği kaldırıldı. Kayıtlı Yılbaşı tercihi oturum açıldıktan sonra portalda uygulanır.
 
 ## 1.19.74
 

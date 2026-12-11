@@ -111,6 +111,14 @@ test('OCR işçisi uzantı paketi dışındaki adresten motor yüklemez', async 
   assert.equal(sonuc.sayfalar.length, 0);
 });
 
+test('Paketteki Tesseract betikleri uzak işçi, WASM veya dil verisi adresi içermez', () => {
+  const klasor = path.join(KOK, 'extension/vendor/tesseract');
+  for (const ad of ['tesseract.min.js', 'worker.min.js']) {
+    const adres = fs.readFileSync(path.join(klasor, ad), 'utf8').match(/https?:\/\/[^"'\s]+/i)?.[0];
+    assert.equal(adres, undefined, `${ad}: uzak kaynak adresi bulunmamalı`);
+  }
+});
+
 test('Tesseract için geçici window taklidi geri alınır; metinsiz PDF çizimi requestAnimationFrame aramaz', async () => {
   const { ctx, kayit, calistir } = isciBaglami();
   const sonuc = await calistir('pdf', PDF());
