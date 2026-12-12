@@ -46,16 +46,25 @@
 .uhd button{font:inherit;color:inherit}
 .uhd svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .uhd header{display:flex;flex-shrink:0;align-items:center;gap:8px;padding:10px 16px;background:var(--card);color:var(--text)}
-.uhd header strong{font-size:14px;font-weight:700;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;letter-spacing:-.2px}
+.uhd header strong{letter-spacing:-.25px;font-size:15px;font-weight:700;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;letter-spacing:-.2px}
 .uhd .brand-mark{display:block;width:30px;height:30px;flex:none;fill:none;stroke:none}
 .uhd .settings-toggle{flex:none}
 .uhd .settings-toggle.on{background:var(--soft);color:var(--accent-text);border-color:var(--bord)}
 .uhd .x{background:none;border:0;color:var(--muted);font-size:22px;line-height:1;cursor:pointer;width:32px;height:32px;border-radius:8px}
 .uhd .x:hover{background:var(--grey-bg)}
+.uhd.popup header{padding:12px 16px;background:linear-gradient(110deg,#132538,var(--deep));color:white}
+.uhd.popup header :is(.ib,.settings-toggle){background:#ffffff14;border:1px solid #ffffff38;color:white;border-radius:9px}
+.uhd.popup header :is(.ib,.settings-toggle):hover{background:#ffffff30}
+.uhd.popup header :focus-visible{outline-color:white}
+.uhd.popup header .brand-mark{border-radius:7px;box-shadow:0 0 0 1px #ffffff47}
 .uhd .search{position:relative;padding:0 14px 10px;background:var(--card)}
-.uhd .q{width:100%;border:1px solid var(--line2);border-radius:10px;padding:10px 72px 10px 13px;font:inherit;font-size:14px;outline:none;background:var(--bg);color:var(--text);transition:border-color .15s,box-shadow .15s}
+.uhd.popup .search{padding-block:12px;border-bottom:1px solid var(--line)}
+.uhd.popup .search .sbtn{top:17px}
+.uhd .search>svg{position:absolute;left:27px;top:13px;pointer-events:none;color:var(--accent-text)}
+.uhd.popup .search>svg{top:25px}
+.uhd .q{width:100%;border:1px solid var(--line2);border-radius:10px;padding:10px 72px 10px 38px;font:inherit;font-size:14px;outline:none;background:var(--bg);color:var(--text);transition:border-color .15s,box-shadow .15s}
 .uhd .q::-webkit-search-cancel-button{display:none}
-.uhd .q:focus{border-color:var(--focus);box-shadow:0 0 0 3px var(--soft)}
+.uhd .q:focus{outline:2px solid transparent;background:var(--card);border-color:var(--focus);box-shadow:0 0 0 3px var(--soft)}
 .uhd .q::placeholder{color:var(--muted);opacity:1}
 .uhd .sbtn{position:absolute;top:5px;width:32px;height:32px;border:0;background:none;border-radius:6px;color:var(--muted);cursor:pointer;display:flex;align-items:center;justify-content:center}
 .uhd .sbtn:hover{background:var(--grey-bg);color:var(--text)}
@@ -67,7 +76,7 @@
 .uhd .view:hover{background:var(--bg);color:var(--text)}
 .uhd .view.ftoggle{flex:none;min-width:40px;padding:6px 8px;gap:4px}
 .uhd .view.ftoggle[aria-expanded=true]{background:var(--bg);color:var(--text)}
-.uhd .view.on{background:var(--soft);color:var(--accent-text)}
+.uhd .view.on{background:var(--soft);color:var(--accent-text);box-shadow:inset 0 -2px var(--focus);font-weight:700}
 .uhd .view small{flex:none;font-size:11px;padding:0 5px;border-radius:5px;background:var(--bg);color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
 .uhd .filters{display:flex;flex-direction:column;gap:8px;padding:8px 14px 0;min-height:0;max-height:min(40%,320px);overflow:auto;overscroll-behavior:contain}
 .uhd .filters:empty{display:none}
@@ -104,6 +113,34 @@
 .uhd .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 .uhd .empty strong{display:block;color:var(--text);font-size:15px;margin-bottom:6px}
 .uhd .empty p{margin:4px 0 12px}
+.uhd .desk-nav,.uhd .desk-tags,.uhd .case-tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.uhd .desk-btn,.uhd .client-entry{display:flex;align-items:center;justify-content:center;gap:5px;min-height:36px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--text2);font-size:12px;cursor:pointer;padding:6px 8px}
+.uhd .desk-btn{flex:1 0 auto}
+.uhd .desk-btn b{color:var(--accent-text);font-variant-numeric:tabular-nums}
+.uhd .desk-btn svg{color:var(--accent-text)}
+.uhd .desk-btn:hover,.uhd .client-entry:hover,.uhd .desk-btn[aria-pressed=true]{background:var(--soft);border-color:var(--bord);color:var(--accent-text)}
+.uhd .desk-btn[aria-pressed=true]{font-weight:700;box-shadow:inset 0 -2px var(--focus)}
+.uhd .client-entry{width:100%;margin-bottom:6px;justify-content:space-between;text-align:left;padding:10px 12px}
+.uhd .client-entry strong{overflow-wrap:anywhere}
+.uhd .client-entry span{flex:none;color:var(--accent-text)}
+.uhd .case-tags{margin:4px 0;gap:5px}
+.uhd .case-tag{--color:var(--accent-text);color:var(--color);font-size:11.5px;border-radius:6px;background:color-mix(in srgb,currentColor 10%,var(--card));padding:2px 7px;font-weight:600}
+.uhd .case-tag.acil{--color:var(--note-red)}
+.uhd .case-tag.odeme{--color:var(--amber)}
+.uhd .case-tag.istinaf{--color:var(--tur-tx)}
+.uhd .case-tag.bilirkisi{--color:var(--ev-tx)}
+.uhd button.case-tag{cursor:pointer;border:1px solid currentColor;min-height:30px}
+.uhd button.case-tag[aria-pressed=false]{color:var(--text2);background:var(--card);border-color:var(--line2)}
+.uhd button.case-tag[aria-pressed=true]::before{content:"✓ "}
+.uhd .star-btn[aria-pressed=true]{color:var(--amber);background:var(--amber-bg)}
+.uhd .star-btn[aria-pressed=true] svg{fill:currentColor}
+.uhd .tag-btn[aria-expanded=true],.uhd header .privacy-btn[aria-pressed=true],.uhd header .ib.privacy-btn[aria-pressed=true]{color:var(--accent-text);background:var(--soft)}
+.uhd .privacy-hint,.uhd .masked-party{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--accent-text)}
+.uhd .privacy-hint{display:none;padding:6px 14px;background:var(--soft)}
+.uhd.masked:has(>.results:not([hidden])) .privacy-hint{display:block}
+.uhd.masked .q{-webkit-text-security:disc}
+.uhd.masked .q::placeholder{-webkit-text-security:none}
+@container (max-width:440px){.uhd .desk-nav .desk-btn{flex:1 0 42%}.uhd .ihead{gap:3px}}
 .uhd .quick-actions{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
 .uhd .load-more{width:100%;justify-content:center;margin:6px 0}
 .uhd .onboard{margin:14px 6px;padding:16px 18px;background:var(--card);border:1px solid var(--line);border-radius:12px}
@@ -138,7 +175,22 @@
 .uhd .item.karar{--st:var(--amber)}
 .uhd .item.paused{--st:var(--blue)}
 .uhd .item:hover{border-color:var(--bord);border-left-color:var(--st,var(--green))}
-.uhd .item.sel{border-color:var(--st,var(--green));box-shadow:0 0 0 1px var(--st,var(--green)),var(--shadow)}
+.uhd .item.sel{border-color:var(--focus);background:color-mix(in srgb,var(--soft) 32%,var(--card));box-shadow:0 0 0 1px var(--focus),var(--shadow)}
+.uhd.popup .results{padding:12px 15px}
+.uhd.popup .section{font-weight:600;color:var(--text2)}
+.uhd .item.quick{padding:12px 14px;border-radius:13px;margin-bottom:10px}
+.uhd .quick .file-number{font-size:17px;font-variant-numeric:tabular-nums}
+.uhd .quick .birim{margin:4px 0 2px;font-size:13px}
+.uhd .quick .pmore{background:var(--soft);border-radius:7px;padding:0 7px}
+.uhd .quick .pmore:hover{box-shadow:inset 0 0 0 1px var(--focus)}
+@container (min-width:420px){
+  .uhd .item.quick{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:12px}
+  .uhd .item.quick>*{grid-column:1;min-width:0}
+  .uhd .item.quick>.ifoot{grid-column:2;grid-row:1/3;align-self:center;margin:0}
+  .uhd .item.quick .ifoot .btn{min-height:34px;padding-inline:11px}
+  .uhd .item.quick .prow{justify-content:flex-start;gap:8px}
+  .uhd .item.quick .pline{flex:0 1 auto}
+}
 .uhd .ihead{display:flex;align-items:center;gap:6px}
 .uhd .ititle{flex:1;min-width:0;display:flex;flex-wrap:wrap;align-items:center;gap:3px 0;line-height:1.35}
 .uhd .file-number{font-size:15px;font-weight:750;letter-spacing:-.2px;color:var(--accent-text);margin-right:2px;max-width:100%;overflow-wrap:anywhere}
@@ -310,11 +362,16 @@
 .uhd .ti-ekran[data-tema=yilbasi]{--ti-fon:linear-gradient(180deg,#e4edf6,#dfe9f3);--ti-serit:linear-gradient(90deg,#07152e,#091936 60%,#10264c);--ti-menu:#fff;--ti-hero:repeating-linear-gradient(135deg,#b3262d 0 2px,#fff 2px 4px) right 8% top 20%/5% 60% no-repeat,linear-gradient(180deg,#091936,#14305a 56%,#1d4a70);--ti-kart:#fff;--ti-kart-golge:inset 0 2px 0 #1c5c43,0 1px 2px #0002}
 .uhd .setup{flex:1;min-height:0;overflow:auto;padding:20px 16px 24px;color:var(--text);font-size:13px}
 .uhd .setup>*{max-width:760px;margin-inline:auto}
-.uhd .setup-head{margin-bottom:20px}
+.uhd .setup-head{margin-bottom:16px}
+.uhd .setup-head h1:focus-visible{outline:none;border-inline-start:3px solid var(--focus);padding-inline-start:9px}
+.uhd .setup-head .setup-step{display:flex;align-items:center;justify-content:space-between;color:var(--accent-text);margin:0;gap:10px}
+.uhd .setup-progress{display:flex;gap:4px;width:36%;max-width:180px}
+.uhd .setup-progress span{flex:1;height:5px;background:var(--line2);border-radius:6px}
+.uhd .setup-progress .done{background:var(--focus)}
 .uhd .setup-head h1{font-size:24px;line-height:1.25;margin:8px 0}
 .uhd .setup-head p{color:var(--muted);line-height:1.6;margin:8px 0}
 .uhd .setup-step{font-size:12px;font-weight:600;color:var(--accent-text)}
-.uhd .setup-card{min-width:0;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:16px;margin-block:14px}
+.uhd .setup-card{min-width:0;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:10px 16px 14px;margin:14px 0;box-shadow:var(--shadow)}
 .uhd .setup-card legend{font-size:15px;font-weight:600;padding:0 6px}
 .uhd .setup-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px}
 .uhd .setup-choice{display:flex;gap:10px;align-items:flex-start;line-height:1.5;padding:8px 0;cursor:pointer}
@@ -322,14 +379,18 @@
 .uhd .setup label:not(.setup-choice){display:block;margin-block:12px;line-height:1.5}
 .uhd .setup select,.uhd .setup input[type=text],.uhd .setup input[type=search]{display:block;box-sizing:border-box;width:100%;border:1px solid var(--line2);border-radius:8px;background:var(--card);color:var(--text);font:inherit;padding:9px 10px;margin-top:6px}
 .uhd .setup-hint{font-size:12px;color:var(--muted);line-height:1.6;margin-top:4px}
-.uhd .setup-connection{font-size:13px;line-height:1.5;color:var(--accent-text);overflow-wrap:anywhere}
-.uhd .setup-guide{padding-left:22px;line-height:1.6}
+.uhd .setup-connection{background:var(--soft);border-radius:9px;padding:10px 12px;margin:6px 0 12px;font-weight:600;font-size:13px;line-height:1.5;color:var(--accent-text);overflow-wrap:anywhere}
+.uhd .setup-guide{padding:0;line-height:1.6;list-style:none;counter-reset:guide}
+.uhd .setup-guide li{display:flex;align-items:baseline;gap:10px;counter-increment:guide}
+.uhd .setup-guide li::before{content:counter(guide);flex:none;text-align:center;width:22px;line-height:22px;border-radius:50%;background:var(--soft);color:var(--accent-text);font-weight:700}
+.uhd .setup-grid .setup-choice{border:1px solid var(--line);border-radius:9px;padding:10px}
+.uhd .setup-grid .setup-choice:has(:checked){border-color:var(--bord);background:var(--soft);color:var(--accent-text)}
 .uhd .setup-guide li+li{margin-top:6px}
 .uhd .setup-cities{max-height:220px;overflow:auto;overscroll-behavior:contain;padding:4px 8px;border:1px solid var(--line);border-radius:8px}
 .uhd .setup-summary{background:var(--soft);border:1px solid var(--bord);border-radius:10px;padding:12px 14px;line-height:1.6;margin-block:14px}
 .uhd .setup-summary h2{font-size:14px;margin:0 0 6px}
 .uhd .setup-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:18px}
-.uhd .setup-actions .btn{min-height:38px;font-size:13px;padding:8px 12px}
+.uhd .setup-actions .btn{justify-content:center;flex:auto;min-height:38px;font-size:13px;padding:8px 12px}
 .uhd .setup-error{color:var(--red);line-height:1.5;margin-block:10px}
 .uhd:has(.setup:not([hidden]))>.status{display:none}
 .uhd.options .setup{padding:32px 24px 48px}
@@ -405,7 +466,7 @@
 @media(forced-colors:active){.uhd[data-tema]:not([data-tema=lite]),.uhd[data-tema]:not([data-tema=lite])>header{background:Canvas!important;color:CanvasText!important}.uhd[data-tema]:not([data-tema=lite])>header .ib.on{background:Highlight!important;color:HighlightText!important}}
 @media(prefers-reduced-motion:reduce){.uhd *{transition:none!important;scroll-behavior:auto!important}}
 .uhd[data-tema=lite] *{transition:none!important;scroll-behavior:auto!important}
-@media(forced-colors:active){.uhd :is(.chip.on,.view.on,.settings-toggle.on,.ib.on,.note-format[aria-pressed="true"],.ti-kart[aria-pressed=true]){background:Highlight!important;border-color:Highlight!important;color:HighlightText!important}.uhd .item.sel{outline:2px solid Highlight!important}}
+@media(forced-colors:active){.uhd :is(.desk-btn[aria-pressed=true],.star-btn[aria-pressed=true],.privacy-btn[aria-pressed=true],.case-tag[aria-pressed=true],.chip.on,.view.on,.settings-toggle.on,.ib.on,.note-format[aria-pressed="true"],.ti-kart[aria-pressed=true]){background:Highlight!important;border-color:Highlight!important;color:HighlightText!important}.uhd .item.sel{outline:2px solid Highlight!important}}
 @container (max-width:440px){.uhd .downloads-toggle .lbl{display:none}.uhd .downloads-toggle{padding:6px}}
 @container (max-width:400px){
   .uhd .results{padding:8px}.uhd .view{font-size:11px}.uhd .ib{width:28px}.uhd header strong{font-size:13px}.uhd .btn.sm.settings-toggle{padding:5px 7px}
@@ -418,6 +479,11 @@
 
   // Basit çizgi simgeleri (24×24, stroke).
   const ICONS = {
+    star: '<path d="m12 3 2.9 5.9 6.5 1-4.7 4.6 1.1 6.5L12 18l-5.8 3 1.1-6.5-4.7-4.6 6.5-1Z"/>',
+    tag: '<path d="M3 3h9l10 10-9 9L3 12Z"/><circle cx="8" cy="8" r="1"/>',
+    people: '<circle cx="9" cy="8" r="4"/><path d="M2 21v-2a7 5 0 0 1 14 0v2M16 4a4 4 0 0 1 0 8m2 3q4 1 4 6"/>',
+    bell: '<path d="M5 10a7 7 0 0 1 14 0v4l2 3H3l2-3ZM10 21h4"/>',
+    search: '<circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/>',
     copy: '<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',
     note: '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/>',
     hide: '<path d="M3 3l18 18"/><path d="M10.6 10.6a2 2 0 0 0 2.8 2.8"/><path d="M9.9 4.2A10 10 0 0 1 12 4c7 0 10 8 10 8a17 17 0 0 1-3.2 4.3"/><path d="M6.6 6.6C3.8 8.4 2 12 2 12s3 8 10 8a9.7 9.7 0 0 0 5.4-1.6"/>',
@@ -516,6 +582,8 @@
     const btnHelp = el('button', { class: 'sbtn help', title: 'Nerede aranır?', 'aria-label': 'Nerede aranır?' }, icon('help'));
     const views = el('nav', { class: 'views', 'aria-label': 'Görünümler' });
     const live = el('div', { class: 'sr-only', role: 'status', 'aria-live': 'polite', 'aria-atomic': 'true' });
+    const btnPrivacy = el('button', { class: 'ib privacy-btn', hidden: true, 'aria-label': 'Liste gizliliği' });
+    const privacyHint = el('div', { class: 'privacy-hint' }, 'Listede adlar, notlar ve arama gizli. UYAP ve diğer ekranlar görünür.');
     const btnTheme = el('button', { class: 'ib', title: 'Temayı değiştir', 'aria-label': 'Temayı değiştir' }, icon('theme'));
     const filters = el('div', { class: 'filters' });
     const notice = el('div', { class: 'notice', hidden: true, role: 'status', 'aria-live': 'polite' });
@@ -538,10 +606,10 @@
     const downloadProgress = el('progress', { max: 100, value: 0, 'aria-label': 'Diske kaydedilen evraklar' });
     const downloadMini = hasDownloads ? el('button', { class: 'download-mini', type: 'button', hidden: true, title: 'İndirmeleri göster' }, downloadText, downloadProgress) : null;
     const root = el('div', { class: 'uhd ' + (opts.mode || ''), lang: 'tr' },
-      el('header', null, brandLogo(), el('strong', { title: BRAND.name }, BRAND.name), btnTheme, btnDownloads, btnSettings,
+      el('header', null, brandLogo(), el('strong', { title: BRAND.name }, BRAND.name), btnPrivacy, btnTheme, btnDownloads, btnSettings,
         opts.onClose ? el('button', { class: 'x', title: 'Kapat', 'aria-label': 'Paneli kapat', onclick: opts.onClose }, '×') : null),
-      el('div', { class: 'search', hidden: optionsPage }, input, btnQClear, btnHelp),
-      views, filters, notice, setup, list, settings, downloadArea, live, downloadMini, status,
+      el('div', { class: 'search', hidden: optionsPage }, icon('search'), input, btnQClear, btnHelp),
+      views, filters, notice, setup, privacyHint, list, settings, downloadArea, live, downloadMini, status,
       el('footer', { hidden: optionsPage }, statusText, btnStop, btnUpdate));
     if (optionsPage) { btnSettings.hidden = true; list.hidden = true; views.hidden = true; filters.hidden = true; }
     if (quick) {
@@ -1012,8 +1080,148 @@
       showNotice('');
     }
 
-    // ------------------------------------------------ filtreler
+    // Çalışma alanı arama ve sabit filtrelerin durumunu değiştirmez.
+    const caseTags = { acil: 'Acil', odeme: 'Ödeme bekleniyor', istinaf: 'İstinaf', bilirkisi: 'Bilirkişi bekleniyor', takip: 'Takip' };
+    const marked = (key, id) => {
+      const values = prefs.dosyaIsaretleri?.[key];
+      return Array.isArray(values) && values.includes(id);
+    };
+    const masked = () => prefs.listeGizli === true;
+    let desk = '', tagEditor = '', clientLimit = LIMIT;
+    function syncPrivacy() {
+      const on = masked();
+      root.classList.toggle('masked', on);
+      btnPrivacy.setAttribute('aria-pressed', String(on));
+      btnPrivacy.title = on ? 'Listede adları ve notları göster' : 'Listede aramayı, kişi adlarını ve notları maskele';
+      btnPrivacy.replaceChildren(icon(on ? 'hide' : 'eye'));
+      if (on) {
+        person = null;
+        editing = null;
+        if (desk === 'clients') desk = '';
+      }
+    }
+    btnPrivacy.addEventListener('click', async () => {
+      btnPrivacy.disabled = true;
+      try {
+        if (await tercihYaz({ listeGizli: !masked() })) {
+          syncPrivacy();
+          render();
+        }
+      } finally { btnPrivacy.disabled = false; }
+    });
 
+    function markButton(r, id, label) {
+      const star = id === 'star', on = marked(r.key, id);
+      const title = star ? (on ? 'Favorilerden çıkar' : 'Favorilere ekle') : label;
+      const b = el('button', { type: 'button', class: star ? 'ib star-btn' : 'case-tag ' + id, title,
+        'aria-pressed': String(on), 'aria-label': title, 'data-focus': id, 'data-tag': id }, star ? icon('star') : label);
+      b.addEventListener('click', async e => {
+        e.stopPropagation();
+        if (b.hasAttribute('aria-busy')) return;
+        b.setAttribute('aria-busy', 'true');
+        try { await UHDStorage.markFile(r.key, id, !on); }
+        catch (err) {
+          if (baglamGitti(err)) throw err;
+          setNotice('Dosya işareti kaydedilemedi. Tekrar deneyin.', 'err');
+        } finally { b.removeAttribute('aria-busy'); }
+      });
+      return b;
+    }
+    function fileTools(r) {
+      const open = tagEditor === r.key;
+      const toggle = el('button', { type: 'button', class: 'ib tag-btn', title: 'Etiketleri düzenle',
+        'aria-label': 'Etiketleri düzenle', 'aria-expanded': String(open), 'data-focus': 'tags' }, icon('tag'));
+      toggle.addEventListener('click', e => {
+        e.stopPropagation();
+        tagEditor = open ? '' : r.key;
+        render();
+      });
+      return [markButton(r, 'star', ''), toggle];
+    }
+    function fileTags(r) {
+      const open = tagEditor === r.key;
+      const entries = Object.entries(caseTags).filter(([id]) => open || marked(r.key, id));
+      if (!entries.length) return null;
+      return el('div', { class: 'case-tags', role: 'group', 'aria-label': 'Dosya etiketleri' },
+        entries.map(([id, label]) => open ? markButton(r, id, label) : el('span', { class: 'case-tag ' + id }, label)));
+    }
+    function changeDesk(id) {
+      desk = id;
+      person = null;
+      editing = null;
+      tagEditor = '';
+      sel = 0; shownLimit = clientLimit = LIMIT;
+      render();
+      list.scrollTop = 0;
+      (list.querySelector('[data-desk="' + id + '"]') || input).focus();
+    }
+    function deskButton(id, label, symbol, n) {
+      const on = desk === id || (id === 'tags' && Object.hasOwn(caseTags, desk));
+      return el('button', { type: 'button', class: 'desk-btn', 'data-desk': id, 'data-focus': 'desk-' + id,
+        'aria-pressed': String(on), onclick: () => changeDesk(desk === id ? '' : id) },
+      symbol ? icon(symbol) : null, label, n ? el('b', null, fmtNum(n)) : null);
+    }
+    function deskData() {
+      const today = todayIso();
+      const visible = Object.keys(gizli).length ? records.filter(r => !gizli[r.key]) : records;
+      const fav = prefs.dosyaIsaretleri ? visible.filter(r => marked(r.key, 'star')) : [];
+      const due = !Object.keys(notes).length ? [] : visible.filter(r => {
+        const date = notes[r.key] && globalThis.UHD.noteRemind(notes[r.key]);
+        return date && date <= today;
+      });
+      return { visible, fav, due };
+    }
+    function deskHome(keys, { visible, fav, due }) {
+      const nav = el('div', { class: 'desk-nav', role: 'group', 'aria-label': 'Çalışma alanı' },
+        deskButton('star', 'Favoriler', 'star', fav.length), deskButton('tags', 'Etiketler', 'tag'),
+        masked() ? null : deskButton('clients', 'Müvekkiller', 'people'),
+        deskButton('due', 'Hatırlatma', 'bell', due.length));
+      list.append(nav);
+      if (!desk) return;
+      list.append(el('div', { class: 'section sarmal' }, el('b', null, 'Tüm görünür dosyalar'),
+        el('button', { class: 'btn sm', onclick: () => changeDesk('') }, icon('back'), 'Geri')));
+      if (desk === 'clients') { clientDirectory(visible, keys); return; }
+      let rows = fav, empty = 'Favorilere eklemek için dosya kartındaki yıldıza basın.';
+      if (desk === 'due') {
+        rows = due.sort((a, b) => globalThis.UHD.noteRemind(notes[a.key]).localeCompare(globalThis.UHD.noteRemind(notes[b.key])));
+        empty = 'Bugün veya daha önceye ait hatırlatma yok.';
+      } else if (desk !== 'star') {
+        const groups = Object.entries(caseTags).map(([id, label]) => ({ id, label, files: visible.filter(r => marked(r.key, id)) }));
+        list.append(el('div', { class: 'desk-tags' }, groups.map(g => deskButton(g.id, g.label, null, g.files.length))));
+        rows = groups.find(g => g.id === desk)?.files || visible.filter(r => Object.keys(caseTags).some(id => marked(r.key, id)));
+        empty = 'Dosya kartındaki etiket simgesine basarak bir veya birden çok etiket seçin.';
+      }
+      if (!rows.length) list.append(el('div', { class: 'empty' }, empty));
+      current = rows.slice(0, shownLimit);
+      if (sel >= current.length) sel = 0;
+      current.forEach((r, i) => list.append(item(r, i, [], keys)));
+      say(fmtNum(rows.length) + ' dosya.');
+      if (rows.length > current.length) list.append(el('button', { class: 'btn load-more', 'data-focus': 'desk-more',
+        onclick: () => { shownLimit += LIMIT; render(); } }, 'Daha fazla göster'));
+    }
+    function clientDirectory(visible, keys) {
+      const people = new Map();
+      for (const r of visible) {
+        for (const p of r.taraflar || []) {
+          const key = nameKey(p.adi);
+          if (!key || !isClient(p, keys)) continue;
+          if (!people.has(key)) people.set(key, { name: p.adi, files: new Set() });
+          people.get(key).files.add(r.key);
+        }
+      }
+      const sorted = [...people.values()].sort((a, b) => a.name.localeCompare(b.name, 'tr'));
+      list.append(el('div', { class: 'section' }, sorted.length
+        ? 'Aynı adla kayıtlı farklı kişiler birlikte görünebilir.'
+        : 'Müvekkil bulunamadı. Ayarlar’daki vekil adınızı ve taraf bilgilerini kontrol edin.'));
+      for (const { name, files } of sorted.slice(0, clientLimit)) {
+        list.append(el('button', { class: 'client-entry', onclick: () => openPerson(name) },
+          el('strong', null, trTitle(name)), el('span', null, fmtNum(files.size) + ' dosya')));
+      }
+      if (sorted.length > clientLimit) list.append(el('button', { class: 'btn load-more', 'data-focus': 'client-more',
+        onclick: () => { clientLimit += LIMIT; render(); } }, 'Daha fazla göster'));
+    }
+
+    // ------------------------------------------------ filtreler
     const CHIPS = [
       { group: 'durum', v: 'acik', label: 'Açık' },
       { group: 'durum', v: 'kapali', label: 'Kapalı' },
@@ -1064,6 +1272,7 @@
       shownLimit = LIMIT;
     }
     function switchView(name) {
+      desk = ''; tagEditor = '';
       person = null;
       editing = null;
       filter.onlyDurusma = name === 'hearings';
@@ -1121,7 +1330,7 @@
         tabs.append(b);
       }
       // Filtreler sekme satırının sağında: seçili filtre sayısı rozette. Filtre yokken ayrı satır kaplamaz.
-      if (active !== 'hearings' && records.length) {
+      if (active !== 'hearings' && records.length && !desk) {
         const n = activeFilterCount();
         const ft = el('button', { class: 'view ftoggle', 'data-view': 'filtreler', 'aria-expanded': String(filtersExpanded),
           title: n ? `Filtreler (${n} seçili)` : 'Filtreler', 'aria-label': n ? `Filtreler, ${n} seçili` : 'Filtreler' },
@@ -1294,6 +1503,7 @@
     // Kartta taraflar tek satırdır: müvekkiller ve aramanın eşleştiği karşı taraf (eşleşme yoksa ilk karşı taraf).
     // "+N" tüm tarafları ve vekilleri açar.
     function partyBlock(r, toks, keys) {
+      if (masked()) return el('div', { class: 'masked-party' }, icon('hide'), 'Taraf bilgileri gizli');
       if (!r.taraflar || !r.taraflar.length || allParties.has(r.key)) return partyLines(r, toks, keys);
       const clients = r.taraflar.filter(p => isClient(p, keys));
       const others = r.taraflar.filter(p => !isClient(p, keys));
@@ -1736,7 +1946,7 @@
       const src = durusmaMeta && durusmaMeta.at ? `UYAP’tan ${fmtAgo(durusmaMeta.at)} alındı; sonraki ${durusmaMeta.gun || 60} gün.` : '';
       const head = el('div', { class: 'durhead' },
         ranges,
-        el('div', null, el('b', null, `${fmtNum(rows.length)} duruşma`), toks.length ? ` (“${input.value.trim()}” içeren)` : '', ' · ', src),
+        el('div', null, el('b', null, `${fmtNum(rows.length)} duruşma`), toks.length && !masked() ? ` (“${input.value.trim()}” içeren)` : '', ' · ', src),
         el('div', { class: 'row' }, rows.length ? ics : null,
           el('span', { class: 'teyit' }, 'Saatleri UYAP’ta teyit edin; liste yalnız Güncelle’de yenilenir.')));
       const out = [cakismaKontrol(), head];
@@ -1765,7 +1975,7 @@
               el('div', { class: 'title' }, el('b', null, d.dosyaNo), ' · ', el('span', null, cleanBirim(d.birimAdi))),
               el('div', { class: 'meta' }, [d.islem, d.dosyaTur].filter(Boolean).join(' · '), cak ? el('span', { class: 'pill cak' }, 'Çakışma') : null),
               cakSatir, mazeretDugmesi(d, null),
-              el('div', { class: 'parties' }, (d.taraflar || []).map(t => `${t.sifat ? trTitle(t.sifat) + ': ' : ''}${trTitle(t.ad)}`).join(' · ')),
+              masked() ? null : el('div', { class: 'parties' }, (d.taraflar || []).map(t => `${t.sifat ? trTitle(t.sifat) + ': ' : ''}${trTitle(t.ad)}`).join(' · ')),
               el('div', { class: 'meta' }, 'Bu dosya indekste yok; açmak için Güncelle’ye basın.'))));
         }
       }
@@ -1907,7 +2117,7 @@
       };
       const hasNote = !!notes[r.key];
       const menu = el('div', { class: 'card-menu', role: 'menu', 'aria-label': 'Dosya seçenekleri', hidden: true },
-        mi('note', hasNote ? 'Notu düzenle' : 'Not ekle', hasNote ? 'Notu düzenle (yalnız bu bilgisayarda)' : 'Not ekle (yalnız bu bilgisayarda)',
+        masked() ? null : mi('note', hasNote ? 'Notu düzenle' : 'Not ekle', hasNote ? 'Notu düzenle (yalnız bu bilgisayarda)' : 'Not ekle (yalnız bu bilgisayarda)',
           () => { editing = r.key; sel = i; render(); }, 'note'),
         sablonDugmesi(r, () => closeCardMenu()),
         mi('copy', 'Künyeyi kopyala', `Künyeyi kopyala: ${kunye}`, () => copyText(btn, kunye, 'more'), 'copy'),
@@ -1953,9 +2163,11 @@
             el('span', { class: 'pill st ' + st.cls, title: st.tarih ? `${st.label} · ${fmtTrDate(st.tarih)}` : st.label }, st.label),
             turEtiket(r),
             yeniMap.has(r.key) ? el('span', { class: 'pill new' }, 'Yeni evrak') : null,
-            teyitRozeti(r))),
+            teyitRozeti(r)),
+          ...fileTools(r)),
+        fileTags(r),
         el('div', { class: 'birim' }, highlight(cleanBirim(r.birimAdi), toks)),
-        notes[r.key] ? el('div', { class: 'note-line ro', title: 'Kişisel not (yalnız bu bilgisayarda); UYAP’taki panelden düzenlenir' }, ...globalThis.UHD.noteDisplay(notes[r.key], text => highlight(text, toks))) : null,
+        !masked() && notes[r.key] ? el('div', { class: 'note-line ro', title: 'Kişisel not (yalnız bu bilgisayarda); UYAP’taki panelden düzenlenir' }, ...globalThis.UHD.noteDisplay(notes[r.key], text => highlight(text, toks))) : null,
         notes[r.key] ? remindLine(notes[r.key]) : null,
         extra || null,
         partyBlock(r, toks, keys),
@@ -2003,14 +2215,15 @@
             turEtiket(r),
             hasYeni ? el('span', { class: 'pill new' }, 'Yeni evrak') : null,
             teyitRozeti(r)),
-          menuWrap),
+          ...fileTools(r), menuWrap),
+        fileTags(r),
         el('div', { class: 'birim' }, highlight(cleanBirim(r.birimAdi), toks)),
-        noteBlock(r, toks),
+        masked() ? remindLine(notes[r.key]) : noteBlock(r, toks),
         durLine(r) || islemLine(r),
         extra || null,
         partyBlock(r, toks, keys),
-        !filter.onlyDurusma ? evrakBlock(r, toks) : null,
-        son,
+        !masked() && !filter.onlyDurusma ? evrakBlock(r, toks) : null,
+        masked() ? null : son,
         el('div', { class: 'ifoot' }, ekranBtn, open));
       row.addEventListener('click', e => {
         if (e.target.closest('button, a, input, textarea, select') || String(window.getSelection && window.getSelection()).trim()) return;
@@ -2084,7 +2297,8 @@
     // yalnizDizin: çizimin tek nedeni dizin olayı; gösterilen kartlar değişmediyse liste yeniden kurulmaz (renderList).
     // sekmeler false: sekme satırını hemen önce renderFilters kurdu; olay başına bir kez kurulur.
     function render({ yalnizDizin = false, sekmeler = true } = {}) {
-      if (syncSetup()) return;
+      btnPrivacy.hidden = optionsPage || !loaded || !records.length;
+      if (syncSetup()) { btnPrivacy.hidden = true; return; }
       if (optionsPage) return;   // ayarlar sayfasında liste yok
       const rn = root.getRootNode();
       const restore = odakYeri(rn && rn.activeElement);
@@ -2102,9 +2316,9 @@
     // Son kurulan kart listesinin imzası: kartta görünen her durum (kayıtlar, toplam, yeni evrak, not ve hatırlatması,
     // duruşma satırı, gün, sorgu, filtre, sıralama, sayfa). Kart listesi dışındaki çizimde (boş liste, kişi, duruşmalar) null.
     let listeImzasi = null;
-    function kartImzasi(gosterilen, res, keys, sonAcilan) {
+    function kartImzasi(gosterilen, res, keys, sonAcilan, home) {
       return JSON.stringify([todayIso(), input.value, filter, prefs, shownLimit, res.total, res.tokens, keys, sonAcilan, quick,
-        editing, [...noteDrafts.keys()], [...expandedEvrak], [...allParties],
+        home?.fav.length, home?.due.length, tagEditor, editing, [...noteDrafts.keys()], [...expandedEvrak], [...allParties],
         gosterilen.map(r => [r, yeniMap.get(r.key) || 0, notes[r.key] || '', (durusmaByKey.get(r.key) || []).map(d => [d, cakismalar.get(d.id) || null])])]);
     }
 
@@ -2128,7 +2342,8 @@
         const byKey = new Map(records.map(r => [r.key, r]));
         gosterilen = recent.map(k => byKey.get(k)).filter(r => r && !gizli[r.key]);
       } else if (kartlar) gosterilen = res.items;
-      const imza = gosterilen.length ? kartImzasi(gosterilen, res, keys, sonAcilan) : null;
+      const home = kartlar && !q && viewName() === 'files' ? deskData() : null;
+      const imza = gosterilen.length && !desk ? kartImzasi(gosterilen, res, keys, sonAcilan, home) : null;
       if (yalnizDizin && imza && imza === listeImzasi) { current = gosterilen; return false; }
       listeImzasi = imza;
       for (const draft of noteDrafts.values()) draft.rich?.destroy?.();
@@ -2157,6 +2372,10 @@
           go,
           el('p', { class: 'gizlilik' }, 'Ayrıntılar: ', el('a', { href: 'https://github.com/hasanimer/legaluga-uyap-ui/blob/main/docs/PRIVACY.md', target: '_blank', rel: 'noopener' }, 'gizlilik politikası'), '.')));
         return;
+      }
+      if (home) {
+        deskHome(keys, home);
+        if (desk) { filters.hidden = true; list.scrollTop = scroll; return; }
       }
       say(`${fmtNum(res.total)} dosya bulundu.`);
       const sortSelect = el('select', { class: 'sort', 'data-focus': 'sort', 'aria-label': 'Dosya sıralaması' },
@@ -2258,6 +2477,7 @@
     // ------------------------------------------------ müvekkil kartı
 
     function openPerson(name) {
+      tagEditor = '';
       person = { name };
       personLimit = LIMIT;
       editing = null;
@@ -2276,7 +2496,7 @@
 
     function renderPerson() {
       const keys = myKeys(myName());
-      const files = personFiles(records, person.name, myName());
+      const files = personFiles(records, person.name, myName()).filter(f => !gizli[f.r.key]);
       const acik = files.filter(f => f.r.sorguDurum !== 1).length;
       const muvekkil = files.filter(f => f.roller.some(x => x.muvekkil));
       const diger = files.filter(f => !f.roller.some(x => x.muvekkil));
@@ -3007,6 +3227,7 @@
     // Yazma bittikten kısa süre sonra ara; büyük listelerde ana iş parçacığını her tuşta meşgul etme.
     let typeTimer;
     input.addEventListener('input', () => {
+      desk = ''; tagEditor = '';
       sel = 0;
       shownLimit = LIMIT;
       editing = null;
@@ -3036,7 +3257,9 @@
       if (openMenu) closeCardMenu(true);
       else if (hasDownloads && !downloadArea.hidden) showDownloads(false);   // çekmece aramayı ve listeyi örter: önce o kapanır
       else if (!settings.hidden) closeSettings();
+      else if (tagEditor) { tagEditor = ''; render(); }
       else if (person) closePerson();
+      else if (desk) changeDesk('');
       else if (input.value) { input.value = ''; sel = 0; shownLimit = LIMIT; render(); input.focus(); }
       else if (filter.onlyDurusma || filter.onlyNew || filter.onlyNote) { switchView('files'); input.focus(); }
       else if (filtersExpanded) { filtersExpanded = false; renderFilters(); input.focus(); }
@@ -3143,7 +3366,7 @@
         if (prefsRevision === initialPrefsRevision) prefs = v.uhdPrefs || {};
         if (quick) ozetTur = v.uhdTurFilter?.pinned === false || !Array.isArray(v.uhdTurFilter?.tur) ? [] : v.uhdTurFilter.tur;
         else if (!pendingTurWrites && turFilterRevision === initialTurFilterRevision) turFilterAl(v.uhdTurFilter, tazeleme);
-        applyTheme();
+        applyTheme(); syncPrivacy();
         durusmaMeta = v.uhdDurusmalar || null;
         gizli = v.uhdGizli || {};
         computeDurusma();
@@ -3175,7 +3398,7 @@
       if (area !== 'local') return;
       // redraw: dizin dışındaki çizim nedeni; filtre: filtre satırı ve sekme sayaçları yenilenir.
       let redraw = false, filtre = false;
-      if (ch.uhdPrefs) { prefsRevision++; prefs = ch.uhdPrefs.newValue || {}; applyTheme(); redraw = true; }
+      if (ch.uhdPrefs) { prefsRevision++; prefs = ch.uhdPrefs.newValue || {}; applyTheme(); syncPrivacy(); redraw = true; }
       if (ch.uhdTurFilter && !quick) {
         turFilterRevision++;
         if (!pendingTurWrites) {
@@ -3236,7 +3459,7 @@
       setNotice,
       setSetupConnection(value) { onboarding?.setConnection?.(value); },
       focus() { if (hasDownloads && !downloadArea.hidden) downloadArea.querySelector('h3')?.focus(); else if (setupOpen) onboarding?.focus(); else { input.focus(); input.select(); } },
-      setQuery(q) { input.value = q || ''; render(); },
+      setQuery(q) { desk = ''; tagEditor = ''; input.value = q || ''; render(); },
       setBusy,
       getNote: key => notes[key] || '',
       saveNote,

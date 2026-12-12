@@ -51,7 +51,7 @@
   // dışarıdan okunmaz ve yazılmaz. Kayıt yokken (hesap henüz tanınmadı) eski düz adlar kullanılır.
   const HESAP_ANAHTARLARI = new Set(['uhdIndex', 'uhdEvrakIzi', 'uhdJob', 'uhdProgress', 'uhdDurusmalar', 'uhdEvrakGoruldu', 'uhdGizli',
     'uhdNotes', 'uhdRecent', 'uhdSafahat', 'uhdBalances', 'uhdBankChecks', 'uhdSureler', 'uhdBulkDownloadIndex', 'uhdPending', 'uhdIndirmeler']);
-  const HESAP_TERCIHLERI = ['myName', 'baro', 'baroSicil', 'kurulumVekilBekliyor'];
+  const HESAP_TERCIHLERI = ['myName', 'baro', 'baroSicil', 'kurulumVekilBekliyor', 'dosyaIsaretleri'];
   const HESAP = 'uhdHesap', YUVA = /^uhdH([0-9a-f]{16})_(uhd[A-Za-z0-9_]+)$/;
   const icAd = name => name === HESAP || YUVA.test(name);
   const fire = (changes, area = 'local', revision = 0) => {
@@ -483,6 +483,19 @@
       if (operation === 'set') return write(args);
       if (operation === 'remove') { const keys = keysOf(args); checkKeys(keys); return write({}, keys || []); }
       if (operation === 'clear') return write({}, Object.keys((await read(null, false)).data));
+      // İki panel aynı anda değişse bile diğer dosyalar ve işaretler korunur.
+      if (operation === 'markFile') {
+        const { key, mark, on } = args || {};
+        const allowed = ['star', 'acil', 'odeme', 'istinaf', 'bilirkisi', 'takip'];
+        if (!globalThis.UHD.safahatFileKey(key) || !allowed.includes(mark) || typeof on !== 'boolean') throw new Error('Dosya işareti geçersiz.');
+        const prefs = (await read('uhdPrefs')).data.uhdPrefs || {};
+        const marks = { ...prefs.dosyaIsaretleri };
+        const selected = new Set(Array.isArray(marks[key]) ? marks[key] : []);
+        if (on) selected.add(mark); else selected.delete(mark);
+        if (selected.size) marks[key] = [...selected]; else delete marks[key];
+        await write({ uhdPrefs: { ...prefs, dosyaIsaretleri: marks } });
+        return { revision };
+      }
       if (operation === 'patchPrefs') {
         const prefs = (await read('uhdPrefs')).data.uhdPrefs || {};
         const next = { ...prefs, ...args };
@@ -920,6 +933,7 @@
   chrome.storage.onChanged.removeListener = fn => listeners.delete(fn);
   chrome.storage.onChanged.hasListener = fn => listeners.has(fn);
   globalThis.UHDStorage = { local, patchPrefs: async patch => (await request('patchPrefs', patch)).data,
+    markFile: async (key, mark, on) => request('markFile', { key, mark, on }),
     mergeNote: async (key, text) => (await request('mergeNote', { key, text })).data,
     patchMap: async patch => (await request('patchMap', patch)).data,
     pushRecent: async (key, max) => (await request('pushRecent', { key, max })).data,

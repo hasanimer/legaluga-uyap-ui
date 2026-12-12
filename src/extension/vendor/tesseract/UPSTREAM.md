@@ -10,4 +10,4 @@ Bu dizin, taranmış evrak atıfı için paketlenmiş tanıma motorudur. Çalı�
 
 Lisans: tesseract.js, tesseract.js-core ve tessdata `tur` eğitilmiş verisi Apache-2.0. Çekirdek lisansı `TESSERACT-CORE.LICENSE` dosyasındadır. `tesseract.min.js` ve `worker.min.js` içindeki üçüncü taraf satırlar yanlarındaki `.LICENSE.txt` dosyalarındadır.
 
-Uzantı `createWorker` çağrısında `workerPath`, `corePath` ve `langPath` değerlerini `chrome-extension://` adreslerine sabitler. `workerBlobURL: false` ve `cacheMethod: 'none'` kullanılır. Varsayılan jsDelivr yolları çalışmaz; evrak görüntüsü ve OCR metni makineden çıkmaz.
+Uzantı `createWorker` çağrısında `workerPath`, `corePath` ve `langPath` değerlerini `chrome-extension://` adreslerine sabitler. `workerBlobURL: false` ve `cacheMethod: 'none'` kullanılır. Paketlenmiş `tesseract.min.js` ve `worker.min.js` içindeki jsDelivr varsayılanları yerel işçi, WASM çekirdeği ve dil verisi yollarıyla değiştirilmiştir. Evrak görüntüsü ve OCR metni makineden çıkmaz.

@@ -254,7 +254,9 @@
         el('p', null, el('strong', null, 'Savcılık: '), labelOf('savcilik', draft.savcilik)),
         ['secili', 'otomatik'].includes(draft.savcilik) && draft.savcilikIller.length
           ? el('p', null, el('strong', null, draft.savcilik === 'otomatik' ? 'Ek iller: ' : 'İller: '), draft.savcilikIller.map(code => ILLER[code - 1]).join(', ')) : null)),
-      hint('“Kurulumu tamamla” seçimlerinizi kaydeder. “Kaydet ve taramayı başlat” seçtiğiniz kapsamı tarar; oturum henüz açık değilse giriş yaptığınızda otomatik başlar.'),
+      group('Verileriniz', hint('Taramayı başlatırsanız Legaluga, açık UYAP oturumunuzdan seçtiğiniz kapsamın dosya, taraf ve duruşma bilgilerini alır. Arama için bu bilgiler Chrome profilinizde şifreli saklanır.'),
+        el('p', { class: 'setup-hint' }, el('a', { href: 'https://legaluga.com/gizlilik/uyap-asistani', target: '_blank', rel: 'noopener noreferrer' }, 'Gizlilik politikası ve diğer özelliklerin veri kullanımı'))),
+      hint('“Kurulumu tamamla” seçimlerinizi kaydeder. “Kaydet ve taramayı başlat” seçtiğiniz kapsamı tarar. Oturum henüz açık değilse tarama giriş yaptığınızda başlar.'),
       hint('Tema, bildirimler, otomatik güncelleme ve diğer tercihler varsayılan değerleriyle başlar. Hepsini daha sonra Ayarlar’dan değiştirebilirsiniz.'),
       kisayolIpucu()];
     }
@@ -306,7 +308,10 @@
             hasConnection ? button('Bağlantıyı kontrol et', () => { if (busy) return; step = 0; return checkConnection(true); }) : null]
         : [button('Geri', () => { if (busy) return; step = 1; render(); focus(); }),
           button('Kurulumu tamamla', () => finish(false)), button('Kaydet ve taramayı başlat', () => finish(true), true)];
-      form.replaceChildren(el('div', { class: 'setup-head' }, el('p', { class: 'setup-step' }, `İlk kurulum · ${hasConnection ? step + 1 : step} / ${hasConnection ? 3 : 2}`), heading,
+      const current = hasConnection ? step + 1 : step, total = hasConnection ? 3 : 2;
+      const progress = el('span', { class: 'setup-progress', 'aria-hidden': 'true' },
+        Array.from({ length: total }, (_, i) => el('span', { class: i < current ? 'done' : '' })));
+      form.replaceChildren(el('div', { class: 'setup-head' }, el('p', { class: 'setup-step' }, `İlk kurulum · ${current} / ${total}`, progress), heading,
         hint(step === 0 ? 'Önce UYAP bağlantısını kontrol edelim.' : 'Dosya taraması başlamadan önce kapsamı ve başlangıç ayarlarınızı seçin.'),
         hasConnection && step > 0 ? connectionStatus() : null),
       ...(step === 0 ? connectionFields() : step === 1 ? scopeFields() : settingsFields()), errorBox, el('div', { class: 'setup-actions' }, actions));

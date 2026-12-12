@@ -24,7 +24,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "620879f71607e87edea6983cdd52059513a249573ee00ee0685c05998d172720"
+      "sha256": "ac107b99e054483593ba0cdb6ae0b3d6b38a22317f9f93296e2824fdc645a948"
     },
     {
       "path": "LICENSE",
@@ -32,7 +32,7 @@
     },
     {
       "path": "README.md",
-      "sha256": "5f25548b241063d58918eef7cdbb426d64263445265e3ca3ccc6ee82e231665b"
+      "sha256": "269151181e2153d77609437c1307b4be6c1550da62fefc55b9ab10d1dbb3b4c2"
     },
     {
       "path": "SECURITY.md",
@@ -60,7 +60,7 @@
     },
     {
       "path": "docs/PRIVACY.md",
-      "sha256": "7ad347830f236ea839e02de8444fab420f383905e391b8eb0f7c2ecbe88162f4"
+      "sha256": "90644c718619f27b6a4cc7ba36c4a234bc703e051732c3ba728400f7983e0644"
     },
     {
       "path": "docs/images/01-uyap-baglantisi.png",
@@ -112,7 +112,7 @@
     },
     {
       "path": "package.json",
-      "sha256": "fb06ac0fa7166cd28f1c8dee8a72b4f2f2bc00f61ac1a95fe7e9a63393d3d076"
+      "sha256": "d870fede527ed5516c5c6b83eac9b67e45616d3749f015a170146b227f1f5d65"
     },
     {
       "path": "publication/FRAGMENTS.json",
@@ -256,7 +256,7 @@
     },
     {
       "path": "src/extension/manifest.json",
-      "sha256": "151e074f80196d5459d0f2eaeb9c40d0c16016642153e896ced629809ef5074d"
+      "sha256": "a498f9701a0ea6cda64871dfdfa2261d977bd1c7b92f0ead077704b1d86aa3f6"
     },
     {
       "path": "src/extension/mazeret-dilekcesi.js",
@@ -264,7 +264,7 @@
     },
     {
       "path": "src/extension/onboarding.js",
-      "sha256": "5e66c6e6dbeae9502338b4f4c82585514c8c7f29a3ffca0f556bd8ab346cd0c5"
+      "sha256": "0135a0f216c13c9859ce424ea67f210e1c6c2697604bcd750107d4459e807152"
     },
     {
       "path": "src/extension/options.css",
@@ -304,7 +304,7 @@
     },
     {
       "path": "src/extension/storage.js",
-      "sha256": "6f355fdb7929c3664be8fd1cb93dcbd2a6c133ef4c06be72e195c73bf20531ec"
+      "sha256": "c80834088fda053f165439037781303cf6f229211dce755eba613fe208879e91"
     },
     {
       "path": "src/extension/tabs.js",
@@ -332,7 +332,7 @@
     },
     {
       "path": "src/extension/ui.js",
-      "sha256": "585e9df2b03fc12a8bb11690ef4fef89d77dfbcaf1ad34ecf582cddcc2920d8a"
+      "sha256": "a17a5cd46b6b25f71c10f5db06bb34d32d99e22a8199a6e10908c98077a1cd71"
     },
     {
       "path": "src/extension/vault-crypto.js",
@@ -452,7 +452,7 @@
     },
     {
       "path": "src/extension/vendor/tesseract/UPSTREAM.md",
-      "sha256": "de3fb3c0139c7cd1c4f58ef5b2cd579cb469665e975c73fdf64fec430c65bb4f"
+      "sha256": "c9e38cd558f68baaa6711764008d9fa1fb5462f5d9c0b7e9ef1ed7c3c3ba946f"
     },
     {
       "path": "src/extension/vendor/tesseract/TESSERACT-CORE.LICENSE",
@@ -464,7 +464,7 @@
     },
     {
       "path": "src/extension/vendor/tesseract/tesseract.min.js",
-      "sha256": "a8e29918d098b2b06e1012bdaeffb4aec0445c5d5654709023e0bd1f442a80e8"
+      "sha256": "181b8b7003c2fd57091360ec2f65412bc34a517f2c1c675eab4a243e349a3138"
     },
     {
       "path": "src/extension/vendor/tesseract/tesseract.min.js.LICENSE.txt",
@@ -476,7 +476,7 @@
     },
     {
       "path": "src/extension/vendor/tesseract/worker.min.js",
-      "sha256": "aca1229639fc9907d86f96e825955a2b7c5716d17f3bc3acd71f9c7ab66181fc"
+      "sha256": "0b78ad501036c4fada4cb3c39afe2971f9a3686e94eb54bb9241c91b462de983"
     },
     {
       "path": "src/extension/vendor/tesseract/worker.min.js.LICENSE.txt",
@@ -684,7 +684,7 @@
     },
     {
       "path": "tests/atif-ocr-worker.test.js",
-      "sha256": "27d18e662d15eadbbdfcdb34a7f5a4b5f884d27cb1030ebdfdd58c2f167beb88"
+      "sha256": "df822577b3be09e5126975b2365d5d72d14b5da55588d3768c5be87cd8aa8cbb"
     },
     {
       "path": "tests/crypto-invariants.test.js",
