@@ -64,51 +64,51 @@
     },
     {
       "path": "docs/images/01-uyap-baglantisi.png",
-      "sha256": "473e28d4f2225550fa2696a194d34bfa5c7eca80a718d4616208fb0adba88a90"
+      "sha256": "12988dee64a7b2c5a847e7aee117fa9e61024bb2ac97ca192c861a3eee6970bc"
     },
     {
       "path": "docs/images/02-tarama-kapsami.png",
-      "sha256": "3b7db2ee6aa36980d610eae38f16d065a8c8370d1a9dc70f3d77be35cefcd1c9"
+      "sha256": "81cdf9422ad11c205977e980c1359d6991194071ef1df45999c97a94e7cdac5d"
     },
     {
       "path": "docs/images/03-dosya-arama.png",
-      "sha256": "1e4a05292a8e6e93e6167ceb1533b40584d54a57d1356d0fe474166311bdbc5b"
+      "sha256": "580b3d38e6e2d018124e4ba8cc94a9426da413019cd65b0714f72d89ad824a99"
     },
     {
       "path": "docs/images/04-indirme-ilerlemesi.png",
-      "sha256": "b0071d6519c9968b198b6a3675dd38bec09b1020701a34e0b2d39cc7e1c9611e"
+      "sha256": "496aea056cf26f4eed0485d88615abac476f7a9e32824df4941fd6a49326920d"
     },
     {
       "path": "docs/images/05-dosya-ozeti.png",
-      "sha256": "2eab186b689b76cc96f147efe8148042a3fab62c71a367d3e43149df691ec2dc"
+      "sha256": "197563aacf327475faa3918069cf775cac9145f95a235d2799862ae110bf46ed"
     },
     {
       "path": "docs/images/06-evrak-klasorleri.png",
-      "sha256": "001b1d37203af51677eae98ff676ca624d2ab74bf9c2f2d585ea6462015daff8"
+      "sha256": "3c245bfa66d720ccfc4bb3ecb5d7eb320a09baa2bee9627fb9890f468f58aab9"
     },
     {
       "path": "docs/images/07-evrak-turu-secimi.png",
-      "sha256": "3e96c0c2db099892e9530ba5c82424bb66e039caef297628961b94b0e0a258bd"
+      "sha256": "815bdf74b7f77fa3ac5e9137fb0841a2c207c24c8d6b9424e49aac8ed52f287e"
     },
     {
       "path": "docs/images/08-banka-cevaplari.png",
-      "sha256": "406043551e744e3613ae26b46bbcd8985ce3931ceffe089ee84765b689cd12ec"
+      "sha256": "46eab629250d31808431c030f9648966dd102dd645de9f8889335b404cfbce7d"
     },
     {
       "path": "docs/images/08b-banka-cevabi-onizleme.png",
-      "sha256": "b60612e0239bc3a981eabbe31ec47ebad363307e3a035c69fd2b67251bb45872"
+      "sha256": "d10b7a2b09af77fc54de7170be3d18583d41a21e91287a3b6f6d43a1304d7a2a"
     },
     {
       "path": "docs/images/09-tebligat-listesi.png",
-      "sha256": "4484cee72860e4a84a88e7c9aa7ea0c5532968cbe2c54eb74012a400e5105e93"
+      "sha256": "76129753f045c70465e43b7878127af2c1e9d73ff7b43acfb91f9c642f8544fa"
     },
     {
       "path": "docs/images/09b-uets-olay-kayitlari.png",
-      "sha256": "68ca7176cba73759823878aa6842f8084f2544fffd3aa5d8bcd2616fc83008d0"
+      "sha256": "fb42eca9f81bbc3b440315aadff95431fc2409e0d7bd917ec6b1402e82f1b6e8"
     },
     {
       "path": "docs/images/10-kaydedilen-safahat.png",
-      "sha256": "ff1146ef017a76963934df3bac391a19deff1af9bdfda908cff6cee3e479aa58"
+      "sha256": "efd5d6f8862c26e53c18ae08801a7eab02f4f071f0a14c382b154a39e766b847"
     },
     {
       "path": "package.json",
