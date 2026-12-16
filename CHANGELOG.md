@@ -2,6 +2,12 @@
 
 Legaluga UYAP Asistanı sürüm notları; en yeni sürüm üsttedir. Mağazada yayımlanan sürüm ayrıca kontrol edilmelidir; buradaki yeni özelliklerin tamamı mağaza sürümünde henüz bulunmayabilir.
 
+## 1.19.80
+
+- **Duruşma Sorgula ve Takip** sayfasında duruşmaları gün ve saat sırasıyla görebilirsiniz. Açık sonuç sayfasında mahkeme, dosya numarası veya taraf adıyla arama yapabilir, aynı saatteki duruşmaları görebilirsiniz.
+- **İşlemler** sizi UYAP tablosundaki ilgili satıra götürür. Ajandaya döndüğünüzde aramanız ve listedeki yeriniz korunur.
+- Ajanda gizli metinleri göstermez. Gün başlıkları gece yarısında yenilenir. Dar ekranlarda tablo ve işlem düğmelerinin yerleşimi iyileştirildi.
+
 ## 1.19.79
 
 - Ayarlar'a **Legaluga Masaüstü ile eşitle** seçeneği geldi; varsayılan olarak kapalıdır. Açınca dosya künyeleri, duruşma tarihleri ve eşitleme açıkken indirdiğiniz arşivler `İndirilenler/Legaluga-Senkron` klasörüne yazılır ve Legaluga Masaüstü bunları okur.
