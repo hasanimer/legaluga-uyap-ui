@@ -2,7 +2,7 @@
 // Arama arayüzü: hem eklenti popup'ında hem UYAP sayfasındaki yan panelde aynı kod kullanılır.
 (() => {
   if (globalThis.UHD.mountUI) return;
-  const { onayIste, search, passFilter, fileNoQuery, fmtTrDate, fmtNum, fmtDate, norm, detectMyName, myKeys, isClient, nameKey, BRAND, csvCell, csvDosyaNo, unseenEvrak, trDateTs, lastEvrak, personFiles, trTitle, cleanDurum, cleanBirim, kunyeOf, evrakTakipAcik, evrakIziniGom, CBS, ILLER, ilAdi, BACKUP_APP, BACKUP_FORMAT, BACKUP_KEYS, checkBackup, todayIso, daysLeft, upcomingDurusmalar, durusmaSaati, durusmaAraligi, durusmaGunleri, durusmaOzeti, durusmaCakismalari, CAKISMA_DK, durusmaIcs, taramaCanli, TARAF_V, SON_ACILAN_MAX } = globalThis.UHD;
+  const { onayIste, search, passFilter, fileNoQuery, fmtTrDate, fmtNum, fmtDate, norm, detectMyName, myKeys, isClient, nameKey, BRAND, csvCell, csvDosyaNo, unseenEvrak, trDateTs, lastEvrak, personFiles, trTitle, cleanDurum, cleanBirim, kunyeOf, evrakTakipAcik, evrakIziniGom, CBS, ILLER, ilAdi, BACKUP_APP, BACKUP_FORMAT, BACKUP_KEYS, checkBackup, todayIso, daysLeft, upcomingDurusmalar, durusmaSaati, durusmaAraligi, durusmaGunleri, durusmaAra, durusmaOzeti, durusmaCakismalari, CAKISMA_DK, durusmaIcs, taramaCanli, TARAF_V, SON_ACILAN_MAX } = globalThis.UHD;
   const LIMIT = 60;
   // Duruşmalarım aralık düğmeleri. “30 gün” yalnız taranan süre 30 günü aşıyorsa, “Çakışan” yalnız çakışma varsa çıkar.
   const DURUSMA_ARALIKLARI = [['today', 'Bugün'], ['week', '7 gün'], ['month', '30 gün'], ['all', 'Tümü'], ['cakisma', 'Çakışan']];
@@ -1888,7 +1888,7 @@
         e.stopPropagation();
         if (kilitli()) return;
         const keys = myKeys(myName());
-        const taraf = ((r && r.taraflar) || d.taraflar || []).find(p => isClient(p, keys));
+        const taraf = ((r && r.taraflar) || []).find(p => isClient(p, keys)) || (d.taraflar || []).find(p => p.muvekkil);   // dosya dizinde yoksa duruşma kaydındaki müvekkil
         const sifat = taraf && (taraf.rol || taraf.sifat);   // dizin kaydında rol, duruşma kaydında sifat
         modul.ac({ kok: root, durusma: d, cakisanlar: cak, sifat: sifat ? trTitle(sifat) : '', vekil: trTitle(myNames()[0] || detected || ''),
           baro: String(pref('baro', '') || ''), sicil: String(pref('baroSicil', '') || ''), bugun: todayIso() });
@@ -1953,13 +1953,8 @@
     function durusmaAralikta(liste, aralik) {
       return aralik === 'cakisma' ? liste.filter(d => cakismalar.has(d.id)) : durusmaAraligi(liste, aralik);
     }
-    function durusmaAranan(liste, toks) {
-      if (!toks.length) return liste;
-      return liste.filter(d => {
-        const h = norm([d.dosyaNo, d.birimAdi, d.islem, d.sonuc, d.dosyaTur, ...(d.taraflar || []).map(t => t.ad)].join(' '));
-        return toks.every(t => h.includes(t));
-      });
-    }
+    // Arama dosya kaydının taraflarına, vekillerine ve notuna da bakar (durusmaAra); kartta görünen müvekkil adı bulunur.
+    const durusmaAranan = (liste, toks, byKey) => durusmaAra(liste, toks, { byKey, notes, myName: myName(), vekilAra: pref('vekilAra', true) });
     const durusmaSuresi = () => (durusmaMeta && durusmaMeta.gun) || 60;   // son Güncelle'nin taradığı gün sayısı
 
     // Aralık düğmeleri sayıyı da yazar; arama varken sayılar aramayla eşleşenleri sayar.
@@ -2044,7 +2039,9 @@
 
     // Dosyası dizinde olmayan duruşma: aynı düzen, açma düğmesi yok.
     function durusmaSatiri(d, toks) {
-      const taraflar = (d.taraflar || []).map(t => `${t.sifat ? trTitle(t.sifat) + ': ' : ''}${trTitle(t.ad)}`).join(' · ');
+      const rol = t => [t.muvekkil ? 'Müvekkil' : '', t.sifat ? (t.muvekkil ? `(${trTitle(t.sifat)})` : trTitle(t.sifat)) : ''].filter(Boolean).join(' ');
+      const taraflar = [...(d.taraflar || [])].sort((x, y) => Number(!!y.muvekkil) - Number(!!x.muvekkil))
+        .map(t => `${rol(t) ? rol(t) + ': ' : ''}${trTitle(t.ad)}`).join(' · ');
       return el('div', { class: 'durrow' },
         durusmaSaatSutunu(d),
         el('div', { class: 'durgovde' },
@@ -2079,7 +2076,7 @@
       const all = upcomingDurusmalar(durusmaMeta && durusmaMeta.list);
       if (hearingRange === 'cakisma' && !all.some(d => cakismalar.has(d.id))) hearingRange = 'week';   // çakışma giderildiyse (Güncelle) olağan aralık
       if (hearingRange === 'month' && durusmaSuresi() <= 30) hearingRange = 'all';
-      const aranan = durusmaAranan(all, toks);
+      const aranan = durusmaAranan(all, toks, byKey);
       const rows = durusmaAralikta(aranan, hearingRange);
       const out = [durusmaBasligi(aranan, rows, toks)];
       current = [];

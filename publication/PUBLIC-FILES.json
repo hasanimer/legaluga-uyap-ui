@@ -116,7 +116,7 @@
     },
     {
       "path": "publication/FRAGMENTS.json",
-      "sha256": "d1be1c4a5318212005ba67b4eba6af7380a56ff4906b20673318ca78da49c3df"
+      "sha256": "d33afada254f321eeabb7980656a9b9dae6231fef82a22f23aa2fdc3fe278206"
     },
     {
       "path": "publication/PUBLIC-FILES.json",
@@ -332,7 +332,7 @@
     },
     {
       "path": "src/extension/ui.js",
-      "sha256": "4dc280bed23a3cdde241968f2a761d1a6be357dd1a6d7d635e172509d0d34887"
+      "sha256": "8862fdd4b3669c89920b21aa1ca8195c280778241a583d07dc42a21f00b61205"
     },
     {
       "path": "src/extension/vault-crypto.js",
@@ -524,7 +524,7 @@
     },
     {
       "path": "src/fragments/common/009-durusma-yardimcilari.js.part",
-      "sha256": "99b547bcf6bb1947bf44a2a0405c1b9354256fd4f9da2c8783561f526d5769f8"
+      "sha256": "7e7162421f9cc97ce5e8a68fbf0cc27e98a983c4d810b3edeafea42b9cc751dd"
     },
     {
       "path": "src/fragments/common/011-durusma-ics-ve-gorulmeyen.js.part",
@@ -532,11 +532,11 @@
     },
     {
       "path": "src/fragments/common/013-safahat-ve-bakiye.js.part",
-      "sha256": "6b6b7333abb0c3703cd0355ec90e7fb6e5800eca809d0ad309dc5dc28dd8f334"
+      "sha256": "3803611cfb9c93c353efbf73488b5012390b5ea15d14402745fd9900718e7789"
     },
     {
       "path": "src/fragments/common/015-evrak-kategorileri-ve-ihrac.js.part",
-      "sha256": "705ad7b31c5d4ec97cdcbea1833dda42cf59d3e078f62b8cf0803999380067ab"
+      "sha256": "692da23d2168f3adf41a11df5e236eb2193dd1e67d8951efb7ce548f160f3227"
     },
     {
       "path": "src/fragments/content/001-bootstrap-shared-request-safety.js.part",

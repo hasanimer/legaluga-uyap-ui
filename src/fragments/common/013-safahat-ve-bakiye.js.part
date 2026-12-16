@@ -253,7 +253,7 @@
       list(data.uhdDurusmalar.list, item => {
         if (!object(item) || !string(item.tarih) || !string(item.saat)) return false;
         fields(item, ['id', 'key', 'tarih', 'saat', 'birimAdi', 'dosyaNo', 'dosyaTur', 'islem', 'sonuc', 'durum'], string, 'duruşma bilgisi');
-        list(item.taraflar, taraf => object(taraf) && string(taraf.ad) && (taraf.sifat == null || string(taraf.sifat)), 'duruşma taraf bilgisi');
+        list(item.taraflar, taraf => object(taraf) && string(taraf.ad) && (taraf.sifat == null || string(taraf.sifat)) && (taraf.muvekkil == null || taraf.muvekkil === true), 'duruşma taraf bilgisi');
         return true;
       }, 'duruşma bilgisi');
     }
