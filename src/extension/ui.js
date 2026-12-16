@@ -2,8 +2,11 @@
 // Arama arayüzü: hem eklenti popup'ında hem UYAP sayfasındaki yan panelde aynı kod kullanılır.
 (() => {
   if (globalThis.UHD.mountUI) return;
-  const { onayIste, search, passFilter, fileNoQuery, fmtTrDate, fmtNum, fmtDate, norm, detectMyName, myKeys, isClient, nameKey, BRAND, csvCell, csvDosyaNo, unseenEvrak, trDateTs, lastEvrak, personFiles, trTitle, cleanDurum, cleanBirim, kunyeOf, evrakTakipAcik, evrakIziniGom, CBS, ILLER, ilAdi, BACKUP_APP, BACKUP_FORMAT, BACKUP_KEYS, checkBackup, todayIso, daysLeft, upcomingDurusmalar, durusmaCakismalari, CAKISMA_DK, durusmaIcs, taramaCanli, TARAF_V, SON_ACILAN_MAX } = globalThis.UHD;
+  const { onayIste, search, passFilter, fileNoQuery, fmtTrDate, fmtNum, fmtDate, norm, detectMyName, myKeys, isClient, nameKey, BRAND, csvCell, csvDosyaNo, unseenEvrak, trDateTs, lastEvrak, personFiles, trTitle, cleanDurum, cleanBirim, kunyeOf, evrakTakipAcik, evrakIziniGom, CBS, ILLER, ilAdi, BACKUP_APP, BACKUP_FORMAT, BACKUP_KEYS, checkBackup, todayIso, daysLeft, upcomingDurusmalar, durusmaSaati, durusmaAraligi, durusmaGunleri, durusmaOzeti, durusmaCakismalari, CAKISMA_DK, durusmaIcs, taramaCanli, TARAF_V, SON_ACILAN_MAX } = globalThis.UHD;
   const LIMIT = 60;
+  // Duruşmalarım aralık düğmeleri. “30 gün” yalnız taranan süre 30 günü aşıyorsa, “Çakışan” yalnız çakışma varsa çıkar.
+  const DURUSMA_ARALIKLARI = [['today', 'Bugün'], ['week', '7 gün'], ['month', '30 gün'], ['all', 'Tümü'], ['cakisma', 'Çakışan']];
+  const DURUSMA_ESKI_MS = 24 * 3600000;   // bundan eski duruşma listesi “güncel olmayabilir” diye işaretlenir
   // Cam ve Yılbaşı temaları (uhdPrefs.anaSayfaTema): UYAP portal sayfalarındaki seçim popup'ı, Ayarlar'ı ve UYAP panelini de
   // boyar. İşaret kökte data-tema'dır; renkler yalnız tema simgelerinden gelir, açık/koyu kip (data-theme) korunur.
   const EK_TEMALAR = Object.freeze([['yok', 'Varsayılan (UYAP)'], ['lite', 'Lite · Hızlı'], ['cam-berrak', 'Cam · Berrak'], ['cam-derin', 'Cam · Derin'], ['cam-renkli', 'Cam · Renkli'], ['yilbasi', 'Yılbaşı · Kış Masalı']]);
@@ -39,7 +42,7 @@
   --green:#4fd1a5;--green-bg:#0f2e25;--grey:#667085;--grey-bg:#25303c;--amber:#f5b04c;--amber-bg:#33260f;--blue:#86b7da;--blue-bg:#1b2d3d;--red:#f97066;
   --note-bg:#2b2716;--note-bd:#b38f1f;--note-red:#ff9292;--ev-bg:#16233a;--ev-bd:#528bff;--ev-tx:#9ec1ff;--warn-bg:#33270f;--warn-tx:#f5c26b;
   --tur-bg:#261e3f;--tur-tx:#c9bbff;--err-bg:#3a1714;--err-tx:#f7a8a1;--mark:#6b5a12;color-scheme:dark}
-.uhd[data-theme=dark] :is(.onboard b,.ib:hover,.ib.on,.pmore,.pname:hover,.lnk:hover,.rolein:not(.other),.dayhead:not(.today),.durrow .t,.tag:not(.auto)){color:var(--accent-text)}
+.uhd[data-theme=dark] :is(.onboard b,.ib:hover,.ib.on,.pmore,.pname:hover,.lnk:hover,.rolein:not(.other),.dayhead:not(.today),.results .dursaat:not(.yok),.tag:not(.auto)){color:var(--accent-text)}
 .uhd *{box-sizing:border-box}
 .uhd [hidden]{display:none!important}
 .uhd :focus-visible{outline:2px solid var(--focus);outline-offset:2px}
@@ -310,23 +313,44 @@
 .uhd .evrak-more{border:0;background:none;padding:2px 4px;min-height:26px;flex:none;color:var(--ev-tx);font-size:12px;font-weight:600;text-decoration:underline;text-underline-offset:2px;cursor:pointer}
 .uhd .lnk{border:1px solid var(--line2);background:var(--card);color:var(--text2);border-radius:5px;padding:3px 7px;min-height:26px;font-size:11px;cursor:pointer;margin-left:4px;vertical-align:1px}
 .uhd .lnk:hover{border-color:var(--focus);color:var(--navy)}
-.uhd .person,.uhd .durhead{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:8px;font-size:12px;color:var(--text2)}
+.uhd .person{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:8px;font-size:12px;color:var(--text2)}
 .uhd .person .top{display:flex;align-items:center;gap:8px}
 .uhd .person .top b{font-size:15px;color:var(--deep);flex:1;min-width:0;overflow-wrap:anywhere}
 .uhd[data-theme=dark] .person .top b{color:var(--accent-text)}
 .uhd .person .kind{font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
 .uhd .person .sum{margin-top:4px}
 .uhd .person .warn{margin-top:6px;padding:5px 8px;border-radius:6px;background:var(--warn-bg);color:var(--warn-tx)}
-.uhd .person .hint,.uhd .durhead .hint{margin-top:6px;color:var(--muted);font-size:11px}
-.uhd .durhead .teyit{color:var(--muted);font-size:11px}
+.uhd .person .hint{margin-top:6px;color:var(--muted);font-size:11px}
+.uhd .durhead{padding:0 2px 2px;font-size:12px;color:var(--text2)}
+.uhd :is(.durhead,.duralt) .teyit{color:var(--muted);font-size:11px}
+.uhd .chip .n{margin-left:5px;font-weight:700;opacity:.72}
+.uhd .chip.cak{border-color:var(--amber);color:var(--amber)}
+.uhd .chip.cak.on{background:var(--navy);border-color:var(--navy);color:#fff}
+.uhd .durozet{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:30px;margin-top:6px}
+.uhd .durozet .say{min-width:0;overflow-wrap:anywhere}
+.uhd .durozet b{font-weight:700;color:var(--text)}
+.uhd .durozet .kaynak{color:var(--muted)}
+.uhd .durozet .kaynak.eski{color:var(--warn-tx)}
+.uhd .durozet .btn{flex:none}
 .uhd .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:6px}
-.uhd .dayhead{display:flex;justify-content:space-between;align-items:baseline;padding:8px 4px 5px;font-size:12px;font-weight:700;color:var(--deep)}
+.uhd .dayhead{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:10px 4px 5px;font-size:12px;font-weight:700;color:var(--deep)}
 .uhd[data-theme=dark] .dayhead{color:var(--accent-text)}
 .uhd .dayhead.today{color:var(--red)}
 .uhd .dayhead small{font-weight:400;color:var(--muted)}
-.uhd .durrow{display:flex;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-bottom:6px}
-.uhd .durrow .t{flex:none;font-weight:700;font-size:14px;color:var(--deep);width:44px}
-.uhd .durrow .meta{color:var(--muted);font-size:12px}
+.uhd .item.dur,.uhd .durrow{display:flex;gap:10px;align-items:flex-start}
+.uhd .durrow{background:var(--card);border:1px dashed var(--line2);border-radius:10px;padding:8px 8px 7px 13px;margin-bottom:7px}
+.uhd .dursaat{flex:none;width:44px;font-size:15px;font-weight:750;letter-spacing:-.2px;line-height:1.35;color:var(--deep);font-variant-numeric:tabular-nums}
+.uhd .dursaat.yok{padding-top:2px;font-size:11px;font-weight:600;letter-spacing:0;line-height:1.25;color:var(--muted)}
+.uhd .durgovde{flex:1}
+.uhd .durgovde .ititle .birim{margin:0}
+.uhd .durkunye{font-size:12px;line-height:1.45;color:var(--text2)}
+.uhd .durkunye .file-number{font-size:13px;margin-right:0}
+.uhd .durcak{margin:4px 0 3px;padding:5px 8px 6px;border-radius:7px;background:var(--warn-bg)}
+.uhd .durcak .cakline{margin:0}
+.uhd .durcak .btn{margin-top:5px}
+.uhd .durnot{margin-top:2px;font-size:11px;color:var(--muted)}
+.uhd .duralt{margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
+.uhd .duralt .section{padding-bottom:6px}
 .uhd .settings{flex:1;min-height:0;overflow:auto;padding:10px 12px 16px;font-size:12px}
 .uhd .settings h3{margin:14px 0 6px;font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
 .uhd .settings h3:first-of-type{margin-top:4px}
@@ -428,7 +452,7 @@
 .uhd .download-mini progress{width:64px;flex:none;height:8px;accent-color:var(--focus)}
 .uhd .author-note{padding-top:10px;border-top:1px solid var(--line)}
 .uhd button:disabled{opacity:.5;cursor:default}
-.uhd :is(.client,.parties,.durrow .info){overflow-wrap:anywhere;min-width:0}
+.uhd :is(.client,.parties,.durgovde){overflow-wrap:anywhere;min-width:0}
 .uhd a{color:var(--accent-text)}
 .uhd :is(input,select,textarea):focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 .uhd button,.uhd input,.uhd select,.uhd textarea{-webkit-tap-highlight-color:transparent}
@@ -1313,8 +1337,8 @@
       // Sayaçlar listenin gösterdiğini sayar: gizlenen dosyalar hariç ve seçili filtrelerle; duruşmalar seçili aralıkta.
       const mk = filter.onlyClient ? myKeys(myName()) : [];
       const gorunur = records.filter(r => !gizli[r.key] && dosyaFiltreyeUyar(r, mk));
-      const durSay = upcomingDurusmalar(durusmaMeta && durusmaMeta.list)
-        .filter(d => (hearingRange === 'cakisma' ? cakismalar.has(d.id) : hearingRange === 'all' || daysLeft(d.tarih) < (hearingRange === 'today' ? 1 : 7))).length;
+      const yaklasan = upcomingDurusmalar(durusmaMeta && durusmaMeta.list);
+      const durSay = (hearingRange === 'cakisma' ? yaklasan.filter(d => cakismalar.has(d.id)) : durusmaAraligi(yaklasan, hearingRange)).length;
       for (const [name, title, total] of [
         ['files', 'Dosyalarım', gorunur.length],
         ['hearings', 'Duruşmalarım', durSay],
@@ -1908,7 +1932,7 @@
     }
 
     function showDurusmalar(range) {
-      hearingRange = typeof range === 'string' ? range : 'week';
+      hearingRange = DURUSMA_ARALIKLARI.some(([value]) => value === range) ? range : 'week';
       input.value = '';
       switchView('hearings');
       input.focus();
@@ -1923,69 +1947,154 @@
       setTimeout(() => URL.revokeObjectURL(url), 10000);
     }
 
+    // Duruşmalarım: üstte aralık düğmeleri (sayılarıyla), özet ve takvime aktarma; altında gün gün duruşmalar. Her duruşma tek
+    // düzende çizilir: solda saat, sağda mahkeme, dosya no ve işlem, taraflar, açma düğmeleri. Dosya dizinde yoksa aynı düzen
+    // düğmesiz çıkar. Çakışma kontrolü tercihi listenin altındadır. Görünüm yalnız kayıtlı listeyi çizer; UYAP'a istek atmaz.
+    function durusmaAralikta(liste, aralik) {
+      return aralik === 'cakisma' ? liste.filter(d => cakismalar.has(d.id)) : durusmaAraligi(liste, aralik);
+    }
+    function durusmaAranan(liste, toks) {
+      if (!toks.length) return liste;
+      return liste.filter(d => {
+        const h = norm([d.dosyaNo, d.birimAdi, d.islem, d.sonuc, d.dosyaTur, ...(d.taraflar || []).map(t => t.ad)].join(' '));
+        return toks.every(t => h.includes(t));
+      });
+    }
+    const durusmaSuresi = () => (durusmaMeta && durusmaMeta.gun) || 60;   // son Güncelle'nin taradığı gün sayısı
+
+    // Aralık düğmeleri sayıyı da yazar; arama varken sayılar aramayla eşleşenleri sayar.
+    function durusmaAraliklari(aranan) {
+      const kutu = el('div', { class: 'frow', role: 'group', 'aria-label': 'Duruşma tarih aralığı' });
+      for (const [value, label] of DURUSMA_ARALIKLARI) {
+        if ((value === 'month' && durusmaSuresi() <= 30) || (value === 'cakisma' && !cakismalar.size)) continue;
+        const n = durusmaAralikta(aranan, value).length, on = hearingRange === value;
+        const b = el('button', { class: 'chip' + (value === 'cakisma' ? ' cak' : '') + (on ? ' on' : ''), 'aria-pressed': String(on), 'data-range': value,
+          'aria-label': `${label}: ${fmtNum(n)} duruşma` }, label, el('span', { class: 'n' }, fmtNum(n)));
+        b.addEventListener('click', () => { hearingRange = value; sel = 0; render(); list.scrollTop = 0; list.querySelector(`[data-range="${value}"]`)?.focus(); });
+        kutu.append(b);
+      }
+      return kutu;
+    }
+
+    function durusmaBasligi(aranan, rows, toks) {
+      const ics = el('button', { class: 'btn sm', 'data-focus': 'ics', title: 'Listelenen duruşmaları takvim dosyası (.ics) olarak indir; Outlook, Google Takvim ve telefon takvimleri açar. Taraf adları yazılmaz.' }, 'Takvime aktar');
+      ics.addEventListener('click', () => exportIcs(rows));
+      const at = durusmaMeta && durusmaMeta.at;
+      const eski = !!at && Date.now() - at > DURUSMA_ESKI_MS;
+      const kaynak = at ? el('span', { class: 'kaynak' + (eski ? ' eski' : '') }, ` · UYAP’tan ${fmtAgo(at)} alındı` + (eski ? '; güncel olmayabilir' : '')) : null;
+      return el('div', { class: 'durhead' },
+        durusmaAraliklari(aranan),
+        el('div', { class: 'durozet' },
+          el('div', { class: 'say' }, el('b', null, `${fmtNum(rows.length)} duruşma`), toks.length && !masked() ? ` (“${input.value.trim()}” içeren)` : '', kaynak),
+          rows.length ? ics : null),
+        el('div', { class: 'teyit' }, 'Saatleri UYAP’ta teyit edin; liste yalnız Güncelle’de yenilenir.'));
+    }
+
+    // Gün başlığı: “Bugün · 16.12.2026 Çarşamba”; sağda kalan gün ve o gün birden çok duruşma varsa sayısı.
+    function durusmaGunBasligi(tarih, adet) {
+      const n = daysLeft(tarih);
+      const ad = n === 0 ? 'Bugün · ' : n === 1 ? 'Yarın · ' : '';
+      const sag = [n > 1 ? gunText(n) : '', adet > 1 ? `${fmtNum(adet)} duruşma` : ''].filter(Boolean).join(' · ');
+      return el('div', { class: 'dayhead' + (n === 0 ? ' today' : ''), role: 'heading', 'aria-level': '3' },
+        el('span', null, ad + fmtIso(tarih, true)), sag ? el('small', null, sag) : null);
+    }
+
+    // Saat sütunu. UYAP saati girilmemiş duruşmayı 00:00 verir; o saat diye yazılmaz.
+    function durusmaSaatSutunu(d) {
+      const saat = durusmaSaati(d);
+      return el('div', { class: 'dursaat' + (saat ? '' : ' yok'), title: saat ? null : 'UYAP bu duruşma için saat bildirmedi; saati UYAP’ta teyit edin.' }, saat || 'Saat yok');
+    }
+    // “2031/12 · Duruşma · Günü Verildi” satırı; ardından dosyanın etiketleri.
+    function durusmaKunyesi(d, toks, etiketler) {
+      return el('div', { class: 'durkunye' }, el('span', { class: 'file-number' }, highlight(d.dosyaNo, toks)),
+        [d.islem, d.sonuc].filter(Boolean).map(x => ' · ' + x).join(''), etiketler);
+    }
+    // Çakışan duruşmalar ve mazeret dilekçesi düğmesi tek kutuda.
+    function durusmaCakismasi(d, r) {
+      const cak = cakismalar.get(d.id);
+      if (!cak) return null;
+      return el('div', { class: 'durcak' }, el('div', { class: 'cakline' }, el('b', null, 'Çakışıyor: '), cak.map(cakismaYazi).join(' · ')), mazeretDugmesi(d, r));
+    }
+    const cakismaEtiketi = d => (cakismalar.has(d.id) ? el('span', { class: 'pill cak' }, 'Çakışma') : null);
+
+    // Dizindeki dosyanın duruşması: dosya kartının bütün araçları (yıldız, etiket, not, seçenekler, açma düğmeleri) korunur.
+    function durusmaKarti(d, r, i, toks, keys) {
+      const st = stateOf(r), saat = durusmaSaati(d);
+      const { ekranBtn, open } = acmaDugmeleri(r, i);
+      let row;
+      const menuWrap = kartMenusu(r, i, () => row);
+      const etiketler = [st.cls ? el('span', { class: 'pill st ' + st.cls, title: st.label }, st.label) : null, turEtiket(r),
+        yeniMap.has(r.key) ? el('span', { class: 'pill new' }, 'Yeni evrak') : null, teyitRozeti(r)];
+      row = el('article', { class: 'item dur' + (st.cls ? ' ' + st.cls : '') + (i === sel ? ' sel' : ''), 'data-key': r.key, 'data-idx': String(i),
+        'aria-current': i === sel ? 'true' : null, 'aria-label': `${saat || 'Saat belirtilmemiş'} ${cleanBirim(r.birimAdi)} ${r.dosyaNo}` },
+        durusmaSaatSutunu(d),
+        el('div', { class: 'durgovde' },
+          el('div', { class: 'ihead' },
+            el('div', { class: 'ititle' }, el('span', { class: 'birim' }, highlight(cleanBirim(r.birimAdi), toks)), cakismaEtiketi(d)),
+            ...fileTools(r), menuWrap),
+          durusmaKunyesi(d, toks, etiketler),
+          fileTags(r),
+          masked() ? remindLine(notes[r.key]) : noteBlock(r, toks),
+          durusmaCakismasi(d, r),
+          partyBlock(r, toks, keys),
+          el('div', { class: 'ifoot' }, ekranBtn, open)));
+      kartSecimi(row, i, open);
+      return row;
+    }
+
+    // Dosyası dizinde olmayan duruşma: aynı düzen, açma düğmesi yok.
+    function durusmaSatiri(d, toks) {
+      const taraflar = (d.taraflar || []).map(t => `${t.sifat ? trTitle(t.sifat) + ': ' : ''}${trTitle(t.ad)}`).join(' · ');
+      return el('div', { class: 'durrow' },
+        durusmaSaatSutunu(d),
+        el('div', { class: 'durgovde' },
+          el('div', { class: 'ititle' }, el('span', { class: 'birim' }, highlight(cleanBirim(d.birimAdi), toks)), cakismaEtiketi(d)),
+          durusmaKunyesi(d, toks, d.dosyaTur ? ` · ${d.dosyaTur}` : null),
+          durusmaCakismasi(d, null),
+          masked() || !taraflar ? null : el('div', { class: 'parties' }, taraflar),
+          el('div', { class: 'durnot' }, 'Bu dosya listenizde henüz yok; açmak için Güncelle’ye basın.')));
+    }
+
+    // Boş aralık: neyin boş olduğu yazılır, sıradaki duruşma ve tüm liste önerilir.
+    function durusmaBos(aranan, toks) {
+      const BASLIK = { today: 'Bugün duruşmanız yok', week: 'Önümüzdeki 7 günde duruşmanız yok', month: 'Önümüzdeki 30 günde duruşmanız yok', cakisma: 'Çakışan duruşma yok' };
+      let baslik = BASLIK[hearingRange] || `Önümüzdeki ${fmtNum(durusmaSuresi())} günde kayıtlı duruşma yok`, metin = 'Yeni bilgiler için dosyalarınızı güncelleyebilirsiniz.';
+      if (!durusmaMeta) { baslik = 'Duruşmalar henüz alınmadı'; metin = 'Güncelle’ye bastığınızda duruşmalarınız burada görünür.'; }
+      else if (toks.length && !aranan.length) { baslik = 'Aramayla eşleşen duruşma yok'; metin = 'Başka bir ad, dosya numarası ya da mahkeme deneyin.'; }
+      else if (aranan.length) metin = `Sıradaki duruşma: ${[durusmaOzeti(aranan[0]), [cleanBirim(aranan[0].birimAdi), aranan[0].dosyaNo].filter(Boolean).join(' ')].filter(Boolean).join(' · ')}`;
+      const hepsi = el('button', { class: 'btn sm', 'data-focus': 'durusma-hepsi' }, `Tüm duruşmaları göster (${fmtNum(aranan.length)})`);
+      hepsi.addEventListener('click', () => { hearingRange = 'all'; sel = 0; render(); list.scrollTop = 0; list.querySelector('[data-range="all"]')?.focus(); });
+      return el('div', { class: 'empty' }, el('strong', null, baslik), el('p', null, metin), hearingRange !== 'all' && aranan.length ? hepsi : null);
+    }
+
+    function durusmaAltligi() {
+      return el('div', { class: 'duralt' }, cakismaKontrol(),
+        durusmaMeta ? el('div', { class: 'teyit' }, `Liste, son güncellemeden sonraki ${fmtNum(durusmaSuresi())} günün duruşmalarını kapsar.`) : null);
+    }
+
     function renderDurusmalar() {
       const keys = myKeys(myName());
       const byKey = new Map(records.map(r => [r.key, r]));
       const toks = norm(fileNoQuery(input.value)).split(/\s+/).filter(Boolean);
       const all = upcomingDurusmalar(durusmaMeta && durusmaMeta.list);
-      const cakisan = all.filter(d => cakismalar.has(d.id));
-      if (hearingRange === 'cakisma' && !cakisan.length) hearingRange = 'week';   // çakışma giderildiyse (Güncelle) olağan aralık
-      const ranged = hearingRange === 'cakisma' ? cakisan
-        : all.filter(d => hearingRange === 'all' || daysLeft(d.tarih) < (hearingRange === 'today' ? 1 : 7));
-      const rows = toks.length
-        ? ranged.filter(d => { const h = norm([d.dosyaNo, d.birimAdi, d.islem, ...(d.taraflar || []).map(t => t.ad)].join(' ')); return toks.every(t => h.includes(t)); })
-        : ranged;
-      const ranges = el('div', { class: 'frow', role: 'group', 'aria-label': 'Duruşma tarih aralığı' });
-      for (const [value, label] of [['today', 'Bugün'], ['week', 'Önümüzdeki 7 gün'], ['all', 'Tümü'], cakisan.length && ['cakisma', `Çakışanlar (${fmtNum(cakisan.length)})`]].filter(Boolean)) {
-        const b = el('button', { class: 'chip' + (hearingRange === value ? ' on' : ''), 'aria-pressed': String(hearingRange === value), 'data-range': value }, label);
-        b.addEventListener('click', () => { hearingRange = value; sel = 0; render(); list.scrollTop = 0; list.querySelector(`[data-range="${value}"]`).focus(); });
-        ranges.append(b);
-      }
-      const ics = el('button', { class: 'btn sm', title: 'Listelenen duruşmaları takvim dosyası (.ics) olarak indir; Outlook, Google Takvim ve telefon takvimleri açar. Taraf adları yazılmaz.' }, 'Takvime aktar (.ics)');
-      ics.addEventListener('click', () => exportIcs(rows));
-      const src = durusmaMeta && durusmaMeta.at ? `UYAP’tan ${fmtAgo(durusmaMeta.at)} alındı; sonraki ${durusmaMeta.gun || 60} gün.` : '';
-      const head = el('div', { class: 'durhead' },
-        ranges,
-        el('div', null, el('b', null, `${fmtNum(rows.length)} duruşma`), toks.length && !masked() ? ` (“${input.value.trim()}” içeren)` : '', ' · ', src),
-        el('div', { class: 'row' }, rows.length ? ics : null,
-          el('span', { class: 'teyit' }, 'Saatleri UYAP’ta teyit edin; liste yalnız Güncelle’de yenilenir.')));
-      const out = [cakismaKontrol(), head];
+      if (hearingRange === 'cakisma' && !all.some(d => cakismalar.has(d.id))) hearingRange = 'week';   // çakışma giderildiyse (Güncelle) olağan aralık
+      if (hearingRange === 'month' && durusmaSuresi() <= 30) hearingRange = 'all';
+      const aranan = durusmaAranan(all, toks);
+      const rows = durusmaAralikta(aranan, hearingRange);
+      const out = [durusmaBasligi(aranan, rows, toks)];
       current = [];
-      let day = null;
-      for (const d of rows) {
-        if (d.tarih !== day) {
-          day = d.tarih;
-          const n = daysLeft(d.tarih);
-          out.push(el('div', { class: 'dayhead' + (n === 0 ? ' today' : '') },
-            el('span', null, n === 0 ? `Bugün · ${fmtIso(d.tarih, true)}` : n === 1 ? `Yarın · ${fmtIso(d.tarih, true)}` : fmtIso(d.tarih, true)),
-            el('small', null, gunText(n))));
-        }
-        const r = byKey.get(d.key);
-        const cak = cakismalar.get(d.id);
-        const cakSatir = cak ? el('div', { class: 'cakline' }, 'Çakışıyor: ', cak.map(cakismaYazi).join(' · ')) : null;
-        const info = el('div', { class: 'durline' }, el('b', null, `${d.saat} · ${d.islem}`), d.sonuc ? ` · ${d.sonuc}` : '',
-          cak ? el('span', { class: 'pill cak' }, 'Çakışma') : null, cakSatir, mazeretDugmesi(d, r));
-        if (r) {
-          out.push(item(r, current.length, toks, keys, info));
-          current.push(r);
-        } else {
-          out.push(el('div', { class: 'durrow' },
-            el('span', { class: 't' }, d.saat),
-            el('div', { class: 'info' },
-              el('div', { class: 'title' }, el('b', null, d.dosyaNo), ' · ', el('span', null, cleanBirim(d.birimAdi))),
-              el('div', { class: 'meta' }, [d.islem, d.dosyaTur].filter(Boolean).join(' · '), cak ? el('span', { class: 'pill cak' }, 'Çakışma') : null),
-              cakSatir, mazeretDugmesi(d, null),
-              masked() ? null : el('div', { class: 'parties' }, (d.taraflar || []).map(t => `${t.sifat ? trTitle(t.sifat) + ': ' : ''}${trTitle(t.ad)}`).join(' · ')),
-              el('div', { class: 'meta' }, 'Bu dosya indekste yok; açmak için Güncelle’ye basın.'))));
+      for (const gun of durusmaGunleri(rows)) {
+        out.push(durusmaGunBasligi(gun.tarih, gun.list.length));
+        for (const d of gun.list) {
+          const r = byKey.get(d.key);
+          if (r) {
+            out.push(durusmaKarti(d, r, current.length, toks, keys));
+            current.push(r);
+          } else out.push(durusmaSatiri(d, toks));
         }
       }
-      if (!rows.length) {
-        const showAll = el('button', { class: 'btn sm' }, 'Tüm tarihleri göster');
-        showAll.addEventListener('click', () => { hearingRange = 'all'; render(); list.scrollTop = 0; });
-        out.push(el('div', { class: 'empty' }, el('strong', null, durusmaMeta ? 'Bu aralıkta duruşma yok' : 'Duruşmalar henüz alınmadı'),
-          el('p', null, toks.length ? 'Başka bir isim deneyin veya tarih aralığını genişletin.' : durusmaMeta ? 'Yeni bilgiler için dosyalarınızı güncelleyebilirsiniz.' : 'Güncelle’ye bastığınızda duruşmalarınız burada görünür.'),
-          hearingRange !== 'all' && all.length ? showAll : null));
-      }
+      if (!rows.length) out.push(durusmaBos(aranan, toks));
+      out.push(durusmaAltligi());
       list.append(...out);
       say(`${fmtNum(rows.length)} duruşma listelendi.`);
       if (sel >= current.length) sel = 0;
@@ -2185,23 +2294,7 @@
     function item(r, i, toks, keys, extra) {
       if (quick) return quickItem(r, i, toks, keys, extra);
       const st = stateOf(r);
-      // Legaluga ile aç her zaman Evrak sekmesini açar; görülmemiş yeni evraklar önce gelir.
-      const u = unseenEvrak(r, goruldu);
-      const ekranBtn = opts.onDosyaPanel ? el('button', { class: 'btn sm legaluga-open' + (i === sel ? ' primary' : ''), 'data-focus': 'ekran',
-        title: (u.length ? 'Yeni evrakla açılır. ' : 'Evrak sekmesiyle açılır. ') + (r.yargiTuru === CBS.kod
-          ? 'Dosyanın özeti ve evrakı tek ekranda' + (r.incelemeIzni === false ? '; evrak, savcı onayından sonra görünür' : '')
-          : 'Dosyanın özeti, evrakı ve Safahat tek ekranda') },
-      brandLogo(), el('span', null, 'Legaluga ile aç' + (u.length ? ` · ${fmtNum(u.length)} yeni` : ''))) : null;
-      if (ekranBtn) ekranBtn.addEventListener('click', e => {
-        e.stopPropagation();
-        opts.onDosyaPanel(r, 'evrak', yeniBaglam(r));
-      });
-      const busyText = busy.get(r.key);
-      const open = el('button', { class: 'btn sm open' + (i === sel && !ekranBtn ? ' primary' : ''), 'data-focus': 'open', 'aria-busy': busyText ? 'true' : null,
-        title: 'Dosyayı UYAP’ta Pencere Görünümü ile aç (Enter · orta tık: yeni sekme)' }, icon('external'), el('span', null, busyText || 'UYAP’tan aç'));
-      open.addEventListener('click', e => { e.stopPropagation(); if (e.ctrlKey || e.metaKey) { e.preventDefault(); openRecord(r, { newTab: true }); } else openRecord(r); });
-      open.addEventListener('mousedown', e => { if (e.button === 1) { e.preventDefault(); e.stopPropagation(); } });
-      open.addEventListener('auxclick', e => { if (e.button === 1) { e.preventDefault(); e.stopPropagation(); openRecord(r, { newTab: true }); } });
+      const { ekranBtn, open } = acmaDugmeleri(r, i);
       const hasYeni = yeniMap.has(r.key);
       const son = !hasYeni && !filter.onlyDurusma ? sonLine(r) : null;
       let row;
@@ -2225,14 +2318,41 @@
         !masked() && !filter.onlyDurusma ? evrakBlock(r, toks) : null,
         masked() ? null : son,
         el('div', { class: 'ifoot' }, ekranBtn, open));
+      kartSecimi(row, i, open);
+      return row;
+    }
+
+    // Kartın açma düğmeleri: “Legaluga ile aç” (dosya ekranı varsa) ve “UYAP’tan aç”. Dosya kartı ile duruşma kartı ortak kullanır.
+    function acmaDugmeleri(r, i) {
+      // Legaluga ile aç her zaman Evrak sekmesini açar; görülmemiş yeni evraklar önce gelir.
+      const u = unseenEvrak(r, goruldu);
+      const ekranBtn = opts.onDosyaPanel ? el('button', { class: 'btn sm legaluga-open' + (i === sel ? ' primary' : ''), 'data-focus': 'ekran',
+        title: (u.length ? 'Yeni evrakla açılır. ' : 'Evrak sekmesiyle açılır. ') + (r.yargiTuru === CBS.kod
+          ? 'Dosyanın özeti ve evrakı tek ekranda' + (r.incelemeIzni === false ? '; evrak, savcı onayından sonra görünür' : '')
+          : 'Dosyanın özeti, evrakı ve Safahat tek ekranda') },
+      brandLogo(), el('span', null, 'Legaluga ile aç' + (u.length ? ` · ${fmtNum(u.length)} yeni` : ''))) : null;
+      if (ekranBtn) ekranBtn.addEventListener('click', e => {
+        e.stopPropagation();
+        opts.onDosyaPanel(r, 'evrak', yeniBaglam(r));
+      });
+      const busyText = busy.get(r.key);
+      const open = el('button', { class: 'btn sm open' + (i === sel && !ekranBtn ? ' primary' : ''), 'data-focus': 'open', 'aria-busy': busyText ? 'true' : null,
+        title: 'Dosyayı UYAP’ta Pencere Görünümü ile aç (Enter · orta tık: yeni sekme)' }, icon('external'), el('span', null, busyText || 'UYAP’tan aç'));
+      open.addEventListener('click', e => { e.stopPropagation(); if (e.ctrlKey || e.metaKey) { e.preventDefault(); openRecord(r, { newTab: true }); } else openRecord(r); });
+      open.addEventListener('mousedown', e => { if (e.button === 1) { e.preventDefault(); e.stopPropagation(); } });
+      open.addEventListener('auxclick', e => { if (e.button === 1) { e.preventDefault(); e.stopPropagation(); openRecord(r, { newTab: true }); } });
+      return { ekranBtn, open };
+    }
+
+    // Karta tıklamak kartı seçer ve açma düğmesine odaklar (Enter bu kartı açar); kart içindeki denetimler ve metin seçimi hariç.
+    function kartSecimi(row, i, open) {
       row.addEventListener('click', e => {
         if (e.target.closest('button, a, input, textarea, select') || String(window.getSelection && window.getSelection()).trim()) return;
         select(i, false, true);
-        open.focus({ preventScroll: true });   // Enter bu kartı açar
+        open.focus({ preventScroll: true });
         kartIpucu();
       });
       row.addEventListener('focusin', () => { if (sel !== i) select(i, false); });
-      return row;
     }
 
     // Karta tıklamanın artık dosyayı açmadığı bir kez söylenir.
