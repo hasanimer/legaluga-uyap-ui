@@ -35,6 +35,25 @@
     return gunler;
   }
 
+  // Duruşma araması. Duruşma kaydının kendi alanlarına ek olarak, dosyası dizindeyse (o.byKey: key → dosya kaydı) dosya
+  // aramasının baktığı alanlar da aranır: taraflar (müvekkil dahil), vekiller (o.vekilAra) ve not. Böylece kartta görünen
+  // ad aramada da bulunur; duruşma kaydının taraf listesi eksik ya da eski olsa bile.
+  // toks: norm edilmiş kelimeler (hepsi geçmeli). o: { byKey, notes: {key: metin}, myName, vekilAra }
+  function durusmaAra(list, toks, o = {}) {
+    if (!toks || !toks.length) return list || [];
+    const keys = myKeys(o.myName), ctx = keys.join('|'), notes = o.notes || {};
+    return (list || []).filter(d => {
+      const r = o.byKey ? o.byKey.get(d.key) : null;
+      let h = norm([d.dosyaNo, d.birimAdi, d.islem, d.sonuc, d.dosyaTur, ...(d.taraflar || []).map(t => t.ad)].join(' | '));
+      if (r) {
+        const c = info(r, keys, ctx);
+        h += ' | ' + (o.vekilAra === false ? c.noVek : c.all);
+        if (notes[r.key]) h += ' | ' + noteNorm(notes[r.key]);
+      }
+      return toks.every(t => h.includes(t));
+    });
+  }
+
   // Tek satırlık duruşma özeti: "12.11.2026 Perşembe 10:30 · Duruşma · 5 gün sonra".
   // Saati 00:00 olan duruşmanın saati belli değildir ve yazılmaz.
   function durusmaOzeti(d, today = todayIso()) {
