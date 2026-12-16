@@ -2,6 +2,12 @@
 
 Legaluga UYAP Asistanı sürüm notları; en yeni sürüm üsttedir. Mağazada yayımlanan sürüm ayrıca kontrol edilmelidir; buradaki yeni özelliklerin tamamı mağaza sürümünde henüz bulunmayabilir.
 
+## 1.19.78
+
+- Duruşmalar görünümü yenilendi. Bugün, 7 gün, 30 gün ve Tümü aralıkları duruşma sayılarıyla gelir; liste günlere bölünür ve saat ayrı sütunda durur.
+- Çakışan duruşmalar kartın içinde uyarıyla gösterilir. Özet satırı duruşma bilgisinin ne zaman alındığını söyler.
+- Duruşma araması müvekkil, taraf ve vekil adlarını, notlarınızı, duruşma sonucunu ve dosya türünü de bulur. Şirket ve kurum müvekkillerin adı da aranır; listenizde olmayan dosyalar için bir kez **Güncelle**'ye basın.
+
 ## 1.19.77
 
 - Dosya kartlarından favorilerinizi ve renkli etiketlerinizi yönetin. Ana ekrandan müvekkillerinize ve günü gelen hatırlatmalara ulaşın.
