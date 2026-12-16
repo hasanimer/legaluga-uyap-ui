@@ -116,7 +116,7 @@
     },
     {
       "path": "publication/FRAGMENTS.json",
-      "sha256": "1455a8f6062dbeb74a437340916edf490663f4512bae0b0f5d92f0d8e6c07b0a"
+      "sha256": "17851d1192a5ef03dfd79d68f8abff02958dad0061185c867251abe2c7f39e73"
     },
     {
       "path": "publication/PUBLIC-FILES.json",
@@ -148,7 +148,7 @@
     },
     {
       "path": "scripts/validate-public.mjs",
-      "sha256": "e09f90a1c0db674ad56ea23e25ac318657535def1a5536c6427e7e6f3c62cb43"
+      "sha256": "8b6a294c3553a56a5ac70a396c8a74ab189d93f89061047d1d3eabc0bf129ae7"
     },
     {
       "path": "src/extension/atif-ocr.js",
@@ -264,7 +264,7 @@
     },
     {
       "path": "src/extension/manifest.json",
-      "sha256": "ac7529d2af75656f60adfa7343be547f7705837dfa04bad7613ce30dc3935b49"
+      "sha256": "e30d55786c7e6ac862fa014c8a07fb1ec41c08686691ec63664d7dee3087faac"
     },
     {
       "path": "src/extension/mazeret-dilekcesi.js",
@@ -324,7 +324,7 @@
     },
     {
       "path": "src/extension/telemetry.js",
-      "sha256": "c6ef6e54a553e96578c72b149523d205ebcfc185160caa9b28b3680b7642a83e"
+      "sha256": "8191a2035c0d79f87014f60cea3f011751dd90f63cbd29a430e3a9e6cee9f84f"
     },
     {
       "path": "src/extension/tiff.js",
@@ -340,7 +340,7 @@
     },
     {
       "path": "src/extension/ui.js",
-      "sha256": "abe244b8bfa5d268c0c21c5ad237d3c52d1def449cfcf93ac9c992812b3cd696"
+      "sha256": "3558d9194bea18022e74f4b635481f6e51eb73f98736bbb09cce69f620e6ba4b"
     },
     {
       "path": "src/extension/vault-crypto.js",
@@ -588,7 +588,7 @@
     },
     {
       "path": "src/fragments/content/023-page-shell-full-CSS-docking-and-panel-controls.js.part",
-      "sha256": "49b84d550c6deb2477800919642696dcd9353768c9457122c4cebb80adebb040"
+      "sha256": "4306e2de9b02c0a66dd0071fc40f094aa2948b3262d7567a6350fa603a223f33"
     },
     {
       "path": "src/fragments/content/025-document-source-and-attachment-identity-validators.js.part",

@@ -88,6 +88,7 @@
         "ui.js",
         "onboarding.js",
         "ana-sayfa.js",
+        "durusma-sayfasi.js",
         "uyap-dosya-penceresi.js",
         "icra-toplu-ozet.js",
         "panel-kilidi.js",
