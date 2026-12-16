@@ -2,6 +2,12 @@
 
 Legaluga UYAP Asistanı sürüm notları; en yeni sürüm üsttedir. Mağazada yayımlanan sürüm ayrıca kontrol edilmelidir; buradaki yeni özelliklerin tamamı mağaza sürümünde henüz bulunmayabilir.
 
+## 1.19.79
+
+- Ayarlar'a **Legaluga Masaüstü ile eşitle** seçeneği geldi; varsayılan olarak kapalıdır. Açınca dosya künyeleri, duruşma tarihleri ve eşitleme açıkken indirdiğiniz arşivler `İndirilenler/Legaluga-Senkron` klasörüne yazılır ve Legaluga Masaüstü bunları okur.
+- Bu klasöre taraf, müvekkil ve vekil adları, kimlik numaraları ve oturum bilgisi yazılmaz. Dosyalar şifresiz kopyalanır ve bilgisayarınızdan çıkmaz; seçeneği açarken bu konuda onayınız istenir.
+- Eşitleme açıkken arşivler dosya başına klasör düzeninde iner. **Şimdi eşitle** düğmesi klasörü hemen günceller.
+
 ## 1.19.78
 
 - Duruşmalar görünümü yenilendi. Bugün, 7 gün, 30 gün ve Tümü aralıkları duruşma sayılarıyla gelir; liste günlere bölünür ve saat ayrı sütunda durur.
