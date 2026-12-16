@@ -6,7 +6,7 @@ Son güncelleme: **16 Aralık 2026** · **1.19.80** sürümü için hazırlanmı
 
 Legaluga UYAP Asistanı, Av. Hasan İmer Akın tarafından geliştirilen ücretsiz bir Chrome eklentisidir. Yetkili olduğunuz UYAP dosyalarını aramak, evrakları incelemek ve duruşmaları takip etmek için kullanılır. T.C. Adalet Bakanlığı, UYAP veya PTT ile resmî bir bağlantısı yoktur.
 - **Dosya ve evraklar.** Eklenti, açık UYAP oturumunuzun izin verdiği kayıtları alır. Belgeleri cihazınızda işler. Belge içeriğini geliştiriciye veya bir yapay zekâ hizmetine yüklemez.
-- **Dış bağlantılar.** İşleme göre UYAP, PTT, UETS, Danıştay veya Legaluga hizmetlerine istek gönderilebilir. Aşağıda her işlem için hangi bilginin kullanıldığı açıklanmıştır.
+- **Dış bağlantılar.** İşleme göre UYAP, PTT, UETS, Danıştay, Google Takvim veya Legaluga hizmetlerine istek gönderilebilir. Aşağıda her işlem için hangi bilginin kullanıldığı açıklanmıştır.
 - **Hata kayıtları.** 1.19.77 sürümü Sentry’ye hata raporu göndermez.
 - **Silme.** Eklentideki yerel kayıtlarla indirdiğiniz belgeleri ve yedekleri ayrı ayrı silmeniz gerekir.
 
@@ -47,6 +47,12 @@ Dosya listesi taramasının kontrol noktası, alınmış dosya kayıtlarını ve
 **Oturum koruma.** Ayarlardan açılıp kapatılır. Güvenlik engeliyle duraklamış tarama varken yeni yoklama gönderilmez. Bekleyen yoklama iptal edilir. Birden çok UYAP sekmesi açıkken yoklamayı yalnız biri gönderir. Bunun için bu Chrome profilinde yalnız son yoklamanın zamanı tutulur.
 
 Dosya indeksi, notlar, tercihler, son başarılı safahat, dosyada kalan tutar ve alınma tarihi, banka takip kayıtları ve indirme planı bu Chrome profilinde yerel saklanır. Kalan tutar kaydına yalnız dosyaya bağlı tutar ve alınma tarihi eklenir. Ham Tahsilat/Reddiyat yanıtı kaydedilmez. Banka sorgusu kaydına ham yanıt, T.C. kimlik numarası, geçici UYAP kişi kimliği veya hesap/IBAN alanları kopyalanmaz. Eski sürümlerde kaydedilmiş kısa cevap/talep özetleri, yerel verilerinizi silene kadar profilinizde bulunabilir.
+
+## Duruşma ajandası ve Google Takvim
+
+Ajanda, UYAP’ın ekranda gösterdiği sonuçları cihazınızda işler. “Tüm sayfalar” seçeneği varsa UYAP’ın kendi sayfa boyutu denetimini kullanır. Sıra bildirimi açık takip tablosundaki değişiklikleri gösterir.
+
+“Takvim” düğmesi önce cihazınızda bir onay penceresi açar. Yalnızca “Google Takvim’i aç” düğmesine basarsanız Google’a “Duruşma” başlığı, tarih, başlangıç ve bitiş saati ile saat dilimi iletilir. Bağlantıda dosya numarası, mahkeme, taraf adları veya UYAP sayfasının adresi yer almaz. Bir saatlik taslağı Google Takvim’de düzenleyebilir ve kaydedebilirsiniz. Eklenti takviminizi okumaz ve arka planda eşitlemez.
 
 ## Belgeler, yerel dönüştürme ve indirmeler
 
@@ -129,7 +135,7 @@ Legaluga UYAP Asistanı 1.19.77 is an independent Chrome extension developed by 
 
 Case details, party names, notes, favorites, labels, financial summaries and download plans are stored locally. The client directory is derived from party and attorney names. List privacy masks names, notes and the search input in the results interface. Case numbers, courts, labels, reminder dates, separate screens and exports remain visible.
 
-Depending on the feature, the extension contacts UYAP, PTT or UETS for official records or tracking, and downloads Legaluga citation indexes by source, chamber and year. User actions can open a citation in Legaluga or the Council of State search page. A selected case summary with party names and amounts can be transferred locally to the Legaluga tax page. Network services can see your IP address.
+Depending on the feature, the extension contacts UYAP, PTT or UETS for official records or tracking, and downloads Legaluga citation indexes by source, chamber and year. User actions can open a citation in Legaluga or the Council of State search page. A selected case summary with party names and amounts can be transferred locally to the Legaluga tax page. Only after confirmation, Google Calendar opens a one-hour draft with the generic title “Duruşma”, date, times and time zone. The extension does not include case numbers, courts or parties in the link. Network services can see your IP address.
 
 Local records use AES-256-GCM with a key stored in your Chrome profile. Password-protected backups cover the active account. Other exports may be unencrypted. Deleting all local data clears all accounts in this profile, but does not delete official records, downloaded files, backups or past reports.
 
