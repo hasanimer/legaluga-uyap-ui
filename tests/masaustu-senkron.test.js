@@ -247,6 +247,30 @@ test('tek arşiv eşitleme klasörüne iner; bitince yolu dosyanın kaydına ve 
   assert.ok(!(ANAHTAR2 in d.depo.uhdSenkronArsiv.dosyalar));
 });
 
+test('arsivler listesine Chrome\'un diske yazdığı son ad girer: " (1)" eki alan arşiv istenen adla değil, biten adla kaydedilir', async () => {
+  const d = duzenek({ yerel: { ...ACIK, ...VERI, uhdIndex: { ...VERI.uhdIndex, records: [kayit(), kayit({ key: ANAHTAR2, dosyaNo: '2031/200' })] } } });
+  const istek = { type: 'uhd-senkron-zip', fileKey: ANAHTAR, url: BLOB, name: ZIP_ADI, layout: { mahkeme: DUZEN.mahkeme, esasNo: DUZEN.esasNo } };
+  const ekli = ZIP_YOLU.slice('Legaluga-Senkron/'.length).replace(/\.zip$/, ' (1).zip');
+  const arsivler = anahtar => icerik(d.yazilar().at(-1).url).dosyalar.find(x => x.key === anahtar).arsivler;
+  // Tek ZIP: Chrome indirmeyi başka adla bitirirse (aynı ad kilitliyse ya da başka bir ayar ek koyduysa) kayıt o adı taşır.
+  assert.deepEqual(await d.ileti(istek, UYAP_SEKMESI), { ok: true });
+  d.bitir(d.sonKimlik(), 'complete', `/Users/sentetik/Downloads/Legaluga-Senkron/${ekli}`);
+  await bekleKadar(() => d.yazilar().length > 0 && arsivler(ANAHTAR).length === 1, 'ekli adın yazılması');
+  assert.deepEqual(arsivler(ANAHTAR), [ekli]);
+  assert.equal(JSON.stringify(d.depo.uhdSenkronArsiv).includes(ZIP_ADI), false, 'istenen ad kayda girmez');
+  // Toplu indirme parçası: alıcı Chrome'un verdiği tam yolu bildirir (Windows'ta ters bölüyle).
+  const parca = 'arsivler/Sentetik 1. Asliye Hukuk Mahkemesi 2031-100/Sentetik_2031-100_Parça_0001_12345678 (1).zip';
+  assert.equal(await d.calisan.arsivBitti(ANAHTAR, 'C:\\Users\\sentetik\\Downloads\\Legaluga-Senkron\\' + parca.replace(/\//g, '\\')), true);
+  await bekleKadar(() => arsivler(ANAHTAR).length === 2, 'parça adının yazılması');
+  assert.deepEqual(arsivler(ANAHTAR), [ekli, parca]);
+  // Chrome arşivi eşitleme klasörünün dışına kaydettiyse (ör. adı başka bir eklenti değiştirdi) yol listeye girmez.
+  assert.deepEqual(await d.ileti({ ...istek, fileKey: ANAHTAR2 }, UYAP_SEKMESI), { ok: true });
+  d.bitir(d.sonKimlik(), 'complete', '/Users/sentetik/Downloads/baska-ad.zip');
+  await bekleKadar(() => Object.keys(d.depo.uhdSenkronArsiv.bekleyen).length === 0, 'klasör dışı indirmenin kapanması');
+  await d.calisan.bosta();
+  assert.deepEqual(arsivler(ANAHTAR2), []);
+});
+
 test('arşiv isteği yalnız UYAP üst çerçevesinden, UYAP blob adresi ve güvenli adla kabul edilir', async () => {
   const d = duzenek({ yerel: { ...ACIK, ...VERI } });
   const istek = { type: 'uhd-senkron-zip', fileKey: ANAHTAR, url: BLOB, name: ZIP_ADI, layout: DUZEN };

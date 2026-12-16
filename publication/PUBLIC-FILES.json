@@ -248,7 +248,7 @@
     },
     {
       "path": "tests/masaustu-senkron.test.js",
-      "sha256": "5e1a5484b14a753ed1b0afd68c9530943dac99903134c2b667b75f33acffe179"
+      "sha256": "1621f97497a574366ba566d090f4aede3fb6c3b0b37fc35b73ecc55efdb9ac56"
     },
     {
       "path": "src/extension/indirme-agaci.js",
