@@ -60,7 +60,7 @@
     },
     {
       "path": "docs/PRIVACY.md",
-      "sha256": "9b104ca4229b662e90ed58014cd19fd1ba33b2c7d3843737e028dd44e0ce7c20"
+      "sha256": "d7b6904366f7fa833b14dfbc3c8278169fccd53164c5bcd7013d236290e5c11b"
     },
     {
       "path": "docs/images/01-uyap-baglantisi.png",
@@ -116,7 +116,7 @@
     },
     {
       "path": "publication/FRAGMENTS.json",
-      "sha256": "d33afada254f321eeabb7980656a9b9dae6231fef82a22f23aa2fdc3fe278206"
+      "sha256": "1455a8f6062dbeb74a437340916edf490663f4512bae0b0f5d92f0d8e6c07b0a"
     },
     {
       "path": "publication/PUBLIC-FILES.json",
@@ -243,6 +243,14 @@
       "sha256": "a748d45eea1a4abf9e8a1fa78fff768abe8f25103a76c49a166c11d5065326ff"
     },
     {
+      "path": "src/extension/masaustu-senkron.js",
+      "sha256": "ccfb20fcb47ae708722fc2cc01d06bbb3fb0b982190e63617a50a1af55052ae9"
+    },
+    {
+      "path": "tests/masaustu-senkron.test.js",
+      "sha256": "5e1a5484b14a753ed1b0afd68c9530943dac99903134c2b667b75f33acffe179"
+    },
+    {
       "path": "src/extension/indirme-agaci.js",
       "sha256": "d09a350681377f2a54493d7a2622b0163081aeac10d06c64041e109d3aebec9c"
     },
@@ -256,7 +264,7 @@
     },
     {
       "path": "src/extension/manifest.json",
-      "sha256": "553c6667322ca520a48916ec443ed01f810ab44ba976669946a05dd9a2099811"
+      "sha256": "e05fcbc4da1b66fa14640fcebe2d9e1c1e3ca89ac5cfc7fd6610e4c560a3da16"
     },
     {
       "path": "src/extension/mazeret-dilekcesi.js",
@@ -272,7 +280,7 @@
     },
     {
       "path": "src/extension/options.html",
-      "sha256": "750485ef125216d52826e099ebb089e8d1175b347d490ecf24b9598544e4cf82"
+      "sha256": "d1f9708617a1c63194e3b2d7262e92422fb2443037d3ddba16da3bb9d1305d7c"
     },
     {
       "path": "src/extension/options.js",
@@ -292,7 +300,7 @@
     },
     {
       "path": "src/extension/popup.html",
-      "sha256": "3919d39fb3ceae8ff0462053ea0df93d40fefcfc221c1b4ffee97c9fc794bfd0"
+      "sha256": "7685fce451070df5d98304150f77b8c8ef2864f9e0c08ed2986f3d49a3440526"
     },
     {
       "path": "src/extension/popup.js",
@@ -304,7 +312,7 @@
     },
     {
       "path": "src/extension/storage.js",
-      "sha256": "c80834088fda053f165439037781303cf6f229211dce755eba613fe208879e91"
+      "sha256": "f35f15c3207530f98f3e8177f04c3f0eee15abda31d4e04c1cc50ee67a062c41"
     },
     {
       "path": "src/extension/tabs.js",
@@ -316,7 +324,7 @@
     },
     {
       "path": "src/extension/telemetry.js",
-      "sha256": "5404b4eed5da828947456ea502c73aa70a1b58c14b0c53cf742c636762d30d24"
+      "sha256": "c6ef6e54a553e96578c72b149523d205ebcfc185160caa9b28b3680b7642a83e"
     },
     {
       "path": "src/extension/tiff.js",
@@ -332,7 +340,7 @@
     },
     {
       "path": "src/extension/ui.js",
-      "sha256": "8862fdd4b3669c89920b21aa1ca8195c280778241a583d07dc42a21f00b61205"
+      "sha256": "abe244b8bfa5d268c0c21c5ad237d3c52d1def449cfcf93ac9c992812b3cd696"
     },
     {
       "path": "src/extension/vault-crypto.js",
@@ -484,7 +492,7 @@
     },
     {
       "path": "src/fragments/background/002-import-scripts.js.part",
-      "sha256": "5e15e3d75e000c51354b59177eb29cb0973dc2920380af0f94d1470a578003df"
+      "sha256": "3872fb19b04938727436ca413465ad4a0b890c6202b4734e8a549654fb243b26"
     },
     {
       "path": "src/fragments/background/010-hata-raporu.js.part",
@@ -604,7 +612,7 @@
     },
     {
       "path": "src/fragments/content/039-full-viewer-HTML-render-and-action-controls.js.part",
-      "sha256": "4b7f42484eb4598f61429612fcb52c56e4901877e1c45cbbfd7f0a07e33a2524"
+      "sha256": "e640ef489ff5bb2e114ac8189b96294309039a1b056584bbc3fceabfb4ef67be"
     },
     {
       "path": "src/fragments/content/041-full-viewer-HTML-render-and-action-controls.js.part",
@@ -648,7 +656,7 @@
     },
     {
       "path": "src/fragments/content/099-full-viewer-HTML-render-and-action-controls.js.part",
-      "sha256": "ef5e926a8d3a903e16b6829e56a2fb31c4d77d82b3123c2c40cd64524b7b7349"
+      "sha256": "908d8efd3b4fa7accc478046a6b7988dff82828e3ce13ba10629b2720233a09c"
     },
     {
       "path": "src/fragments/content/103-full-viewer-HTML-render-and-action-controls.js.part",

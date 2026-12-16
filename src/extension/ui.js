@@ -3318,6 +3318,9 @@
           el('div', { class: 'gizli-baslik' }, `Gizlenen dosyalar (${fmtNum(gz.length)})`),
           gzBox),
 
+        ...(globalThis.UHDMasaustuSenkron ? [el('h3', null, 'Legaluga Masaüstü'),
+          globalThis.UHDMasaustuSenkron.ayarKutusu({ el, root, onayIste, setNotice, fmtDate, fmtNum })] : []),
+
         el('h3', null, 'Hakkında'),
         el('div', { class: 'box' },
           el('div', null, el('b', null, BRAND.name), version ? ` · sürüm ${version}` : ''),
