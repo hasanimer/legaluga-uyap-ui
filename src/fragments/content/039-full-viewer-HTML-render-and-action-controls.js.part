@@ -150,8 +150,12 @@
     const zipParts = el('input', { type: 'checkbox', 'data-zip': 'parcali' });
     // Klasör düzeni ayarı varsayılan olarak kapalıdır; seçim bu tarayıcıda hatırlanır.
     const zipKlasor = el('input', { type: 'checkbox', 'data-zip': 'klasor' });
-    Promise.resolve(globalThis.chrome?.storage?.local?.get?.('uhdKlasorDuzeni'))
-      .then(v => { if (!zipRun) zipKlasor.checked = v?.uhdKlasorDuzeni === true; }).catch(() => {});
+    // Legaluga Masaüstü eşitlemesi açıkken arşivler klasör düzeninde iner: kutu işaretli ve kilitlidir, kayıtlı seçim değişmez.
+    let zipSenkron = false;
+    Promise.resolve(globalThis.chrome?.storage?.local?.get?.(['uhdKlasorDuzeni', 'uhdSenkronAyar'])).then(v => {
+      zipSenkron = v?.uhdSenkronAyar?.acik === true;
+      if (zipSenkron) Object.assign(zipKlasor, { disabled: true, title: 'Legaluga Masaüstü eşitlemesi açıkken arşivler klasör düzeninde indirilir.' });
+      if (!zipRun) zipKlasor.checked = zipSenkron || v?.uhdKlasorDuzeni === true; }).catch(() => {});
     const bulkStatus = el('p', { class: 'dp-muted', 'data-zip': 'bulk-status', role: 'status' });
     const bulkResume = el('button', { type: 'button', class: 'chip', hidden: true, 'data-zip': 'devam' }, 'Kaldığı yerden devam et');
     const bulkNew = el('button', { type: 'button', class: 'chip', hidden: true, 'data-zip': 'yeni' }, 'Yeni indirme planı');
@@ -625,7 +629,7 @@
       paketBar.hidden = !paketMod;
       paketYaz();
       zipEkler.disabled = !!zipRun;
-      zipKlasor.disabled = !!zipRun;
+      zipKlasor.disabled = !!zipRun || zipSenkron;
       zipParts.disabled = !!zipRun || !bulkTools;
       bulkCard.hidden = !bulkJob && !bulkState && !bulkIssue;
       if (bulkJob || bulkState) {

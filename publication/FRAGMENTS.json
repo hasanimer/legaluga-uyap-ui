@@ -71,8 +71,8 @@
       "source": "background.js",
       "order": 2,
       "path": "src/fragments/background/002-import-scripts.js.part",
-      "sha256": "5e15e3d75e000c51354b59177eb29cb0973dc2920380af0f94d1470a578003df",
-      "bytes": 156,
+      "sha256": "3872fb19b04938727436ca413465ad4a0b890c6202b4734e8a549654fb243b26",
+      "bytes": 179,
       "purpose": "Service worker script bootstrap: the complete importScripts list of shared, storage, telemetry and engine scripts"
     },
     {
@@ -247,8 +247,8 @@
       "source": "content.js",
       "order": 33,
       "path": "src/fragments/content/039-full-viewer-HTML-render-and-action-controls.js.part",
-      "sha256": "4b7f42484eb4598f61429612fcb52c56e4901877e1c45cbbfd7f0a07e33a2524",
-      "bytes": 61726,
+      "sha256": "e640ef489ff5bb2e114ac8189b96294309039a1b056584bbc3fceabfb4ef67be",
+      "bytes": 62157,
       "purpose": "full-viewer-HTML-render-and-action-controls"
     },
     {
@@ -335,8 +335,8 @@
       "source": "content.js",
       "order": 56,
       "path": "src/fragments/content/099-full-viewer-HTML-render-and-action-controls.js.part",
-      "sha256": "ef5e926a8d3a903e16b6829e56a2fb31c4d77d82b3123c2c40cd64524b7b7349",
-      "bytes": 3604,
+      "sha256": "908d8efd3b4fa7accc478046a6b7988dff82828e3ce13ba10629b2720233a09c",
+      "bytes": 3793,
       "purpose": "full-viewer-HTML-render-and-action-controls"
     },
     {

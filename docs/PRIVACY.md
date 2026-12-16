@@ -88,6 +88,8 @@ Aynı Chrome profilinde farklı e-imzalarla UYAP'a girildiğinde her hesabın do
 
 Parola korumalı yedekte PBKDF2-SHA-256 ile 600.000 yineleme ve AES-256-GCM kullanılır. Yedek parolası unutulursa kurtarılamaz. Yanlış parola veya bozuk yedek mevcut kayıtları değiştirmez. **CSV, indirdiğiniz evrak ve ZIP çıktıları şifresiz dosyalardır.** Bunların korunması ve silinmesi kullanıcıya aittir.
 
+Ayarlar’daki **Legaluga Masaüstü ile eşitle** seçeneği varsayılan olarak kapalıdır. Açarsanız dosya künyeleri (dosya no, birim, tür, durum, açılış tarihi), duruşma tarihleri ve indirdiğiniz arşivler bu bilgisayarın `İndirilenler/Legaluga-Senkron` klasörüne **şifresiz** kopyalanır. Taraf, müvekkil ve vekil adları, kimlik numaraları ve oturum bilgisi bu dosyaya yazılmaz. Dosyalar bilgisayarınızdan çıkmaz. Seçeneği kapatmak yeni yazıyı durdurur, klasördeki dosyaları silmez. Onları siz silersiniz.
+
 ## Teknik hata kayıtları
 
 **1.19.77 sürümünde hata kayıtları cihazınızda kalır.** Uzantı teknik hatanın işlem adını, türünü, varsa izinli hata kodunu, HTTP durumunu ve uzantı dosyasındaki konumunu yalnız tarayıcı konsoluna yazar. Bu kayıtlar ağ üzerinden gönderilmez. Ham hata mesajı, kişi veya dosya bilgileri, UYAP yanıtı, belge, barkod, sayfa adresi, çerez ve oturum bilgileri bu kayıtlara girmez.
