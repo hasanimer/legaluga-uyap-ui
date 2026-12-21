@@ -355,7 +355,7 @@ test('kurulum indirme temposunu korur; eski hızlı kip işaretini devralır, bi
   const taban = { savcilik: 'kapali', taramaTurleri: ['2'], myName: 'Vekil Adı' };
   const ozel = { indirmeTempo: 'ozel', indirmeAraMin: 2, indirmeAraMax: 4, indirmeMolaHer: 0, indirmeMolaMin: 0, indirmeMolaMax: 0 };
   for (const [kayitli, beklenen] of [[{}, 'temkinli'], [{ hizliIndirme: true }, 'hizli'], [{ hizliIndirme: false }, 'temkinli'],
-    [{ indirmeTempo: 'temkinli', hizliIndirme: true }, 'temkinli'], [{ indirmeTempo: 'hizli' }, 'hizli'], [ozel, 'ozel'],
+    [{ indirmeTempo: 'temkinli', hizliIndirme: true }, 'temkinli'], [{ indirmeTempo: 'hizli' }, 'hizli'], [{ indirmeTempo: 'otomatik' }, 'otomatik'], [ozel, 'ozel'],
     [{ indirmeTempo: 'turbo', hizliIndirme: true }, 'temkinli'], [{ indirmeTempo: 7 }, 'temkinli']]) {
     const prefs = { ...taban, ...kayitli };
     const h = harness({ prefs, fallback: true });

@@ -1,6 +1,8 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const G = require('../src/extension/indirme-gecmisi.js');
+const vm = require('node:vm');
+const fs = require('node:fs');
 
 // Sentetik özetler: dosya no ve birim gerçek değildir; evrak listesi ve kimlik taşımaz.
 const ozet = (extra = {}) => ({ id: 'plan-a', fileKey: 'file-a', rec: { dosyaNo: '2031/100', birimAdi: 'Sentetik İcra Dairesi' },
@@ -129,6 +131,44 @@ test('güvenlik sınırı yalnız en eski bitmiş kayıtları düşürür; süre
   assert.equal(d.ogeler.f0, undefined);
 });
 
+test('pencere zamanlayıcıları ile tek ZIP ilerlemesi ve diğer sekmenin işi panele ulaşır', async () => {
+  const pencere = vm.createContext({});
+  const kok = vm.runInContext('globalThis', pencere);
+  const kurulu = new Set();
+  // Chrome, pencere zamanlayıcısına başka bir nesne alıcı olarak verildiğinde çağrıyı reddeder.
+  for (const ad of ['setTimeout', 'setInterval', 'clearTimeout', 'clearInterval']) {
+    pencere[ad] = function (id) {
+      'use strict';
+      if (this !== undefined && this !== kok) throw new TypeError('Illegal invocation');
+      if (ad.startsWith('clear')) return kurulu.delete(id);
+      const yeni = Symbol(ad);
+      kurulu.add(yeni);
+      return yeni;
+    };
+  }
+  vm.runInContext(fs.readFileSync(require.resolve('../src/extension/indirme-gecmisi.js'), 'utf8'), pencere);
+  let yerel = [], yay, degisti, liste;
+  const sync = pencere.UHDIndirmeGecmisi.esitle({
+    oturum: 'tab-a', oku: async () => null, kaydet: async () => {}, now: () => 1000,
+    yerelListe: () => yerel, yerelDinle: fn => { yay = fn; }, dinle: fn => { degisti = fn; }
+  });
+  sync.subscribe(s => { liste = s; });
+  yerel = [ozet({ kind: 'zip', saved: 0 })];
+  yay();
+  yerel[0].saved = 9;
+  yay();
+  assert.equal(liste[0].saved, 9);
+  assert.equal(kurulu.size, 2);
+  await sync.bosalt();
+  yerel = [];
+  yay();
+  assert.equal(kurulu.size, 0);
+  degisti(kaydet(null, [G.ozetten(ozet(), { oturum: 'tab-b', now: 1000 })], 1000));
+  assert.equal(liste[0].uzak, true);
+  sync.kapat();
+  assert.equal(kurulu.size, 0);
+});
+
 // Eşitleyici: iki sekme aynı depoyu paylaşır. Depo yazısı her iki sekmeye yayınlanır (service worker yayını gibi), yazılar
 // gecikmeli gelebilir (yoğun saatte service worker meşgul).
 function ortakDepo({ gecikme = 0 } = {}) {
@@ -203,6 +243,45 @@ test('yeni açılan sekme süren, biten ve yarım kalan indirmeleri depodan gör
   await new Promise(r => setTimeout(r, 30));
   assert.equal(depo.yazilar.length, yazi);
   a.sync.kapat(); c.sync.kapat();
+});
+
+test('biten yerel ZIP, aynı dosyayı başka sekmede yeniden indiren işi durdurmaya engel olmaz', () => {
+  const key = 'zip:file-a', istekler = [];
+  const yerel = { state: ozet({ kind: 'zip', id: '', status: 'complete', phase: 'idle', saved: 300 }), stop: null };
+  const zipJobs = new Map([[key, yerel]]);
+  let degisti, durdu = 0;
+  const panel = G.gorunum({
+    manager: { pause: () => assert.fail('ZIP isteği parçalı indirme motoruna gitmemeli') },
+    storage: { indirmeListesi: async () => null, indirmeKaydet: async () => {}, indirmeIstek: k => istekler.push(k) },
+    onChanged: { addListener: fn => { degisti = d => fn({ [G.ANAHTAR]: { newValue: d } }, 'local'); } },
+    zipJobs, yerelListe: () => [...zipJobs.values()].map(j => j.state), yerelDinle() {}, uuid: () => 'tab-b'
+  });
+  const now = Date.now(), suren = ozet({ kind: 'zip', id: '', updatedAt: now });
+  const depo = kaydet(null, [G.ozetten(suren, { oturum: 'tab-a', now })], now);
+  try {
+    panel.pause(key);
+    degisti(depo);
+    assert.equal(panel.list()[0].uzak, true);
+    panel.pause(key);
+    assert.deepEqual(istekler, [key]);
+    // A'ya giden istek B'de yeni başlayan aynı dosyanın ZIP'ini etkilemez.
+    zipJobs.set(key, { state: suren, stop: () => { durdu++; } });
+    degisti(G.uygula(depo, { tur: 'istek', anahtar: key, no: 'istek-1' }, now));
+    assert.equal(durdu, 0);
+    panel.pause(key);
+    assert.equal(durdu, 1);
+    assert.deepEqual(istekler, [key]);
+  } finally {
+    zipJobs.clear();
+    degisti(null);
+  }
+});
+
+test('tek ZIP koşuları plan paylaşmaz, daha çok evrak alan başka sekme durdurma isteğini devralamaz', () => {
+  const zip = saved => ozet({ kind: 'zip', id: '', saved });
+  const d = kaydet(null, [G.ozetten(zip(1), { oturum: 'tab-a', now: 1000 })], 1000);
+  const istek = G.uygula(d, { tur: 'istek', anahtar: 'zip:file-a', no: 'istek-1' }, 1100);
+  assert.equal(kaydet(istek, [G.ozetten(zip(2), { oturum: 'tab-b', now: 1200 })], 1200, 6), istek);
 });
 
 test('aynı sekmede yeni sayfa (yenileme) eski oturumun işini devralır; başka sekme devralamaz', () => {

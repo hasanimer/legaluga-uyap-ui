@@ -18,7 +18,7 @@
     acilisSekme: [['yok'], ['evrak'], ['taraf']],
     otoGuncelle: [['kapali'], ['6s'], ['gunluk']],
     ilkTaramaGeriyeGun: [['kapali'], ['7'], ['15'], ['30']],
-    indirmeTempo: [['temkinli'], ['hizli'], ['ozel']]
+    indirmeTempo: [['temkinli'], ['otomatik'], ['hizli'], ['ozel']]
   };
   const labelOf = (key, value) => OPTIONS[key].find(([code]) => code === value)?.[1] || value;
 

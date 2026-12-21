@@ -98,8 +98,8 @@
   }
   const rowKey = state => isZip(state) && typeof state.key === 'string' && state.key.startsWith('zip:') ? state.key : state.fileKey;
   const pausing = state => !isZip(state) && state.status === 'paused' && state.phase !== 'idle' && !state.persistentPending;
-  // Mola: motor UYAP’a yük bindirmemek için evrak aralarında bekler; iş takılmış görünmesin diye açıkça yazılır.
-  const resting = (state, simdi = Date.now()) => state.status === 'running' && state.phase === 'fetching' && Number.isSafeInteger(state.restUntil) && state.restUntil > simdi;
+  // Mola: motor UYAP’a yük bindirmemek için evrak aralarında bekler; iş takılmış görünmesin diye açıkça yazılır. Durdurulan işte mola sürmez.
+  const resting = (state, simdi = Date.now()) => state.status === 'running' && state.phase === 'fetching' && state.stopping !== true && Number.isSafeInteger(state.restUntil) && state.restUntil > simdi;
   const kalanSn = (state, simdi = Date.now()) => resting(state, simdi) ? Math.max(1, Math.ceil((state.restUntil - simdi) / 1000)) : 0;
   const stopping = state => isZip(state) && state.status === 'running' && state.stopping === true;
   const active = state => !state.yarim && (['queued', 'running'].includes(state.status) || pausing(state));
@@ -220,12 +220,12 @@
       const sure = canliSure(state, row.seenAt, simdi);
       row.duration.hidden = !sure;
       row.duration.textContent = `Etkin süre: ${elapsed(sure)}`;
-      row.status.textContent = phaseText(state, simdi);
-      if (!resting(state, simdi) && ['running', 'queued'].includes(state.status)) {
-        const current = literal(state.currentTitle);
-        row.current.hidden = !current;
-        row.current.textContent = current ? `Evrak: ${current}` : '';
-      }
+      const mola = kalanSn(state, simdi);
+      row.status.textContent = phaseText(state, simdi) + (mola ? ` · ${fmt(mola)} sn` : '');
+      const current = literal(state.currentTitle);
+      row.current.hidden = !mola && (!current || !['running', 'queued'].includes(state.status));
+      row.current.textContent = mola ? `Eklenti UYAP’a art arda istek göndermemek için bekliyor. İndirme ${clock(state.restUntil)} civarında kendiliğinden devam eder.`
+        : current ? `Evrak: ${current}` : '';
     };
     const saat = canliSaat(() => {
       if (destroyed) return;
@@ -331,7 +331,7 @@
       row.card.setAttribute('data-status', state.status);
       row.title.textContent = label;
       row.court.textContent = literal(state.rec?.birimAdi, 220);
-      row.status.textContent = phaseText(state);
+      zamanCiz(row, now());
       // Parçalı indirmede işlenen hedef notla geçilenleri de sayar; diske kaydedilen sayı yalnız inen belgelerdir.
       const text = zip ? `${fmt(fetched)} / ${fmt(total)} evrak alındı`
         : `${fmt(fetched)} / ${fmt(total)} evrak işlendi · ${fmt(saved - Math.min(number(state.skipped), saved))} diske kaydedildi`;
@@ -346,18 +346,11 @@
       row.received.textContent = `Bu parçada ${fmt(state.inPart)} evrak alındı; henüz kaydedilmedi`;
       row.measured.hidden = !number(state.partBytes);
       row.measured.textContent = `Bu parça: ${bytes(number(state.partBytes))}`;
-      row.duration.hidden = !number(state.elapsedMs);
-      row.duration.textContent = `Etkin süre: ${elapsed(state.elapsedMs)}`;
       row.eta.hidden = state.status !== 'running' || !number(state.etaMs);
       row.eta.textContent = row.eta.hidden ? '' : `Kalan süre: ${remaining(state.etaMs)}`;
       const time = state.lastPart?.completedAt, date = Number.isSafeInteger(time) && time > 0 ? new Date(time) : null;
       row.last.hidden = !date || !Number.isFinite(date.getTime());
       row.last.textContent = row.last.hidden ? '' : `Son kayıt: ${date.toLocaleString('tr-TR', { dateStyle: 'short', timeStyle: 'short' })}`;
-      const current = literal(state.currentTitle);
-      row.current.hidden = !current || !['running', 'queued'].includes(state.status);
-      row.current.textContent = resting(state) ? `UYAP’a yük bindirmemek için kısa bir mola veriliyor; indirme ${clock(state.restUntil)} civarında kendiliğinden sürer.`
-        : current ? `Evrak: ${current}` : '';
-      if (resting(state)) row.current.hidden = false;
       row.skipped.textContent = skippedText(state);
       row.skipped.hidden = !row.skipped.textContent;
       row.named.textContent = adUyarisi(state);
@@ -427,13 +420,14 @@
           if (sonraki) list.insertBefore(row.card, sonraki.card); else list.append(row.card);
         }
         const sorun = stuckText(state) || stateError(state);
-        const stamp = JSON.stringify([state.status, state.phase, number(state.partCount), sorun, number(state.skipped), number(state.missing), resting(state), stopping(state), !!state.yarim]);
+        const simdi = now();
+        const stamp = JSON.stringify([state.status, state.phase, number(state.partCount), sorun, number(state.skipped), number(state.missing), resting(state, simdi), stopping(state), !!state.yarim]);
         const previous = row.state;
         row.state = state;
-        row.seenAt = now();
+        row.seenAt = simdi;
         if (previous && previous.status !== state.status && ['running', 'queued', 'complete'].includes(state.status)) row.issue = '';
         drawRow(row);
-        if (row.stamp && row.stamp !== stamp) announcements.push(`${row.title.textContent}: ${phaseText(state)}. ${fmt(state.saved)} / ${fmt(state.total)} evrak ${isZip(state) ? 'alındı' : 'işlendi'}.${skippedText(state) ? ' ' + skippedText(state) : ''}${sorun ? ' ' + sorun : ''}`);
+        if (row.stamp && row.stamp !== stamp) announcements.push(`${row.title.textContent}: ${phaseText(state, simdi)}. ${fmt(state.saved)} / ${fmt(state.total)} evrak ${isZip(state) ? 'alındı' : 'işlendi'}.${skippedText(state) ? ' ' + skippedText(state) : ''}${sorun ? ' ' + sorun : ''}`);
         row.stamp = stamp;
       }
       for (const [jobKey, row] of rows) if (!present.has(jobKey)) {
@@ -625,11 +619,17 @@
 .ti-tempo label input{width:110px}
 .ti-tempo [role=alert]{color:var(--shell-error,#b42318)}
 `;
-  const TEMPO_KIPLER = [['temkinli', 'Temkinli (varsayılan)'], ['hizli', 'Hızlı'], ['ozel', 'Özel']];
+  const TEMPO_KIPLER = [['temkinli', 'Temkinli (varsayılan)'], ['otomatik', 'Otomatik'], ['hizli', 'Hızlı'], ['ozel', 'Özel']];
   // [tercih, etiket, üst sınır, tam sayı alanında sıfırdan sonraki en küçük değer]
   const TEMPO_ALANLAR = /** @type {[string, string, number, number?][]} */ ([['indirmeAraMin', 'Evrak arası bekleme, en az (sn)', 60], ['indirmeAraMax', 'Evrak arası bekleme, en çok (sn)', 60],
     ['indirmeMolaHer', 'Kaç evrakta bir mola (0 = mola yok)', 1000, 5],
     ['indirmeMolaMin', 'Mola süresi, en az (sn)', 600], ['indirmeMolaMax', 'Mola süresi, en çok (sn)', 600]]);
+  // Otomatik kipin mola satırı: service worker'ın verdiği [sıklık en az, en çok, mola en az, en çok, yavaş yanıtta en uzun] (sn).
+  function otomatikMolaYazisi(mola) {
+    if (!Array.isArray(mola) || mola.length !== 5 || !mola.every(n => Number.isFinite(n) && n >= 0)) return '';
+    const [herAz, herCok, molaAz, molaCok, enUzun] = mola.map(n => Math.round(n));
+    return `Normalde ${herAz}–${herCok} evrakta bir ${molaAz}–${molaCok} sn mola verilir. UYAP yavaş yanıt verir ya da hata dönerse aralar kendiliğinden uzar; mola en çok ${enUzun} sn olur. Yanıtlar hızlanınca tempo yeniden kısalır. `;
+  }
   const tempoIzi = prefs => JSON.stringify(['indirmeTempo', 'hizliIndirme', ...TEMPO_ALANLAR.map(([key]) => key)].map(key => prefs?.[key] ?? null));
   const baglamGitti = error => /context invalidated|Extension context/i.test(String(error?.message || error));
   // Tercih değişikliği tek dinleyiciyle izlenir ve son çizilen denetime gider: dosya ekranı her açılışta yeniden kurulur.
@@ -663,7 +663,7 @@
       const no = ++soru, secili = kip(), yanit = await sor();
       if (no !== soru) return;   // daha yeni bir soru yolda
       tahmin.textContent = !yanit ? ''
-        : (secili === 'ozel' && yanit.kip !== 'ozel' ? 'Özel değerler eksik ya da geçersiz; düzeltilene kadar temkinli tempo uygulanır. ' : '') + tempoTahmini(yanit.bekleme);
+        : (secili === 'ozel' && yanit.kip !== 'ozel' ? 'Özel değerler eksik ya da geçersiz; düzeltilene kadar temkinli tempo uygulanır. ' : '') + otomatikMolaYazisi(yanit.kip === 'otomatik' && yanit.mola) + tempoTahmini(yanit.bekleme);
     };
     // Kayıt reddedilirse denetim geri alınır ve hata gösterilir. Eklenti güncellenince eski sayfadaki kayıt "context invalidated"
     // ile düşer; bu hata yutulmaz ki sayfa “Yenile”yi göstersin, kullanıcıya yanlış “kaydedilemedi” yazılmasın.
@@ -722,7 +722,7 @@
     }
     Promise.resolve(api?.storage?.local?.get?.('uhdPrefs')).then(v => { prefs = v?.uhdPrefs || {}; }).catch(() => {}).then(ciz);
     return el('fieldset', { class: 'ti-alan ti-tempo', 'data-zip': 'tempo' }, el('legend', null, 'İndirme temposu'), secim,
-      el('p', { class: 'dp-muted', 'data-tempo': 'aciklama' }, 'Evraklar arasındaki bekleme ve molalar. Bu seçim kaydedilir ve bütün dosyalardaki toplu indirmeler için geçerlidir. Temkinli tempo varsayılandır. Kısa aralık indirmeyi hızlandırır ama UYAP’ın otomatik etkinlik korumasına takılma olasılığını artırır; koruma devreye girerse bütün otomatik işlemler yine durur, kendiliğinden devam etmez ve kilidi Ayarlar’daki “Otomatik işlemleri yeniden aç” düğmesiyle elle açmanız gerekir.'),
+      el('p', { class: 'dp-muted', 'data-tempo': 'aciklama' }, 'Evraklar arasındaki bekleme ve molalar. Bu seçim kaydedilir ve bütün dosyalardaki toplu indirmeler için geçerlidir. Temkinli tempo varsayılandır. Otomatik, UYAP’ın yanıt hızına göre aralığı ve molayı kendiliğinden ayarlar. Kısa aralık indirmeyi hızlandırır ama UYAP’ın otomatik etkinlik korumasına takılma olasılığını artırır; koruma devreye girerse bütün otomatik işlemler yine durur, kendiliğinden devam etmez ve kilidi Ayarlar’daki “Otomatik işlemleri yeniden aç” düğmesiyle elle açmanız gerekir.'),
       ozelKutu, tahmin, hata, el('style', null, TEMPO_CSS));
   }
   const api = { CSS, BAR_CSS, mount, yuzenBar, ekranBari, planEngeli, bosPlan, sayimMetni, kartSayimi, adUyarisi, tempoAyari, tempoTahmini };

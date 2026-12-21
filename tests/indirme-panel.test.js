@@ -409,8 +409,8 @@ test('mola açıkça yazılır ve duyurulur; kalan süre yalnız sürerken ve 5 
   assert.equal(h.field('eta').hidden, true);
   assert.equal(h.field('current').textContent, 'Evrak: Sentetik Evrak');
   h.update([{ ...surer, restUntil: Date.now() + 45000, etaMs: 23 * 60000 }]);
-  assert.equal(h.field('status').textContent, 'Mola veriliyor');
-  assert.match(h.field('current').textContent, /^UYAP’a yük bindirmemek için kısa bir mola veriliyor; indirme \d{2}:\d{2}:\d{2} civarında kendiliğinden sürer\.$/);
+  assert.match(h.field('status').textContent, /^Mola veriliyor · \d+ sn$/);
+  assert.match(h.field('current').textContent, /^Eklenti UYAP’a art arda istek göndermemek için bekliyor\. İndirme \d{2}:\d{2}:\d{2} civarında kendiliğinden devam eder\.$/);
   assert.match(h.field('live').textContent, /Mola veriliyor/);
   assert.equal(h.field('eta').textContent, 'Kalan süre: yaklaşık 25 dk');
   // Geçmiş mola anı ve duraklatılmış iş mola göstermez.
@@ -532,7 +532,7 @@ test('Toplu indir sekmesinde indirme temposu seçilir; sayı alanları yalnız �
     assert.equal(h.bul(node => node.tag === 'legend')[0].textContent, 'İndirme temposu');
     assert.equal(secim.attrs['aria-label'], 'İndirme temposu');
     assert.equal(secim.attrs['data-pref'], 'indirmeTempo');
-    assert.deepEqual(plain(secim.kids.map(option => [option.attrs.value, option.textContent])), [['temkinli', 'Temkinli (varsayılan)'], ['hizli', 'Hızlı'], ['ozel', 'Özel']]);
+    assert.deepEqual(plain(secim.kids.map(option => [option.attrs.value, option.textContent])), [['temkinli', 'Temkinli (varsayılan)'], ['otomatik', 'Otomatik'], ['hizli', 'Hızlı'], ['ozel', 'Özel']]);
     assert.equal(secim.value, 'temkinli');
     assert.equal(kutu.hidden, true);
     assert.deepEqual(plain(girisler.map(giris => giris.attrs['data-pref'])), ALANLAR);
@@ -749,6 +749,15 @@ test('İndirmeler paneli kartında etkin süre saniye saniye güncellenir ve iş
   simdi += 4000;
   for (const fn of [...timers.values()]) fn();
   assert.equal(elapsedEl().textContent, 'Etkin süre: 16 sn');
+  const status = () => all(container).find(n => n.attrs['data-download'] === 'status').textContent;
+  onNext([job({ kind: 'zip', status: 'running', phase: 'fetching', restUntil: simdi + 53000 })]);
+  assert.equal(status(), 'Mola veriliyor · 53 sn');
+  simdi += 5000;
+  for (const fn of timers.values()) fn();
+  assert.equal(status(), 'Mola veriliyor · 48 sn');
+  simdi += 48000;
+  for (const fn of timers.values()) fn();
+  assert.equal(status(), 'Evraklar alınıyor');
   onNext([job({ status: 'paused', phase: 'idle', elapsedMs: 16000 })]);
   assert.equal(timers.size, 0, 'duraklatılınca zamanlayıcı kapanır');
   api.destroy();
@@ -782,4 +791,14 @@ test('parça beklenen adla kaydedilmediyse (başka eklenti adı değiştirdiyse)
   assert.equal(h.all().some(node => node.tag === 'b'), false);
   assert.equal(h.field('folder', 'file-a').hidden, false, 'gerçek klasörü son parçayı klasörde göster açar');
   h.api.destroy();
+});
+
+test('mola sırasında durdurulan tek ZIP için çubukta geri sayım ve devam sözü kalkar', () => {
+  const h = barHarness('yuzenBar', [zipJob({ phase: 'fetching', restUntil: 1_700_000_025_000 })]);
+  assert.equal(h.part('root').attrs['data-mola'], 'true');
+  h.update([zipJob({ phase: 'fetching', restUntil: 1_700_000_025_000, stopping: true })]);
+  assert.equal(h.part('phase').textContent, 'Durduruluyor…');
+  assert.equal(h.part('root').attrs['data-mola'], 'false');
+  assert.doesNotMatch(h.part('current').textContent, /sürecek/);
+  h.bar.destroy();
 });
