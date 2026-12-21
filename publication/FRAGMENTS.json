@@ -223,8 +223,8 @@
       "source": "content.js",
       "order": 27,
       "path": "src/fragments/content/029-overview-safahat-notes-and-safe-document-rendering.js.part",
-      "sha256": "47b48a7f77d6dc5912847fb4e9e6dbf691afc7b23ce2de884bdb9fda7f262ad2",
-      "bytes": 3228,
+      "sha256": "b3abfa32c50ad978c941112910d77f31fc028177c40df292d5261821f5e065ca",
+      "bytes": 3345,
       "purpose": "overview-safahat-notes-and-safe-document-rendering"
     },
     {
@@ -239,8 +239,8 @@
       "source": "content.js",
       "order": 31,
       "path": "src/fragments/content/037-overview-safahat-notes-and-safe-document-rendering.js.part",
-      "sha256": "7687aa708a86e81c0ac145d69c9e2f83ace4af703b7aefda7774652932bed5e7",
-      "bytes": 17476,
+      "sha256": "b590e2e8266c323c36143f7c6dec2055b0e5e739d83ef4774f437e124f5640b6",
+      "bytes": 17637,
       "purpose": "overview-safahat-notes-and-safe-document-rendering"
     },
     {

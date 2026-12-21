@@ -22,7 +22,6 @@
   "host_permissions": [
     "https://avukat.uyap.gov.tr/*",
     "https://www.ptt.gov.tr/*",
-    "https://ptt.etebligat.gov.tr/*",
     "https://karararama.danistay.gov.tr/*"
   ],
   "options_ui": {
@@ -110,8 +109,7 @@
     },
     {
       "matches": [
-        "https://www.ptt.gov.tr/*",
-        "https://ptt.etebligat.gov.tr/*"
+        "https://www.ptt.gov.tr/*"
       ],
       "js": [
         "tebligat-ptt.js",

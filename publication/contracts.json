@@ -6,7 +6,7 @@
     "UHDBankAPI": "Selected file/debtor queries; existing session, identity and fee confirmation boundaries remain required.",
     "UHDBankChecks": "Bank-response summaries and encrypted per-file records.",
     "UHDTebligatBarcode": "Selected-document interpretation with exact file/document scope.",
-    "UHDTebligatAPI": "PTT/UETS query adapters; interactive security challenges remain user completed.",
+    "UHDTebligatAPI": "PTT query adapter; interactive security challenges remain user completed.",
     "UHDBulkDownload": "Encrypted immutable plan and saved-part checkpoint model.",
     "UHDBulkDownloadEngine": "Per-UYAP-tab queue, pause/resume and saved-progress snapshots.",
     "UHDBulkPanel": {
