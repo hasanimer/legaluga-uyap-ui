@@ -241,3 +241,15 @@ Genel hata ve öneriler için [Issues](https://github.com/hasanimer/legaluga-uya
 Bu depodaki Hasan İmer Akın'a ait kaynaklar [MIT lisansı](LICENSE) kapsamındadır. [vendor bileşenleri](src/extension/vendor/) ve fontlar kendi lisansları, bildirimleri ve atıflarıyla korunur; proje MIT lisansı onları değiştirmez. Özel motorun lisansı ayrıdır. Önceki açık sürümler, yayımlandıkları lisanslarla kullanılmaya devam eder.
 
 Bu deponun MIT lisanslı kodunu kullandığınız çalışmalarda [Legaluga UYAP Asistanı](https://github.com/hasanimer/legaluga-uyap-ui) bağlantısını paylaşarak atıf yapmanızı rica ederiz.
+
+## Gizli anahtar taraması (gitleaks)
+
+Anahtar, token ya da parola yanlışlıkla commit'lenmesin diye depo [gitleaks](https://github.com/gitleaks/gitleaks) ile taranır. Her PR'ın ve `main` dalına giden her push'un commit'lerini CI denetler. Commit'ten önce kendi bilgisayarınızda da taramak için `pre-commit` kancasını bir kez etkinleştirin:
+
+```bash
+pip install pre-commit        # veya: brew install pre-commit
+pre-commit install            # kancayı bu depoya kurar
+pre-commit run gitleaks --all-files   # (isteğe bağlı) mevcut dosyaları tara
+```
+
+Kanca, commit'lenecek değişiklikte gizli değer bulursa commit'i durdurur. Bulduğunuz değeri koda ya da `.env` benzeri izlenen dosyalara yazmayın; gizli değerler ortam değişkeni ya da ilgili platformun secrets yöneticisinde tutulur.
