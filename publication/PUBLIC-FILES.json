@@ -116,7 +116,7 @@
     },
     {
       "path": "publication/FRAGMENTS.json",
-      "sha256": "b061096ccb17e399cd814eef78c8cef5c30c87c6666815a3049f745bcd14d886"
+      "sha256": "843c21fff38d481ea45340d00042cd15a4545fc776d0207f491c60fc8f9ca672"
     },
     {
       "path": "publication/PUBLIC-FILES.json",
@@ -240,7 +240,7 @@
     },
     {
       "path": "src/extension/indirme-gecmisi.js",
-      "sha256": "5ad4a662e88a7a6aaf9f9279effe9681495258f8d996cc668f2889a02afd4341"
+      "sha256": "b58d6481c79763c52a5c0467a9f7b62e88cbfbdf7de6b0b9ee9da7572cdf338a"
     },
     {
       "path": "src/extension/masaustu-senkron.js",
@@ -256,7 +256,7 @@
     },
     {
       "path": "src/extension/indirme-panel.js",
-      "sha256": "f7164da302df7a9b6e800768ba4a605a1eab58388bb45a9f8937c1e18095f183"
+      "sha256": "c109ea01b7774ee4547b91a8e5ffde3672bf7f4215bddb260f515049b350fd16"
     },
     {
       "path": "src/extension/kunye-ayikla.js",
@@ -272,7 +272,7 @@
     },
     {
       "path": "src/extension/onboarding.js",
-      "sha256": "0135a0f216c13c9859ce424ea67f210e1c6c2697604bcd750107d4459e807152"
+      "sha256": "c257c2e9446d0ea1de3f388a09009b158b5c2df448b8537bec5688819226ca5f"
     },
     {
       "path": "src/extension/options.css",
@@ -612,7 +612,7 @@
     },
     {
       "path": "src/fragments/content/039-full-viewer-HTML-render-and-action-controls.js.part",
-      "sha256": "ba89eef66d210332a249fe36daae53ee8057ec3a10ed1f01300ee0bacf870dd3"
+      "sha256": "60a4af26466d9a154aada59f06f3e8ad3d3e34e86aa105a7a7bfee20c126a86d"
     },
     {
       "path": "src/fragments/content/041-full-viewer-HTML-render-and-action-controls.js.part",
@@ -712,15 +712,15 @@
     },
     {
       "path": "tests/indirme-gecmisi.test.js",
-      "sha256": "03875e3a541ea6a91056d0e24ed73c3a47cd40c6bbd8caa2255df7d7fb520a3c"
+      "sha256": "4743242e0cc5ac8863851b2562f65e95ede8ec6f7ae19a9c4618b2fe4e3566c9"
     },
     {
       "path": "tests/indirme-panel.test.js",
-      "sha256": "34ec697cdf6baddaa9468cdd3cd7375e2e6799f71c20f30c05d16a0f356e0a10"
+      "sha256": "85796ddfa49b630cfebae443b8dbc4d323708b12bfc22342c18a2858a863e9ee"
     },
     {
       "path": "tests/onboarding-ui.test.js",
-      "sha256": "d369eba73a8e225b838c2f3892a78ac916a4ef4b7db64feb2361e0797298bee1"
+      "sha256": "11f71d8f866f8126bf52fabd03e260d88414460d7ee1b510f45c9a2968baa9fe"
     },
     {
       "path": "tests/panel-kilidi.test.js",

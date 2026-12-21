@@ -532,7 +532,7 @@ test('Toplu indir sekmesinde indirme temposu seçilir; sayı alanları yalnız �
     assert.equal(h.bul(node => node.tag === 'legend')[0].textContent, 'İndirme temposu');
     assert.equal(secim.attrs['aria-label'], 'İndirme temposu');
     assert.equal(secim.attrs['data-pref'], 'indirmeTempo');
-    assert.deepEqual(plain(secim.kids.map(option => [option.attrs.value, option.textContent])), [['temkinli', 'Temkinli (varsayılan)'], ['hizli', 'Hızlı'], ['ozel', 'Özel']]);
+    assert.deepEqual(plain(secim.kids.map(option => [option.attrs.value, option.textContent])), [['temkinli', 'Temkinli (varsayılan)'], ['otomatik', 'Otomatik'], ['hizli', 'Hızlı'], ['ozel', 'Özel']]);
     assert.equal(secim.value, 'temkinli');
     assert.equal(kutu.hidden, true);
     assert.deepEqual(plain(girisler.map(giris => giris.attrs['data-pref'])), ALANLAR);
@@ -791,4 +791,14 @@ test('parça beklenen adla kaydedilmediyse (başka eklenti adı değiştirdiyse)
   assert.equal(h.all().some(node => node.tag === 'b'), false);
   assert.equal(h.field('folder', 'file-a').hidden, false, 'gerçek klasörü son parçayı klasörde göster açar');
   h.api.destroy();
+});
+
+test('mola sırasında durdurulan tek ZIP için çubukta geri sayım ve devam sözü kalkar', () => {
+  const h = barHarness('yuzenBar', [zipJob({ phase: 'fetching', restUntil: 1_700_000_025_000 })]);
+  assert.equal(h.part('root').attrs['data-mola'], 'true');
+  h.update([zipJob({ phase: 'fetching', restUntil: 1_700_000_025_000, stopping: true })]);
+  assert.equal(h.part('phase').textContent, 'Durduruluyor…');
+  assert.equal(h.part('root').attrs['data-mola'], 'false');
+  assert.doesNotMatch(h.part('current').textContent, /sürecek/);
+  h.bar.destroy();
 });

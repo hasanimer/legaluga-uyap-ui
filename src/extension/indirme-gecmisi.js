@@ -90,8 +90,9 @@
   //   öteki sekmenin "başka sekmede sürüyor" sonucu sürenin üstüne yazılmasın). Diske kaydedilen sayı, aynı planda geri gitmez.
   //   Başka sekmenin duraklatma isteği, sahibi onu gördüğünü bildirene (istekTamam) kadar korunur.
   // Aynı sekmeden yeni oturum (sayfa yenilendi ya da başka sayfaya geçildi): eski sayfa artık yoktur, yeni sayfa sahiptir.
+  // Tek ZIP'in planı yoktur. İki bağımsız indirmede boş kimlikler aynı plan anlamına gelmez.
   const uzakEzilmez = (prev, item, now, sekme) => !!prev && canli(prev, now) && prev.sahip.oturum !== item.sahip?.oturum &&
-    !(Number.isSafeInteger(sekme) && prev.sahip.sekme === sekme) && !(prev.id === item.id && item.saved > prev.saved);
+    !(Number.isSafeInteger(sekme) && prev.sahip.sekme === sekme) && !(item.tur === 'bulk' && prev.id === item.id && item.saved > prev.saved);
   // Duraklatma isteği yalnız gönderildiği oturumun aynı planı sürerken geçerlidir; sahip, plan ya da durum değişince düşer.
   const istekKalir = (prev, item, ham) => !!prev?.istek && !!prev.sahip && prev.sahip.oturum === item.sahip?.oturum && prev.id === item.id &&
     aktif(item) && ham.istekTamam !== prev.istek.no;
@@ -257,7 +258,7 @@
     // Başka sekmeden gelen duraklatma isteği yalnız bu sekmede süren işe uygulanır, bir kez.
     for (const [k, item] of Object.entries(d.kayitli.ogeler)) {
       const s = yerel.get(k);
-      if (!item.istek || !s || !aktif(s) || d.istekTamam.get(k) === item.istek.no) continue;
+      if (!item.istek || item.sahip?.oturum !== d.oturum || !aktif(s) || d.istekTamam.get(k) === item.istek.no) continue;
       d.istekTamam.set(k, item.istek.no); d.yazilan.delete(k);
       try { d.duraklat(k); } catch { /* iş zaten durmuş olabilir */ }
     }
@@ -356,8 +357,9 @@
       },
       pause(key) {
         const zipJob = zipJobs.get(key);
-        if (zipJob) { zipJob.stop?.(); return; }
+        if (zipJob?.stop) return zipJob.stop();
         if (sync && durum(key)?.uzak) return storage.indirmeIstek(key, uuid());
+        if (String(key).startsWith('zip:')) return;
         return manager.pause(key);
       },
       async resume(key, options) {

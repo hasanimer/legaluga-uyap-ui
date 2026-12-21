@@ -98,8 +98,8 @@
   }
   const rowKey = state => isZip(state) && typeof state.key === 'string' && state.key.startsWith('zip:') ? state.key : state.fileKey;
   const pausing = state => !isZip(state) && state.status === 'paused' && state.phase !== 'idle' && !state.persistentPending;
-  // Mola: motor UYAP’a yük bindirmemek için evrak aralarında bekler; iş takılmış görünmesin diye açıkça yazılır.
-  const resting = (state, simdi = Date.now()) => state.status === 'running' && state.phase === 'fetching' && Number.isSafeInteger(state.restUntil) && state.restUntil > simdi;
+  // Mola: motor UYAP’a yük bindirmemek için evrak aralarında bekler; iş takılmış görünmesin diye açıkça yazılır. Durdurulan işte mola sürmez.
+  const resting = (state, simdi = Date.now()) => state.status === 'running' && state.phase === 'fetching' && state.stopping !== true && Number.isSafeInteger(state.restUntil) && state.restUntil > simdi;
   const kalanSn = (state, simdi = Date.now()) => resting(state, simdi) ? Math.max(1, Math.ceil((state.restUntil - simdi) / 1000)) : 0;
   const stopping = state => isZip(state) && state.status === 'running' && state.stopping === true;
   const active = state => !state.yarim && (['queued', 'running'].includes(state.status) || pausing(state));
@@ -220,7 +220,7 @@
       const sure = canliSure(state, row.seenAt, simdi);
       row.duration.hidden = !sure;
       row.duration.textContent = `Etkin süre: ${elapsed(sure)}`;
-      const mola = stopping(state) ? 0 : kalanSn(state, simdi);
+      const mola = kalanSn(state, simdi);
       row.status.textContent = phaseText(state, simdi) + (mola ? ` · ${fmt(mola)} sn` : '');
       const current = literal(state.currentTitle);
       row.current.hidden = !mola && (!current || !['running', 'queued'].includes(state.status));
@@ -619,11 +619,17 @@
 .ti-tempo label input{width:110px}
 .ti-tempo [role=alert]{color:var(--shell-error,#b42318)}
 `;
-  const TEMPO_KIPLER = [['temkinli', 'Temkinli (varsayılan)'], ['hizli', 'Hızlı'], ['ozel', 'Özel']];
+  const TEMPO_KIPLER = [['temkinli', 'Temkinli (varsayılan)'], ['otomatik', 'Otomatik'], ['hizli', 'Hızlı'], ['ozel', 'Özel']];
   // [tercih, etiket, üst sınır, tam sayı alanında sıfırdan sonraki en küçük değer]
   const TEMPO_ALANLAR = /** @type {[string, string, number, number?][]} */ ([['indirmeAraMin', 'Evrak arası bekleme, en az (sn)', 60], ['indirmeAraMax', 'Evrak arası bekleme, en çok (sn)', 60],
     ['indirmeMolaHer', 'Kaç evrakta bir mola (0 = mola yok)', 1000, 5],
     ['indirmeMolaMin', 'Mola süresi, en az (sn)', 600], ['indirmeMolaMax', 'Mola süresi, en çok (sn)', 600]]);
+  // Otomatik kipin mola satırı: service worker'ın verdiği [sıklık en az, en çok, mola en az, en çok, yavaş yanıtta en uzun] (sn).
+  function otomatikMolaYazisi(mola) {
+    if (!Array.isArray(mola) || mola.length !== 5 || !mola.every(n => Number.isFinite(n) && n >= 0)) return '';
+    const [herAz, herCok, molaAz, molaCok, enUzun] = mola.map(n => Math.round(n));
+    return `Normalde ${herAz}–${herCok} evrakta bir ${molaAz}–${molaCok} sn mola verilir. UYAP yavaş yanıt verir ya da hata dönerse aralar kendiliğinden uzar; mola en çok ${enUzun} sn olur. Yanıtlar hızlanınca tempo yeniden kısalır. `;
+  }
   const tempoIzi = prefs => JSON.stringify(['indirmeTempo', 'hizliIndirme', ...TEMPO_ALANLAR.map(([key]) => key)].map(key => prefs?.[key] ?? null));
   const baglamGitti = error => /context invalidated|Extension context/i.test(String(error?.message || error));
   // Tercih değişikliği tek dinleyiciyle izlenir ve son çizilen denetime gider: dosya ekranı her açılışta yeniden kurulur.
@@ -657,7 +663,7 @@
       const no = ++soru, secili = kip(), yanit = await sor();
       if (no !== soru) return;   // daha yeni bir soru yolda
       tahmin.textContent = !yanit ? ''
-        : (secili === 'ozel' && yanit.kip !== 'ozel' ? 'Özel değerler eksik ya da geçersiz; düzeltilene kadar temkinli tempo uygulanır. ' : '') + tempoTahmini(yanit.bekleme);
+        : (secili === 'ozel' && yanit.kip !== 'ozel' ? 'Özel değerler eksik ya da geçersiz; düzeltilene kadar temkinli tempo uygulanır. ' : '') + otomatikMolaYazisi(yanit.kip === 'otomatik' && yanit.mola) + tempoTahmini(yanit.bekleme);
     };
     // Kayıt reddedilirse denetim geri alınır ve hata gösterilir. Eklenti güncellenince eski sayfadaki kayıt "context invalidated"
     // ile düşer; bu hata yutulmaz ki sayfa “Yenile”yi göstersin, kullanıcıya yanlış “kaydedilemedi” yazılmasın.
@@ -716,7 +722,7 @@
     }
     Promise.resolve(api?.storage?.local?.get?.('uhdPrefs')).then(v => { prefs = v?.uhdPrefs || {}; }).catch(() => {}).then(ciz);
     return el('fieldset', { class: 'ti-alan ti-tempo', 'data-zip': 'tempo' }, el('legend', null, 'İndirme temposu'), secim,
-      el('p', { class: 'dp-muted', 'data-tempo': 'aciklama' }, 'Evraklar arasındaki bekleme ve molalar. Bu seçim kaydedilir ve bütün dosyalardaki toplu indirmeler için geçerlidir. Temkinli tempo varsayılandır. Kısa aralık indirmeyi hızlandırır ama UYAP’ın otomatik etkinlik korumasına takılma olasılığını artırır; koruma devreye girerse bütün otomatik işlemler yine durur, kendiliğinden devam etmez ve kilidi Ayarlar’daki “Otomatik işlemleri yeniden aç” düğmesiyle elle açmanız gerekir.'),
+      el('p', { class: 'dp-muted', 'data-tempo': 'aciklama' }, 'Evraklar arasındaki bekleme ve molalar. Bu seçim kaydedilir ve bütün dosyalardaki toplu indirmeler için geçerlidir. Temkinli tempo varsayılandır. Otomatik, UYAP’ın yanıt hızına göre aralığı ve molayı kendiliğinden ayarlar. Kısa aralık indirmeyi hızlandırır ama UYAP’ın otomatik etkinlik korumasına takılma olasılığını artırır; koruma devreye girerse bütün otomatik işlemler yine durur, kendiliğinden devam etmez ve kilidi Ayarlar’daki “Otomatik işlemleri yeniden aç” düğmesiyle elle açmanız gerekir.'),
       ozelKutu, tahmin, hata, el('style', null, TEMPO_CSS));
   }
   const api = { CSS, BAR_CSS, mount, yuzenBar, ekranBari, planEngeli, bosPlan, sayimMetni, kartSayimi, adUyarisi, tempoAyari, tempoTahmini };

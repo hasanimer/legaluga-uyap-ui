@@ -245,6 +245,45 @@ test('yeni açılan sekme süren, biten ve yarım kalan indirmeleri depodan gör
   a.sync.kapat(); c.sync.kapat();
 });
 
+test('biten yerel ZIP, aynı dosyayı başka sekmede yeniden indiren işi durdurmaya engel olmaz', () => {
+  const key = 'zip:file-a', istekler = [];
+  const yerel = { state: ozet({ kind: 'zip', id: '', status: 'complete', phase: 'idle', saved: 300 }), stop: null };
+  const zipJobs = new Map([[key, yerel]]);
+  let degisti, durdu = 0;
+  const panel = G.gorunum({
+    manager: { pause: () => assert.fail('ZIP isteği parçalı indirme motoruna gitmemeli') },
+    storage: { indirmeListesi: async () => null, indirmeKaydet: async () => {}, indirmeIstek: k => istekler.push(k) },
+    onChanged: { addListener: fn => { degisti = d => fn({ [G.ANAHTAR]: { newValue: d } }, 'local'); } },
+    zipJobs, yerelListe: () => [...zipJobs.values()].map(j => j.state), yerelDinle() {}, uuid: () => 'tab-b'
+  });
+  const now = Date.now(), suren = ozet({ kind: 'zip', id: '', updatedAt: now });
+  const depo = kaydet(null, [G.ozetten(suren, { oturum: 'tab-a', now })], now);
+  try {
+    panel.pause(key);
+    degisti(depo);
+    assert.equal(panel.list()[0].uzak, true);
+    panel.pause(key);
+    assert.deepEqual(istekler, [key]);
+    // A'ya giden istek B'de yeni başlayan aynı dosyanın ZIP'ini etkilemez.
+    zipJobs.set(key, { state: suren, stop: () => { durdu++; } });
+    degisti(G.uygula(depo, { tur: 'istek', anahtar: key, no: 'istek-1' }, now));
+    assert.equal(durdu, 0);
+    panel.pause(key);
+    assert.equal(durdu, 1);
+    assert.deepEqual(istekler, [key]);
+  } finally {
+    zipJobs.clear();
+    degisti(null);
+  }
+});
+
+test('tek ZIP koşuları plan paylaşmaz, daha çok evrak alan başka sekme durdurma isteğini devralamaz', () => {
+  const zip = saved => ozet({ kind: 'zip', id: '', saved });
+  const d = kaydet(null, [G.ozetten(zip(1), { oturum: 'tab-a', now: 1000 })], 1000);
+  const istek = G.uygula(d, { tur: 'istek', anahtar: 'zip:file-a', no: 'istek-1' }, 1100);
+  assert.equal(kaydet(istek, [G.ozetten(zip(2), { oturum: 'tab-b', now: 1200 })], 1200, 6), istek);
+});
+
 test('aynı sekmede yeni sayfa (yenileme) eski oturumun işini devralır; başka sekme devralamaz', () => {
   let d = kaydet(null, [G.ozetten(ozet(), { oturum: 'eski', now: 1000 })], 1000, 5);
   // Yenilenen sayfa duraklattı: kaydedilen sayı artmasa da aynı sekmeden yazı kabul edilir.
