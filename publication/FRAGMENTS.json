@@ -159,8 +159,8 @@
       "source": "content.js",
       "order": 11,
       "path": "src/fragments/content/013-native-window-navigation-and-identity-guards.js.part",
-      "sha256": "3c30379992a4043863f9474487b754f0056d3ae3303367d77d59d9511a685da9",
-      "bytes": 15996,
+      "sha256": "5543c1f8ca8de3735d684ddd8abdd569a4d746864237b44cb9b281d995879031",
+      "bytes": 17376,
       "purpose": "native-window-navigation-and-identity-guards"
     },
     {
