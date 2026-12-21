@@ -15,12 +15,20 @@
       "sha256": "b53182e89c0c29a3d5e55dbd51670a72a0faea4581aeda8af07324a6f48a2253"
     },
     {
+      "path": ".github/workflows/gitleaks.yml",
+      "sha256": "97a4f424e0ec4a8fd97a42a15ce11ab6bf86d7c1d6cc59986bf1f7fb55f29465"
+    },
+    {
       "path": ".github/workflows/public-ui.yml",
       "sha256": "d7b9c52ed066a6c55f8f848ecf2c7735b94884d05d088f0b424b8dbac390dd35"
     },
     {
       "path": ".gitignore",
       "sha256": "32cb91b15ab78ee5714c97d62d4abd4d0791cd3a6547da9a88eff41001d1e608"
+    },
+    {
+      "path": ".pre-commit-config.yaml",
+      "sha256": "04ddf33a14a2a7a6e1b412f71a20bddeb32af9118bcc8d303423d8961eb05bd2"
     },
     {
       "path": "CHANGELOG.md",
@@ -32,7 +40,7 @@
     },
     {
       "path": "README.md",
-      "sha256": "e77423af382f8cb7cd4e178934758be71cb9dadfef81e675c999ddbef8f865b5"
+      "sha256": "d42012774ac7db1e5d465f9cf2d7cb8b1e8c9172036eec8c47e9395485b2f114"
     },
     {
       "path": "SECURITY.md",
