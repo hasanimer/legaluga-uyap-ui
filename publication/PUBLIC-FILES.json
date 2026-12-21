@@ -40,7 +40,7 @@
     },
     {
       "path": "README.md",
-      "sha256": "d42012774ac7db1e5d465f9cf2d7cb8b1e8c9172036eec8c47e9395485b2f114"
+      "sha256": "f9ceb8da2acd7c075d6d314ccae4f346c53a5f26613ef242b70fe0bcae902c2b"
     },
     {
       "path": "SECURITY.md",
@@ -68,7 +68,7 @@
     },
     {
       "path": "docs/PRIVACY.md",
-      "sha256": "98325c92cac8e759726ef738591a3a91f7f0e8c7979ac29882f4d69dd5d32576"
+      "sha256": "2d7d4a774e5ddaa1c6feea59cdaafedf70d9f3566a52a72d4a7882b5f9fc51ef"
     },
     {
       "path": "docs/images/01-uyap-baglantisi.png",
@@ -124,7 +124,7 @@
     },
     {
       "path": "publication/FRAGMENTS.json",
-      "sha256": "a1e69f3d79fd654d0c7b61bcdb32f9da2f2682fbea03db396730748eac4aadf5"
+      "sha256": "4d6dfd2f2e0a5e51f869860ddbca5e2c0ece456a939d5f7fa748fda1795a5660"
     },
     {
       "path": "publication/PUBLIC-FILES.json",
@@ -132,7 +132,7 @@
     },
     {
       "path": "publication/contracts.json",
-      "sha256": "1ba862bf44aa6221e7741673712baacd557f660968e236b7f9121e76d2108334"
+      "sha256": "2a6f3895b6725a86e44ccabbea9f415cf056fc1c7a16667bcee91ea0dfb6c7e1"
     },
     {
       "path": "scripts/build-hearing-vendor.mjs",
@@ -272,7 +272,7 @@
     },
     {
       "path": "src/extension/manifest.json",
-      "sha256": "46295207336fd806e1a4a312d9d989c1ebd42093682cf9125a19e075d662d2aa"
+      "sha256": "23da3a7630063abd917da0cd8f66e6587367c1b451201b53846dead5c6904937"
     },
     {
       "path": "src/extension/mazeret-dilekcesi.js",
@@ -348,7 +348,7 @@
     },
     {
       "path": "src/extension/ui.js",
-      "sha256": "3624190fdcdbd442aaaa5082313c538702edf78f3d105e6682d025f5c0dc1bb2"
+      "sha256": "898c1f5e9c29760972e10c0ff280dab2d04f74fad1a0e891de92a6154a54709e"
     },
     {
       "path": "src/extension/vault-crypto.js",
@@ -608,7 +608,7 @@
     },
     {
       "path": "src/fragments/content/029-overview-safahat-notes-and-safe-document-rendering.js.part",
-      "sha256": "47b48a7f77d6dc5912847fb4e9e6dbf691afc7b23ce2de884bdb9fda7f262ad2"
+      "sha256": "b3abfa32c50ad978c941112910d77f31fc028177c40df292d5261821f5e065ca"
     },
     {
       "path": "src/fragments/content/033-overview-safahat-notes-and-safe-document-rendering.js.part",
@@ -616,7 +616,7 @@
     },
     {
       "path": "src/fragments/content/037-overview-safahat-notes-and-safe-document-rendering.js.part",
-      "sha256": "7687aa708a86e81c0ac145d69c9e2f83ace4af703b7aefda7774652932bed5e7"
+      "sha256": "b590e2e8266c323c36143f7c6dec2055b0e5e739d83ef4774f437e124f5640b6"
     },
     {
       "path": "src/fragments/content/039-full-viewer-HTML-render-and-action-controls.js.part",

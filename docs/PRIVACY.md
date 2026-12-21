@@ -74,7 +74,7 @@ Kullanıcının seçtiği evraklar sıralı alınır ve ZIP parçaları olarak k
 
 ## PTT ve UETS sorguları
 
-Liste, dosyanın evrak kayıtlarını kullanır. Seçili tebligatı sorgulamak zarfı okuyup hizmet ve barkodu belirler. Kapalı fiziki tebligatta önce aynı dosyadaki barkodu eşleşen PTT sorgu PDF'i, e-tebligatta eşleşen mazbata aranır. Belge ve olaylar cihazda okunur. Fiziki tebligat sorgusunda seçilen barkod resmî PTT hizmetine iletilir. Bulunan PDF ve canlı sonuç ayrı kaynaklar olarak gösterilir. **Aç**, **Mazbatayı aç** ve **PTT sorgu PDF'sini aç**, özgün evrakı yalnız tıklandığında UYAP’tan alıp dosya ekranında önizler. Görüntüleme kalıcı kayda yazılmaz. Kullanıcı resmî canlı sorguyu kontrol etmek istediğinde seçilen barkod `www.ptt.gov.tr` veya `ptt.etebligat.gov.tr` hizmetine iletilebilir. Hizmet giriş veya CAPTCHA isterse kullanıcı tamamlar. Kontroller aşılmaz. Mazbata bulunmaması kendiliğinden UETS sekmesi açmaz. Barkod, okunmuş belge metni ve olay sonuçları açık sorgunun belleğindedir. Kalıcı kayda veya hata raporuna eklenmez. Hukuki süre hesabı yapılmaz.
+Liste, dosyanın evrak kayıtlarını kullanır. Seçili tebligatı sorgulamak zarfı okuyup hizmet ve barkodu belirler. Kapalı fiziki tebligatta önce aynı dosyadaki barkodu eşleşen PTT sorgu PDF'i, e-tebligatta eşleşen mazbata aranır. Belge ve olaylar cihazda okunur. Fiziki tebligat sorgusunda seçilen barkod resmî PTT hizmetine iletilir. Bulunan PDF ve canlı sonuç ayrı kaynaklar olarak gösterilir. **Aç**, **Mazbatayı aç** ve **PTT sorgu PDF'sini aç**, özgün evrakı yalnız tıklandığında UYAP’tan alıp dosya ekranında önizler. Görüntüleme kalıcı kayda yazılmaz. Kullanıcı resmî canlı sorguyu kontrol etmek istediğinde seçilen barkod `www.ptt.gov.tr` hizmetine iletilebilir. Hizmet giriş veya CAPTCHA isterse kullanıcı tamamlar. Kontroller aşılmaz. Mazbata bulunmaması kendiliğinden UETS sekmesi açmaz. Barkod, okunmuş belge metni ve olay sonuçları açık sorgunun belleğindedir. Kalıcı kayda veya hata raporuna eklenmez. Hukuki süre hesabı yapılmaz.
 
 ## Karar atıfları ve Legaluga hizmetleri
 
@@ -113,11 +113,11 @@ Ayarlar’daki **Legaluga Masaüstü ile eşitle** seçeneği varsayılan olarak
 - `storage` — Yerel kullanıcı kayıtları ve geçici işlem koordinasyonu.
 - `unlimitedStorage` — Büyük dosya indeksi ve şifreli indirme planlarında depolama kotasına takılmama.
 - `downloads` — Kullanıcının başlattığı ZIP parçalarını kaydetme ve yalnız ilgili işe ait tamamlanmayı doğrulama. Genel indirme geçmişini analiz etmez.
-- `scripting` — İzinli UYAP/PTT/UETS sekmelerinde paketlenmiş içerik betiklerini çalıştırma.
+- `scripting` — İzinli UYAP/PTT sekmelerinde paketlenmiş içerik betiklerini çalıştırma.
 - `offscreen` — Kullanıcının başlattığı resmî PTT sorgusunu geçici görünmeyen belgede yürütme.
 - `declarativeNetRequestWithHostAccess` — Yalnız geçici PTT sorgu çerçevesinin yüklenmesi için gerekli yanıt başlıklarını sorgu boyunca düzenleme.
 - `avukat.uyap.gov.tr` — Yetkili resmî oturumla dosya ve evrak işlemleri.
-- `www.ptt.gov.tr`, `ptt.etebligat.gov.tr` — Kullanıcının seçtiği tebligatın resmî sorgusu.
+- `www.ptt.gov.tr` — Kullanıcının seçtiği tebligatın resmî sorgusu.
 - `karararama.danistay.gov.tr` — Kullanıcının açtığı künye bağlantısında resmî Danıştay arama formunu hazırlama. Otomatik arama göndermez.
 - `legaluga.com` ile dış mesajlaşma — Kullanıcı **Vergi Takibi’ne gönder** seçtiğinde, seçili dosyaya ait geçici aktarımı yalnız Vergi Takibi sayfasının tarayıcı içinde alabilmesi.
 
@@ -141,7 +141,7 @@ Legaluga UYAP Asistanı 1.19.77 is an independent Chrome extension developed by 
 
 Case details, party names, notes, favorites, labels, financial summaries and download plans are stored locally. The client directory is derived from party and attorney names. List privacy masks names, notes and the search input in the results interface. Case numbers, courts, labels, reminder dates, separate screens and exports remain visible.
 
-Depending on the feature, the extension contacts UYAP, PTT or UETS for official records or tracking, and downloads Legaluga citation indexes by source, chamber and year. User actions can open a citation in Legaluga or the Council of State search page. A selected case summary with party names and amounts can be transferred locally to the Legaluga tax page. Only after confirmation, Google Calendar opens a one-hour draft with the generic title “Duruşma”, date, times and time zone. The extension does not include case numbers, courts or parties in the link. Network services can see your IP address.
+Depending on the feature, the extension contacts UYAP or PTT for official records or tracking, and downloads Legaluga citation indexes by source, chamber and year. User actions can open the official UETS page, or a citation in Legaluga or the Council of State search page. A selected case summary with party names and amounts can be transferred locally to the Legaluga tax page. Only after confirmation, Google Calendar opens a one-hour draft with the generic title “Duruşma”, date, times and time zone. The extension does not include case numbers, courts or parties in the link. Network services can see your IP address.
 
 Local records use AES-256-GCM with a key stored in your Chrome profile. Password-protected backups cover the active account. Other exports may be unencrypted. Deleting all local data clears all accounts in this profile, but does not delete official records, downloaded files, backups or past reports.
 

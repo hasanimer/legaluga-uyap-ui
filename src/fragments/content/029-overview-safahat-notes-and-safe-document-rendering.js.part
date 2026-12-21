@@ -7,7 +7,8 @@
   const besideDock = () => panelMode === 'dock' && !!panel && !panel.hidden && shadowRoot.host.dataset.dock === 'side';
   // Odak yandaki paneldeyse tuşlar panelindir (not düzenleme, arama, tutamak); görüntüleyici karışmaz.
   const panelKeys = box => box.getAttribute('aria-modal') !== 'true' && !!panel && panel.contains(shadowRoot.activeElement);
-  const FOCUSABLE = 'button:not(:disabled),a[href],input:not(:disabled),select:not(:disabled),textarea:not(:disabled),iframe,[tabindex="0"]';
+  // summary kendiliğinden odaklanır; listede olmazsa kutunun sonundaki açıklamaya Tab ile ulaşılamaz.
+  const FOCUSABLE = 'summary,button:not(:disabled),a[href],input:not(:disabled),select:not(:disabled),textarea:not(:disabled),iframe,[tabindex="0"]';
   function viewerKeys(ev, box, done) {
     if (ev.key === 'Escape') {
       if (panelKeys(box)) return;

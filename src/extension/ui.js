@@ -761,6 +761,7 @@
     let current = [];
     let sel = 0;
     let editing = null;        // notu düzenlenen kayıt
+    let editingKart = null;    // düzenleyicinin açık olduğu duruşma kartı (Duruşmalarım'da bir dosyanın birden çok kartı olur)
     let openMenu = null;       // açık dosya seçenekleri menüsü ({ btn, menu, wrap, row })
     const noteDrafts = new Map();
     let manualNotice = false;
@@ -1617,19 +1618,35 @@
         'Hatırlatma: ', el('b', null, fmtIso(gun)), ' · ' + (n < 0 ? `${-n} gün geçti` : gunText(n)));
     }
 
+    // Not düzenleyicisini kullanıcının seçtiği kartta açar. Düzenleyici aynı dosyanın öteki duruşma kartında açıksa taslağa yeni
+    // yeri (hedef) yazılır; eski kartın ertelenen kapanışı onu kapatmaz.
+    function notuAc(r, kart) {
+      const acik = editing === r.key ? noteDrafts.get(r.key) : null;
+      if (acik) acik.hedef = kart;
+      editing = r.key;
+      editingKart = kart;
+    }
+
+    // Kartta kayıtlı notun (ya da kaydedilmemiş taslağın) tıklanınca düzenleyici açan satırı.
+    function notSatiri(r, toks, kart, draft) {
+      const line = el('button', { class: 'note-line' + (filter.onlyNote ? ' full' : ''), 'data-focus': 'noteline', title: draft ? 'Kaydedilmemiş not · düzenlemek için tıklayın' : 'Kişisel not · düzenlemek için tıklayın' }, ...globalThis.UHD.noteDisplay(draft ? draft.text : notes[r.key], text => highlight(text, toks)));
+      line.addEventListener('click', e => { e.stopPropagation(); notuAc(r, kart); render(); });
+      const hatirlat = remindLine(draft ? draft.text : notes[r.key]);
+      return draft || hatirlat ? el('div', null, line, hatirlat, draft ? el('div', { class: 'note-status err' }, 'Kaydedilmedi') : null) : line;
+    }
+
     // Kart ve dosya ekranı aynı notu kullanır; taslaklar yalnız açık panelin belleğinde tutulur.
-    function noteBlock(r, toks = []) {
-      const draft = noteDrafts.get(r.key);
+    // kart: duruşma kimliği. Düzenleyici yalnız tıklanan duruşma kartında kurulur, aynı dosyanın öteki kartları kayıtlı notu
+    // gösterir. Öteki listelerde dosyanın tek kartı vardır, kart verilmez.
+    function noteBlock(r, toks = [], kart = undefined) {
+      const burada = editing === r.key && (kart === undefined || editingKart === kart);
+      const draft = editing === r.key && !burada ? null : noteDrafts.get(r.key);
       const has = !!notes[r.key];
-      if (!has && !draft && editing !== r.key) return null;
-      if (editing !== r.key) {
-        const line = el('button', { class: 'note-line' + (filter.onlyNote ? ' full' : ''), 'data-focus': 'noteline', title: draft ? 'Kaydedilmemiş not · düzenlemek için tıklayın' : 'Kişisel not · düzenlemek için tıklayın' }, ...globalThis.UHD.noteDisplay(draft ? draft.text : notes[r.key], text => highlight(text, toks)));
-        line.addEventListener('click', e => { e.stopPropagation(); editing = r.key; render(); });
-        const hatirlat = remindLine(draft ? draft.text : notes[r.key]);
-        return draft || hatirlat ? el('div', null, line, hatirlat, draft ? el('div', { class: 'note-status err' }, 'Kaydedilmedi') : null) : line;
-      }
+      if (!has && !draft && !burada) return null;
+      if (!burada) return notSatiri(r, toks, kart, draft);
       const state = draft || { text: notes[r.key] || '', base: notes[r.key] || '', saving: null, error: false };
       noteDrafts.set(r.key, state);
+      if (state.hedef !== kart) state.hedef = undefined;   // kart kendiliğinden değişti (ör. aralık); olağan kapanış geçerlidir
       state.rich?.destroy?.();
       const field = globalThis.UHD.noteEditor({ value: state.text, label: r.dosyaNo + ' kişisel notu', placeholder: 'Dosya notunuzu yazın…', compact: true });
       state.rich = field;
@@ -1682,7 +1699,7 @@
           if (noteDrafts.get(r.key) !== state) return;
           state.saving = null;
           state.error = true;
-          if (!editing) editing = r.key;
+          if (!editing) { editing = r.key; editingKart = kart; }
           render();
         });
         state.saving = pending;
@@ -1691,7 +1708,9 @@
       // Güncel düzenleyiciden fareyle çıkışta ertelenen iş bu kuruluma değil taslağın güncel düzenleyicisine
       // bağlıdır: tıklanan düğme listeyi yeniden çizerse kart yeni düzenleyiciyle kurulur, eski kapanış boş döner.
       state.bitir = done;
-      const bitir = () => (noteDrafts.get(r.key) === state ? state.bitir() : undefined);
+      // Tıklanan yer aynı dosyanın öteki duruşma kartındaki notsa ve düzenleyici orada kurulduysa taslak açık kalır, kapanmaz.
+      const tasindi = () => state.editor !== editor && state.hedef !== undefined && state.hedef !== kart;
+      const bitir = () => (noteDrafts.get(r.key) === state && !tasindi() ? state.bitir() : undefined);
       const leave = ev => {
         if (field.owns(ev.relatedTarget) || editor.contains(ev.relatedTarget)) return;
         return state.editor === editor ? basiBitince(bitir) : done();
@@ -1703,7 +1722,7 @@
         if (e.key === 'Escape') { e.preventDefault(); discard(); if (!state.saving) input.focus(); }
         else if (e.key === 'Enter' && (e.ctrlKey || e.metaKey) && !e.isComposing) { e.preventDefault(); done(); }
       });
-      ta.addEventListener('focus', () => { editing = r.key; fit(); });
+      ta.addEventListener('focus', () => { editing = r.key; editingKart = kart; fit(); });
       ta.addEventListener('input', () => {
         if (state.editor !== editor || state.saving) return;
         state.text = ta.value; state.error = false; fit(); sync();
@@ -2066,7 +2085,7 @@
       const st = stateOf(r), saat = durusmaSaati(d);
       const { ekranBtn, open } = acmaDugmeleri(r, i);
       let row;
-      const menuWrap = kartMenusu(r, i, () => row);
+      const menuWrap = kartMenusu(r, i, () => row, d.id);
       const etiketler = [st.cls ? el('span', { class: 'pill st ' + st.cls, title: st.label }, st.label) : null, turEtiket(r),
         yeniMap.has(r.key) ? el('span', { class: 'pill new' }, 'Yeni evrak') : null, teyitRozeti(r)];
       row = el('article', { class: 'item dur' + (st.cls ? ' ' + st.cls : '') + (i === sel ? ' sel' : ''), 'data-key': r.key, 'data-idx': String(i),
@@ -2078,7 +2097,7 @@
             ...fileTools(r), menuWrap),
           durusmaKunyesi(d, toks, etiketler),
           fileTags(r),
-          masked() ? remindLine(notes[r.key]) : noteBlock(r, toks),
+          masked() ? remindLine(notes[r.key]) : noteBlock(r, toks, d.id),
           durusmaCakismasi(d, r),
           partyBlock(r, toks, keys),
           el('div', { class: 'ifoot' }, ekranBtn, open)));
@@ -2127,6 +2146,8 @@
       if (hearingRange === 'month' && durusmaSuresi() <= 30) hearingRange = 'all';
       const aranan = durusmaAranan(all, toks, byKey);
       const rows = durusmaAralikta(aranan, hearingRange);
+      // Düzenlenen duruşma listeden düştüyse taslak dosyanın kalan ilk kartında açılır.
+      if (editing && !rows.some(d => d.id === editingKart)) editingKart = rows.find(d => d.key === editing)?.id;
       const out = [durusmaBasligi(aranan, rows, toks)];
       current = [];
       for (const gun of durusmaGunleri(rows)) {
@@ -2260,7 +2281,7 @@
       items[next].focus({ preventScroll: true });
     }
 
-    function kartMenusu(r, i, getRow) {
+    function kartMenusu(r, i, getRow, kart = undefined) {
       const kunye = kunyeOf(r);
       const btn = el('button', { type: 'button', class: 'ib card-menu-btn', 'data-focus': 'more',
         'aria-haspopup': 'menu', 'aria-expanded': 'false', title: 'Dosya seçenekleri', 'aria-label': 'Dosya seçenekleri' }, icon('more'));
@@ -2273,7 +2294,7 @@
       const hasNote = !!notes[r.key];
       const menu = el('div', { class: 'card-menu', role: 'menu', 'aria-label': 'Dosya seçenekleri', hidden: true },
         masked() ? null : mi('note', hasNote ? 'Notu düzenle' : 'Not ekle', hasNote ? 'Notu düzenle (yalnız bu bilgisayarda)' : 'Not ekle (yalnız bu bilgisayarda)',
-          () => { editing = r.key; sel = i; render(); }, 'note'),
+          () => { notuAc(r, kart); sel = i; render(); }, 'note'),
         sablonDugmesi(r, () => closeCardMenu()),
         opts.onDosyaPanel && !masked() ? mi('doc', 'Evrakları toplu indir', 'Toplu İndir sekmesinde evrakları ve ekleri seçip indirmeyi başlatın.',
           () => { btn.focus({ preventScroll: true }); opts.onDosyaPanel(r, 'indir', yeniBaglam(r)); }, 'toplu-indir') : null,

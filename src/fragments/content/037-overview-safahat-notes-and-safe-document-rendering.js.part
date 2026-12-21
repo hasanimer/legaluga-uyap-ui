@@ -101,7 +101,8 @@
               try { await ui.saveNote(rec.key, onceki, { bildirimsiz: true }); }
               catch { toast('Not geri yüklenemedi. Tekrar deneyin.', 'err', 8000, null, { id: 'not-silindi:' + rec.key }); }
             } }, { id: 'not-silindi:' + rec.key });
-            if (textarea.value.trim() === text) textarea.value = text;
+            // Odaktaki düzenleyici yeniden kurulmaz: değer atamak imleci notun başına taşır (Ctrl/⌘ + Enter).
+            if (textarea.value.trim() === text && shadowRoot?.activeElement !== textarea) textarea.value = text;
             reload.hidden = true;
           } catch {
             if (!signal.aborted) { save.textContent = 'Tekrar dene'; message('Not kaydedilemedi. Taslağınız korundu.', true); }
