@@ -565,6 +565,52 @@
     return e;
   }
 
+  // Dosya ekranı ile banka/tebligat cevabı aynı okuyucuyu kullanır. Kaynak da alanlar da yalnız metin düğümleridir.
+  function xmlOnizleme(doc, gecerli) {
+    const kap = el('div', { class: 'docview', tabindex: '0', 'aria-label': 'XML evrakı' });
+    const durum = el('span', { class: 'docbilgi', role: 'status' }, 'XML hazırlanıyor…');
+    const gecis = el('button', { type: 'button', hidden: true });
+    const metin = el('pre', { class: 'bank-reply-text' });
+    const bar = el('div', { class: 'docbar' }, durum, gecis);
+    kap.replaceChildren(bar, metin);
+    async function oku() {
+      const okuyucu = globalThis.DurusmaPaketiMetin, sinir = 2 * 1024 * 1024;
+      const kesik = doc.blob.size > sinir;
+      const veri = new Uint8Array(await doc.blob.slice(0, sinir).arrayBuffer());
+      if (!gecerli()) return;
+      const mime = doc.blob.type || doc.type;
+      const kaynak = okuyucu.coz(veri, mime);
+      if (!kaynak.trim()) throw new Error('XML boş');
+      let alanlar = '';
+      // Yarım bir belgeye alan modeli uygulanmaz. Çok yoğun veya eksik yapıda kaynak metni her zaman erişilebilir.
+      let etiket = 0;
+      if (!kesik) {
+        for (let i = kaynak.indexOf('<'); i >= 0 && etiket <= 20000; i = kaynak.indexOf('<', i + 1)) etiket++;
+      }
+      if (!kesik && etiket <= 20000) {
+        try {
+          const { model, uyarilar } = okuyucu.model(veri, { mime, tur: 'xml' });
+          if (uyarilar.length === 1) alanlar = model.bolumler[0].map(p =>
+            '  '.repeat(p.sol / 12) + p.parcalar.map(y => y.yazi).join('')).join('\n');
+        } catch { /* boş ya da bozuk yapı: kaynak metni */ }
+      }
+      let ham = !alanlar;
+      const goster = () => {
+        durum.replaceChildren(kesik ? 'XML · Yalnızca ilk bölüm gösteriliyor. Tamamı için evrakı indirin.' : ham ? 'XML kaynağı' : 'XML alanları');
+        metin.replaceChildren(ham ? kaynak : alanlar);
+        gecis.replaceChildren(ham ? 'Alanları göster' : 'XML kaynağını göster');
+        kap.scrollTop = 0;
+      };
+      if (alanlar) {
+        gecis.hidden = false;
+        gecis.addEventListener('click', () => { ham = !ham; goster(); });
+      }
+      goster();
+    }
+    oku().catch(() => { if (gecerli()) durum.replaceChildren('XML metni okunamadı. Özgün evrakı indirebilirsiniz.'); });
+    return kap;
+  }
+
   function highlight(text, toks) {
     text = text == null ? '' : String(text);
     const frag = document.createDocumentFragment();
@@ -2226,6 +2272,8 @@
         masked() ? null : mi('note', hasNote ? 'Notu düzenle' : 'Not ekle', hasNote ? 'Notu düzenle (yalnız bu bilgisayarda)' : 'Not ekle (yalnız bu bilgisayarda)',
           () => { editing = r.key; sel = i; render(); }, 'note'),
         sablonDugmesi(r, () => closeCardMenu()),
+        opts.onDosyaPanel && !masked() ? mi('doc', 'Evrakları toplu indir', 'Toplu İndir sekmesinde evrakları ve ekleri seçip indirmeyi başlatın.',
+          () => { btn.focus({ preventScroll: true }); opts.onDosyaPanel(r, 'indir', yeniBaglam(r)); }, 'toplu-indir') : null,
         mi('copy', 'Künyeyi kopyala', `Künyeyi kopyala: ${kunye}`, () => copyText(btn, kunye, 'more'), 'copy'),
         el('div', { class: 'card-menu-sep', role: 'separator' }),
         mi('hide', 'Dosyayı gizle', 'Bu dosyayı aramalarda gösterme (Ayarlar’dan yeniden gösterilebilir)', () => hideFile(r), 'hide'));
@@ -3598,6 +3646,7 @@
   }
 
   globalThis.UHD.el = el;
+  globalThis.UHD.xmlOnizleme = xmlOnizleme;
   globalThis.UHD.mountUI = mountUI;
   globalThis.UHD.ekTemaUygula = ekTemaUygula;
   globalThis.UHD.EK_TEMA_KABUK_CSS = EK_TEMA_KABUK_CSS;

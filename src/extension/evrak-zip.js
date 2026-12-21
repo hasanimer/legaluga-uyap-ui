@@ -433,7 +433,88 @@
       { name: `${root}/uyap-project.json`, path: true, blob: new Blob([projectJson(layout, rows, now)], { type: 'application/json' }), date: now }];
   }
 
+  // Legaluga Masaüstü aktarımı: görüntüleyicide açık tek evrakın özgün baytları tek kök girdili, sıkıştırmasız ZIP32 paketine
+  // konur. Girdi adı sabittir (evrak.<uzantı>) ve zaman damgası ZIP'in en erken tarihidir: evrak adı, tarih, dosya ya da kişi
+  // bilgisi pakete girmez. Paket şifresizdir; ağ isteği yapılmaz.
+  const DESKTOP_EXTENSIONS = Object.freeze(['udf', 'pdf', 'txt', 'md']);
+  const DESKTOP_MAX_BYTES = 20000000;
+  const DESKTOP_FILENAME = 'Legaluga-evrak.legaluga';
+  const desktopExtension = ext => DESKTOP_EXTENSIONS.includes(ext) ? ext : null;
+  async function desktopPackage(blob, ext, /** @type {{ signal?: AbortSignal }} */ { signal } = {}) {
+    const tur = desktopExtension(ext);
+    if (!tur) throw new Error('Yalnız UDF, PDF, TXT ve Markdown evrakı Legaluga Masaüstü’ne gönderilebilir.');
+    if (!(blob instanceof Blob) || blob.size < 1) throw new Error('Evrak boş; gönderilecek içerik yok.');
+    if (blob.size > DESKTOP_MAX_BYTES) throw new Error('Evrak 20 MB sınırını aşıyor; Legaluga Masaüstü’ne gönderilemez.');
+    const zip = await createZip([{ name: `evrak.${tur}`, blob }], { signal });
+    return new Blob([zip], { type: 'application/octet-stream' });
+  }
+
+  // Görüntüleyicideki etkin evrak değişince eski paketi indirme. Paket adresini evrakı kapatan kod bırakır.
+  function bindDesktopTransfer({ button, status, current, pack, createURL, download }) {
+    const label = button.textContent;
+    const warning = 'Masaüstüne aktarım, indirme klasörüne şifresiz bir kopya kaydeder.';
+    const reset = () => {
+      button.textContent = label;
+      button.removeAttribute('aria-disabled');
+    };
+    async function send(event) {
+      event.preventDefault();
+      const doc = current();
+      if (button.hidden || !doc?.masaustuExt || doc.masaustuRun) return;
+      const { signal } = doc.ac;
+      const active = () => current() === doc && !signal.aborted;
+      doc.masaustuRun = true;
+      button.textContent = 'Paket hazırlanıyor…';
+      button.setAttribute('aria-disabled', 'true');
+      status.textContent = warning;
+      try {
+        const blob = doc.masaustuUrl ? null : await pack(doc.doc.blob, doc.masaustuExt, { signal });
+        if (!active()) return;
+        if (blob) doc.masaustuUrl = createURL(blob);
+        doc.disarida = true;
+        download(doc.masaustuUrl, DESKTOP_FILENAME);
+        status.textContent = button.title;
+      } catch (err) {
+        if (active() && err?.name !== 'AbortError') {
+          status.textContent = `Legaluga Masaüstü paketi hazırlanamadı: ${String(err?.message || 'Biraz sonra tekrar deneyin.').slice(0, 300)}`;
+        }
+      } finally {
+        doc.masaustuRun = false;
+        if (active()) reset();
+      }
+    }
+    button.addEventListener('click', send);
+    button.addEventListener('keydown', event => {
+      if (event.key === 'Enter' || event.key === ' ') return send(event);
+    });
+    return (doc, ext) => {
+      const type = desktopExtension(ext);
+      if (doc) doc.masaustuExt = type;
+      button.hidden = status.hidden = !type;
+      status.textContent = type ? warning : '';
+      reset();
+    };
+  }
+
+  function desktopControls({ el, box, kimlik, current, pack, createURL }) {
+    // Legaluga Masaüstü'ne gönder: açık evrak .legaluga paketi olarak iner; kullanıcı inen dosyayı masaüstü uygulamasında açar.
+    const MASAUSTU_AD = 'Legaluga Masaüstü’ne gönder';
+    const MASAUSTU_BILGI = 'İndirilen .legaluga dosyasını açın. Evrakın şifresiz bir kopyası bu cihazda, indirme klasörünüzde kalır. İşiniz bitince silebilirsiniz.';
+    const button = el('a', { hidden: true, 'data-belge-indir': 'masaustu', role: 'button', tabindex: '0', title: MASAUSTU_BILGI, 'aria-describedby': `${kimlik}-masaustu` }, MASAUSTU_AD);
+    const status = el('span', { id: `${kimlik}-masaustu`, 'data-masaustu-durum': '1', role: 'status', hidden: true });
+    const show = bindDesktopTransfer({
+      button, status, current, pack, createURL,
+      download(href, download) {
+        const a = el('a', { href, download });
+        box.append(a);
+        try { a.click(); } finally { a.remove(); }
+      }
+    });
+    return { button, status, show };
+  }
+
   globalThis.UHD = globalThis.UHD || {};
   globalThis.UHD.evrakZip = { kategori, yargiKlasoru, birimTuru, folderLayout, caseRoot, folderPaths, projectJson, folderExtras, FOLDER_PATH_MAX,
-    archiveName, documentName, uniqueName, createZip, documentType, typeGroups, selectRows, MAX_BYTES, MAX_ENTRIES };
+    archiveName, documentName, uniqueName, createZip, documentType, typeGroups, selectRows, MAX_BYTES, MAX_ENTRIES,
+    desktopControls, bindDesktopTransfer, desktopExtension, desktopPackage, DESKTOP_EXTENSIONS, DESKTOP_MAX_BYTES, DESKTOP_FILENAME };
 })();

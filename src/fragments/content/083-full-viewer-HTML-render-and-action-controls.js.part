@@ -85,7 +85,8 @@
         const saveUrl = URL.createObjectURL(new Blob([doc.blob], { type: 'application/octet-stream' }));
         state.urls.add(saveUrl);
         state.download.href = saveUrl;
-        state.download.download = sourceEntry?.doc.filename || (zipTools?.documentName ? zipTools.documentName(rec, target, ext) : `${state.kind ? 'Tebligat' : 'Banka-cevabi'}-${target.no || 'evrak'}.${ext}`);
+        const ozgunAd = sourceEntry?.doc.filename;
+        state.download.download = ext === 'xml' && ozgunAd && !/\.xml$/i.test(ozgunAd) ? ozgunAd.replace(/\.bin$/i, '') + '.xml' : ozgunAd || (zipTools?.documentName ? zipTools.documentName(rec, target, ext) : `${state.kind ? 'Tebligat' : 'Banka-cevabi'}-${target.no || 'evrak'}.${ext}`);
         state.download.hidden = false;
         state.title.textContent = label;
         if (ext === 'html') {
@@ -95,7 +96,8 @@
         } else if (ext === 'pdf') {
           const url = URL.createObjectURL(documentPreviewBlob(doc, ext)); state.urls.add(url);
           state.content.replaceChildren(el('iframe', { src: url, title: label }));
-        } else if (ext === 'txt') {
+        } else if (ext === 'xml') state.content.replaceChildren(globalThis.UHD.xmlOnizleme(doc, valid));
+        else if (ext === 'txt') {
           const text = await doc.blob.text();
           if (!valid()) return;
           state.content.replaceChildren(el('pre', { class: 'bank-reply-text' }, text));

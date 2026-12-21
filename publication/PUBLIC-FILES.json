@@ -24,7 +24,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "d5c91c4bf9e28f6d08723dfd61e707d84216b30a958873bbb3aa37acadb287fe"
+      "sha256": "6d71b5f1501c7aafc6a21154a37277e48f81440d193cc182d6a6e03bbc8dd299"
     },
     {
       "path": "LICENSE",
@@ -32,7 +32,7 @@
     },
     {
       "path": "README.md",
-      "sha256": "438b5cd1f9e857a08e7b3695f923879ed6c34e661bd946a9fbc51504aa7efab9"
+      "sha256": "d173a2bf77ec23051e961d8853b3be0a72824f2413be79a13f8ed6311462c2d7"
     },
     {
       "path": "SECURITY.md",
@@ -60,7 +60,7 @@
     },
     {
       "path": "docs/PRIVACY.md",
-      "sha256": "c427eb16fe555d70973923a2c46d8fbbcf5e3a7fd1e1feca30e07830485a27e5"
+      "sha256": "0a31a97e45abc764e8bb231a7c1ee304449dfaac5dd8e7b9d442aa20dfc2256e"
     },
     {
       "path": "docs/images/01-uyap-baglantisi.png",
@@ -112,11 +112,11 @@
     },
     {
       "path": "package.json",
-      "sha256": "5f7e12bac8a2aca3496c9de0f791907308be08f720ee00242a4e344647d010b2"
+      "sha256": "209f63c23c9c24dfad5f93d0ebcb96f1cac8c9af69b4cc6bb7ca0a86b6000206"
     },
     {
       "path": "publication/FRAGMENTS.json",
-      "sha256": "17851d1192a5ef03dfd79d68f8abff02958dad0061185c867251abe2c7f39e73"
+      "sha256": "b061096ccb17e399cd814eef78c8cef5c30c87c6666815a3049f745bcd14d886"
     },
     {
       "path": "publication/PUBLIC-FILES.json",
@@ -216,7 +216,7 @@
     },
     {
       "path": "src/extension/evrak-zip.js",
-      "sha256": "01869cd51a238e2af4424d350e621901565f0b49f0da70781ace1d58de84ac1e"
+      "sha256": "285a1b1cada5a27d80997b889b6afd2c6ebb99b9f194a87cf23b913226290433"
     },
     {
       "path": "src/extension/hesap-kimligi.js",
@@ -244,7 +244,7 @@
     },
     {
       "path": "src/extension/masaustu-senkron.js",
-      "sha256": "ccfb20fcb47ae708722fc2cc01d06bbb3fb0b982190e63617a50a1af55052ae9"
+      "sha256": "579d76bcbb544cb79383373d4a021ea3e7b9a8b60d68d5dd4563da72378d1fa7"
     },
     {
       "path": "tests/masaustu-senkron.test.js",
@@ -264,7 +264,7 @@
     },
     {
       "path": "src/extension/manifest.json",
-      "sha256": "9e4b47721eeae36f8e23fc7fa52355419724e82cb837c16e5b22ea841f0ac6c5"
+      "sha256": "57d81d1bb2e5f781494128f8e3cfd5c3793887bf56cdabe2438d890129da4ccc"
     },
     {
       "path": "src/extension/mazeret-dilekcesi.js",
@@ -340,7 +340,7 @@
     },
     {
       "path": "src/extension/ui.js",
-      "sha256": "625ae7b41d6ecb5c6376e42f3587005df7d3080f9c701d84aa9f60f6198332ec"
+      "sha256": "34250e844636fb5270e96881d29c0a439b3cd018bc316560a5b89f2f75206dd2"
     },
     {
       "path": "src/extension/vault-crypto.js",
@@ -608,11 +608,11 @@
     },
     {
       "path": "src/fragments/content/037-overview-safahat-notes-and-safe-document-rendering.js.part",
-      "sha256": "8af49eacbe302deaa874361a33606bfbb5fe6f9dbf066dc27157021a52258a73"
+      "sha256": "7687aa708a86e81c0ac145d69c9e2f83ace4af703b7aefda7774652932bed5e7"
     },
     {
       "path": "src/fragments/content/039-full-viewer-HTML-render-and-action-controls.js.part",
-      "sha256": "e640ef489ff5bb2e114ac8189b96294309039a1b056584bbc3fceabfb4ef67be"
+      "sha256": "ba89eef66d210332a249fe36daae53ee8057ec3a10ed1f01300ee0bacf870dd3"
     },
     {
       "path": "src/fragments/content/041-full-viewer-HTML-render-and-action-controls.js.part",
@@ -640,7 +640,7 @@
     },
     {
       "path": "src/fragments/content/083-full-viewer-HTML-render-and-action-controls.js.part",
-      "sha256": "5f12ef4bf65c34b6af3f98266d65895481ae0df82b0e9265be473790edb3aac4"
+      "sha256": "8ab6ff49be26def852a7c46e2679bc0ce2bf2a6bb379566de81db9be16ef2cdd"
     },
     {
       "path": "src/fragments/content/085-full-viewer-HTML-render-and-action-controls.js.part",
@@ -660,7 +660,7 @@
     },
     {
       "path": "src/fragments/content/103-full-viewer-HTML-render-and-action-controls.js.part",
-      "sha256": "44a426944d62d889ab07210b7a7d2aa372e8f90b5f40af964d54641ae4540395"
+      "sha256": "1d3957eb75c5eaad7f65571937d01a20975a3e88a7a69a86aa9f462ef6383f07"
     },
     {
       "path": "src/fragments/content/105-viewer-document-load-and-list-ready.js.part",
