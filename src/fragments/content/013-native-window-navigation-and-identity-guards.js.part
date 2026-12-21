@@ -105,8 +105,10 @@
     };
     const match = () => { const f = field(); return f ? listItems(f).find(li => clean(li.textContent) === want) || null : null; };
     const guardAlert = () => { const a = alertText(); if (a) throw new Error(`UYAP: ${a}`); };
-    const need = () => {
-      const f = field();
+    // Kaybolan alan kısa süre beklenir: UYAP kutuyu yenisiyle değiştiriyor olabilir.
+    const need = async () => {
+      const f = field() || (onFormPage() && await soft(waitFor(field, 3000)));
+      guardOpen();
       if (f) return f;
       if (onFormPage()) log('Form alanı kayboldu:', id);
       // Alanın kaybolması UYAP'ın formu yeniden kurmasıdır (ya da ekrandan çıkılmıştır): eklenti hatası sayılmaz.
@@ -120,15 +122,14 @@
     // Liste yüklenirken alan pasif görünebilir.
     await soft(waitFor(() => { const b = boxOf(); return !!b && !b.classList.contains('dx-state-disabled'); }, 6000));
     if (read() === want) return false;
-    guardOpen();
-    need().click();
+    (await need()).click();
     let item = await soft(waitFor(match, 4000));
     if (!item && !expanded()) {   // liste açıksa düğmeye basmak onu kapatır
-      const btn = boxOf() && boxOf().querySelector('.dx-dropdowneditor-button');
-      guardOpen();
-      (btn || need()).click();
+      const f = await need(), btn = boxOf().querySelector('.dx-dropdowneditor-button');
+      (btn || f).click();
       item = await soft(waitFor(match, 4000));
     }
+    const suzulen = field(), dolu = !item && suzulen ? listItems(suzulen).length : 0;   // süzmeden önceki alan ve seçenek sayısı
     if (!item && field() && !field().readOnly) {
       guardOpen();
       setInputValue(field(), text);
@@ -136,9 +137,12 @@
     }
     guardAlert();
     if (!item) {
-      const n = field() ? listItems(field()).length : 0;
-      if (field()) field().dispatchEvent(new KeyboardEvent('keydown', { bubbles: true, key: 'Escape' }));
-      log(`Seçenek listede yok (${id}; listede ${n} seçenek).`);
+      const f = await need(), n = listItems(f).length;
+      if (suzulen && f !== suzulen) throw formYenidenKuruldu();   // sayılan seçenekler eski alanındı
+      f.dispatchEvent(new KeyboardEvent('keydown', { bubbles: true, key: 'Escape' }));
+      log(`Seçenek listede yok (${id}; listede ${dolu} seçenek, süzünce ${n}).`);
+      // Süzmeden önce de boş olan liste UYAP'tan hiç gelmemiştir: kayıt eski sayılmaz, tekrar denenebilir.
+      if (!dolu) throw Object.assign(kindErr(`UYAP formundaki seçenek listesi yüklenmedi; “${text}” seçilemedi. Biraz sonra tekrar deneyin.`, 'gecici'), { uyap: true });
       throw kindErr(`“${text}” UYAP formundaki listede yok; listeniz eski olabilir.`, 'secenek');
     }
     guardOpen();
@@ -213,7 +217,16 @@
     if (birim) {
       say(turChanged ? 'Yargı birimi listesi bekleniyor…' : 'Yargı birimi kontrol ediliyor…');
       // Adresten gelen birim, yargı türü uygulanırken UYAP'ın form temizliğiyle silinebilir: kısa beklenir.
-      changed = (await setSelect('yargiBirim', rec.birimTuruAdi, prefill && !turChanged ? 1500 : 0)) || changed;
+      try { changed = (await setSelect('yargiBirim', rec.birimTuruAdi, prefill && !turChanged ? 1500 : 0)) || changed; }
+      catch (e) {
+        // Seçim sırasında alan yenisiyle değiştiyse ya da kaybolduysa, hata ne olursa olsun seçimler yalnız bir kez baştan uygulanır.
+        // Kapalı anahtarı burada zorlanmaz (formu yeniden kurdurabilir); iç durum ayrışmışsa openFile sorgudan sonra eşitler.
+        if (tekrar || e instanceof Superseded || e instanceof Blocked || !onFormPage() || document.getElementById('yargiBirim') === birim) throw e;
+        log('UYAP formu seçim sırasında yeniden kuruldu; seçimler baştan uygulanıyor.');
+        await soft(waitFor(() => document.getElementById('yargiBirim'), 8000));
+        await ensureForm(rec, false, say, true);
+        return true;
+      }
     }
     say('Dosya durumu (açık/kapalı) kontrol ediliyor…');
     // Tür değişince (clearData) ve açık dosyanın adresiyle kurulunca UYAP'ın iç durumu Açık'tır: görüntü Açık ise
