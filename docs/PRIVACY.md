@@ -1,6 +1,6 @@
 # Legaluga UYAP Asistanı gizlilik politikası
 
-Son güncelleme: **21 Aralık 2026** · **1.19.82** sürümü için hazırlanmıştır. Özellikler kurulu sürüme göre farklı olabilir.
+Son güncelleme: **21 Aralık 2026** · **1.19.83** sürümü için hazırlanmıştır. Özellikler kurulu sürüme göre farklı olabilir.
 
 ## Kısaca
 
@@ -23,6 +23,12 @@ Notlar, hatırlatma tarihleri, filtreler, görüldü işaretleri, gizlenen dosya
 **Müvekkiller.** Liste, mevcut taraf ve vekil bilgilerinin kayıtlı veya algılanan vekil adıyla eşleştirilmesiyle cihazınızda oluşturulur. Aynı adı taşıyan kişiler birlikte görünebilir. Gizlediğiniz dosyalar müvekkil listesinde ve kişi kartında görünmez.
 
 **Liste gizliliği.** Bu seçenek arama yazısını, taraf adlarını ve not metinlerini uzantının sonuç listesinde gizler. Dosya numarası, mahkeme, etiketler ve hatırlatma tarihleri görünür kalır. Bu seçenek kayıtları silmez. UYAP sayfasını, ayrı dosya ekranını, ayarları veya dışa aktarılan dosyaları maskelemez.
+
+**Gizlilik modu.** Açık sekmede, desteklenen UYAP ve uzantı ekranlarındaki ad, dosya ve evrak bilgilerini görsel olarak örter. Sayfa yenilenince kapanır. Kayıtları silmez veya değiştirmez, dışa aktarılan dosyaları maskelemez ve erişim denetimi yerine geçmez.
+
+**Bildirimler ve Günüm.** UYAP ana sayfasındaki duyuruların başlığı ve düz metin özeti, okunma, arşiv ve hatırlatma bilgisi her UYAP hesabı için ayrı, son 30 kayıtla sınırlı olarak şifreli yerel depoda tutulur. Gizleme tercihi, duyurunun içeriğinden üretilen özet değeriyle saklanır. Günüm kartı ve değişiklik özeti cihazınızdaki güncelleme kayıtlarından hazırlanır; kartın gösterildiği gün ve otomatik açılma tercihiniz saklanır. Bildirim geçmişi, gizleme ve Günüm tercihleri yedeğe girmez ve dışarı gönderilmez.
+
+**Sorun bildir.** Uzantı sürümü, işlem durumu ve adımı, tanımlı destek kodu ve süre, siz düğmeye bastığınızda panoya kopyalanır. Ad, dosya numarası ve serbest hata metni eklenmez. Uzantı bu metni kendiliğinden göndermez.
 
 UYAP ve e-imza parolanız istenmez. Resmî UYAP istekleri, tarayıcının mevcut oturumunu kullanır. Oturum çerezleri ve giriş belirteçleri dosya indeksine veya teknik rapora kopyalanmaz. Şifreli yedek oluştururken girdiğiniz **yedek parolası yalnız cihazınızda anahtar türetmek için kullanılır**. Saklanmaz veya gönderilmez.
 
