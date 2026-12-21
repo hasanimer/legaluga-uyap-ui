@@ -73,7 +73,8 @@ test('kayıtsız açık parça, bulunmayan parça kaydı ve symlink yazmadan red
     assert.throws(()=>updateInventory({root:k.dir}),/FRAGMENTS\.json kaydı olmayan açık parça: src\/fragments\/demo\/002\.js\.part/);
     fs.rmSync(path.join(k.dir,'src/fragments/demo/002.js.part')); fs.rmSync(path.join(k.dir,'src/fragments/demo/001.js.part'));
     assert.throws(()=>updateInventory({root:k.dir}),/FRAGMENTS\.json parçası bulunamadı: src\/fragments\/demo\/001\.js\.part/);
-    k.yaz('src/fragments/demo/001.js.part','const parca=1;\n'); fs.symlinkSync('a.js',path.join(k.dir,'src/bag.js'));
+    // Windows'ta symlink ayrıcalık ister, junction istemez; lstat ikisini de symlink sayar. Tür öteki sistemlerde yok sayılır.
+    k.yaz('src/fragments/demo/001.js.part','const parca=1;\n'); fs.symlinkSync('a.js',path.join(k.dir,'src/bag.js'),'junction');
     assert.throws(()=>updateInventory({root:k.dir}),/symlink yasak: src\/bag\.js/);
     assert.deepEqual([k.oku('publication/PUBLIC-FILES.json'),k.oku('publication/FRAGMENTS.json')],once,'hiçbir kayıt yazılmaz');
   } finally {k.sil();}
