@@ -2,6 +2,18 @@
 
 Legaluga UYAP Asistanı sürüm notları; en yeni sürüm üsttedir. Mağazada yayımlanan sürüm ayrıca kontrol edilmelidir; buradaki yeni özelliklerin tamamı mağaza sürümünde henüz bulunmayabilir.
 
+## 1.19.83
+
+- **Günüm:** günün ilk girişinde bugünkü duruşmalarınızı, ilk duruşma saatini, görülmemiş evrakı ve planlı bakımı gösteren bir kart açılır. Otomatik açılmasını karttan kapatabilirsiniz.
+- **Neler değişti:** genel güncellemeden sonra yeni dosya ve evrakları, tarihi veya saati değişen ve iptal edilen duruşmaları Günüm'de görebilirsiniz. İlk güncelleme karşılaştırmaya başlangıç olur; sonuçlar sonraki güncellemeden itibaren görünür.
+- **Bildirimler:** UYAP duyuruları sağ üstteki zilde toplanır. Duyuruları arayabilir, arşivleyebilir, 1 saat sonraya veya yarın 09.00'a erteleyebilir, bakım aralığını takviminize aktarabilirsiniz. **Tekrar Gösterme** yalnız o duyuruyu gizler. Sessiz mod varsayılan olarak kapalıdır; önemli uyarıları kapatmaz. Yaklaşan bakım için geri sayım görünür.
+- **Gizlilik modu:** ekran paylaşırken `Alt+Shift+G` ya da göz düğmesiyle UYAP sayfasındaki ve eklentideki ad, dosya ve evrak bilgilerini örtebilirsiniz. Yalnız o sekmede, sayfa yenilenene kadar geçerlidir ve kayıtları değiştirmez.
+- **Otomatik indirme temposu:** UYAP yavaşladığında evraklar arasındaki bekleme uzar, hızlandığında kısalır. **Toplu indir → İndirme temposu** bölümünden seçebilirsiniz; varsayılan yine **Temkinli**.
+- Tek ZIP indirmesi sürerken İndirmeler panelinin boş kalması düzeltildi. Panel, verilen molanın kalan süresini de gösterir.
+- Güncelleme sürerken sekmeyi çoğaltmak veya yanıtın uzaması işi başka sekmeye geçirmez. Aynı dosyanın erişim izni bir güncellemede gereksiz yere yeniden sorulmaz. UYAP erişimi sınırladıysa başlatma denemesi nedenini söyler.
+- UYAP'tan duruşma yanıtı alınamazsa son duruşma listeniz korunur. Okunamayan duruşma kaydı varsa sayısı güncelleme özetinde yazar.
+- **Sorun bildir** yalnız sürüm, işlem adımı, hata kodu ve süreyi panoya kopyalar; hiçbir yere kendiliğinden göndermez.
+
 ## 1.19.82
 
 - Duruşmalar alındıktan sonra güncelleme ekranının ikinci adımda kalmasına yol açan sorun giderildi. Artık hangi işlemin sürdüğünü görebilirsiniz.

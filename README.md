@@ -7,7 +7,7 @@ Eklenti, **Av. Hasan İmer Akın** tarafından meslektaşlarının ücretsiz kul
 
 Bu depo arayüzü, genel araçları ve yerel şifreleme altyapısını **MIT lisansıyla** sunar. UYAP işlem motoru özel kaynaklıdır; tam eklenti mağazadan kurulur.
 
-> Bu rehber, **1.19.82** paketinin davranışlarını anlatır. Mağazada yayımlanan sürüm ayrıca kontrol edilmelidir; buradaki yeni özelliklerin tamamı mağaza sürümünde henüz bulunmayabilir.
+> Bu rehber, **1.19.83** paketinin davranışlarını anlatır. Mağazada yayımlanan sürüm ayrıca kontrol edilmelidir; buradaki yeni özelliklerin tamamı mağaza sürümünde henüz bulunmayabilir.
 > Sürüm notları [CHANGELOG.md](CHANGELOG.md) dosyasındadır; en yeni sürüm üsttedir.
 
 Görseller gerçek arayüz bileşenlerinden **örnek verilerle** hazırlanmıştır; gerçek kişi, dava veya UYAP oturumu içermez.
@@ -177,7 +177,7 @@ Yalnız seçtiğiniz barkod ilgili resmî hizmete gönderilir. **Durdur** veya d
 
 100’den fazla evrak seçildiğinde parçalı indirme otomatik işaretlenir. Daha küçük seçimlerde de bu seçeneği açabilirsiniz. Her parça en çok **100 evrak veya yaklaşık 32 MiB** içerir. Daha büyük bir evrak ayrı parçaya konabilir ve tek evrak için **128 MiB** üst sınır uygulanır. ZIP’e evrakların özgün dosyaları yazılır. Klasör düzeniyle indirdiğiniz parçaları aynı klasöre çıkarabilirsiniz.
 
-**Toplu indir → İndirme temposu** bölümünden **Temkinli** (varsayılan), **Hızlı** veya **Özel** seçeneğini kullanabilirsiniz. Özel tempoda evraklar arasındaki beklemeyi, mola sıklığını ve mola süresini belirleyin. Aynı bölüm 100 evrak için bekleme tahminini gösterir. UYAP güvenlik koruması işlemi durdurursa paneldeki durumu takip edin.
+**Toplu indir → İndirme temposu** bölümünden **Temkinli** (varsayılan), **Otomatik**, **Hızlı** veya **Özel** seçeneğini kullanabilirsiniz. Otomatik, UYAP’ın yanıt hızına göre bekleme ve molaları uzatır veya kısaltır. Özel tempoda evraklar arasındaki beklemeyi, mola sıklığını ve mola süresini belirleyin. Aynı bölüm 100 evrak için bekleme tahminini gösterir. UYAP güvenlik koruması işlemi durdurursa paneldeki durumu takip edin.
 
 ### İlerlemeyi izleme ve indirmeyi sürdürme
 
