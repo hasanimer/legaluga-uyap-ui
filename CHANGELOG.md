@@ -2,6 +2,12 @@
 
 Legaluga UYAP Asistanı sürüm notları; en yeni sürüm üsttedir. Mağazada yayımlanan sürüm ayrıca kontrol edilmelidir; buradaki yeni özelliklerin tamamı mağaza sürümünde henüz bulunmayabilir.
 
+## 1.19.82
+
+- Duruşmalar alındıktan sonra güncelleme ekranının ikinci adımda kalmasına yol açan sorun giderildi. Artık hangi işlemin sürdüğünü görebilirsiniz.
+- Uzun süren kontroller sırasında başka bir UYAP sekmesinin devam eden güncellemeyi devralması önlendi.
+- Son duruşma sorgusunun yanıtını beklerken **Durdur** düğmesine bastığınızda işlem yeni listeyi kaydetmeden durur.
+
 ## 1.19.81
 
 - **Duruşma Ajandası 2.0:** farklı sayfalardaki aynı saatli duruşmalar da çakışma olarak gösterilir; iptal veya ertelenen duruşmalar çakışma sayılmaz. Yaklaşan duruşmalarda kalan süre yazar.
