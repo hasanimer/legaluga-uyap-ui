@@ -624,14 +624,14 @@
     }
     function zipSync() {
       if (closed) return;
-      const count = zipAgacCiz().length;
+      const hedefler = zipAgacCiz(), count = hedefler.length, sayim = evrakSayim(hedefler);
       if (bulkTools && !bulkChoice) zipParts.checked = count > bulkTools.PART_ENTRIES;
       const needsFullList = zipTamGerekli();
       const busy = mesgul('zip', 'banka', 'paket', 'bankaOkuma', 'tebligat', 'liste', 'belgePdf');
       const savedPlan = bulkState ? bulkState.saved < bulkState.total : !!bulkJob && bulkJob.cursor < bulkJob.targets.length;
       zipIndir.disabled = busy || !!bulkRead || !zipTools || !!kaynak?.list.kilit || (!!kaynak && !count && !needsFullList) || (!!zipParts.checked && (!!bulkJob || !!bulkState));
       const action = zipParts.checked ? 'Parçalı indir' : 'ZIP olarak indir';
-      zipIndir.textContent = kaynak && !needsFullList && count ? `${action} (${fmtNum(count)} evrak)` : action;
+      zipIndir.textContent = kaynak && !needsFullList && count ? `${action} (${[sayim.evrak && `${fmtNum(sayim.evrak)} evrak`, sayim.ek && `${fmtNum(sayim.ek)} ek`].filter(Boolean).join(' + ')})` : action;
       zipEngel.hidden = !(zipEngel.textContent = zipParts.checked && (bulkJob || bulkState) && !zipRun && globalThis.UHDBulkPanel?.planEngeli ? globalThis.UHDBulkPanel.planEngeli({ bos: globalThis.UHDBulkPanel.bosPlan(bulkState, bulkJob), yarim: savedPlan }) : '');
       zipIndir.title = zipParts.checked && (bulkJob || bulkState) ? 'Yeni bir indirme için Yeni indirme planı seçin; kalan evraklar için devam edin.' : listeBekliyor ? 'Evrak listesi UYAP’tan alınıyor.' : kaynak?.list.kilit ? 'UYAP evrak listesi kilitli.' : bankaOkuma ? 'Banka cevapları okunurken ZIP indirilemez.' : paketSession ? 'Duruşma paketi hazırlanırken ZIP indirilemez.' : '';
       paketAraclari.hidden = !paketMod;

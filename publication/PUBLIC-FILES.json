@@ -124,7 +124,7 @@
     },
     {
       "path": "publication/FRAGMENTS.json",
-      "sha256": "843c21fff38d481ea45340d00042cd15a4545fc776d0207f491c60fc8f9ca672"
+      "sha256": "7509c0dda5ce4c3003bb8795fd8654378affa08db2ebc74807add5da50543e50"
     },
     {
       "path": "publication/PUBLIC-FILES.json",
@@ -216,7 +216,7 @@
     },
     {
       "path": "src/extension/durusma-paketi-zip.js",
-      "sha256": "2bc9d71ab56403836f2f825322176978dc71d662229cfb4dcca81ff561df7eaa"
+      "sha256": "a16ea5e71a5da39a64c5fe8ec729af5bf891d1341017143bfc39d3cc48cf5f77"
     },
     {
       "path": "src/extension/durusma-paketi.html",
@@ -268,7 +268,7 @@
     },
     {
       "path": "src/extension/kunye-ayikla.js",
-      "sha256": "f88cdc438251b6a78b4ffa74deb09e2261c0ac04b124a432da3ef5f9c54019f4"
+      "sha256": "92898d9cbe615e5d46fa50df056fb8cd0d2b4326dfb3e16e189dc83b1593c01d"
     },
     {
       "path": "src/extension/manifest.json",
@@ -348,7 +348,7 @@
     },
     {
       "path": "src/extension/ui.js",
-      "sha256": "34250e844636fb5270e96881d29c0a439b3cd018bc316560a5b89f2f75206dd2"
+      "sha256": "3624190fdcdbd442aaaa5082313c538702edf78f3d105e6682d025f5c0dc1bb2"
     },
     {
       "path": "src/extension/vault-crypto.js",
@@ -620,7 +620,7 @@
     },
     {
       "path": "src/fragments/content/039-full-viewer-HTML-render-and-action-controls.js.part",
-      "sha256": "60a4af26466d9a154aada59f06f3e8ad3d3e34e86aa105a7a7bfee20c126a86d"
+      "sha256": "23ac702e71cd98640db5415af47c4ac8a68b03e157fbbb19e7fcf0f5f2528f6c"
     },
     {
       "path": "src/fragments/content/041-full-viewer-HTML-render-and-action-controls.js.part",
@@ -648,7 +648,7 @@
     },
     {
       "path": "src/fragments/content/083-full-viewer-HTML-render-and-action-controls.js.part",
-      "sha256": "8ab6ff49be26def852a7c46e2679bc0ce2bf2a6bb379566de81db9be16ef2cdd"
+      "sha256": "5df28599fe1f6c07322ea17dad4bc3a0d7140839af526116aecc5e801567545d"
     },
     {
       "path": "src/fragments/content/085-full-viewer-HTML-render-and-action-controls.js.part",
@@ -728,7 +728,7 @@
     },
     {
       "path": "tests/onboarding-ui.test.js",
-      "sha256": "11f71d8f866f8126bf52fabd03e260d88414460d7ee1b510f45c9a2968baa9fe"
+      "sha256": "151ebe2abd2a6f252d2d5b0bfb73784beb398937589cbd05685f78e282addf50"
     },
     {
       "path": "tests/panel-kilidi.test.js",

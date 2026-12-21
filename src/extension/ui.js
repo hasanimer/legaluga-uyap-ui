@@ -870,8 +870,11 @@
         root.querySelector('footer').hidden = true;
         btnSettings.hidden = true;
         btnTheme.hidden = true;
+        // Sihirbaz yazılmamış seçimi yeni kurulum varsayılanıyla (kapalı) kaydeder. Daha önce taramış kullanıcıda yazılmamış seçim
+        // taramadaki geçerli değeriyle verilir; yoksa kurulumu yeniden açmak savcılık taramasını ve evrak takibini kapatırdı.
+        const eskiKurulum = records.length > 0 || Number(meta.updatedAt) > 0;
         onboarding = globalThis.UHD.mountOnboarding(setup, {
-          prefs,
+          prefs: { ...prefs, savcilik: prefs.savcilik || (eskiKurulum ? 'otomatik' : undefined), evrakTakip: evrakTakipAcik(prefs, records) },
           hasFiles: records.length > 0,
           onConnection: request => opts.onSetupConnection
             ? opts.onSetupConnection(request) : chrome.runtime.sendMessage({ type: 'uhd-setup-connection', ...request }),
