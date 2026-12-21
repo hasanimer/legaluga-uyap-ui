@@ -409,8 +409,8 @@ test('mola açıkça yazılır ve duyurulur; kalan süre yalnız sürerken ve 5 
   assert.equal(h.field('eta').hidden, true);
   assert.equal(h.field('current').textContent, 'Evrak: Sentetik Evrak');
   h.update([{ ...surer, restUntil: Date.now() + 45000, etaMs: 23 * 60000 }]);
-  assert.equal(h.field('status').textContent, 'Mola veriliyor');
-  assert.match(h.field('current').textContent, /^UYAP’a yük bindirmemek için kısa bir mola veriliyor; indirme \d{2}:\d{2}:\d{2} civarında kendiliğinden sürer\.$/);
+  assert.match(h.field('status').textContent, /^Mola veriliyor · \d+ sn$/);
+  assert.match(h.field('current').textContent, /^Eklenti UYAP’a art arda istek göndermemek için bekliyor\. İndirme \d{2}:\d{2}:\d{2} civarında kendiliğinden devam eder\.$/);
   assert.match(h.field('live').textContent, /Mola veriliyor/);
   assert.equal(h.field('eta').textContent, 'Kalan süre: yaklaşık 25 dk');
   // Geçmiş mola anı ve duraklatılmış iş mola göstermez.
@@ -749,6 +749,15 @@ test('İndirmeler paneli kartında etkin süre saniye saniye güncellenir ve iş
   simdi += 4000;
   for (const fn of [...timers.values()]) fn();
   assert.equal(elapsedEl().textContent, 'Etkin süre: 16 sn');
+  const status = () => all(container).find(n => n.attrs['data-download'] === 'status').textContent;
+  onNext([job({ kind: 'zip', status: 'running', phase: 'fetching', restUntil: simdi + 53000 })]);
+  assert.equal(status(), 'Mola veriliyor · 53 sn');
+  simdi += 5000;
+  for (const fn of timers.values()) fn();
+  assert.equal(status(), 'Mola veriliyor · 48 sn');
+  simdi += 48000;
+  for (const fn of timers.values()) fn();
+  assert.equal(status(), 'Evraklar alınıyor');
   onNext([job({ status: 'paused', phase: 'idle', elapsedMs: 16000 })]);
   assert.equal(timers.size, 0, 'duraklatılınca zamanlayıcı kapanır');
   api.destroy();

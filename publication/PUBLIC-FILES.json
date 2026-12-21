@@ -240,7 +240,7 @@
     },
     {
       "path": "src/extension/indirme-gecmisi.js",
-      "sha256": "a748d45eea1a4abf9e8a1fa78fff768abe8f25103a76c49a166c11d5065326ff"
+      "sha256": "5ad4a662e88a7a6aaf9f9279effe9681495258f8d996cc668f2889a02afd4341"
     },
     {
       "path": "src/extension/masaustu-senkron.js",
@@ -256,7 +256,7 @@
     },
     {
       "path": "src/extension/indirme-panel.js",
-      "sha256": "e703625c27b9929b64d4b2cfe938849a012131207cc5bff35946ab548f1b954a"
+      "sha256": "f7164da302df7a9b6e800768ba4a605a1eab58388bb45a9f8937c1e18095f183"
     },
     {
       "path": "src/extension/kunye-ayikla.js",
@@ -712,11 +712,11 @@
     },
     {
       "path": "tests/indirme-gecmisi.test.js",
-      "sha256": "016de5f330a1a82f631a667e7c587d10444fc441f20fc75500d7ce44b823978b"
+      "sha256": "03875e3a541ea6a91056d0e24ed73c3a47cd40c6bbd8caa2255df7d7fb520a3c"
     },
     {
       "path": "tests/indirme-panel.test.js",
-      "sha256": "c666d9d323941f5a5f6d833beb4d0d8a1d9b548a37a11412b583dae80203486c"
+      "sha256": "34ec697cdf6baddaa9468cdd3cd7375e2e6799f71c20f30c05d16a0f356e0a10"
     },
     {
       "path": "tests/onboarding-ui.test.js",

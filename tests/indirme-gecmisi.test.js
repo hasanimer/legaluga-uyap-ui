@@ -1,6 +1,8 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const G = require('../src/extension/indirme-gecmisi.js');
+const vm = require('node:vm');
+const fs = require('node:fs');
 
 // Sentetik özetler: dosya no ve birim gerçek değildir; evrak listesi ve kimlik taşımaz.
 const ozet = (extra = {}) => ({ id: 'plan-a', fileKey: 'file-a', rec: { dosyaNo: '2031/100', birimAdi: 'Sentetik İcra Dairesi' },
@@ -127,6 +129,44 @@ test('güvenlik sınırı yalnız en eski bitmiş kayıtları düşürür; süre
   assert.equal(Object.keys(d.ogeler).length, G.AZAMI);
   assert.ok(d.ogeler.surer);
   assert.equal(d.ogeler.f0, undefined);
+});
+
+test('pencere zamanlayıcıları ile tek ZIP ilerlemesi ve diğer sekmenin işi panele ulaşır', async () => {
+  const pencere = vm.createContext({});
+  const kok = vm.runInContext('globalThis', pencere);
+  const kurulu = new Set();
+  // Chrome, pencere zamanlayıcısına başka bir nesne alıcı olarak verildiğinde çağrıyı reddeder.
+  for (const ad of ['setTimeout', 'setInterval', 'clearTimeout', 'clearInterval']) {
+    pencere[ad] = function (id) {
+      'use strict';
+      if (this !== undefined && this !== kok) throw new TypeError('Illegal invocation');
+      if (ad.startsWith('clear')) return kurulu.delete(id);
+      const yeni = Symbol(ad);
+      kurulu.add(yeni);
+      return yeni;
+    };
+  }
+  vm.runInContext(fs.readFileSync(require.resolve('../src/extension/indirme-gecmisi.js'), 'utf8'), pencere);
+  let yerel = [], yay, degisti, liste;
+  const sync = pencere.UHDIndirmeGecmisi.esitle({
+    oturum: 'tab-a', oku: async () => null, kaydet: async () => {}, now: () => 1000,
+    yerelListe: () => yerel, yerelDinle: fn => { yay = fn; }, dinle: fn => { degisti = fn; }
+  });
+  sync.subscribe(s => { liste = s; });
+  yerel = [ozet({ kind: 'zip', saved: 0 })];
+  yay();
+  yerel[0].saved = 9;
+  yay();
+  assert.equal(liste[0].saved, 9);
+  assert.equal(kurulu.size, 2);
+  await sync.bosalt();
+  yerel = [];
+  yay();
+  assert.equal(kurulu.size, 0);
+  degisti(kaydet(null, [G.ozetten(ozet(), { oturum: 'tab-b', now: 1000 })], 1000));
+  assert.equal(liste[0].uzak, true);
+  sync.kapat();
+  assert.equal(kurulu.size, 0);
 });
 
 // Eşitleyici: iki sekme aynı depoyu paylaşır. Depo yazısı her iki sekmeye yayınlanır (service worker yayını gibi), yazılar

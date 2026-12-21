@@ -278,8 +278,10 @@
   //   yerelListe()/yerelDinle(fn): bu sekmenin motor ve tek ZIP özetleri, duraklat(anahtar): başka sekmenin isteğiyle durdurur,
   //   unut(anahtar): başka sekmede kaldırılan, burada sürmeyen kaydı bellekten atar.
   function esitle(o) {
-    const d = { ...o, now: o.now || Date.now, setT: o.setTimeout || setTimeout, clearT: o.clearTimeout || clearTimeout,
-      setI: o.setInterval || setInterval, clearI: o.clearInterval || clearInterval,
+    // d.setI(...) gibi çağrılarda alıcı d olur. Chrome kendi zamanlayıcıları için pencereyi bekler.
+    const d = { ...o, now: o.now || Date.now,
+      setT: o.setTimeout || setTimeout.bind(globalThis), clearT: o.clearTimeout || clearTimeout.bind(globalThis),
+      setI: o.setInterval || setInterval.bind(globalThis), clearI: o.clearInterval || clearInterval.bind(globalThis),
       kayitli: { v: 1, ogeler: {} }, okundu: false, kapali: false, zamanlayici: null, nabiz: null, tazele: null, yaziZinciri: Promise.resolve(),
       dinleyiciler: new Set(), yazilan: new Map(), benim: new Set(), bekleyen: new Map(), istekTamam: new Map(), yay: null };
     const liste = () => birlestir(d.yerelListe(), d.kayitli, { oturum: d.oturum, now: d.now() });

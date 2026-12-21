@@ -220,12 +220,12 @@
       const sure = canliSure(state, row.seenAt, simdi);
       row.duration.hidden = !sure;
       row.duration.textContent = `Etkin süre: ${elapsed(sure)}`;
-      row.status.textContent = phaseText(state, simdi);
-      if (!resting(state, simdi) && ['running', 'queued'].includes(state.status)) {
-        const current = literal(state.currentTitle);
-        row.current.hidden = !current;
-        row.current.textContent = current ? `Evrak: ${current}` : '';
-      }
+      const mola = stopping(state) ? 0 : kalanSn(state, simdi);
+      row.status.textContent = phaseText(state, simdi) + (mola ? ` · ${fmt(mola)} sn` : '');
+      const current = literal(state.currentTitle);
+      row.current.hidden = !mola && (!current || !['running', 'queued'].includes(state.status));
+      row.current.textContent = mola ? `Eklenti UYAP’a art arda istek göndermemek için bekliyor. İndirme ${clock(state.restUntil)} civarında kendiliğinden devam eder.`
+        : current ? `Evrak: ${current}` : '';
     };
     const saat = canliSaat(() => {
       if (destroyed) return;
@@ -331,7 +331,7 @@
       row.card.setAttribute('data-status', state.status);
       row.title.textContent = label;
       row.court.textContent = literal(state.rec?.birimAdi, 220);
-      row.status.textContent = phaseText(state);
+      zamanCiz(row, now());
       // Parçalı indirmede işlenen hedef notla geçilenleri de sayar; diske kaydedilen sayı yalnız inen belgelerdir.
       const text = zip ? `${fmt(fetched)} / ${fmt(total)} evrak alındı`
         : `${fmt(fetched)} / ${fmt(total)} evrak işlendi · ${fmt(saved - Math.min(number(state.skipped), saved))} diske kaydedildi`;
@@ -346,18 +346,11 @@
       row.received.textContent = `Bu parçada ${fmt(state.inPart)} evrak alındı; henüz kaydedilmedi`;
       row.measured.hidden = !number(state.partBytes);
       row.measured.textContent = `Bu parça: ${bytes(number(state.partBytes))}`;
-      row.duration.hidden = !number(state.elapsedMs);
-      row.duration.textContent = `Etkin süre: ${elapsed(state.elapsedMs)}`;
       row.eta.hidden = state.status !== 'running' || !number(state.etaMs);
       row.eta.textContent = row.eta.hidden ? '' : `Kalan süre: ${remaining(state.etaMs)}`;
       const time = state.lastPart?.completedAt, date = Number.isSafeInteger(time) && time > 0 ? new Date(time) : null;
       row.last.hidden = !date || !Number.isFinite(date.getTime());
       row.last.textContent = row.last.hidden ? '' : `Son kayıt: ${date.toLocaleString('tr-TR', { dateStyle: 'short', timeStyle: 'short' })}`;
-      const current = literal(state.currentTitle);
-      row.current.hidden = !current || !['running', 'queued'].includes(state.status);
-      row.current.textContent = resting(state) ? `UYAP’a yük bindirmemek için kısa bir mola veriliyor; indirme ${clock(state.restUntil)} civarında kendiliğinden sürer.`
-        : current ? `Evrak: ${current}` : '';
-      if (resting(state)) row.current.hidden = false;
       row.skipped.textContent = skippedText(state);
       row.skipped.hidden = !row.skipped.textContent;
       row.named.textContent = adUyarisi(state);
@@ -427,13 +420,14 @@
           if (sonraki) list.insertBefore(row.card, sonraki.card); else list.append(row.card);
         }
         const sorun = stuckText(state) || stateError(state);
-        const stamp = JSON.stringify([state.status, state.phase, number(state.partCount), sorun, number(state.skipped), number(state.missing), resting(state), stopping(state), !!state.yarim]);
+        const simdi = now();
+        const stamp = JSON.stringify([state.status, state.phase, number(state.partCount), sorun, number(state.skipped), number(state.missing), resting(state, simdi), stopping(state), !!state.yarim]);
         const previous = row.state;
         row.state = state;
-        row.seenAt = now();
+        row.seenAt = simdi;
         if (previous && previous.status !== state.status && ['running', 'queued', 'complete'].includes(state.status)) row.issue = '';
         drawRow(row);
-        if (row.stamp && row.stamp !== stamp) announcements.push(`${row.title.textContent}: ${phaseText(state)}. ${fmt(state.saved)} / ${fmt(state.total)} evrak ${isZip(state) ? 'alındı' : 'işlendi'}.${skippedText(state) ? ' ' + skippedText(state) : ''}${sorun ? ' ' + sorun : ''}`);
+        if (row.stamp && row.stamp !== stamp) announcements.push(`${row.title.textContent}: ${phaseText(state, simdi)}. ${fmt(state.saved)} / ${fmt(state.total)} evrak ${isZip(state) ? 'alındı' : 'işlendi'}.${skippedText(state) ? ' ' + skippedText(state) : ''}${sorun ? ' ' + sorun : ''}`);
         row.stamp = stamp;
       }
       for (const [jobKey, row] of rows) if (!present.has(jobKey)) {
