@@ -32,7 +32,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "68e69f7a2fec0f2a480e115e2eb1fdd5bc20b6aa5ec4f5bc5b1c36080571a8f2"
+      "sha256": "a3ecb94e0d92e1cb0e67f9b9bc8ba16a4a93b3d07e7e17444e018ac084bbac2d"
     },
     {
       "path": "LICENSE",
@@ -40,7 +40,7 @@
     },
     {
       "path": "README.md",
-      "sha256": "f9ceb8da2acd7c075d6d314ccae4f346c53a5f26613ef242b70fe0bcae902c2b"
+      "sha256": "c13e82e0ef37e3f7d554be706c2bf0c9de6075a9ccd3eb1d3ec67b02f341d951"
     },
     {
       "path": "SECURITY.md",
@@ -68,7 +68,7 @@
     },
     {
       "path": "docs/PRIVACY.md",
-      "sha256": "2d7d4a774e5ddaa1c6feea59cdaafedf70d9f3566a52a72d4a7882b5f9fc51ef"
+      "sha256": "b6a7fd44c8104c6680dcd7734efb5f2521ac9144d1507ce7ad0daca81c191eac"
     },
     {
       "path": "docs/images/01-uyap-baglantisi.png",
@@ -120,7 +120,7 @@
     },
     {
       "path": "package.json",
-      "sha256": "59df3d305d0cf86de6e9a01128d72019b64ccefd432c28e88f9c9b3e5b32b215"
+      "sha256": "f9f8fe62accd4a5af707f65cf2872a3b5bc4ed219bccd8b7063a150e8f0ad5d6"
     },
     {
       "path": "publication/FRAGMENTS.json",
@@ -272,7 +272,7 @@
     },
     {
       "path": "src/extension/manifest.json",
-      "sha256": "23da3a7630063abd917da0cd8f66e6587367c1b451201b53846dead5c6904937"
+      "sha256": "e55e9a1601e2c3927a53763a50028e49e4c51180fb020f02b0afbf0aa6f607df"
     },
     {
       "path": "src/extension/mazeret-dilekcesi.js",
@@ -348,7 +348,7 @@
     },
     {
       "path": "src/extension/ui.js",
-      "sha256": "898c1f5e9c29760972e10c0ff280dab2d04f74fad1a0e891de92a6154a54709e"
+      "sha256": "1d26956f0694ebcc251f01f7142f933f0ee6b06df978a2989465cb6fea126b7b"
     },
     {
       "path": "src/extension/vault-crypto.js",

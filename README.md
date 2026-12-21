@@ -7,7 +7,7 @@ Eklenti, **Av. Hasan İmer Akın** tarafından meslektaşlarının ücretsiz kul
 
 Bu depo arayüzü, genel araçları ve yerel şifreleme altyapısını **MIT lisansıyla** sunar. UYAP işlem motoru özel kaynaklıdır; tam eklenti mağazadan kurulur.
 
-> Bu rehber, **1.19.83** paketinin davranışlarını anlatır. Mağazada yayımlanan sürüm ayrıca kontrol edilmelidir; buradaki yeni özelliklerin tamamı mağaza sürümünde henüz bulunmayabilir.
+> Bu rehber, **1.19.84** paketinin davranışlarını anlatır. Mağazada yayımlanan sürüm ayrıca kontrol edilmelidir; buradaki yeni özelliklerin tamamı mağaza sürümünde henüz bulunmayabilir.
 > Sürüm notları [CHANGELOG.md](CHANGELOG.md) dosyasındadır; en yeni sürüm üsttedir.
 
 Görseller gerçek arayüz bileşenlerinden **örnek verilerle** hazırlanmıştır; gerçek kişi, dava veya UYAP oturumu içermez.
@@ -27,7 +27,7 @@ Tarama başlatırken oturum hazır değilse istek bağlantıyı bekler. Giriş t
 
 E-imza ekranındaki duyuru kapanır. Panelin otomatik açılması ve bekleyen dosya işlemleri giriş tamamlanmasını bekler.
 
-Yeni kurulumda mahkeme yargı türleri ile açık ve kapalı dosyalar seçilidir. Savcılık taraması, otomatik güncelleme, yeni evrak takibi ve teknik hata raporları başlangıçta kapalıdır. Kurulumdaki kapsam, UYAP dosyalarını seçer; bilgisayarınızdaki klasörleri taramaz.
+Yeni kurulumda mahkeme yargı türleri ile açık ve kapalı dosyalar seçilidir. Savcılık taraması, otomatik güncelleme ve yeni evrak takibi başlangıçta kapalıdır. Kurulumdaki kapsam, UYAP dosyalarını seçer; bilgisayarınızdaki klasörleri taramaz.
 
 Seçimleri daha sonra **Ayarlar** içinden değiştirebilir veya **Kurulum seçimlerini yeniden aç** ile bağlantı, kapsam ve ayar adımlarına dönebilirsiniz. Yeni kapsam sonraki taramada uygulanır; kapsam dışında kalan eski yerel kayıtlar korunur.
 
@@ -125,7 +125,7 @@ HTML, TXT ve XML taramasında dosya sınırı **10 MB**, metin sınırı **2 MB*
 
 **Ayarlar → Evrak görüntüleyici → Evraktaki karar atıflarını işaretle** ile taramayı ve Atıflar arayüzünü kapatabilirsiniz. Seçenek başlangıçta açıktır. UYAP’ın kendi evrak ekranındaki **Atıfları bul**, kapalı tercihi yalnız o açık belge için aşar; kayıtlı ayarı değiştirmez.
 
-**Tam metni aç** ve **Kararı bul**, yalnız siz tıklayınca [Legaluga karar arama sayfasını](https://mcp.legaluga.com/karar-bul) normal bir yeni sekmede açar. Bağlantının `#k=` bölümünde yalnız mahkeme/daire, varsa il, esas veya başvuru numarası, karar numarası, varsa tarih ve künye uyarısı taşınır; seçilen künye önce gelir, listeden en çok 10 künye aktarılır. Belge, belge metni, seçimin ham metni, taraf/dosya bilgisi ve UYAP oturumu aktarılmaz. `#k=` sayfanın istemci kodu tarafından okunabilir; Base64URL kodlaması şifreleme değildir. Atıf paneli açıldığında, listeden en çok 20 tanınmış künye (mahkeme, daire, varsa il, esas veya başvuru numarası, karar numarası, varsa tarih ve künye uyarısı) eklentinin arka planı üzerinden `https://legaluga.com/havuz/v1/` adresine kendiliğinden sorulur; belge metni, alıntı, taraf, dosya bilgisi ve UYAP oturumu bu sorguya eklenmez, panel açılmazsa sorgu yapılmaz. Bunun dışında belge yükleme veya otomatik dış sorgu yapılmaz. **Seçilenleri aç**, işaretlediğiniz künyeleri seçim sırasıyla aynı sayfada tek sekmede açar; karar numarası olmayan künyeler (Anayasa Mahkemesi bireysel başvurusu hariç) seçilemez, en çok 10 künye seçilir ve adres 4096 karakteri aşarsa kaçının aktarılacağı yazılır.
+**Tam metni aç** ve **Kararı bul**, yalnız siz tıklayınca [Legaluga karar arama sayfasını](https://mcp.legaluga.com/karar-bul) normal bir yeni sekmede açar. Bağlantının `#k=` bölümünde yalnız mahkeme/daire, varsa il, esas veya başvuru numarası, karar numarası, varsa tarih ve künye uyarısı taşınır; seçilen künye önce gelir, listeden en çok 10 künye aktarılır. Belge, belge metni, seçimin ham metni, taraf/dosya bilgisi ve UYAP oturumu aktarılmaz. `#k=` sayfanın istemci kodu tarafından okunabilir; Base64URL kodlaması şifreleme değildir. Atıf paneli açıldığında, listeden en çok 20 tanınmış künye için eklentinin arka planı gerektiğinde `https://legaluga.com/havuz/v1/` adresinden dizin ve veri dosyalarını kendiliğinden indirir. İstenen dosyanın yolu kaynak, daire kodu ve yıl bilgilerini gösterebilir; esas, başvuru ve karar numaraları cihazda eşleştirilir. Belge metni, alıntı, taraf, dosya bilgisi ve UYAP oturumu bu isteğe eklenmez, panel açılmazsa istek yapılmaz. Bunun dışında belge yükleme veya otomatik dış sorgu yapılmaz. **Seçilenleri aç**, işaretlediğiniz künyeleri seçim sırasıyla aynı sayfada tek sekmede açar; karar numarası olmayan künyeler (Anayasa Mahkemesi bireysel başvurusu hariç) seçilemez, en çok 10 künye seçilir ve adres 4096 karakteri aşarsa kaçının aktarılacağı yazılır.
 
 ## Banka sorgusu ve cevapları
 
@@ -163,7 +163,7 @@ Kapalı posta tebligatında önce aynı dosyadaki **PTT Tebligat Sorgulaması** 
 
 PTT sorgusu sekme açmadan arka planda çalışır; sonuç tebligat sekmesinde gösterilir. **PTT sorgulamasını kontrol et**, barkodu doldurup sorgulamayı başlatan resmî PTT sekmesini açar. Güvenlik doğrulaması kullanıcı işlemi gerektiriyorsa bu sayfada tamamlayın. CAPTCHA ve oturum doğrulaması aşılmaz. PTT hareketleri zarfı ve iade-i taahhüt mazbatasını ayrı işaretlediğinde sonuçta **Zarfın teslimi** ile **Mazbata** ayrı satırlarda gösterilir; mazbata hareketleri tabloda **Mazbata ·** ile başlar. Tebliğ tarihi veya süre hesaplanmaz.
 
-Yalnız seçtiğiniz barkod ilgili resmî hizmete gönderilir. **Durdur** veya dosya ekranını kapatma bekleyen tebligat sorgusunu iptal eder. Barkod, belge metni ve tebligat sonuçları açık ekranın belleğinde tutulur; kalıcı kayıt ve hata raporuna eklenmez.
+Yalnız seçtiğiniz barkod ilgili resmî hizmete gönderilir. **Durdur** veya dosya ekranını kapatma bekleyen tebligat sorgusunu iptal eder. Barkod, belge metni ve tebligat sonuçları açık ekranın belleğinde tutulur; kalıcı kayda ve hata kaydına eklenmez.
 
 ## Toplu indirme ve ilerleme
 
@@ -193,13 +193,13 @@ Canlı ilerleme çubuğu dosya penceresinin üstünde görünür. Dosya penceres
 
 ## Verileriniz ve şifreleme
 
-Dosya indeksi, notlar, tercihler, safahat ve banka takip özetleri bu Chrome profilinde yerel olarak saklanır. Aynı profilde farklı UYAP hesapları kullanıldığında her hesabın dosya listesi ve notları ayrı tutulur. Oturum ve dosya belgeleri geliştiricinin sunucusuna aktarılmaz. **Tam metni aç / Seçilenleri aç / Kararı bul** bağlantısını tıklarsanız yalnız karar künyesi alanları Legaluga karar arama sayfasına aktarılır; belge yüklenmez. Atıf paneli açıldığında en çok 20 tanınmış karar künyesi Legaluga künye havuzuna (`legaluga.com/havuz`) kendiliğinden sorulur; belge metni, taraf ve dosya bilgisi gönderilmez. Belge okuma UYAP'a, canlı tebligat sorgusu ilgili resmî hizmete bağlanır.
+Dosya indeksi, notlar, tercihler, safahat ve banka takip özetleri bu Chrome profilinde yerel olarak saklanır. Aynı profilde farklı UYAP hesapları kullanıldığında her hesabın dosya listesi ve notları ayrı tutulur. Oturum ve dosya belgeleri geliştiricinin sunucusuna aktarılmaz. **Tam metni aç / Seçilenleri aç / Kararı bul** bağlantısını tıklarsanız yalnız karar künyesi alanları Legaluga karar arama sayfasına aktarılır; belge yüklenmez. Atıf paneli açıldığında en çok 20 tanınmış karar künyesi için Legaluga künye havuzundan (`legaluga.com/havuz`) dizin ve veri dosyaları kendiliğinden indirilir; eşleştirme cihazda yapılır, belge metni, taraf ve dosya bilgisi gönderilmez. Belge okuma UYAP'a, canlı tebligat sorgusu ilgili resmî hizmete bağlanır.
 
 Yerel kayıtlar **AES-256-GCM** ile şifrelenir. Dışa aktarılamayan anahtar uzantının bu profildeki IndexedDB alanında tutulur. Şifreleme kodunun açık olması kullanıcı anahtarını veya belgelerini kaynak deposuna açmaz; ele geçirilmiş bir tarayıcı profilinden tam koruma garantisi de vermez.
 
 **Şifreli yedekle** için yeni yedekte en az 10 karakterli kullanıcı parolası belirlenir; eski yedekler en az 6 karakterli parolayla açılır. Parola gönderilmez veya saklanmaz. Unutulan parola kurtarılamaz. Notlar ekranında Kaydet ve Vazgeç altında notların internete gönderilmediği, cihazda şifreli saklandığı ve başka cihazda yedek olmadan cihaz kaybında geri getirilemeyeceği açıklanır. Yanlış parola ya da bozuk yedek mevcut kayıtları değiştirmez. CSV dışa aktarımı şifresizdir; dosya bilgisi içeren çıktıları uygun yerde saklayın.
 
-Teknik hata raporlama başlangıçta kapalıdır. Açarsanız izin verilen teknik hata ve sürüm bilgileri Sentry'ye gönderilir; kişi/dosya bilgileri, belgeler, ham UYAP yanıtı, çerez ve oturum bilgileri rapora eklenmez. Ağ bağlantısı alıcıya IP adresini gösterir. Veri akışı ve silme sınırları [Gizlilik politikası](docs/PRIVACY.md), güvenlik bildirim yolu [SECURITY.md](SECURITY.md) içindedir.
+Teknik hata kayıtları cihazda kalır: izin verilen teknik bilgiler yalnız tarayıcı konsoluna yazılır, ağ üzerinden gönderilmez. Kişi/dosya bilgileri, belgeler, ham UYAP yanıtı, çerez ve oturum bilgileri bu kayda girmez. Eklentinin öteki tanı satırlarında hata metni, UYAP'ın hata iletisi ve evrak türü aynı konsolda görünebilir; bunlar da ağ üzerinden gönderilmez. Veri akışı ve silme sınırları [Gizlilik politikası](docs/PRIVACY.md), güvenlik bildirim yolu [SECURITY.md](SECURITY.md) içindedir.
 
 ## Açık kaynak kapsamı ve depo yapısı
 

@@ -1,13 +1,13 @@
 # Legaluga UYAP Asistanı gizlilik politikası
 
-Son güncelleme: **21 Aralık 2026** · **1.19.83** sürümü için hazırlanmıştır. Özellikler kurulu sürüme göre farklı olabilir.
+Son güncelleme: **22 Aralık 2026** · **1.19.84** sürümü için hazırlanmıştır. Özellikler kurulu sürüme göre farklı olabilir.
 
 ## Kısaca
 
 Legaluga UYAP Asistanı, Av. Hasan İmer Akın tarafından geliştirilen ücretsiz bir Chrome eklentisidir. Yetkili olduğunuz UYAP dosyalarını aramak, evrakları incelemek ve duruşmaları takip etmek için kullanılır. T.C. Adalet Bakanlığı, UYAP veya PTT ile resmî bir bağlantısı yoktur.
 - **Dosya ve evraklar.** Eklenti, açık UYAP oturumunuzun izin verdiği kayıtları alır. Belgeleri cihazınızda işler. Belge içeriğini geliştiriciye veya bir yapay zekâ hizmetine yüklemez.
 - **Dış bağlantılar.** İşleme göre UYAP, PTT, UETS, Danıştay, Google Takvim veya Legaluga hizmetlerine istek gönderilebilir. Aşağıda her işlem için hangi bilginin kullanıldığı açıklanmıştır.
-- **Hata kayıtları.** 1.19.77 sürümü Sentry’ye hata raporu göndermez.
+- **Hata kayıtları.** 1.19.77 ve sonraki sürümler Sentry’ye hata raporu göndermez.
 - **Silme.** Eklentideki yerel kayıtlarla indirdiğiniz belgeleri ve yedekleri ayrı ayrı silmeniz gerekir.
 
 ## Hangi bilgiler işlenir?
@@ -104,7 +104,7 @@ Ayarlar’daki **Legaluga Masaüstü ile eşitle** seçeneği varsayılan olarak
 
 ## Teknik hata kayıtları
 
-**1.19.77 sürümünde hata kayıtları cihazınızda kalır.** Uzantı teknik hatanın işlem adını, türünü, varsa izinli hata kodunu, HTTP durumunu ve uzantı dosyasındaki konumunu yalnız tarayıcı konsoluna yazar. Bu kayıtlar ağ üzerinden gönderilmez. Ham hata mesajı, kişi veya dosya bilgileri, UYAP yanıtı, belge, barkod, sayfa adresi, çerez ve oturum bilgileri bu kayıtlara girmez.
+**1.19.77 ve sonraki sürümlerde hata kayıtları cihazınızda kalır.** Uzantı teknik hatanın işlem adını, türünü, varsa izinli hata kodunu, HTTP durumunu ve uzantı dosyasındaki konumunu yalnız tarayıcı konsoluna yazar. Bu kayıtlar ağ üzerinden gönderilmez. Ham hata mesajı, kişi veya dosya bilgileri, UYAP yanıtı, belge, barkod, sayfa adresi, çerez ve oturum bilgileri bu kayıtlara girmez. Uzantının öteki tanı satırlarında hata metni, UYAP'ın hata iletisi ve evrak türü aynı konsolda görünebilir; bunlar da ağ üzerinden gönderilmez.
 
 **Önceki sürümler.** İsteğe bağlı raporlamayı açtıysanız Sentry (Functional Software, Inc.) işlem ve hata türü, hata kodu, sürüm, olay zamanı ve kaynak konumu gibi teknik bilgileri almış olabilir. Hizmet bağlantının IP adresini görebilir. Saklama süresi hizmet planına ve proje ayarlarına bağlıdır. Güncelleme veya yerel verileri silme işlemi eski raporları geri çekmez. Silme talebi için varsa olay kimliği ve yaklaşık zamanı iletebilirsiniz.
 
@@ -112,7 +112,7 @@ Ayarlar’daki **Legaluga Masaüstü ile eşitle** seçeneği varsayılan olarak
 
 - `storage` — Yerel kullanıcı kayıtları ve geçici işlem koordinasyonu.
 - `unlimitedStorage` — Büyük dosya indeksi ve şifreli indirme planlarında depolama kotasına takılmama.
-- `downloads` — Kullanıcının başlattığı ZIP parçalarını kaydetme ve yalnız ilgili işe ait tamamlanmayı doğrulama. Genel indirme geçmişini analiz etmez.
+- `downloads` — Kullanıcının başlattığı ZIP'leri kaydetme, yalnız ilgili işe ait tamamlanmayı doğrulama ve son parçayı klasörde gösterme. **Legaluga Masaüstü ile eşitle** seçeneği açıksa eşitleme dosyasını ve arşivleri `İndirilenler/Legaluga-Senkron` klasörüne yazma. Genel indirme geçmişini analiz etmez.
 - `scripting` — İzinli UYAP/PTT sekmelerinde paketlenmiş içerik betiklerini çalıştırma.
 - `offscreen` — Kullanıcının başlattığı resmî PTT sorgusunu geçici görünmeyen belgede yürütme.
 - `declarativeNetRequestWithHostAccess` — Yalnız geçici PTT sorgu çerçevesinin yüklenmesi için gerekli yanıt başlıklarını sorgu boyunca düzenleme.
@@ -137,7 +137,7 @@ Gizlilik, düzeltme ve silme talepleri için Av. Hasan İmer Akın’a [info@leg
 
 ## Summary in English
 
-Legaluga UYAP Asistanı 1.19.77 is an independent Chrome extension developed by Hasan İmer Akın. It uses your authorized UYAP session to organize cases, documents, hearings and reminders. Documents and OCR are processed on your device. The extension does not upload documents to the developer or to an AI service.
+Legaluga UYAP Asistanı is an independent Chrome extension developed by Hasan İmer Akın. It uses your authorized UYAP session to organize cases, documents, hearings and reminders. Documents and OCR are processed on your device. The extension does not upload documents to the developer or to an AI service.
 
 Case details, party names, notes, favorites, labels, financial summaries and download plans are stored locally. The client directory is derived from party and attorney names. List privacy masks names, notes and the search input in the results interface. Case numbers, courts, labels, reminder dates, separate screens and exports remain visible.
 
@@ -145,4 +145,4 @@ Depending on the feature, the extension contacts UYAP or PTT for official record
 
 Local records use AES-256-GCM with a key stored in your Chrome profile. Password-protected backups cover the active account. Other exports may be unencrypted. Deleting all local data clears all accounts in this profile, but does not delete official records, downloaded files, backups or past reports.
 
-This version does not send error reports to Sentry. Technical diagnostics stay in the browser console. Reports previously sent with your permission are subject to the former provider’s retention settings. Data is not sold or used for advertising. Contact [info@legaluga.com](mailto:info@legaluga.com) for privacy requests.
+Version 1.19.77 and later do not send error reports to Sentry. Technical diagnostics stay in the browser console. Reports previously sent with your permission are subject to the former provider’s retention settings. Data is not sold or used for advertising. Contact [info@legaluga.com](mailto:info@legaluga.com) for privacy requests.
