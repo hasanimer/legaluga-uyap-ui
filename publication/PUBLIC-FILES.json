@@ -312,7 +312,7 @@
     },
     {
       "path": "src/extension/storage.js",
-      "sha256": "f35f15c3207530f98f3e8177f04c3f0eee15abda31d4e04c1cc50ee67a062c41"
+      "sha256": "cc84c9427a0e996e823b4837acde30c540e4a6acca2ad340253b4e812810eded"
     },
     {
       "path": "src/extension/tabs.js",
