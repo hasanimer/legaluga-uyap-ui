@@ -752,7 +752,7 @@
     },
     {
       "path": "tests/update-inventory.test.js",
-      "sha256": "c4da46812cbd4827cefbaf7170cbd6af4b40f1e54931d160083535225117fbe8"
+      "sha256": "785404a50f4e0f56549b78f087ca9b37866925fd658d5cb84378050f34461ece"
     },
     {
       "path": "tests/erisilebilirlik.test.js",
