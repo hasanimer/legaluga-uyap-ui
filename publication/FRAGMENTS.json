@@ -247,8 +247,8 @@
       "source": "content.js",
       "order": 33,
       "path": "src/fragments/content/039-full-viewer-HTML-render-and-action-controls.js.part",
-      "sha256": "60a4af26466d9a154aada59f06f3e8ad3d3e34e86aa105a7a7bfee20c126a86d",
-      "bytes": 63087,
+      "sha256": "23ac702e71cd98640db5415af47c4ac8a68b03e157fbbb19e7fcf0f5f2528f6c",
+      "bytes": 63232,
       "purpose": "full-viewer-HTML-render-and-action-controls"
     },
     {
@@ -303,8 +303,8 @@
       "source": "content.js",
       "order": 48,
       "path": "src/fragments/content/083-full-viewer-HTML-render-and-action-controls.js.part",
-      "sha256": "8ab6ff49be26def852a7c46e2679bc0ce2bf2a6bb379566de81db9be16ef2cdd",
-      "bytes": 13887,
+      "sha256": "5df28599fe1f6c07322ea17dad4bc3a0d7140839af526116aecc5e801567545d",
+      "bytes": 13923,
       "purpose": "full-viewer-HTML-render-and-action-controls"
     },
     {

@@ -90,6 +90,8 @@
   const YP = `(?:yargitay ${KAP}|yarg\\. ?|y\\. ?)`;
   const DP = `(?:danistay ${KAP}|dan\\. ?|d\\. ?)`;
   const kis = harfler => harfler.split('').join('\\.? ?') + `\\.?${S}${KEK}`;   // HGK, H.G.K., H. G. K.
+  // Numaradan önce gelebilen karar tarihi ve esas etiketi: "12.03.2021 tarihli ve 2021/3 …", "Esas No: 2021/3 …".
+  const NUMARA_ON = '(?:\\d{1,2}[./]\\d{1,2}[./]\\d{4}(?: (?:gun|tarihli|tarih))? ?,? ?(?:ve )?)?(?:(?:esas(?: (?:no(?:su)?|numarasi|sayisi))?|e\\.?(?: ?no)?)\\.? ?:? ?)?(?:19|20)\\d{2} ?/';
   // Sıra önemlidir: aynı yerde başlayan seçeneklerden ilk eşleşen alınır.
   const ANMA = [
     ['ibk', `${YP}?(?:ictiha(?:di|tlari|t) birlestirme (?:buyuk |hukuk |ceza )?genel kurulu${EK}|y?${kis('ibbgk')}|y?${kis('ibgk')}|y?${kis('ibk')})`],
@@ -110,11 +112,18 @@
     // Adı anılmadan çekimli yazılan mahkeme ("mahkemece", "yerel mahkemenin", "Mahkemenizin") de yalnız numaranın hemen
     // önündeyken böyledir; "Dairesi'nin, mahkemece verilen karara ilişkin … E." atfında numara dairenindir.
     ['engel', `[a-z]*(?:(?:mahkemesi|mahkemeleri|mudurlugu|savciligi|hakimligi|noterligi|icra dairesi|hakem heyeti|baskanligi'?n[ae])${EK}|` +
-      `mahkeme(?:ce|nin|niz|miz)${EK}(?= ?(?:(?:esas(?: (?:no(?:su)?|numarasi|sayisi))?|e\\.?(?: ?no)?)\\.? ?:? ?)?(?:19|20)\\d{2} ?/))`]
+      `mahkeme(?:ce|nin|niz|miz)${EK}(?= ?(?:(?:esas(?: (?:no(?:su)?|numarasi|sayisi))?|e\\.?(?: ?no)?)\\.? ?:? ?)?(?:19|20)\\d{2} ?/))`],
+    // Denetlenen alt derece kararı: "yerel mahkeme kararı (2021/100 E. …)", "istinaf dairesinin 12.03.2021 tarihli ve 2021/3 E. …".
+    // Engel değildir: yalnız hemen ardındaki numara alt derecenindir (altDereceNumarasi), sonrakiler yine dairenindir.
+    ['alt', `(?:istinaf daire(?:si|sinin|since)|(?:yerel mahkeme|ilk derece(?: mahkeme)?) kararinin)(?= ?\\(? ?${NUMARA_ON})|` +
+      `(?:yerel mahkeme|ilk derece(?: mahkeme)?|istinaf(?: dairesi)?) karar${EK}(?= ?[(:] ?${NUMARA_ON})`]
   ];
   // Yönelme eki ("Dairesine", "Daire'ye", "Kuruluna", "HGK'ya", "BAŞKANLIĞI'NA") dilekçenin gönderildiği yeri gösterir;
-  // ardındaki "ESAS NO … KARAR NO …" alt mahkemenin dosyasıdır, künye değildir. AYM'ye "yapılan başvuru" bundan ayrıktır.
+  // ardındaki "ESAS NO … KARAR NO …" alt mahkemenin dosyasıdır, künye değildir. AYM'ye "yapılan başvuru" bundan ayrıktır;
+  // "Dairesine ait", "HD'ye göre" de atfın kendisidir.
   const YONELME = /(?:(?:si|su|lu)'?n|'?y|kurul'?)[ae]$/;
+  // Bağlaç yalnız hemen ardından numara gelirse atıftır: "Dairesine ait olduğundan", "ait görülmekle" görevi anlatır.
+  const ATIF_BAGLACI = new RegExp(`^ (?:ait|gore|nazaran|atfen|binaen|dayanarak) ${NUMARA_ON}`);
   const ANMA_RE = new RegExp(`(?<![a-z0-9])(?:${ANMA.map(([, kaynak]) => `(${kaynak})`).join('|')})`, 'g');
   const NUM = '((?:19|20)\\d{2} ?/ ?(?:\\d{1,2}-)?\\d{1,7})(?!\\.?[0-9])';   // "2010/ 21.01.2010" sıra numarası değildir
   const E_ON = '(?:esas(?: (?:no(?:su)?|numarasi|sayisi))?|e\\.?(?: ?no)?)\\.? ?:? ?';
@@ -180,6 +189,7 @@
     }
     if (tur === 'aym') return { mahkeme: 'AYM' };
     if (tur === 'engel') return { engel: true };
+    if (tur === 'alt') return { alt: true };
     if (tur === 'bim') return { engel: true, baglam: 'bim' };
     if (tur === 'bam') {
       const kelime = /^([a-z]+)(?:'[a-z]+)? (?:bolge|bam)/.exec(yazi);
@@ -216,14 +226,15 @@
   }
 
   function anmalariBul(duz, konum, metin) {
-    const anmalar = [];
+    const anmalar = [], altlar = [];
     ANMA_RE.lastIndex = 0;
     for (let m; (m = ANMA_RE.exec(duz));) {
       let t = 1;
       while (m[t] === undefined) t++;
       const a = anmaCoz(ANMA[t - 1][0], m[0]);
       a.b = m.index; a.s = m.index + m[0].length;
-      if (a.mahkeme && a.mahkeme !== 'AYM' && YONELME.test(m[0])) a.engel = true;
+      if (a.alt) { a.istinaf = m[0].startsWith('istinaf'); altlar.push(a); continue; }
+      if (a.mahkeme && a.mahkeme !== 'AYM' && YONELME.test(m[0]) && !ATIF_BAGLACI.test(duz.slice(a.s, a.s + 80))) a.engel = true;
       // "Bölge Adliye/İdare Mahkemesi ... 3. Hukuk Dairesi": yargı yeri belirtilmemiş daire o bağlama aittir.
       const p = anmalar[anmalar.length - 1];
       if (a.ciplak && p?.baglam && a.b - p.s <= BAGLAM && !cumleSonu(duz, konum, metin, p.s, a.b)) {
@@ -232,7 +243,7 @@
       }
       anmalar.push(a);
     }
-    return anmalar;
+    return { anmalar, altlar };
   }
 
   const numara = s => s.replace(/ /g, '').replace(/\/0+(?=\d)/, '/').replace(/-0+(?=\d)/, '-');
@@ -272,15 +283,37 @@
     return k;
   }
 
+  // Numara, hemen önünde anılan alt derece kararının mı? Bölge mahkemesinin "istinaf kararı (…)" kendi kararıdır; ayraçtaki
+  // "… sayılı ilamıyla", "… sayılı kararıyla" da denetleyen dairenindir.
+  const DENETLEYENIN = /^ ?sayili (?:ilam|karariyla|karari ile)/;
+  function altDereceNumarasi(duz, alt, a, gb, gs) {
+    return !!alt && !(alt.istinaf && /^(?:BAM|BIM)$/.test(a.mahkeme)) &&
+      !/[0-9]{4} ?\//.test(duz.slice(alt.s, gb)) && !DENETLEYENIN.test(duz.slice(gs, gs + 24));
+  }
+  // Karar numarasının yılı karar tarihinin yılıdır; aradaki başka yılın tarihi (dilekçe, bozma) künyeye bağlanmaz. Numaradan sonra
+  // gelen başka yılın tarihi de öndeki böyle elendiyse ya da hemen ardından başka numara geliyorsa ("… K. ve 15.03.2021 tarihli
+  // 2021/5 E.") bu künyenin değildir.
+  const SIRADAKI_RE = new RegExp(`^ (?:tarihli|gunlu) ?,? ?(?:ve )?${NUMARA_ON}`);
+  const BITISIK_RE = /^ ?(?:tarihli|gunlu|tarih|gun|t\.)?[ ,]*(?:ve )?$/;   // "31.12.2019 tarihli ve E:2018/12, K:2020/4" tarihi yine kararındır
+  function kararTarihi(duz, bas, gb, gs, kararNo) {
+    const yabanci = t => !!t?.iso && !!kararNo && t.iso.slice(0, 4) !== kararNo.slice(0, 4);
+    const on = oncekiTarih(duz, bas, gb);
+    if (on && (!yabanci(on) || BITISIK_RE.test(duz.slice(on.s, gb)))) return { tarih: on, once: true };
+    const son = sonrakiTarih(duz, gs);
+    return { tarih: yabanci(son) && (on || SIRADAKI_RE.test(duz.slice(son.s, son.s + 60))) ? null : son, once: false };
+  }
+
   function tara(metin, sonuc) {
     const { duz, konum } = hazirla(metin);
-    const anmalar = anmalariBul(duz, konum, metin);
-    let ai = -1, onceki = null, tuketilen = 0;
+    const { anmalar, altlar } = anmalariBul(duz, konum, metin);
+    let ai = -1, di = -1, sonAlt = -1, onceki = null, tuketilen = 0;
     GRUP_RE.lastIndex = 0;
     for (let g; (g = GRUP_RE.exec(duz));) {
       const gb = g.index, gs = gb + g[0].length;
       while (ai + 1 < anmalar.length && anmalar[ai + 1].s <= gb) ai++;
-      const a = anmalar[ai];
+      while (di + 1 < altlar.length && altlar[di + 1].s <= gb) di++;
+      const a = anmalar[ai], alt = di > sonAlt ? altlar[di] : null;
+      sonAlt = di;
       const zincir = !!onceki && onceki.anma === a;
       const bas = zincir ? onceki.s : a?.s;
       const bireysel = g[5] || g[6];
@@ -290,13 +323,13 @@
       if (bireysel && a.mahkeme !== 'AYM') continue;
       if (tekEsas && (a.mahkeme === 'AYM' || (a.ciplak && a.mahkeme === 'YARGITAY') ||
         EKSIK_KARAR.test(duz.slice(gs, gs + 80)) || DOSYA_ESASI.test(duz.slice(gs, gs + 80)) || DOSYA_ON.test(duz.slice(bas, gb)))) continue;
+      if (altDereceNumarasi(duz, alt, a, gb, gs)) { onceki = { anma: a, s: gs }; tuketilen = gs; continue; }
       const alan = { mahkeme: a.mahkeme, daire: a.daire, il: a.il };
       if (a.mahkeme === 'AYM') alan.daire = bireysel ? 'Bireysel başvuru' : 'Norm denetimi';
       alan.esasNo = numara(bireysel || g[1] || g[3] || tekEsas);
       alan.kararNo = bireysel || tekEsas ? null : numara(g[2] || g[4]);
-      let tarih = oncekiTarih(duz, Math.max(bas, tuketilen), gb), bitis = gs;
-      const once = !!tarih;
-      if (!tarih) { tarih = sonrakiTarih(duz, gs); if (tarih) bitis = tarih.s; }
+      const { tarih, once } = kararTarihi(duz, Math.max(bas, tuketilen), gb, gs, alan.kararNo);
+      const bitis = tarih && !once ? tarih.s : gs;
       if (tarih?.iso) alan.tarih = tarih.iso;
       if (olmayanDaire(a)) alan.hatali = 'olmayan_daire';
       else if (tarih && !tarih.iso) alan.hatali = 'gecersiz_tarih';

@@ -13,7 +13,7 @@ const SORULMAYAN = { tema: 'auto', panelSabit: true, acilisSekme: 'yok', evrakTa
   otoGuncelle: 'kapali', durusmaBildirim: true, cakismaBildirim: true, duyuruBildirim: true, oturumAcik: false, indirmeTempo: 'temkinli',
   hataRaporu: false };
 
-function harness({ shortcut = 'Alt+Shift+D', prefs = {}, hasFiles = false, stored = prefs, fallback = false, patch, set, onConnection, onOpenUyap, onComplete } = {}) {
+function harness({ shortcut = 'Alt+Shift+D', prefs = {}, hasFiles = false, stored = prefs, fallback = false, patch, set, onConnection, onOpenUyap, onComplete, mount = true } = {}) {
   const document = {};
   const el = (tag, attrs, ...kids) => { const node = new Node(tag, attrs, document); node.append(...kids); return node; };
   const h = { writes: [], callbacks: [], store: plain(stored), document };
@@ -37,7 +37,8 @@ function harness({ shortcut = 'Alt+Shift+D', prefs = {}, hasFiles = false, store
   } };
   vm.runInContext(read('onboarding.js'), context);
   h.root = el('main');
-  h.api = context.UHD.mountOnboarding(h.root, { prefs, hasFiles, onConnection, onOpenUyap, async onComplete(value, startScan) {
+  h.context = context;
+  if (mount) h.api = context.UHD.mountOnboarding(h.root, { prefs, hasFiles, onConnection, onOpenUyap, async onComplete(value, startScan) {
     h.callbacks.push({ prefs: plain(value), startScan });
     if (onComplete) await onComplete(value, startScan);
   } });
@@ -472,5 +473,45 @@ test('son adımdaki kısayol satırı atanmış kısayolu gösterir; kısayol at
     for (let i = 0; i < 10; i++) await Promise.resolve();
     assert.doesNotMatch(h.root.textContent, /Alt\+Shift\+D/, 'kısayol sabit yazılmaz');
     if (beklenen) assert.match(h.root.textContent, beklenen); else assert.doesNotMatch(h.root.textContent, /kısayoluyla/);
+  }
+});
+
+// Ayarlar → "Kurulum seçimlerini yeniden aç": sihirbazı gerçek syncSetup kurar.
+function yenidenAcilanKurulum({ prefs, records = [], updatedAt = 0 }) {
+  const h = harness({ stored: { ...prefs, kurulumTamamlandi: false }, mount: false });
+  const ui = read('ui.js'), bas = ui.indexOf('    function syncSetup() {'), son = ui.indexOf('    function syncSetupScanNotice() {', bas);
+  assert.ok(bas >= 0 && son > bas, 'syncSetup bulunmalı');
+  const oge = () => ({ hidden: false });
+  Object.assign(h.context, {
+    loaded: true, loadFailed: false, setupOpen: false, onboarding: null, optionsPage: false, prefsRevision: 0,
+    pendingJob: null, progress: null, setupScanNoticeId: null, prefs: plain(h.store), records, meta: { updatedAt, records },
+    setup: h.root, settings: oge(), list: oge(), views: oge(), filters: oge(), btnSettings: oge(), btnTheme: oge(), root: { querySelector: oge },
+    opts: { onSetupConnection: async () => ({ ready: true, status: 'ready', name: 'Örnek Vekil' }) },
+    evrakTakipAcik: h.context.UHD.evrakTakipAcik, running: () => false,
+    applyTheme() {}, render() {}, renderStatus() {}, openSettings() {}, setNotice() {}
+  });
+  vm.runInContext(ui.slice(bas, son), h.context);
+  h.context.syncSetup();
+  return h;
+}
+
+test('yeniden açılan kurulum eski kullanıcının çalışan savcılık taramasını ve evrak takibini kapatmaz', async () => {
+  const records = [{ key: 'court|2026/123|1', evrakSeen: ['E1'] }];
+  for (const c of [
+    { ad: 'seçimi hiç yazılmamış eski kullanıcı', prefs: { tema: 'dark' }, records, savcilik: 'otomatik', evrakTakip: true },
+    { ad: 'kaydı kalmamış ama daha önce taramış kullanıcı', prefs: {}, updatedAt: 123, savcilik: 'otomatik', evrakTakip: false },
+    { ad: 'açıkça kapatılmış seçimler', prefs: { savcilik: 'kapali', evrakTakip: false }, records, savcilik: 'kapali', evrakTakip: false },
+    { ad: 'yeni kurulum', prefs: {}, savcilik: 'kapali', evrakTakip: false }
+  ]) {
+    const h = yenidenAcilanKurulum(c);
+    await h.settle();
+    assert.equal(h.field('savcilik').value, c.savcilik, c.ad);
+    await h.next();
+    await h.button('Kurulumu tamamla').click();
+    assert.equal(h.store.kurulumTamamlandi, true, c.ad);
+    assert.equal(h.store.savcilik, c.savcilik, c.ad);
+    assert.equal(h.store.evrakTakip, c.evrakTakip, c.ad);
+    assert.equal(h.store.tema, c.prefs.tema || 'auto', c.ad);
+    assert.equal(h.context.setupOpen, false, c.ad);
   }
 });

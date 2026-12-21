@@ -85,7 +85,7 @@
         const saveUrl = URL.createObjectURL(new Blob([doc.blob], { type: 'application/octet-stream' }));
         state.urls.add(saveUrl);
         state.download.href = saveUrl;
-        const ozgunAd = sourceEntry?.doc.filename;
+        const ozgunAd = sourceEntry?.doc.adTuretildi ? '' : sourceEntry?.doc.filename;
         state.download.download = ext === 'xml' && ozgunAd && !/\.xml$/i.test(ozgunAd) ? ozgunAd.replace(/\.bin$/i, '') + '.xml' : ozgunAd || (zipTools?.documentName ? zipTools.documentName(rec, target, ext) : `${state.kind ? 'Tebligat' : 'Banka-cevabi'}-${target.no || 'evrak'}.${ext}`);
         state.download.hidden = false;
         state.title.textContent = label;

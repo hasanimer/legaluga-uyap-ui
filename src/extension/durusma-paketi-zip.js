@@ -105,6 +105,26 @@
   function eypMi(liste, dosyaAdi = '') {
     return /_eyp\.zip$/i.test(String(dosyaAdi || '')) || liste.some(g => { const yol = sade(g.ad); return eypUstYazi(yol) || /(^|\/)ekler\//.test(yol); });
   }
+  // ZIP dizininden yerel tür: 'eyp', 'udf' (kökte content.xml) ya da '' (başka paket). OpenDocument (ODT vb.) da kökte
+  // content.xml taşır; mimetype ve META-INF/manifest.xml onu UDF'den ayırır. Okunamayan pakette hata verir.
+  function paketTuru(bytes, dosyaAdi = '') {
+    const { liste } = girdiler(bytes);
+    if (eypMi(liste, dosyaAdi)) return 'eyp';
+    const adlar = liste.map(g => sade(g.ad));
+    return adlar.includes('content.xml') && !adlar.includes('mimetype') && !adlar.includes('meta-inf/manifest.xml') ? 'udf' : '';
+  }
+  // UYAP bazı evrakları adsız ve genel ZIP türüyle verir. UDF ve EYP ZIP dizininden tanınıp uzantılı ad alır; yoksa
+  // görüntüleyici EYP'yi açamaz, ZIP ve parçalı indirme evrakı .bin olarak kaydeder. Başka ya da okunamayan paket adsız kalır.
+  const ADSIZ_PAKET_TURLERI = ['application/zip', 'application/x-zip-compressed', 'application/octet-stream'];
+  async function adsizPaketAdi(blob, type) {
+    if (!ADSIZ_PAKET_TURLERI.includes(type)) return '';
+    const bas = new Uint8Array(await blob.slice(0, 4).arrayBuffer());
+    if (bas[0] !== 0x50 || bas[1] !== 0x4b || bas[2] !== 3 || bas[3] !== 4) return '';
+    try {
+      const tur = paketTuru(await blob.arrayBuffer());
+      return tur ? `UYAP evrakı.${tur}` : '';
+    } catch { return ''; }
+  }
   // EYP'nin üst yazısı ve ekleri yerel paket içinden açılır. İmza/üstveri dosyaları belge yerine gösterilmez.
   // zipAdi verilirse (.zip adlı evrak) paket ancak EYP yapısındaysa ya da adı _eyp.zip ise açılır.
   async function eyp(blob, /** @type {{ signal?: AbortSignal, zipAdi?: string | null }} */ { signal, zipAdi = null } = {}) {
@@ -145,7 +165,7 @@
       return { filename, type: 'application/octet-stream', blob: new Blob([b]), bas: Array.from(b.subarray(0, 8)) };
     } };
   }
-  const api = { girdiler, ac, eyp, eypMi, crc32, SINIR };
+  const api = { girdiler, ac, eyp, eypMi, paketTuru, adsizPaketAdi, crc32, SINIR };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else globalThis.DurusmaPaketiZip = api;
 })();
