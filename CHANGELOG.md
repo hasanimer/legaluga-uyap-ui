@@ -2,6 +2,14 @@
 
 Legaluga UYAP Asistanı sürüm notları; en yeni sürüm üsttedir. Mağazada yayımlanan sürüm ayrıca kontrol edilmelidir; buradaki yeni özelliklerin tamamı mağaza sürümünde henüz bulunmayabilir.
 
+## 1.19.81
+
+- **Duruşma Ajandası 2.0:** farklı sayfalardaki aynı saatli duruşmalar da çakışma olarak gösterilir; iptal veya ertelenen duruşmalar çakışma sayılmaz. Yaklaşan duruşmalarda kalan süre yazar.
+- Dosya numarasına tıklayınca dosya doğrudan açılır. **Takvim** düğmesi Google Takvim taslağı hazırlar; taraf adları yalnız siz işaretlerseniz eklenir.
+- **3 Ay / 6 Ay / 1 Yıl** düğmeleriyle uzun dönemin duruşmaları tek listede görülür. Sonuç sayfa açık kaldıkça bellekte tutulur, yeniden açınca beklemeden gösterilir ve arkadan yenilenir.
+- **İşlemler** düğmesi UYAP tabloyu yenilediğinde de ilgili satırı bulur; bulamazsa uyarı verir. Boş sorguda, dar panelde ve tablo uzadığında ajanda yerleşimi düzeltildi.
+- XML evrakları önizlenebilir; kart menüsüne **Evrakları toplu indir** eklendi. Legaluga Masaüstü eşitlemesine girişte otomatik eşitleme seçeneği geldi (varsayılan kapalı). Lite görünümde arama yazıları daha okunur.
+
 ## 1.19.80
 
 - **Duruşma Sorgula ve Takip** sayfasında duruşmaları gün ve saat sırasıyla görebilirsiniz. Açık sonuç sayfasında mahkeme, dosya numarası veya taraf adıyla arama yapabilir, aynı saatteki duruşmaları görebilirsiniz.

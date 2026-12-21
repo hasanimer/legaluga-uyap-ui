@@ -12,10 +12,10 @@
   if (globalThis.UHDMasaustuSenkron) return;
   const BICIM = 'legaluga-senkron', SURUM = 1;
   const KLASOR = 'Legaluga-Senkron', DOSYA = `${KLASOR}/legaluga-senkron.json`, ARSIV = 'arsivler';
-  // Hesaba bağlı depo anahtarları: ayar ({ acik, at }), arşiv kaydı ({ v, dosyalar: { dosyaAnahtarı: [göreli yol] },
+  // Hesaba bağlı depo anahtarları: ayar ({ acik, giriste, at }), arşiv kaydı ({ v, dosyalar: { dosyaAnahtarı: [göreli yol] },
   // bekleyen: { indirmeKimliği: { key, at } } }) ve son yazının özeti ({ at, dosya, durusma, arsiv, bayt, ozet, hata }).
   const AYAR = 'uhdSenkronAyar', KAYIT = 'uhdSenkronArsiv', DURUM = 'uhdSenkronDurum';
-  const AZAMI_BAYT = 6 * 1024 * 1024, YOL_AZAMI = 180, KLASOR_ASGARI = 16, KLASOR_AZAMI = 100, DOSYA_BASI_ARSIV = 200;
+  const AZAMI_BAYT = 6_000_000, AZAMI_SATIR = 5000, YOL_AZAMI = 180, KLASOR_ASGARI = 16, KLASOR_AZAMI = 100, DOSYA_BASI_ARSIV = 200;
   const BEKLEYEN_OMUR = 24 * 60 * 60 * 1000, ANAHTAR_AZAMI = 200;
   const UYARI = 'Dosya künyeleri, duruşma tarihleri ve indirdiğiniz arşivler İndirilenler/Legaluga-Senkron klasörüne şifresiz kopyalanır.';
   const BLOB = /^blob:https:\/\/avukat\.uyap\.gov\.tr\/[0-9a-f-]{36}$/i, UYAP = 'https://avukat.uyap.gov.tr/';
@@ -90,13 +90,13 @@
   // duruşmalar. Çıkarılan sayılar ek "kisaltildi" alanına yazılır (sınır aşılmadıkça bu alan bulunmaz).
   function sigdir(veri, azami = AZAMI_BAYT) {
     const tam = JSON.stringify(veri);
-    if (bayt(tam) <= azami) return { json: tam, veri };
+    if (veri.dosyalar.length <= AZAMI_SATIR && veri.durusmalar.length <= AZAMI_SATIR && bayt(tam) <= azami) return { json: tam, veri };
     const durusmali = new Set(veri.durusmalar.map(d => d.key));
     const oncelik = d => d.arsivler.length || durusmali.has(d.key) ? 0 : /kapal/i.test(d.durum) ? 2 : 1;
     const sec = (ogeler, sira, butce) => {
       const tutulan = new Set();
       for (const { oge, boy } of ogeler.map((x, i) => ({ oge: x, i, boy: bayt(JSON.stringify(x)) + 1 })).sort(sira)) {
-        if (boy > butce) break;
+        if (tutulan.size >= AZAMI_SATIR || boy > butce) break;
         butce -= boy; tutulan.add(oge);
       }
       return ogeler.filter(oge => tutulan.has(oge));
@@ -210,6 +210,79 @@
   }
   const YAZILAMADI = 'Eşitleme dosyası İndirilenler klasörüne yazılamadı.';
   const AD_HATASI = 'Eşitleme dosyası beklenen adla kaydedilemedi. Chrome indirme ayarlarını ve indirme adını değiştiren eklentileri denetleyin.';
+  // Hesap doğrulaması ve yarım işlerin geri yüklenmesi tamamlanınca bir kez çalışır.
+  // Oturumun kendisi ve tarama motoru içerik betiğinde kalır.
+  function girisIzleyici({ hazir, mesgul, isVar, korumada, kurulumGerekli, canli, baslat, planla }) {
+    const acik = ayar => ayar?.acik === true && ayar.giriste === true;
+    const yeni = (meta, ilerleme) => {
+      const son = Math.max(meta?.updatedAt || 0, ilerleme?.endedAt || 0);
+      return son > 0 && Date.now() - son < 15 * 60000;
+    };
+    let etkin = null, deneme = null;
+    chrome.storage.onChanged.addListener((degisen, alan) => {
+      if (alan === 'local' && degisen[AYAR] && !deneme?.basladi) deneme = null;
+    });
+    async function dene(d) {
+      if (d !== deneme || d.basladi) return;
+      const depo = chrome.storage.local;
+      if (!acik((await depo.get(AYAR))[AYAR]) || await korumada()) return;
+      const meta = (await globalThis.UHDStorage.indexMeta())?.meta;
+      /** @type {Record<string, any>} */
+      const v = await depo.get(['uhdPrefs', AYAR, 'uhdJob', 'uhdProgress', 'uhdUyapKoruma']);
+      if (d !== deneme || !acik(v[AYAR]) || v.uhdUyapKoruma?.durdu || kurulumGerekli(v.uhdPrefs, meta)) return;
+      if (v.uhdJob || canli(v.uhdProgress) || yeni(meta, v.uhdProgress)) return;
+      const uygun = () => hazir(d.epoch, d.hesap) && !mesgul();
+      if (!uygun() || isVar()) { deneme = null; return; }
+      // Son depo okuması sırasında sekme gizlenirse görünür olduğunda yeniden yokla.
+      // İzin doğrulanana kadar zamanlayıcı da geçici depo hatasını bir kez deneyebilir.
+      await baslat(son => {
+        if (d !== deneme || !acik(son[AYAR]) || son.uhdUyapKoruma?.durdu || yeni(son.uhdIndex, son.uhdProgress)) return false;
+        if (!uygun()) { deneme = null; return false; }
+        d.basladi = true;
+        return true;
+      });
+      d.basladi = true;
+    }
+    return {
+      uyandir(epoch) { etkin = epoch; },
+      yokla(epoch, hesap) {
+        if (!hesap || etkin !== epoch || (deneme?.epoch === epoch && deneme.hesap === hesap)) return;
+        if (!hazir(epoch, hesap) || mesgul() || isVar()) return;
+        const d = { epoch, hesap, basladi: false };
+        deneme = d;
+        planla(() => dene(d));
+      }
+    };
+  }
+  // Durum satırı dosya veya kişi bilgisi içerebilir. Yalnız bu sabit işaretler dışarı çıkar.
+  function taramaDurumu(is, ilerleme) {
+    if (is?.paused || is?.stop || ilerleme?.paused || ilerleme?.error) return 'durdu';
+    if (is || ilerleme?.running) return 'suruyor';
+    if (!ilerleme?.final || ilerleme.cbsScope) return '';
+    return ilerleme.warn ? 'eksik' : 'bitti';
+  }
+  function durumDinle(chrome, storage, tetikle) {
+    // Depo her ilerleme adımında yalnız yeni değeri yayınlayabilir. Başlangıç ve duruş bir kez yazılır.
+    let sonAdim = '';
+    function adimDegisti(p) {
+      if (!p) return false;
+      const durum = taramaDurumu(null, p), degisti = sonAdim !== durum;
+      sonAdim = durum;
+      return degisti && (durum === 'suruyor' || durum === 'durdu' || (!durum && p.running === false && !!p.endedAt));
+    }
+    chrome.storage.onChanged.addListener((changes, area) => {
+      if (area !== 'local' || !changes) return;
+      // Hesaplar aynı hedefi kullanır. Önceki özet yeni hesabın diskte olduğunu göstermez.
+      if (Object.hasOwn(changes, 'uhdHesapDuyuru')) { sonAdim = ''; tetikle(false, true); return; }
+      const p = changes.uhdProgress?.newValue, adim = adimDegisti(p);
+      if ((p?.final === true && p.running === false) || Object.hasOwn(changes, 'uhdDurusmalar') ||
+        Object.hasOwn(changes, KAYIT) || changes[AYAR]?.newValue?.acik) tetikle(false);
+      else if (adim) void storage.local.get(AYAR).then(d => {
+        if (d[AYAR]?.acik && d[AYAR]?.giriste) tetikle(false);
+      }).catch(() => {});
+      else if (Object.hasOwn(changes, 'uhdIndexRev')) tetikle(true);
+    });
+  }
   // Service worker tarafı: eşitleme dosyasını yazar, tetikleyicileri ve iletileri dinler.
   function kur({ chrome, storage, bekle = 2000, sure = 30000, simdi = Date.now }) {
     const arsiv = arsivKaydi({ chrome, storage, simdi }), izlenen = new Map();
@@ -236,8 +309,10 @@
     async function yaz(zorla) {
       if (!(await acikMi())) return { ok: false, kapali: true };
       await arsiv.tazele();
-      const d = await storage.local.get(['uhdIndex', 'uhdDurusmalar', KAYIT, DURUM]);
-      const { json, veri } = sigdir(olustur({ index: d.uhdIndex, durusmalar: d.uhdDurusmalar, arsivler: d[KAYIT], now: simdi() }));
+      const d = await storage.local.get(['uhdIndex', 'uhdDurusmalar', 'uhdProgress', 'uhdJob', AYAR, KAYIT, DURUM]);
+      if (d[AYAR]?.acik !== true) return { ok: false, kapali: true };
+      const liste = olustur({ index: d.uhdIndex, durusmalar: d.uhdDurusmalar, arsivler: d[KAYIT], now: simdi() });
+      const { json, veri } = sigdir({ ...liste, giriste: d[AYAR].giriste === true, tarama: taramaDurumu(d.uhdJob, d.uhdProgress) });
       const ozet = await ozetle(veri), onceki = d[DURUM];
       if (!zorla && nesne(onceki) && !onceki.hata && onceki.ozet === ozet) return { ok: true, ayni: true, durum: onceki };
       const hata = await indir(json);
@@ -248,21 +323,18 @@
     }
     // Art arda gelen değişiklikler tek yazıda toplanır. Yalnız dizin değiştiyse ve tarama sürüyorsa yazılmaz: tarama ara
     // kayıtları dosyayı defalarca yazdırmasın, bitişi zaten tetikler.
-    function tetikle(dizin) {
+    let yenile = false;
+    function tetikle(dizin, zorla = false) {
+      if (zorla) yenile = true;
       if (!dizin) yalnizDizin = false;
       if (zamanlayici !== null) return;
       zamanlayici = setTimeout(() => {
-        const dizinMi = yalnizDizin;
+        const dizinMi = yalnizDizin, zorunlu = yenile; yenile = false;
         zamanlayici = null; yalnizDizin = true;
-        sirala(async () => { if (!(dizinMi && (await storage.local.get('uhdJob')).uhdJob)) await yaz(false); }).catch(() => {});
+        sirala(async () => { if (!(dizinMi && (await storage.local.get('uhdJob')).uhdJob)) await yaz(zorunlu); }).catch(() => {});
       }, bekle);
     }
-    chrome.storage.onChanged.addListener((changes, area) => {
-      if (area !== 'local' || !changes) return;
-      const bitti = Object.hasOwn(changes, 'uhdProgress') && changes.uhdProgress?.newValue?.final === true && changes.uhdProgress.newValue.running === false;
-      if (bitti || Object.hasOwn(changes, 'uhdDurusmalar') || Object.hasOwn(changes, KAYIT)) tetikle(false);
-      else if (Object.hasOwn(changes, 'uhdIndexRev')) tetikle(true);
-    });
+    durumDinle(chrome, storage, tetikle);
     chrome.downloads.onChanged.addListener(delta => {
       const durum = delta?.state?.current;
       if (!durum || durum === 'in_progress') return;
@@ -294,53 +366,89 @@
       return yanit?.ok === true;
     } catch { return false; }
   }
+  function durumMetni(d, acik, fmtDate, fmtNum) {
+    if (!acik) return 'Eşitleme kapalı.';
+    if (nesne(d) && d.hata) return `Son eşitleme başarısız: ${d.hata}`;
+    if (!nesne(d) || !Number.isFinite(d.at)) return 'Henüz eşitlenmedi.';
+    return `Son eşitleme: ${fmtDate(d.at)} · ${fmtNum(d.dosya || 0)} dosya, ${fmtNum(d.durusma || 0)} duruşma, ${fmtNum(d.arsiv || 0)} arşiv`;
+  }
+
   // Ayarlar ekranındaki kutu. el, onayIste, setNotice, fmtDate, fmtNum arayüzün kendi yardımcılarıdır.
   function ayarKutusu({ el, root, onayIste, setNotice, fmtDate, fmtNum = String }) {
     const depo = globalThis.chrome.storage.local;
     const kutu = el('input', { type: 'checkbox', 'data-senkron': 'acik' });
+    const giriste = el('input', { type: 'checkbox', 'data-senkron': 'giriste' });
     const dugme = el('button', { class: 'btn sm', type: 'button', 'data-senkron': 'simdi',
       title: 'Dosya künyelerini ve duruşma tarihlerini eşitleme klasörüne şimdi yeniden yazar.' }, 'Şimdi eşitle');
     const durum = el('div', { class: 'hint', 'data-senkron': 'durum', role: 'status' });
-    dugme.disabled = true;
-    const durumYaz = (d, acik) => {
-      if (nesne(d) && d.hata) durum.textContent = `Son eşitleme başarısız: ${d.hata}`;
-      else if (nesne(d) && Number.isFinite(d.at)) durum.textContent = `Son eşitleme: ${fmtDate(d.at)} · ${fmtNum(d.dosya || 0)} dosya, ${fmtNum(d.durusma || 0)} duruşma, ${fmtNum(d.arsiv || 0)} arşiv`;
-      else durum.textContent = acik ? 'Henüz eşitlenmedi.' : 'Eşitleme kapalı.';
+    let ayarAni;
+    const beklet = bekle => {
+      kutu.disabled = bekle;
+      giriste.disabled = dugme.disabled = bekle || !kutu.checked;
     };
+    beklet(true);
     const tazele = async () => {
       /** @type {Record<string, any>} */
       const v = await depo.get([AYAR, DURUM]);
-      kutu.checked = v?.[AYAR]?.acik === true; dugme.disabled = !kutu.checked;
-      durumYaz(v?.[DURUM], kutu.checked);
+      ayarAni = v?.[AYAR]?.at;
+      kutu.checked = v?.[AYAR]?.acik === true;
+      giriste.checked = kutu.checked && v?.[AYAR]?.giriste === true;
+      beklet(false);
+      durum.textContent = durumMetni(v?.[DURUM], kutu.checked, fmtDate, fmtNum);
     };
     const esitle = async () => {
-      dugme.disabled = true;
+      beklet(true);
       let yanit = null;
       try { yanit = await globalThis.chrome.runtime.sendMessage({ type: 'uhd-senkron-simdi' }); } catch { /* aşağıda bildirilir */ }
-      await tazele().catch(() => {});
+      await tazele().catch(() => beklet(false));
       if (yanit?.ok) setNotice('Eşitleme dosyası İndirilenler/Legaluga-Senkron klasörüne yazıldı.');
       else setNotice(yanit?.durum?.hata || 'Eşitleme yapılamadı. Chrome’un indirme iznini ve İndirilenler klasörünü denetleyip yeniden deneyin.', 'err');
     };
     kutu.addEventListener('change', async () => {
       const acik = kutu.checked;
+      beklet(true);
       try {
         if (acik && !(await onayIste(root, { baslik: 'Legaluga Masaüstü ile eşitlensin mi?',
           ileti: `${UYARI} Taraf ve müvekkil adları yazılmaz. Bu klasöre erişebilen herkes dosyaları okuyabilir.`, onay: 'Eşitlemeyi aç' }))) {
           kutu.checked = false; return;
         }
-        await depo.set({ [AYAR]: { acik, at: Date.now() } });
+        await depo.set({ [AYAR]: { acik, giriste: false, at: Date.now() } });
+        giriste.checked = false;
         if (acik) await esitle();
         else { await tazele(); setNotice('Eşitleme kapatıldı. Legaluga-Senkron klasöründeki dosyalar silinmedi.'); }
       } catch {
         await tazele().catch(() => { kutu.checked = !acik; });
         setNotice('Eşitleme ayarı kaydedilemedi.', 'err');
-      }
+      } finally { beklet(false); }
+    });
+    giriste.addEventListener('change', async () => {
+      const secim = giriste.checked;
+      beklet(true);
+      try {
+        // Başka bir sekmede değiştirilen eşitleme tercihini eski ekranla yeniden açma.
+        const mevcut = /** @type {{acik?: boolean, at?: number}} */ ((await depo.get([AYAR]))[AYAR]);
+        if (mevcut?.acik !== true || mevcut.at !== ayarAni) {
+          await tazele();
+          setNotice('Eşitleme ayarı değişti. Güncel seçimi kontrol edin.', 'warn');
+          return;
+        }
+        const at = Date.now();
+        await depo.set({ [AYAR]: { acik: true, giriste: secim, at } });
+        ayarAni = at;
+        setNotice(secim ? 'Girişte dosya taraması açıldı.' : 'Girişte dosya taraması kapatıldı.');
+      } catch {
+        await tazele().catch(() => { giriste.checked = !secim; });
+        setNotice('Girişte dosya taraması ayarı kaydedilemedi.', 'err');
+      } finally { beklet(false); }
     });
     dugme.addEventListener('click', esitle);
-    tazele().catch(() => {});
+    tazele().catch(() => setNotice('Eşitleme ayarı okunamadı. Ayarları yeniden açın.', 'err'));
     return el('div', { class: 'box', 'data-senkron': 'kutu' },
       el('label', { class: 'check' }, kutu, el('div', null, el('div', null, 'Legaluga Masaüstü ile eşitle'),
         el('div', { class: 'hint' }, `${UYARI} Açıkken arşivler klasör düzeninde indirilir ve bu klasöre kaydedilir. Kapatınca yeni yazı durur; klasördeki dosyalar silinmez.`))),
+      el('label', { class: 'check' }, giriste, el('div', null, el('div', null, 'Girişte dosyaları çek'),
+        el('div', { class: 'hint' }, 'UYAP’a girdiğinizde veya sekmeyi yeniden açtığınızda seçtiğiniz kapsam taranır. Sekme görünür ve hesabınız doğrulanmış olmalı. '
+          + 'Son güncellemeden bu yana 15 dakika geçmediyse tarama atlanır. Dosya listesi bu bilgisayara şifresiz kaydedilir. Evrak içerikleri kendiliğinden indirilmez.'))),
       el('div', { class: 'row' }, dugme),
       durum,
       el('div', { class: 'hint' }, 'Chrome’da “İndirmeden önce her dosyanın nereye kaydedileceğini sor” seçeneği açıksa eşitleme her yazımda pencere açabilir; bu seçenek kapalıyken kullanın.'));
@@ -349,7 +457,7 @@
   // Service worker'da kur() ile dolar; sayfalarda null kalır.
   let calisan = null;
   const api = Object.freeze({ KLASOR, DOSYA, AYAR, KAYIT, DURUM, AZAMI_BAYT, UYARI, olustur, sigdir, veriAdresi, goreliYol, arsivKlasoru, arsivYolu,
-    kur, zipGonder, ayarKutusu,
+    kur, zipGonder, ayarKutusu, girisIzleyici,
     parcaYolu: async (job, ad) => (calisan ? calisan.parcaYolu(job, ad) : null),
     arsivBitti: async (fileKey, tamYol) => (calisan ? calisan.arsivBitti(fileKey, tamYol) : false) });
   if (typeof document === 'undefined' && globalThis.chrome?.downloads?.onChanged && globalThis.UHDStorage)

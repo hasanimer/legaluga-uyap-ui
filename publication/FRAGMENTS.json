@@ -239,16 +239,16 @@
       "source": "content.js",
       "order": 31,
       "path": "src/fragments/content/037-overview-safahat-notes-and-safe-document-rendering.js.part",
-      "sha256": "8af49eacbe302deaa874361a33606bfbb5fe6f9dbf066dc27157021a52258a73",
-      "bytes": 17524,
+      "sha256": "7687aa708a86e81c0ac145d69c9e2f83ace4af703b7aefda7774652932bed5e7",
+      "bytes": 17476,
       "purpose": "overview-safahat-notes-and-safe-document-rendering"
     },
     {
       "source": "content.js",
       "order": 33,
       "path": "src/fragments/content/039-full-viewer-HTML-render-and-action-controls.js.part",
-      "sha256": "e640ef489ff5bb2e114ac8189b96294309039a1b056584bbc3fceabfb4ef67be",
-      "bytes": 62157,
+      "sha256": "ba89eef66d210332a249fe36daae53ee8057ec3a10ed1f01300ee0bacf870dd3",
+      "bytes": 62460,
       "purpose": "full-viewer-HTML-render-and-action-controls"
     },
     {
@@ -303,8 +303,8 @@
       "source": "content.js",
       "order": 48,
       "path": "src/fragments/content/083-full-viewer-HTML-render-and-action-controls.js.part",
-      "sha256": "5f12ef4bf65c34b6af3f98266d65895481ae0df82b0e9265be473790edb3aac4",
-      "bytes": 13654,
+      "sha256": "8ab6ff49be26def852a7c46e2679bc0ce2bf2a6bb379566de81db9be16ef2cdd",
+      "bytes": 13887,
       "purpose": "full-viewer-HTML-render-and-action-controls"
     },
     {
@@ -343,8 +343,8 @@
       "source": "content.js",
       "order": 58,
       "path": "src/fragments/content/103-full-viewer-HTML-render-and-action-controls.js.part",
-      "sha256": "44a426944d62d889ab07210b7a7d2aa372e8f90b5f40af964d54641ae4540395",
-      "bytes": 39576,
+      "sha256": "1d3957eb75c5eaad7f65571937d01a20975a3e88a7a69a86aa9f462ef6383f07",
+      "bytes": 39612,
       "purpose": "full-viewer-HTML-render-and-action-controls"
     },
     {

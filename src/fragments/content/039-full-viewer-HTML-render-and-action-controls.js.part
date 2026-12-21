@@ -66,6 +66,9 @@
     const udfIndir = el('a', { hidden: true, 'data-belge-indir': 'udf', title: 'Özgün UDF dosyasını indir' }, 'UDF olarak indir');
     const mdIndir = el('a', { hidden: true, 'data-belge-indir': 'md', title: 'Belge metnini Markdown olarak indir (bu cihazda üretilir; görseller gömülmez)' }, 'Markdown olarak indir');
     const pdfIndir = el('a', { hidden: true, 'data-belge-indir': 'pdf', title: 'Belgenin PDF kopyasını indir' }, 'PDF indir');
+    const masaustu = globalThis.UHD.evrakZip?.desktopControls?.({ el, box, kimlik, current: () => closed ? null : simdiki,
+      pack: globalThis.UHD.evrakZip.desktopPackage, createURL: blob => URL.createObjectURL(blob) });
+    const masaustuGoster = masaustu?.show;
     const pdfDurum = el('span', { class: 'ek-pdf-durum', role: 'status', hidden: true });
     // Görüldü say: Yeni listesinin sonundaki (en eski) evrak gösterilince (ya da gösterilemeyince) çıkar; yalnız ekranın
     // kurulduğu andaki yeni evrakı işaretler. Sırayla okumada işaretlenen dosyaya dönülünce işaretli görünür.
@@ -81,7 +84,7 @@
     const onbar = el('div', { class: 'ek-onbar' },
       el('div', { class: 'ek-onbar-eylemler' },
         el('span', { class: 'gezinme', role: 'group', 'aria-label': 'Evraklar arasında gezinme', hidden: !!nativeDocument }, onceki, konum, sonraki), evrakAdi,
-        el('div', { class: 'ek-belge-eylemler', role: 'group', 'aria-label': 'Evrak işlemleri' }, yeniSekme, indir, udfIndir, mdIndir, pdfIndir, goruldu)), pdfDurum);
+        el('div', { class: 'ek-belge-eylemler', role: 'group', 'aria-label': 'Evrak işlemleri' }, yeniSekme, indir, udfIndir, mdIndir, pdfIndir, masaustu?.button, goruldu)), masaustu?.status, pdfDurum);
     // Atıflar: düğme onbar'da, liste box içinde belge alanını daraltmayan açılır paneldedir. Ayar kapalıysa tarama ve arayüz yoktur;
     // modül yoksa (ör. ekran testleri) atif null kalır ve görüntüleyici eskisi gibi çalışır. PDF metnini görünmez paket motoru okur:
     // köprüyü başka bir belge işi kullanıyorsa (bankBusy, aşağıda tanımlı) tarama başlamaz, o işi kesmez.

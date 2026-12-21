@@ -156,7 +156,6 @@
     sync();
   }
 
-  // Görüntüleyicide gösterilemeyen evrak: kısa açıklama, varsa nedeni ve belirgin indirme bağlantısı.
   // HTML evrak (1.19.3): UYAP'ın text/html gönderdiği evrak (makbuz gibi). Önce eylemsiz bir belgede (DOMParser) temizlenir:
   // betik, çerçeve, gömülü nesne, meta, dış stil ve taban adresi atılır; olay öznitelikleri ile bağlantı ve kaynak adresleri
   // silinir (data: resimleri kalır), form yalnız içeriğiyle kalır. Sonuç, yalnız satır içi biçime ve data: resimlerine izin
@@ -222,8 +221,7 @@
     return ext === 'udf' ? 'udf' : ['tif', 'tiff'].includes(ext) ? 'tiff' : null;
   }
 
-  // Gezinilebilir Blob adresleri yalnız sabit, eylemsiz türlerle oluşturulur. UYAP'ın bildirdiği MIME türü
-  // önizlemeye/yeni sekmeye taşınmaz; bilinmeyen biçim nötr kalır. İndirme ayrıca özgün baytları nötr türde sunar.
+  // Gezinilebilir adreslere yalnız sabit, eylemsiz türler atanır. İndirme özgün baytları nötr türde sunar.
   const DOC_PREVIEW_MIME = {
     pdf: 'application/pdf', txt: 'text/plain', jpg: 'image/jpeg', png: 'image/png', gif: 'image/gif', bmp: 'image/bmp'
   };
@@ -243,6 +241,7 @@
     if (b[0] === 0x25 && b[1] === 0x50 && b[2] === 0x44 && b[3] === 0x46) return 'pdf';
     if ((b[0] === 0x49 && b[1] === 0x49 && (b[2] === 0x2a || b[2] === 0x2b)) || (b[0] === 0x4d && b[1] === 0x4d && (b[3] === 0x2a || b[3] === 0x2b))) return original === 'tiff' ? 'tiff' : 'tif';
     // UYAP MIME türünü yanlış bildirebilir; UDF ve DOCX gibi ZIP tabanlı türlerde özgün ad yol gösterir.
+    if ((!original || original === 'bin') && [doc.type, doc.blob?.type].some(t => ['text/xml', 'application/xml'].includes(mime(t)))) return okuyucuTuru(doc, 'bin') === 'udf' ? 'bin' : 'xml';
     if (original) return original;
     const type = mime(doc.type);
     return Object.hasOwn(DOC_EXT, type) ? DOC_EXT[type] : type.includes('pdf') ? 'pdf' : type.includes('tif') ? 'tif' : 'bin';
