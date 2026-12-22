@@ -177,6 +177,17 @@ test('dosya sabit ada, sormadan ve üzerine yazarak iner; indirme listesindeki s
   assert.equal(d.yazilar().length, 2);
 });
 
+test('yalnız evrak ya da tek seferlik savcılık taraması bitince liste yazılır ama genel tarama bitti denmez', async () => {
+  for (const [ek, beklenen] of [[{}, 'bitti'], [{ yalnizEvrak: true }, ''], [{ cbsScope: { ilKodu: 6 } }, '']]) {
+    const uhdProgress = { running: false, final: true, endedAt: 1, ...ek };
+    const d = duzenek({ yerel: { ...ACIK, ...VERI, uhdProgress } });
+    d.yay({ uhdProgress: { newValue: uhdProgress } });
+    await d.calisan.bosta();
+    assert.equal(d.yazilar().length, 1);
+    assert.equal(icerik(d.yazilar()[0].url).tarama, beklenen);
+  }
+});
+
 test('tarama bitince ve duruşma listesi kaydedilince dosya bir kez yazılır; tarama sürerken dizin ara kayıtları yazdırmaz', async () => {
   const d = duzenek({ yerel: { ...ACIK, ...VERI, uhdJob: { id: 'tarama' } } });
   // Tarama sürerken yalnız dizin değişti: yazılmaz.
@@ -370,4 +381,21 @@ test('eşitleme başarısızsa neden gösterilir; içerik betiği arşiv isteği
   assert.equal(await S.zipGonder(ANAHTAR, BLOB, ZIP_ADI, DUZEN), true);
   globalThis.chrome.runtime.sendMessage = async () => { throw new Error('Extension context invalidated.'); };
   assert.equal(await S.zipGonder(ANAHTAR, BLOB, ZIP_ADI, DUZEN), false);
+});
+
+test('girişte tarama: az önceki genel güncelleme yeniden başlatmaz, yalnız evrak taraması güncelleme sayılmaz', async () => {
+  for (const [ek, beklenen] of [[{}, 0], [{ yalnizEvrak: true }, 1]]) {
+    const uhdProgress = { running: false, final: true, endedAt: Date.now(), ...ek }, yerel = { uhdSenkronAyar: { acik: true, giriste: true }, uhdPrefs: {}, uhdProgress };
+    const eskiChrome = globalThis.chrome, eskiDepo = globalThis.UHDStorage;
+    let baslayan = 0, is;
+    globalThis.chrome = { storage: { onChanged: { addListener() {} }, local: { get: async () => kopya(yerel) } } };
+    globalThis.UHDStorage = { indexMeta: async () => ({ meta: { updatedAt: 1 } }) };
+    try {
+      const izle = S.girisIzleyici({ hazir: () => true, mesgul: () => false, isVar: () => false, korumada: async () => false, kurulumGerekli: () => false, canli: () => false,
+        baslat: async izin => { if (izin({ ...yerel, uhdIndex: { updatedAt: 1 } })) baslayan++; }, planla: fn => { is = fn(); } });
+      izle.uyandir(1); izle.yokla(1, 'hesap');
+      await is;
+    } finally { globalThis.chrome = eskiChrome; globalThis.UHDStorage = eskiDepo; }
+    assert.equal(baslayan, beklenen);
+  }
 });

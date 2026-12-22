@@ -594,7 +594,7 @@
         if (saved.uhdJob?.id !== args.jobId || saved.uhdProgress?.owner !== args.owner)
           return { data: false, revision };
         // Kontrol sırasında gelen kullanıcı durdurması eski iş nesnesiyle silinmez; sahibi duraklamayı kaydedebilir.
-        const values = saved.uhdJob.stop && args.values.uhdJob && args.values.uhdJob.paused !== 'kullanici'
+        const values = saved.uhdJob.stop && args.values.uhdJob?.id === saved.uhdJob.id && args.values.uhdJob.paused !== 'kullanici'
           ? { ...args.values, uhdJob: { ...args.values.uhdJob, stop: true } } : args.values;
         // İş kaydında liste kontrol noktası dışında değişiklik yoksa kayıt şifreli yazılır ama yayınlanmaz: hiçbir dinleyici listCheckpoint okumaz,
         // büyük found listesi her sayfada sekmelere gitmez. Diğer alanlardaki (stop, paused, listDone, stats…) değişiklik yayınlanır.
@@ -614,7 +614,11 @@
             (progress?.owner ?? null) !== (args.owner ?? null) || !!progress?.running !== args.running ||
             (!args.stop && (progress?.beat ?? null) !== (args.beat ?? null))) return { data: false, revision };
         if (args.stop) await write({ uhdJob: { ...saved.uhdJob, stop: true } });
-        else await write({ uhdProgress: { running: false, text: 'Yarıda kalan güncelleme iptal edildi.', endedAt: Date.now() } }, ['uhdJob']);
+        // İptal edilen evrak taramasının beklettiği güncelleme geri gelir; o da ayrıca sürdürülür ya da iptal edilir.
+        else if (saved.uhdJob.onceki?.id) await write({ uhdJob: saved.uhdJob.onceki, uhdProgress: { running: false, paused: true, endedAt: Date.now(),
+          text: 'Yeni evrak taraması iptal edildi. Yarıda kalan güncelleme bekliyor; “Sürdür” ile devam edebilirsiniz.' } });
+        else await write({ uhdProgress: { running: false, text: saved.uhdJob.yalnizEvrak ? 'Yeni evrak taraması iptal edildi.' : 'Yarıda kalan güncelleme iptal edildi.', endedAt: Date.now(),
+          ...(saved.uhdJob.yalnizEvrak && { yalnizEvrak: true, sonGenel: saved.uhdJob.sonGenel }) } }, ['uhdJob']);
         return { data: true, revision };
       }
       if (operation === 'claimScan') {

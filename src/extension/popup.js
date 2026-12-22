@@ -66,7 +66,7 @@ const ui = mountUI(document.getElementById('app'), {
   onSetupConnection: request => chrome.runtime.sendMessage({ type: 'uhd-setup-connection', ...request }),
   onSetupOpenUyap: () => chrome.runtime.sendMessage({ type: 'uhd-setup-open' }),
   onSetupScan: () => chrome.runtime.sendMessage({ type: 'uhd-setup-scan' }),
-  onUpdate: full => requestUpdate(ui, full, () => noTab()),
+  onUpdate: (full, evrak) => requestUpdate(ui, full, () => noTab(), evrak),
   onStop: stopUpdateAll
 });
 

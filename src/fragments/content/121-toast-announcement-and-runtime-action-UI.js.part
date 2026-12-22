@@ -333,8 +333,8 @@
   chrome.runtime.onMessage.addListener((msg, sender, send) => {
     if (!msg || typeof msg.type !== 'string') return;
     if (msg.type === 'uhd-open') { openFile(msg.record); send({ ok: true }); }
-    else if (msg.type === 'uhd-stop') return yanitla(stopUpdate().then(() => ({ ok: true })), send, { ok: false, error: 'Durdurma tamamlanamadı. Tekrar deneyin.' });
-    else if (msg.type === 'uhd-update') return yanitla(startUpdate(msg.full), send, { ok: false, error: 'Güncelleme başlatılamadı. Tekrar deneyin.' });
+    else if (msg.type === 'uhd-stop') return yanitla(stopUpdate(msg.jobId).then(() => ({ ok: true })), send, { ok: false, error: 'Durdurma tamamlanamadı. Tekrar deneyin.' });
+    else if (msg.type === 'uhd-update') return yanitla(msg.evrak ? startEvrakTaramasi() : startUpdate(msg.full), send, { ok: false, error: 'Güncelleme başlatılamadı. Tekrar deneyin.' });
     else if (msg.type === 'uhd-setup-connection') return yanitla(setupConnection({ manual: msg.manual === true }), send,
       { ok: false, ready: false, status: 'error', error: 'UYAP bağlantısı doğrulanamadı. Yeniden deneyin.' });
     else if (msg.type === 'uhd-setup-resume') { scheduled(() => maybeResume(false)); send({ ok: true }); }
