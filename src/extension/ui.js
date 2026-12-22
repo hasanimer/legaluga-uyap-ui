@@ -2950,7 +2950,7 @@
         const a = el('a', { href: url, download: `legaluga-uyap-sifreli-yedek-${todayIso()}.json` });
         document.body.append(a); a.click(); a.remove();
         setTimeout(() => URL.revokeObjectURL(url), 10000);
-        setNotice('Parolalı yedek indirildi. Hata raporlama onayı yedeğe aktarılmadı.');
+        setNotice('Parolalı yedek indirildi.');
       } catch { setNotice('Şifreli yedek oluşturulamadı. Mevcut verileriniz korunuyor.', 'err'); }
     }
 
@@ -2967,7 +2967,7 @@
         const n = data.uhdIndex ? data.uhdIndex.records.length : 0;
         if (!(await onayIste(root, { baslik: 'Yedek yüklensin mi?', ileti: `Yedek yüklenecek${n ? ` (${fmtNum(n)} dosya)` : ''}. Bu bilgisayardaki eklenti verilerinin yerini alır.`, onay: 'Yedeği yükle', tehlikeli: true }))) return;
         await UHDStorage.replaceBackup(data);
-        setNotice(`Yedek yüklendi${n ? `: ${fmtNum(n)} dosya` : ''}. Hata raporlama kapalıdır; isterseniz yeniden onay vererek açabilirsiniz. Güncel bilgiler için bir kez ${guncelleYeri} basmanız önerilir.`);
+        setNotice(`Yedek yüklendi${n ? `: ${fmtNum(n)} dosya` : ''}. Güncel bilgiler için bir kez ${guncelleYeri} basmanız önerilir.`);
       } catch (e) {
         setNotice(e instanceof SyntaxError ? 'Dosya okunamadı; yedek dosyası bozuk.' : e.message, 'err');
       }
@@ -3252,7 +3252,7 @@
         if (!records.length) return setNotice(`Dışa aktarılacak dosya yok. Önce ${guncelleYeri} basın.`, 'err');
         exportCsv();
       });
-      const btnBackup = el('button', { class: 'btn sm', title: 'Dosya listesi, notlar, duruşmalar, kalan tutar kayıtları, banka sorgusu ve talep/cevap özetleri ile ayarlar parola ile şifrelenmiş tek dosyaya yedeklenir. Hata raporlama onayı aktarılmaz.' }, 'Şifreli yedekle');
+      const btnBackup = el('button', { class: 'btn sm', title: 'Dosya listesi, notlar, duruşmalar, kalan tutar kayıtları, banka sorgusu ve talep/cevap özetleri ile ayarlar parola ile şifrelenmiş tek dosyaya yedeklenir.' }, 'Şifreli yedekle');
       btnBackup.addEventListener('click', exportBackup);
       const fileIn = el('input', { type: 'file', accept: '.json,application/json', hidden: true });
       fileIn.addEventListener('change', () => { if (fileIn.files[0]) importBackup(fileIn.files[0]); fileIn.value = ''; });

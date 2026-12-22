@@ -2,6 +2,19 @@
 
 Legaluga UYAP Asistanı sürüm notları; en yeni sürüm üsttedir. Mağazada yayımlanan sürüm ayrıca kontrol edilmelidir; buradaki yeni özelliklerin tamamı mağaza sürümünde henüz bulunmayabilir.
 
+## 1.19.84
+
+- **Dosya açma:** dosya penceresi yerine UYAP uyarısı gelirse uyarının metnini görürsünüz. UYAP yavaş yüklüyorsa eklenti hemen hata vermez, pencereyi 30 saniyeye kadar bekler. UYAP seçenek listesini göndermediyse "listeniz eski olabilir" demek yerine **Tekrar dene** sunar.
+- **Duruşmalarım'da not:** aynı dosyanın birden çok duruşması varsa not alanı yalnız tıkladığınız duruşma kartında açılır. Dosya ekranındaki **Dosya notu** alanında `Ctrl+Enter` ile kaydettiğinizde imleç yerinde kalır.
+- **Toplu indirme:** tek ZIP indirirken hata veren her evrakta bütün evrak listesi yeniden istenmez. Tek ZIP'ten parçalı indirmeye geçerken eski planı mı sürdüreceğinizi, yeni plan mı yapacağınızı siz seçersiniz. İndirme düğmesi evrakı ve ekleri ayrı sayar.
+- UYAP'ın adını bildirmediği UDF ve EYP evrak tanınır, ZIP'e `.bin` olarak girmez. Evrak açılırken liste kendiliğinden yenilenirse eski evraklar da bulunur ve açılır.
+- **Karar künyeleri:** onanan veya bozulan alt derece kararının numarası artık Yargıtay künyesi sayılmaz. "Dairesine ait" ve "Dairesine göre" biçimindeki atıflar da bulunur.
+- **PTT sorgusu:** PTT sayfası sorgu sırasında yeniden yüklenirse sorgu uzun süre beklemez, hata verip sıradakine geçer.
+- **Genel güncelleme:** yarıda kalan güncelleme sürdürülemezse "sürdürülüyor" yazısında kalmaz, duraklar ve **Sürdür** düğmesini gösterir. Geri/ileri ile döndüğünüz UYAP sekmesinde istekler yeniden çalışır.
+- Aynı Chrome profilinde iki UYAP hesabı kullanıldığında, toplu indirme bitince eklentinin eski girişin hesabına dönmesi önlendi.
+- Kurulumu yeniden açıp tamamlamak, açık olan savcılık taramasını ve evrak takibini kapatmaz. Kutuların sonundaki açıklama başlıklarına `Tab` ile ulaşılır.
+- **Daha az izin:** kullanılmayan `ptt.etebligat.gov.tr` site izni kaldırıldı. E-tebligat bilgisi dosyadaki mazbatadan okunmaya devam eder.
+
 ## 1.19.83
 
 - **Günüm:** günün ilk girişinde bugünkü duruşmalarınızı, ilk duruşma saatini, görülmemiş evrakı ve planlı bakımı gösteren bir kart açılır. Otomatik açılmasını karttan kapatabilirsiniz.
@@ -48,6 +61,7 @@ Legaluga UYAP Asistanı sürüm notları; en yeni sürüm üsttedir. Mağazada y
 
 ## 1.19.77
 
+- **Hata raporlama:** Sentry entegrasyonu kaldırıldı. Eklenti, teknik hata ayrıntılarını yalnız tarayıcı konsoluna yazar.
 - Dosya kartlarından favorilerinizi ve renkli etiketlerinizi yönetin. Ana ekrandan müvekkillerinize ve günü gelen hatırlatmalara ulaşın.
 - Liste gizliliğiyle arama metnini, taraf adlarını ve notları gizleyin. Dosya numarası, mahkeme adı, etiketler ve hatırlatma tarihi görünür kalır.
 - Hızlı bakış, arama sonuçları ve ilk kurulum ekranları yenilendi. Yılbaşı teması UYAP giriş ekranında gösterilmiyor.
@@ -58,7 +72,7 @@ Legaluga UYAP Asistanı sürüm notları; en yeni sürüm üsttedir. Mağazada y
 
 **Uykudan uyanınca zamanlı işler:** Bilgisayar uykudan uyanırken uzantının şifreli deposu birkaç saniye yanıt vermezse otomatik güncelleme ve duruşma hatırlatması gibi zamanlı işler artık hata vermeden 15 saniye sonra bir kez daha denenir.
 
-**Hata raporlama:** Sentry entegrasyonu kaldırıldı. Eklenti, teknik hata ayrıntılarını yalnız tarayıcı konsoluna yazar.
+**Hata raporlama:** İsteğe bağlı teknik hata raporları artık ayrı bir Sentry kitaplığı olmadan, eklentinin kendi küçük göndericisiyle gönderilir. Rapora giren bilgiler değişmedi; seçenek yine varsayılan olarak kapalıdır. Eklenti paketi küçüldü.
 
 **UYAP giriş ekranı:** Giriş ekranından Yılbaşı · Kış Masalı seçeneği kaldırıldı. Kayıtlı Yılbaşı tercihi oturum açıldıktan sonra portalda uygulanır.
 
