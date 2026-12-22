@@ -1,7 +1,7 @@
 
     async function bankLoadBorrowers() {
       if (bankBusy() || closed) return;
-      const kosu = bankRun = { ac: new AbortController() };
+      const kosu = bankRun = { ac: new AbortController() }; bankOto = false;   // hata ya da Durdur sonrası kendiliğinden yinelenmez
       bankNotice = 'Borçlular UYAP’tan alınıyor…'; bankDraw(); zipSync();
       try {
         await bankPrepareBorrowers(kosu.ac.signal);

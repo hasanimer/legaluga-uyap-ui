@@ -129,7 +129,7 @@ HTML, TXT ve XML taramasında dosya sınırı **10 MB**, metin sınırı **2 MB*
 
 ## Borçlu sorguları ve banka cevapları
 
-İcra dosyasında **Borçlu sorguları → Borçluları getir** ile başlayın. Gerçek kişiyi adıyla, şirket veya kurumu unvanıyla seçin; ardından **Bankaları sorgula** düğmesine basın.
+İcra dosyasında **Borçlu sorguları** sekmesini açın; borçlu listesi bir kez kendiliğinden alınır. Liste alınamazsa **Borçluları getir** ile yeniden deneyin. Gerçek kişiyi adıyla, şirket veya kurumu unvanıyla seçin; ardından **Bankaları sorgula** düğmesine basın.
 
 Önce UYAP'ın sorgu uygunluğu ve ücret bilgisi kontrol edilir. Ücret bildiriliyorsa tutar gösterilir ve ayrıca onayınız istenir. Uygunluk veya ücret yanıtı doğrulanamazsa sorgu başlatılmaz. Ücretli sorgu kendiliğinden tekrarlanmaz.
 

@@ -105,7 +105,7 @@ test('uzun listenin ilk 10 kaydı açık gelir; yeniden çizim açılmış liste
 test('seçili borçlu kartta yazar; şirket ve kurumda il ya da yıl gerektiği sorgudan önce söylenir', () => {
   const t = kur(), ciz = b => t.kart.ciz({ mesgul: false, borclu: b, suruyor: false });
   ciz(null);
-  assert.match(t.bul('secili').textContent, /borçluları getirin/);
+  assert.match(t.bul('secili').textContent, /Önce yukarıdan bir borçlu seçin/);
   ciz({ ...borclu, turu: 0 });
   assert.equal(t.bul('secili').textContent, 'Seçili borçlu: Uydurma Kişi');
   assert.match(t.bul('kural').textContent, /^İsteğe bağlı/);

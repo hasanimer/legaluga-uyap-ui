@@ -279,32 +279,32 @@
       "source": "content.js",
       "order": 41,
       "path": "src/fragments/content/050-package-frame-and-start-action-controls.js.part",
-      "sha256": "f0486e1926946f08c9d9cb0e247b47f85796e15e3b36c2ee6a03a6ea443bf565",
-      "bytes": 4197,
+      "sha256": "b9d88267ae7263df2502d3adef3683afaeabd5aad4c1458f398f060b09326d80",
+      "bytes": 4288,
       "purpose": "package-frame-and-start-action-controls"
     },
     {
       "source": "content.js",
       "order": 43,
       "path": "src/fragments/content/063-full-viewer-HTML-render-and-action-controls.js.part",
-      "sha256": "5f630b98c0478176cc03b8344518f4c6edabd769b637499ede8b4b511b8e84a6",
-      "bytes": 4429,
+      "sha256": "b0bcbe62a7ad752893334fae7debf5f37d4fb63225e382925ac2e3b6d55c80b1",
+      "bytes": 4683,
       "purpose": "full-viewer-HTML-render-and-action-controls"
     },
     {
       "source": "content.js",
       "order": 45,
       "path": "src/fragments/content/067-full-viewer-HTML-render-and-action-controls.js.part",
-      "sha256": "34f0a07a1582e9bef56c5030b58ad671af9eb72c68623c3bc1fd4bfeffca17af",
-      "bytes": 746,
+      "sha256": "4d2b06b11d8ea9ea61fc31c1b2dc6c4ecb469e6d85ef963b43aa9201bd2b6628",
+      "bytes": 821,
       "purpose": "full-viewer-HTML-render-and-action-controls"
     },
     {
       "source": "content.js",
       "order": 48,
       "path": "src/fragments/content/083-full-viewer-HTML-render-and-action-controls.js.part",
-      "sha256": "8fab68e20cb17ed51d4e160efa2288f3f7a69e701338007ead4c74ae8e145385",
-      "bytes": 14100,
+      "sha256": "340c7eda2f77a8171cb2ab855ceac498ea671b8def2010eff9418995732d590b",
+      "bytes": 14210,
       "purpose": "full-viewer-HTML-render-and-action-controls"
     },
     {

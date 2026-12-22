@@ -22,8 +22,8 @@
         bankKayitKilidi().then(kilit => kilit ? { kilit } : chrome.storage.local.get('uhdBankChecks')).then(({ kilit, uhdBankChecks }) => {
           if (closed) return;
           if (kilit) { bankNotice = kilit; bankDraw(); return; }
-          if (!uhdBankChecks) return;
-          const saved = bankChecks.sanitizeStore(uhdBankChecks).files[rec.key]?.subjects || {};
+          bankOto = !bankRun && !bankBorrowers.length;   // yalnız borçlu listesi; banka ve malvarlığı sorgusu tıklama ister
+          const saved = uhdBankChecks && bankChecks.sanitizeStore(uhdBankChecks).files[rec.key]?.subjects || {};
           for (const [key, snapshot] of Object.entries(saved)) if (!bankSubjects[key] || bankSubjects[key].at < snapshot.at) bankSubjects[key] = snapshot;
           if (!bankBorrowers.length) {
             select.replaceChildren(el('option', { value: '' }, 'Borçlu seçin'), ...Object.values(bankSubjects).map(s => el('option', { value: s.debtorKey }, s.debtorLabel)));
