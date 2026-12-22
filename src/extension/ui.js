@@ -1965,19 +1965,22 @@
       return b;
     }
 
-    // Dosyanın boş dilekçe şablonu (dilekce-sablonu.js): kayıttaki birim, esas numarası ve taraflarla UDF indirir; UYAP'a
-    // istek atmaz. Hızlı pencerede ve oturumsuz panel kilitliyken çıkmaz; kartın seçenekler (⋮) menüsünde yer alır.
-    function sablonDugmesi(r, onSec) {
+    // Dosyanın boş dilekçe şablonu (dilekce-sablonu.js): kayıttaki birim, esas numarası ve taraflarla UDF indirir ya da
+    // (editor) UYAP Doküman Editörü'nde dolu açar; UYAP'a istek atmaz. Hızlı pencerede ve oturumsuz panel kilitliyken çıkmaz; kartın seçenekler (⋮) menüsünde yer alır.
+    function sablonDugmesi(r, onSec, editor = false) {
       const modul = globalThis.UHD.dilekceSablonu, kilitli = () => !!(opts.kilitli && opts.kilitli());
       if (!modul || quick || kilitli()) return null;
-      const b = el('button', { type: 'button', class: 'card-menu-item', role: 'menuitem', tabindex: '-1', 'data-focus': 'sablon', title: 'Mahkeme, esas numarası ve tarafları yazılı boş dilekçeyi UDF olarak indirir. Legaluga dilekçeyi göndermez.' },
-        icon('doc'), el('span', null, 'Dilekçe şablonu (UDF)'));
+      const b = el('button', { type: 'button', class: 'card-menu-item', role: 'menuitem', tabindex: '-1', 'data-focus': editor ? 'sablon-editor' : 'sablon',
+        title: editor ? 'Mahkeme, esas numarası ve tarafları yazılı boş dilekçeyi UYAP Doküman Editörü’nde yeni sekmede açar. İlk kullanımda Chrome site izni sorar.'
+          : 'Mahkeme, esas numarası ve tarafları yazılı boş dilekçeyi UDF olarak indirir. Legaluga dilekçeyi göndermez.' },
+        icon(editor ? 'external' : 'doc'), el('span', null, editor ? 'Dilekçeyi UYAP editöründe aç' : 'Dilekçe şablonu (UDF)'));
       b.addEventListener('click', async e => {
         e.stopPropagation();
         onSec?.();
         if (kilitli()) return;
         try {
-          await modul.indir({ kayit: r, adlar: myName(), baro: String(pref('baro', '') || ''), sicil: String(pref('baroSicil', '') || ''), bugun: todayIso() });
+          const s = await modul[editor ? 'editordeAc' : 'indir']({ kayit: r, adlar: myName(), baro: String(pref('baro', '') || ''), sicil: String(pref('baroSicil', '') || ''), bugun: todayIso() });
+          if (s?.mesaj) setNotice(s.mesaj, 'warn');
         } catch { setNotice('Dilekçe şablonu hazırlanamadı. Tekrar deneyin.', 'err'); }
       });
       return b;
@@ -2297,6 +2300,7 @@
         masked() ? null : mi('note', hasNote ? 'Notu düzenle' : 'Not ekle', hasNote ? 'Notu düzenle (yalnız bu bilgisayarda)' : 'Not ekle (yalnız bu bilgisayarda)',
           () => { notuAc(r, kart); sel = i; render(); }, 'note'),
         sablonDugmesi(r, () => closeCardMenu()),
+        sablonDugmesi(r, () => closeCardMenu(), true),
         opts.onDosyaPanel && !masked() ? mi('doc', 'Evrakları toplu indir', 'Toplu İndir sekmesinde evrakları ve ekleri seçip indirmeyi başlatın.',
           () => { btn.focus({ preventScroll: true }); opts.onDosyaPanel(r, 'indir', yeniBaglam(r)); }, 'toplu-indir') : null,
         mi('copy', 'Künyeyi kopyala', `Künyeyi kopyala: ${kunye}`, () => copyText(btn, kunye, 'more'), 'copy'),

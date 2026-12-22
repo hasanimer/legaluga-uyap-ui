@@ -24,6 +24,9 @@
     "https://www.ptt.gov.tr/*",
     "https://karararama.danistay.gov.tr/*"
   ],
+  "optional_host_permissions": [
+    "https://udf.adalet.gov.tr/*"
+  ],
   "options_ui": {
     "page": "options.html",
     "open_in_tab": true

@@ -225,3 +225,50 @@ chrome.runtime.onMessage.addListener((msg, sender, reply) => {
     .then(reply, hataYaniti('file-open', { ok: false }, reply));
   return true;
 });
+
+// Dilekçe şablonu devri: kullanıcının düğmesiyle UYAP Doküman Editörü (udf.adalet.gov.tr) yeni sekmede açılır ve şablon, sayfanın
+// kendi dosya alanına konur. Dosya adrese, depoya ya da ağa yazılmaz; imzalama ve gönderme kullanıcıda kalır. Site izni isteğe
+// bağlıdır (manifest optional_host_permissions) ve ilk kullanımda sorulur; açılamazsa içerik betiği UDF'yi indirir.
+const UDF_EDITORU = 'https://udf.adalet.gov.tr/';
+const UDF_EDITOR_BEKLE_MS = 20 * 1000;
+const udfDevriMi = msg => typeof msg.ad === 'string' && msg.ad.length <= 200 && /^[^\\/:*?"<>|]+\.udf$/.test(msg.ad) &&
+  typeof msg.veri === 'string' && msg.veri.length <= 1024 * 1024 && /^UEsDB[A-Za-z0-9+/]+={0,2}$/.test(msg.veri);
+// Editör sekmesinde çalışır; dışarıdan hiçbir ad kullanamaz.
+async function udfEditoreKoy(koken, veri, ad, bekleMs) {
+  const son = Date.now() + bekleMs;
+  let alan = null;
+  while (location.origin === koken && !(alan = document.querySelector('input[type="file"][accept*=".udf"]')) && Date.now() < son)
+    await new Promise(r => { setTimeout(r, 100); });
+  if (!alan) return false;
+  const dosya = new DataTransfer();
+  dosya.items.add(new File([Uint8Array.from(atob(veri), c => c.charCodeAt(0))], ad, { type: 'application/octet-stream' }));
+  alan.files = dosya.files;
+  alan.dispatchEvent(new Event('change', { bubbles: true }));
+  return true;
+}
+// Sekme kapatılırsa tabs.get hata verir ve devir biter.
+async function udfEditorYuklendi(tabId) {
+  for (const son = Date.now() + UDF_EDITOR_BEKLE_MS; Date.now() < son;) {
+    const tab = await chrome.tabs.get(tabId);
+    if (tab.status === 'complete' && String(tab.url || '').startsWith(UDF_EDITORU)) return true;
+    await new Promise(r => { setTimeout(r, 200); });
+  }
+  return false;
+}
+async function udfEditordeAc(izin, msg, acan) {
+  if (await izin !== true) return { ok: false, neden: 'izin' };
+  const tab = await chrome.tabs.create({ url: UDF_EDITORU, openerTabId: acan.id, ...(Number.isInteger(acan.index) ? { index: acan.index + 1 } : {}) });
+  if (!await udfEditorYuklendi(tab.id)) return { ok: false };
+  const [sonuc] = await chrome.scripting.executeScript({ target: { tabId: tab.id }, func: udfEditoreKoy,
+    args: [new URL(UDF_EDITORU).origin, msg.veri, msg.ad, UDF_EDITOR_BEKLE_MS] });
+  return { ok: sonuc?.result === true };
+}
+chrome.runtime.onMessage.addListener((msg, sender, reply) => {
+  if (msg?.type !== 'uhd-udf-editor') return;
+  if (!uyapUstCerceve(sender) || !udfDevriMi(msg)) { reply({ ok: false }); return; }
+  // İzin penceresi yalnız tıklamanın sürdüğü anda açılabilir: istek, hiçbir bekleme olmadan ilk iş olarak yapılır.
+  // İzin zaten verilmişse Chrome sormadan true döner.
+  (async () => udfEditordeAc(chrome.permissions.request({ origins: [UDF_EDITORU + '*'] }), msg, sender.tab))()
+    .then(reply, hataYaniti('udf', { ok: false }, reply));
+  return true;
+});

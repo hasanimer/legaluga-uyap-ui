@@ -6,7 +6,7 @@ Son güncelleme: **22 Aralık 2026** · **1.19.85** sürümü için hazırlanmı
 
 Legaluga UYAP Asistanı, Av. Hasan İmer Akın tarafından geliştirilen ücretsiz bir Chrome eklentisidir. Yetkili olduğunuz UYAP dosyalarını aramak, evrakları incelemek ve duruşmaları takip etmek için kullanılır. T.C. Adalet Bakanlığı, UYAP veya PTT ile resmî bir bağlantısı yoktur.
 - **Dosya ve evraklar.** Eklenti, açık UYAP oturumunuzun izin verdiği kayıtları alır. Belgeleri cihazınızda işler. Belge içeriğini geliştiriciye veya bir yapay zekâ hizmetine yüklemez.
-- **Dış bağlantılar.** İşleme göre UYAP, PTT, UETS, Danıştay, Google Takvim veya Legaluga hizmetlerine istek gönderilebilir. Aşağıda her işlem için hangi bilginin kullanıldığı açıklanmıştır.
+- **Dış bağlantılar.** İşleme göre UYAP, UYAP Doküman Editörü, PTT, UETS, Danıştay, Google Takvim veya Legaluga hizmetlerine istek gönderilebilir. Aşağıda her işlem için hangi bilginin kullanıldığı açıklanmıştır.
 - **Hata kayıtları.** 1.19.77 ve sonraki sürümler Sentry’ye hata raporu göndermez.
 - **Silme.** Eklentideki yerel kayıtlarla indirdiğiniz belgeleri ve yedekleri ayrı ayrı silmeniz gerekir.
 
@@ -92,7 +92,11 @@ Liste, dosyanın evrak kayıtlarını kullanır. Seçili tebligatı sorgulamak z
 
 Yalnız idare mahkemesi ve bölge idare mahkemesi dosyalarındaki tanınmış Danıştay atıflarında **Danıştay’da ara** bulunur. Tıklayınca `https://karararama.danistay.gov.tr/` açılır. Adresin `#legaluga=` bölümünde yalnız mahkeme, daire, esas numarası ve varsa karar numarası bulunur. Belge, alıntı, dosya/taraf bilgisi ve UYAP oturumu yoktur. Paketlenmiş içerik betiği bu tek künyeyi doğrular ve resmî sayfanın arama formunu doldurur. Arama gönderilmez. Kullanıcı **Ara** düğmesine basar ve gerekirse sitenin doğrulamasını tamamlar. Künye yerel depolamaya veya hata raporuna eklenmez. Form doldurulunca kullanılan URL parçası kaldırılır. Tarayıcı önceki adresi geçmişinde tutmuş olabilir. Resmî siteye bağlantı IP adresinizi gösterir. Kullanıcı arama yaptığında daire ve numaralar Danıştay’ın kendi hizmetine gönderilir. Site kendi hizmet ve gizlilik koşulları kapsamında çalışır.
 
-Bağlandığınız UYAP, PTT, UETS, Danıştay ve Legaluga hizmetleri ağ bağlantınızın IP adresini görebilir. Hizmetler kendilerine iletilen bilgileri kendi koşullarına göre işler. Başlatılmış bir işlemi durdurmak alıcıya daha önce ulaşmış bilgileri geri almaz.
+## UYAP Doküman Editörü
+
+**Dilekçeyi UYAP editöründe aç** seçildiğinde Adalet Bakanlığının `https://udf.adalet.gov.tr/` adresindeki editörü yeni sekmede açılır. Chrome bu site için izni ilk kullanımda sorar. Eklenti, hazırladığı dilekçe dosyasını (mahkeme veya birim, dosya numarası, taraf ve vekil adları, baro bilgisi) sayfanın dosya seçme alanına koyar; dosyayı siz seçmişsiniz gibi açılır. Dilekçe adrese, kalıcı depoya veya hata kaydına yazılmaz. Dosya açıldıktan sonra yaptığınız kaydetme, PDF’e çevirme ve imzalama işlemleri sitenin kendi koşullarına tabidir; bu işlemlerde belge Bakanlığın sunucusuna gidebilir. Resmî siteye bağlantı IP adresinizi gösterir. İzin vermezseniz veya editör açılamazsa dilekçe bilgisayarınıza UDF olarak indirilir. İzni Chrome’un uzantı ayrıntılarından geri alabilirsiniz.
+
+Bağlandığınız UYAP, UYAP Doküman Editörü, PTT, UETS, Danıştay ve Legaluga hizmetleri ağ bağlantınızın IP adresini görebilir. Hizmetler kendilerine iletilen bilgileri kendi koşullarına göre işler. Başlatılmış bir işlemi durdurmak alıcıya daha önce ulaşmış bilgileri geri almaz.
 
 ## Yerel saklama, şifreleme ve yedekleme
 
@@ -115,12 +119,13 @@ Ayarlar’daki **Legaluga Masaüstü ile eşitle** seçeneği varsayılan olarak
 - `storage` — Yerel kullanıcı kayıtları ve geçici işlem koordinasyonu.
 - `unlimitedStorage` — Büyük dosya indeksi ve şifreli indirme planlarında depolama kotasına takılmama.
 - `downloads` — Kullanıcının başlattığı ZIP'leri kaydetme, yalnız ilgili işe ait tamamlanmayı doğrulama ve son parçayı klasörde gösterme. **Legaluga Masaüstü ile eşitle** seçeneği açıksa eşitleme dosyasını ve arşivleri `İndirilenler/Legaluga-Senkron` klasörüne yazma. Genel indirme geçmişini analiz etmez.
-- `scripting` — İzinli UYAP/PTT sekmelerinde paketlenmiş içerik betiklerini çalıştırma.
+- `scripting` — İzinli UYAP/PTT sekmelerinde paketlenmiş içerik betiklerini çalıştırma ve isteğinizle hazırlanan dilekçeyi UYAP Doküman Editörü sekmesinde açma.
 - `offscreen` — Kullanıcının başlattığı resmî PTT sorgusunu geçici görünmeyen belgede yürütme.
 - `declarativeNetRequestWithHostAccess` — Yalnız geçici PTT sorgu çerçevesinin yüklenmesi için gerekli yanıt başlıklarını sorgu boyunca düzenleme.
 - `avukat.uyap.gov.tr` — Yetkili resmî oturumla dosya ve evrak işlemleri.
 - `www.ptt.gov.tr` — Kullanıcının seçtiği tebligatın resmî sorgusu.
 - `karararama.danistay.gov.tr` — Kullanıcının açtığı künye bağlantısında resmî Danıştay arama formunu hazırlama. Otomatik arama göndermez.
+- `udf.adalet.gov.tr` (isteğe bağlı) — Yalnız **Dilekçeyi UYAP editöründe aç** seçildiğinde sorulur; hazırlanan dilekçeyi UYAP Doküman Editörü'nde açma.
 - `legaluga.com` ile dış mesajlaşma — Kullanıcı **Vergi Takibi’ne gönder** seçtiğinde, seçili dosyaya ait geçici aktarımı yalnız Vergi Takibi sayfasının tarayıcı içinde alabilmesi.
 
 Uzantının JavaScript kodu paket içindedir. Uzantıda çalıştırılmak üzere uzak kod indirilmez. Gömülen resmî PTT sayfası kendi site kodunu çalıştırır. Diğer sitelerin içeriğine genel erişim yoktur. Kullanıcının karar arama bağlantısıyla açtığı Legaluga sayfası normal bir web sekmesidir. Eklenti bu site için içerik veya ağ erişim izni istemez.

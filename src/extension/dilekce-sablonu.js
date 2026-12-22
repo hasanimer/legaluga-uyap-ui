@@ -1,6 +1,7 @@
 'use strict';
 // Dosyanın boş dilekçe şablonu: kayıtta zaten bulunan bilgiyle (birim, esas numarası, taraflar ve vekilleri) başlığı ve
-// taraf bölümü yazılı, gövdesi boş bir UDF üretir ve indirir. UYAP'a istek atmaz, dilekçeyi göndermez ve imzalamaz.
+// taraf bölümü yazılı, gövdesi boş bir UDF üretir; indirir ya da UYAP Doküman Editörü'nde (udf.adalet.gov.tr) dolu açar.
+// UYAP'a istek atmaz, dilekçeyi göndermez ve imzalamaz.
 // UDF yazımı, hitap, tarih ve imza satırı mazeret dilekçesi modülünden (mazeret-dilekcesi.js) gelir; o modül yoksa
 // şablon kurulmaz.
 (() => {
@@ -106,5 +107,29 @@
     await kaydet(await M.udf(liste), dosyaAdi(kayit));
   }
 
-  globalThis.UHD.dilekceSablonu = Object.freeze({ hitap, alanlar, paragraflar, dosyaAdi, indir });
+  async function base64(blob) {
+    let ikili = '';
+    for (const b of new Uint8Array(await blob.arrayBuffer())) ikili += String.fromCharCode(b);
+    return btoa(ikili);
+  }
+
+  // Şablonu service worker'a verir: site izni ilk kullanımda sorulur, editör yeni sekmede açılır ve dosya sayfanın kendi dosya
+  // alanına konur (019-panel-ve-vergi-iletileri). İzin verilmezse ya da editör açılamazsa UDF indirilir; mesaj bunu anlatır.
+  let aciliyor = false;
+  async function editordeAc({ kayit, adlar, baro, sicil, bugun, indir: kaydet = M.ortak.indir, gonder = ileti => chrome.runtime.sendMessage(ileti) }) {
+    if (aciliyor) return { acildi: false, mesaj: '' };
+    aciliyor = true;
+    try {
+      const blob = await M.udf(paragraflar(alanlar(kayit, { adlar, baro, sicil, bugun }))), ad = dosyaAdi(kayit);
+      let yanit = null;
+      try { yanit = await gonder({ type: 'uhd-udf-editor', ad, veri: await base64(blob) }); } catch { /* eklenti yenilendi ya da kanal kapandı: indirilir */ }
+      if (yanit?.ok === true) return { acildi: true, mesaj: '' };
+      await kaydet(blob, ad);
+      return { acildi: false, mesaj: yanit?.neden === 'izin'
+        ? 'UYAP Doküman Editörü için site izni verilmedi. Dilekçe UDF olarak indirildi.'
+        : 'Dilekçe UYAP Doküman Editörü’nde açılamadı. UDF olarak indirildi; editörde Dosya menüsünden açabilirsiniz.' };
+    } finally { aciliyor = false; }
+  }
+
+  globalThis.UHD.dilekceSablonu = Object.freeze({ hitap, alanlar, paragraflar, dosyaAdi, indir, editordeAc });
 })();

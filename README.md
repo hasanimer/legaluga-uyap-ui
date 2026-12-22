@@ -60,7 +60,7 @@ Müvekkil etiketi, ayarlardaki vekil adıyla dosyanın taraf/vekil kaydının e�
 ### Duruşma çakışmaları, dilekçeler ve not hatırlatmaları
 
 - **Mazeret dilekçesi.** **Duruşmalarım → Çakışma kontrolünü aç** seçeneğini kullanın. Çakışan duruşmanın satırında **Mazeret dilekçesi hazırla** düğmesine basın. Taslak alanlarını düzenleyin ve **Metni kopyala** veya **UDF indir** seçeneğini kullanın.
-- **Dosyaya ait dilekçe şablonu.** Dosya kartındaki veya dosya ekranının üst çubuğundaki **Dilekçe şablonu (UDF)**, mahkeme hitabını, esas numarasını ve kayıttaki taraflarla vekilleri yerleştirir. Dilekçe gövdesini UYAP Doküman Editörü’nde tamamlayabilirsiniz.
+- **Dosyaya ait dilekçe şablonu.** Dosya kartındaki veya dosya ekranının üst çubuğundaki **Dilekçe şablonu (UDF)**, mahkeme hitabını, esas numarasını ve kayıttaki taraflarla vekilleri yerleştirir. **Dilekçeyi UYAP editöründe aç** aynı dilekçeyi UYAP Doküman Editörü’nde (`udf.adalet.gov.tr`) yeni sekmede dolu açar; Chrome bu site için izni ilk kullanımda sorar. İzin verilmezse ya da editör açılamazsa UDF indirilir. Dilekçeyi tamamlamak, imzalamak ve göndermek size kalır.
 - **Not hatırlatması.** Dosya notunu düzenlerken **Hatırlat** alanına tarih girin ve notu kaydedin. Panel, tarihi gelen veya geçen notların sayısını gösterir. **Göster** ile bu notları listeleyin. Tarihi temizleyip kaydederek hatırlatmayı kaldırabilirsiniz. Hatırlatma tarihi sizin seçiminizdir ve hukuki süre hesabı yapılmaz.
 
 Dilekçeler cihazda hazırlanır. Ayarlar’a girdiğiniz isteğe bağlı baro ve baro sicil numarası imza bölümünde kullanılır. Dilekçeyi imzalama ve UYAP’a gönderme adımlarını siz tamamlarsınız.
