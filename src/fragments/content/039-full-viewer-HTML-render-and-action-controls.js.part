@@ -155,11 +155,11 @@
     // Klasör düzeni ayarı varsayılan olarak kapalıdır; seçim bu tarayıcıda hatırlanır.
     const zipKlasor = el('input', { type: 'checkbox', 'data-zip': 'klasor' });
     // Legaluga Masaüstü eşitlemesi açıkken arşivler klasör düzeninde iner: kutu işaretli ve kilitlidir, kayıtlı seçim değişmez.
-    let zipSenkron = false;
-    Promise.resolve(globalThis.chrome?.storage?.local?.get?.(['uhdKlasorDuzeni', 'uhdSenkronAyar'])).then(v => {
-      zipSenkron = v?.uhdSenkronAyar?.acik === true;
-      if (zipSenkron) Object.assign(zipKlasor, { disabled: true, title: 'Legaluga Masaüstü eşitlemesi açıkken arşivler klasör düzeninde indirilir.' });
-      if (!zipRun) zipKlasor.checked = zipSenkron || v?.uhdKlasorDuzeni === true; }).catch(() => {});
+    let zipSenkron; const zipSenkronOku = () => Promise.resolve(globalThis.chrome?.storage?.local?.get?.(['uhdKlasorDuzeni', 'uhdSenkronAyar'])).then(v => {   // indirme başlarken yeniden okunur
+      const acik = v?.uhdSenkronAyar?.acik === true; if (acik === zipSenkron) return; zipSenkron = acik;
+      Object.assign(zipKlasor, { disabled: !!zipRun || acik, title: acik ? 'Legaluga Masaüstü eşitlemesi açıkken arşivler klasör düzeninde indirilir.' : '' });
+      if (!zipRun) zipKlasor.checked = acik || v?.uhdKlasorDuzeni === true; }).catch(() => {});
+    zipSenkronOku();
     const bulkStatus = el('p', { class: 'dp-muted', 'data-zip': 'bulk-status', role: 'status' });
     const bulkResume = el('button', { type: 'button', class: 'chip', hidden: true, 'data-zip': 'devam' }, 'Kaldığı yerden devam et');
     const bulkNew = el('button', { type: 'button', class: 'chip', hidden: true, 'data-zip': 'yeni' }, 'Yeni indirme planı');
@@ -172,14 +172,14 @@
       el('h3', null, 'Evrakları indir'),
       el('p', { class: 'dp-muted' }, 'Evraklar özgün biçimleriyle ZIP’e konur. Büyük indirmeyi parçalara ayırarak durdurabilir ve kaldığı yerden devam edebilirsiniz. Tek ZIP, dosya penceresi kapansa da UYAP sekmesi açık kaldıkça sürer.'),
       el('fieldset', { class: 'ti-alan ti-tur' }, el('legend', null, 'Hangi evraklar?'), zipAgac?.root, zipKismi, zipTamListe, zipSifirla),
-      el('fieldset', { class: 'ti-alan' }, el('legend', null, 'Seçenekler'),
+      el('div', { class: 'ti-yan' }, el('fieldset', { class: 'ti-alan' }, el('legend', null, 'Seçenekler'),
         el('label', { class: 'ti-secenek' }, zipEkler, el('span', null, 'Ekleri de indir',
           el('small', null, 'Kapalıysa hiçbir ek indirilmez ve ağaçta gösterilmez. Açıkken her evrakın ekleri altında listelenir; tek tek seçebilirsiniz.'))),
         el('label', { class: 'ti-secenek' }, zipParts, el('span', null, 'Parçalı ve kaldığı yerden devam eden indirme',
           el('small', null, 'Her parçada en çok 100 evrak veya yaklaşık 32 MiB; daha büyük tek evrak ayrı parçaya konur (üst sınır 128 MiB). Parça en geç birkaç dakikada bir diske yazılır. UYAP sekmesi açıkken bu ekranı kapatsanız da indirme sürer. Sekme veya tarayıcı kapanırsa diske yazılmış parçadan devam edebilirsiniz.'))),
         el('label', { class: 'ti-secenek' }, zipKlasor, el('span', null, 'Klasör düzeninde indir',
-          el('small', null, 'ZIP içinde Avukat / Yargı türü / Birim türü / Mahkeme ve esas no klasörü açılır; evraklar özgün biçimleriyle kategori klasörlerine, ekler evrakın yanındaki _ekler klasörüne konur. Dosya bilgileri uyap-project.json kaydına yazılır. Parçalı indirmede tüm parçaları aynı klasöre çıkarın; kayıtlı plan devam ederken başladığı düzeni korur.')))),
-      globalThis.UHDBulkPanel?.tempoAyari?.({ el }), bulkCard,
+          el('small', null, 'ZIP içinde mahkeme ve esas no adıyla tek klasör açılır; evraklar özgün biçimleriyle tür klasörlerine, ekler ana evrakın yanına konur. Legaluga Masaüstü eşitlemesi açıksa masaüstünün beklediği ayrıntılı düzen kullanılır; arşivi Mac’te Legaluga Masaüstü ile açacaksanız önce eşitlemeyi açın. Dosya bilgileri uyap-project.json kaydına yazılır. Parçalı indirmede tüm parçaları aynı klasöre çıkarın; kayıtlı plan devam ederken başladığı düzeni korur.')))),
+      globalThis.UHDBulkPanel?.tempoAyari?.({ el })), bulkCard,
       el('div', { class: 'ti-eylem' }, zipIndir, zipDurdur, zipTekrar, zipKaydet, zipPanel), zipEngel,
       zipProgress, zipStatus);
     // Duruşma paketi: listede evraklar işaretlenir (önizleme sürer), sıra ve PDF bu ekranda; PDF görünmez uzantı çerçevesinde
@@ -570,7 +570,7 @@
         inmemis: !!secim.inmemis, elle: new Map(secim.elle), includeAttachments: zipEkler.checked }; };
     // Kısmi arşivin adı ve tarihli kök eki; dosyanın tamamı (ekleriyle) seçiliyse ikisi de boştur.
     const zipKapsam = selection => selection.scope !== 'tumu' ? selection.inmemis ? 'İnmemişler' : 'Seçili evraklar' : !selection.includeAttachments && tum.some(x => x.ana || x.yetimEk) ? 'Eksiz evraklar' : '';
-    const klasorDuzeniKur = selection => zipKlasor.checked && zipTools.folderLayout ? zipTools.folderLayout(rec, setupAccountName(), Date.now(), zipKismiEk(selection)) : null;
+    const klasorDuzeniKur = selection => zipKlasor.checked && zipTools.folderLayout ? zipTools.folderLayout(rec, setupAccountName(), Date.now(), zipKismiEk(selection), !zipSenkron) : null;
     const zipKismiEk = selection => zipKapsam(selection) ? zipTools.tarihEki?.() || '' : '';
     const yarimPlan = () => bulkState ? bulkState.saved < bulkState.total : !!bulkJob && bulkJob.cursor < bulkJob.targets.length;
     const listeKismi = () => !!(kaynak?.list.morePages || kaynak?.list.scopeUnknown);
@@ -681,7 +681,7 @@
       paketBar.hidden = !paketMod;
       paketYaz();
       zipEkler.disabled = !!zipRun;
-      zipKlasor.disabled = !!zipRun || zipSenkron;
+      zipKlasor.disabled = !!zipRun || !!zipSenkron;
       zipParts.disabled = !!zipRun || !bulkTools;
       bulkCard.hidden = !bulkJob && !bulkState && !bulkIssue;
       if (bulkJob || bulkState) {

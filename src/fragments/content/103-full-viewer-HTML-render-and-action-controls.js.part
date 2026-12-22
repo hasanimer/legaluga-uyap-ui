@@ -3,7 +3,7 @@
       uyapBulk(listeAc.signal);
       if (!kaynak && !listeBekliyor) listeAl();
       if (listeBekliyor) await listeBekliyor;
-      if (kaynak && !closed) await zipDownload();
+      if (kaynak && !closed) { await zipSenkronOku(); if (!closed) await zipDownload(); }
     });
     zipTekrar.addEventListener('click', () => !kaynak ? listeAl() : zipDownload(true));
     zipTamListe.addEventListener('click', () => { tamListeAl(); zipSync(); });

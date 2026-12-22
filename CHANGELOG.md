@@ -2,6 +2,18 @@
 
 Legaluga UYAP Asistanı sürüm notları; en yeni sürüm üsttedir. Mağazada yayımlanan sürüm ayrıca kontrol edilmelidir; buradaki yeni özelliklerin tamamı mağaza sürümünde henüz bulunmayabilir.
 
+## 1.19.87
+
+- **İnmemişler:** bu sürümden itibaren toplu indirdiğiniz evraklar hatırlanır; aynı dosyada **Toplu indir** ekranı yalnız henüz inmemiş evraklar seçili açılır ve atlanan evrak sayısını yazar. **Tümünü seç** bütün evrakları geri getirir. Evrak, ancak ZIP diske kaydedilince inmiş sayılır; ayırt edilemeyen evrak yeniden indirilir. Önceki sürümlerden yalnız kayıtlı parçalı indirmeler tanınır.
+- **İndirme kaydı:** bu kayıt bilgisayarınızda şifreli ve hesabınıza bağlı saklanır, yedeğe girmez. **Bu dosyanın indirme kaydını sıfırla** yalnız o dosyanın kaydını siler. Tamamlanan indirme planı artık yeni indirmeyi engellemez.
+- **Daha az iç içe klasör:** **Klasör düzeninde indir** artık ZIP içinde yalnız mahkeme ve esas no klasörünü, onun altında evrak türü klasörlerini açar. Ekler ayrı klasöre değil ana evrakın yanına konur ve onun adıyla başlar. Yarım kalmış parçalı indirmeler eski klasörleriyle tamamlanır. Legaluga Masaüstü eşitlemesi açıkken ayrıntılı düzen sürer; arşivi Mac'te Legaluga Masaüstü ile açacaksanız önce eşitlemeyi açın.
+- **ZIP'te "yol çok uzun" hatası:** uzun mahkeme, avukat ve evrak adları ZIP'te kısaltılır; esas numarası ve tarih korunur. ZIP'i yine de kısa yollu bir klasörde ayıklayın; çok derin bir klasörde Windows sınırı aşılabilir.
+- **Kaydedilemeyen ZIP:** disk dolu, indirme iptal edilmiş ya da izin yoksa neden ekranda yazılır. Aynı sekmede yeniden denediğinizde alınmış evraklar UYAP'tan bir daha istenmez.
+- **Seçili evrakların ZIP'i:** dosyanın bir bölümünü tek ZIP olarak indirdiğinizde ZIP adına tarih ve saat eklenir. Masaüstü eşitlemesi açıkken de önceki arşivin üstüne yazılmaz.
+- **Masaüstü eşitlemesi:** adı kısalan dosyanın bu sürümdeki ilk tam arşivi eskisinin yerini almaz, yanına iner. Eski ZIP'i kendiniz silebilirsiniz.
+- **Toplu indir ekranı:** ekran pencerenin tamamını kullanır. Geniş pencerede evrak ağacı solda, seçenekler ve tempo sağda durur. Koyu temada beyaz görünen kaydırma çubukları düzeltildi.
+- **Güncelleme bildirimi:** eklenti güncellendiğinde sağ üstteki zilde yeni sürümde nelerin eklendiği yazar. Arada görmediğiniz sürümler varsa onların yenilikleri de listelenir.
+
 ## 1.19.86
 
 - **Araç, taşınmaz ve icra dosyası sorgusu:** icra dosyasının **Borçlu sorguları** sekmesinde, seçtiğiniz borçlunun araçlarını (EGM), taşınmazlarını (TAKBİS) ve alacaklı olduğu icra dosyalarını sorgulayabilirsiniz. Her sorgudan önce kalan ücretsiz hak veya ücret gösterilir ve onayınız istenir. Haciz talebi hazırlanmaz ve gönderilmez.

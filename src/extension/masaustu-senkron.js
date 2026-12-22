@@ -54,10 +54,10 @@
   }
   // Dosyanın arşiv klasörü: "<birim adı> <dosya no>" (klasör düzeninin mahkeme ve esas no alanlarından).
   const arsivKlasoru = (duzen, azami = KLASOR_AZAMI) => parca(`${duzen?.mahkeme || ''} ${duzen?.esasNo || ''}`, 'Dosya', azami);
-  // İndirilenler'e göre yol: Legaluga-Senkron/arsivler/<birim adı dosya no>/<arşiv adı>.zip. Ad güvenli değilse ya da klasör
-  // düzeni yoksa null döner; çağıran arşivi eskisi gibi indirir.
+  // İndirilenler'e göre yol: Legaluga-Senkron/arsivler/<birim adı dosya no>/<arşiv adı>.zip. Ad güvenli değilse, klasör
+  // düzeni yoksa ya da sadeyse (masaüstü ayrıntılı düzeni bekler) null döner; çağıran arşivi eskisi gibi indirir.
   function arsivYolu(duzen, ad) {
-    if (!nesne(duzen) || typeof duzen.mahkeme !== 'string' || typeof duzen.esasNo !== 'string') return null;
+    if (!nesne(duzen) || duzen.sade || typeof duzen.mahkeme !== 'string' || typeof duzen.esasNo !== 'string') return null;
     if (typeof ad !== 'string' || !/\.zip$/i.test(ad) || [...ad].length > 200 || parca(ad, '', 200) !== ad) return null;
     const oda = YOL_AZAMI - KLASOR.length - ARSIV.length - [...ad].length - 3;
     return `${KLASOR}/${ARSIV}/${arsivKlasoru(duzen, Math.max(KLASOR_ASGARI, Math.min(KLASOR_AZAMI, oda)))}/${ad}`;

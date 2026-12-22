@@ -324,10 +324,12 @@
     return new Blob([...parts, ...central, end], { type: 'application/zip' });
   }
 
-  // Klasör düzeninde indirme: avukat / yargı türü / birim türü / dosya ağacı. Evraklar özgün biçimleriyle kalır.
+  // Klasör düzeninde indirme. Evraklar özgün biçimleriyle kalır. Sade düzen (kaydında sade: true): mahkeme ve esas no / evrak türü /
+  // evrak; ek, ana evrakın yanında onun adıyla başlar. Ayrıntılı düzen (avukat / yargı türü / birim türü / dosya / evraklar / yön /
+  // evrak türü) Legaluga Masaüstü eşitlemesinde ve işareti olmayan yarım planlarda sürer.
   // Yol sınırı düzenin kaydındadır (yolSiniri). Kaydında sınır olmayan yarım planlar eski kuralla (200) sürer: önceki parçaların
   // yolları değişmez. Ana evrak adı, yanındaki _ekler klasöründe ek adına yer bırakacak kadar kısaltılır.
-  const FOLDER_PATH_MAX = 200, EK_ROOM = 7 + 16, KOK_MAX = 66;
+  const FOLDER_PATH_MAX = 200, EK_ROOM = 7 + 16, KOK_MAX = 66, SADE_KOK_MAX = 50;
   const yolSiniri = layout => Number.isInteger(layout?.yolSiniri) ? layout.yolSiniri : FOLDER_PATH_MAX;
   /** @type {readonly (readonly [string, readonly string[]])[]} */
   const KATEGORILER = Object.freeze([
@@ -391,22 +393,32 @@
     const [yil, ay, gun, saat, dakika, saniye] = (dateParts(now) || dateParts(Date.now())).map((n, i) => String(n).padStart(i ? 2 : 4, '0'));
     return `${yil}-${ay}-${gun} ${saat}.${dakika}.${saniye}`;
   }
-  function folderLayout(rec, avukat, now = Date.now(), ek = '') {
+  function folderLayout(rec, avukat, now = Date.now(), ek = '', sade = false) {
     const r = rec || {}, yargi = yargiKlasoru(r);
     return { v: 1, yolSiniri: ENTRY_PATH_MAX, avukat: segment(avukat, 'Avukat', 30), yargi, birimTuru: birimTuru(r),
       mahkeme: segment(r.birimAdi, 'Mahkeme', 80), esasNo: String(r.dosyaNo || '').slice(0, 60),
       dosyaId: String(r.dosyaId ?? '').slice(0, 100), birimId: String(r.birimId ?? '').slice(0, 100),
       caseType: String(r.dosyaTur || r.yargiTuruAdi || yargi).slice(0, 100), isIcra: yargi === 'İcra',
-      clonedAt: new Date(now).toISOString(), ...(ek ? { ek: String(ek).slice(0, 40) } : {}) };
+      clonedAt: new Date(now).toISOString(), ...(ek ? { ek: String(ek).slice(0, 40) } : {}), ...(sade ? { sade: true } : {}) };
+  }
+  const kisaTarih = l => l.ek ? segment(String(l.ek).replace(/^\d\d(\d\d)-(\d\d)-(\d\d) (\d\d)\.(\d\d)\.(\d\d)$/, '$1$2$3-$4$5$6'), '', 16) : '';
+  const esasAdi = l => clean(String(l.esasNo || '').replace(/[\\/]/g, '-'), '', Infinity);
+  const sonEk = (...parcalar) => parcalar.filter(Boolean).map(x => ' ' + x).join('');
+  // Sade düzenin tek kök klasörü: "<mahkeme> <esas no>[ <tarih>]". Sığmayınca dosya no'nun ek metni ve mahkeme adı kısalır.
+  function sadeKok(l) {
+    const mahkeme = clean(l.mahkeme, 'Mahkeme', Infinity), tarih = kisaTarih(l), max = SADE_KOK_MAX + sonEk(tarih).length;
+    let esas = esasAdi(l);
+    if ([...mahkeme + sonEk(esas, tarih)].length > max) esas = esasKisa(esas);
+    return birimKisa(mahkeme, Math.max(10, max - [...sonEk(esas, tarih)].length)) + sonEk(esas, tarih);
   }
   // Sığan ad değişmez. Sığmayınca sırayla birim türü, avukat, dosya no'nun ek metni ve mahkeme adı kısalır; esas numarası ile kısmi arşivin tarihi kalır.
   function kisaKok(l) {
     const yargi = segment(l.yargi, 'Hukuk', 10), mahkeme = clean(l.mahkeme, 'Mahkeme', Infinity);
-    const tarih = l.ek ? segment(String(l.ek).replace(/^\d\d(\d\d)-(\d\d)-(\d\d) (\d\d)\.(\d\d)\.(\d\d)$/, '$1$2$3-$4$5$6'), '', 16) : '';
-    let esas = clean(String(l.esasNo || '').replace(/[\\/]/g, '-'), '', Infinity);
+    const tarih = kisaTarih(l);
+    let esas = esasAdi(l);
     let avukat = segment(l.avukat, 'Avukat', 30), birim = segment(l.birimTuru, 'BİRİM', 35);
     const max = l.ek ? KOK_MAX + 2 : KOK_MAX, dar = l.ek ? 12 : 14;
-    const son = () => [esas, tarih].filter(Boolean).map(x => ' ' + x).join('');
+    const son = () => sonEk(esas, tarih);
     const yer = () => max - 3 - [...avukat + yargi + birim + son()].length, sigar = () => [...mahkeme].length <= yer();
     if (!sigar()) birim = segment(birim.replace(/ (?:MAHKEMESİ|DAİRESİ|MÜDÜRLÜĞÜ|BAŞSAVCILIĞI)$/u, ''), 'BİRİM', dar);
     if (!sigar()) avukat = segment(avukat, 'Avukat', dar);
@@ -415,6 +427,7 @@
   }
   function caseRoot(layout) {
     const l = layout || {};
+    if (l.sade) return sadeKok(l);
     if (yolSiniri(l) < FOLDER_PATH_MAX) return kisaKok(l);
     const esas = String(l.esasNo || '').replace(/[\\/]/g, '-');
     // Esas numarası kısaltmada korunur: mahkeme adı kısalır.
@@ -461,8 +474,9 @@
     const ekli = new Set((Array.isArray(targets) ? targets : []).filter(x => x?.ana).map(x => kimlik(x.ana)));
     // Yer yalnız eki de inen evrakta ayrılır: kalan yerin beşte ikisi, en az 13 karakter ("Ek01_" ve adın başı).
     const ekPayi = (dir, id) => eski ? EK_ROOM : ekli.has(id) ? 7 + Math.max(13, Math.floor((sinir - [...dir].length - 14) * 0.4)) : 0;
+    const ustKlasor = main => layout?.sade ? root : `${root}/evraklar/${yon(main)}`;
     const mainPath = main => {
-      const id = kimlik(main), dir = `${root}/evraklar/${yon(main)}/${kategori(main.tur || main.e?.tur)}`;
+      const id = kimlik(main), dir = `${ustKlasor(main)}/${kategori(main.tur || main.e?.tur)}`;
       if (!mains.has(id)) mains.set(id, take(dir, mainBase(main), ekPayi(dir, id), 10));   // tarih hiç kesilmez
       return mains.get(id);
     };
@@ -470,11 +484,12 @@
     for (const item of Array.isArray(targets) ? targets : []) {
       if (!item) { out.push(null); continue; }
       if (!item.ana) { out.push(mainPath(item)); continue; }
-      const dir = mainPath(item.ana) + '_ekler';
+      const ana = mainPath(item.ana);
       const n = Number.isInteger(item.ekIndis) ? item.ekIndis + 1 : out.length + 1;
       const ad = shorten(clean(String(item.ekTuru || item.tur || 'Ek').replace(/\//g, '_'), 'Ek', Infinity), 40);
-      // take() ek adını kalan yere göre kısaltır; "EkNN_" öneki korunur.
-      out.push(take(dir, `Ek${String(n).padStart(2, '0')}_${ad}`));
+      // take() ek adını kalan yere göre kısaltır; "EkNN_" öneki (sade düzende ana evrakın adı da) korunur.
+      const ekAdi = `Ek${String(n).padStart(2, '0')}_${ad}`, bolme = ana.lastIndexOf('/');
+      out.push(layout?.sade ? take(ana.slice(0, bolme), `${ana.slice(bolme + 1)}_${ekAdi}`) : take(ana + '_ekler', ekAdi));
     }
     return out;
   }
@@ -492,10 +507,10 @@
           ...(x.ana ? { anaEvrakId: String(x.ana.e?.evrakId ?? '') } : {}) };
       }) }, null, 2);
   }
-  // ZIP'e yol olarak eklenecek sabit girdiler: proje kaydı ve boş "ilgili-dosyalar" klasörü.
+  // ZIP'e yol olarak eklenecek sabit girdiler: proje kaydı ve ayrıntılı düzende boş "ilgili-dosyalar" klasörü.
   function folderExtras(layout, rows, now = Date.now()) {
     const root = caseRoot(layout);
-    return [{ name: `${root}/ilgili-dosyalar/`, path: true, blob: new Blob([]) },
+    return [...(layout?.sade ? [] : [{ name: `${root}/ilgili-dosyalar/`, path: true, blob: new Blob([]) }]),
       { name: `${root}/uyap-project.json`, path: true, blob: new Blob([projectJson(layout, rows, now)], { type: 'application/json' }), date: now }];
   }
 
