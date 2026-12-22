@@ -199,8 +199,8 @@
       "source": "content.js",
       "order": 21,
       "path": "src/fragments/content/023-page-shell-full-CSS-docking-and-panel-controls.js.part",
-      "sha256": "531c40875fdaf3ab195c32b4433116a98fc5a5f06ec6a77016b87f4e27688e9a",
-      "bytes": 120028,
+      "sha256": "7da088cbe303048e68a526956f8199c7961b3cfa10f672b05dddcb3a1cc73392",
+      "bytes": 120639,
       "purpose": "page-shell-full-CSS-docking-and-panel-controls"
     },
     {
@@ -247,8 +247,8 @@
       "source": "content.js",
       "order": 33,
       "path": "src/fragments/content/039-full-viewer-HTML-render-and-action-controls.js.part",
-      "sha256": "23ac702e71cd98640db5415af47c4ac8a68b03e157fbbb19e7fcf0f5f2528f6c",
-      "bytes": 63232,
+      "sha256": "e1c875fc866c3dd28caf664f92a6bf8d4ec685dd0986c38375543c4fe06c07c2",
+      "bytes": 63237,
       "purpose": "full-viewer-HTML-render-and-action-controls"
     },
     {
@@ -279,8 +279,8 @@
       "source": "content.js",
       "order": 41,
       "path": "src/fragments/content/050-package-frame-and-start-action-controls.js.part",
-      "sha256": "7e4cdad49e38b3c8152dccf2fb5f49300d6afc28db495c3456fa264daf16ecb4",
-      "bytes": 4192,
+      "sha256": "f0486e1926946f08c9d9cb0e247b47f85796e15e3b36c2ee6a03a6ea443bf565",
+      "bytes": 4197,
       "purpose": "package-frame-and-start-action-controls"
     },
     {

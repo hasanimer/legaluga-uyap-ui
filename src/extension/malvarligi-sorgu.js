@@ -16,7 +16,7 @@
     'Mersin,İstanbul,İzmir,Kars,Kastamonu,Kayseri,Kırklareli,Kırşehir,Kocaeli,Konya,Kütahya,Malatya,Manisa,Kahramanmaraş,Mardin,Muğla,Muş,' +
     'Nevşehir,Niğde,Ordu,Rize,Sakarya,Samsun,Siirt,Sinop,Sivas,Tekirdağ,Tokat,Trabzon,Tunceli,Şanlıurfa,Uşak,Van,Yozgat,Zonguldak,Aksaray,' +
     'Bayburt,Karaman,Kırıkkale,Batman,Şırnak,Bartın,Ardahan,Iğdır,Yalova,Karabük,Kilis,Osmaniye,Düzce').split(','));
-  const ILK_YIL = 1990;
+  const ILK_YIL = 1990, ACIK_KAYIT = 10;
 
   const birlestir = (...parca) => parca.filter(Boolean).join(' · ');
   const buyukHarf = s => s.charAt(0).toLocaleUpperCase('tr-TR') + s.slice(1);
@@ -49,17 +49,23 @@
   }
 
   // sonuc: { kayitlar, toplam (null: daha çok kayıt olabilir, sayısı bilinmiyor), sorguTarihi }.
-  function sonucBolumu(el, tur, { kayitlar, toplam, sorguTarihi }, suzgec) {
-    const sayi = kayitlar.length, eksik = toplam === null || toplam > sayi;
-    const adet = toplam === null ? `ilk ${sayi} kayıt` : eksik ? `${toplam} kaydın ilk ${sayi} tanesi` : `${sayi} kayıt`;
-    const not = yazi => el('p', { class: 'dp-muted' }, yazi);
-    return el('div', { class: 'ek-mal-sonuc', 'data-mal-sonuc': tur }, el('b', null, TURLER[tur].baslik),
-      not(birlestir(`Sorgu: ${sorguTarihi}`, suzgec, adet)), ...(sayi ? [] : [not(TURLER[tur].yok)]),
-      ...kayitlar.map(kayit => {
-        const [ad, ayrinti] = SATIR[tur](kayit);
-        return el('div', { class: 'ek-banka-kayit' }, el('b', null, ad), el('span', { class: 'dp-muted' }, ayrinti));
-      }),
-      ...(eksik ? [not(`Listenin devamı için UYAP ekranını kullanın.${tur === 'icra' ? ' İl veya yıl seçerek listeyi daraltabilirsiniz.' : ''}`)] : []));
+  function ozetYazisi({ sonuc: { kayitlar, toplam, sorguTarihi }, suzgec }) {
+    const sayi = kayitlar.length;
+    const adet = toplam === null ? `ilk ${sayi} kayıt` : toplam > sayi ? `${toplam} kaydın ilk ${sayi} tanesi` : `${sayi} kayıt`;
+    return birlestir(adet, suzgec, `Sorgu: ${sorguTarihi}`);
+  }
+
+  // Uzun listenin ilk ACIK_KAYIT satırı açık, kalanı kapalı gelir.
+  function kayitSatirlari(el, tur, { kayitlar, toplam }) {
+    const sayi = kayitlar.length, not = yazi => el('p', { class: 'dp-muted' }, yazi);
+    if (!sayi) return [not(TURLER[tur].yok)];
+    const satirlar = kayitlar.map(kayit => {
+      const [ad, ayrinti] = SATIR[tur](kayit);
+      return el('div', { class: 'ek-banka-kayit' }, el('b', null, ad), el('span', { class: 'dp-muted' }, ayrinti));
+    });
+    const kalan = satirlar.splice(ACIK_KAYIT);
+    return [...satirlar, ...(kalan.length ? [el('details', { class: 'ek-banka-help' }, el('summary', null, `Kalan ${kalan.length} kaydı göster`), ...kalan)] : []),
+      ...(toplam === null || toplam > sayi ? [not(`Listenin devamı için UYAP ekranını kullanın.${tur === 'icra' ? ' İl veya yıl seçerek listeyi daraltabilirsiniz.' : ''}`)] : [])];
   }
 
   function secimler(el) {
@@ -72,46 +78,64 @@
     };
   }
 
-  function govde(el, { il, yil, dugmeler, stop, status, rows }) {
-    const [arac, tasinmaz, icra] = dugmeler;
-    return el('div', { class: 'dp-card ek-banka-takip' }, el('h4', null, 'Araç, taşınmaz ve icra dosyası sorgusu'),
-      el('p', { class: 'dp-muted' }, 'Yukarıda seçtiğiniz borçlunun araç ve taşınmaz kayıtlarını ve alacaklı olduğu icra dosyalarını sorgulayın. Her sorgudan önce kalan ücretsiz hak ya da ücret gösterilir ve onayınız istenir.'),
-      el('div', { class: 'ek-banka-eylem' }, arac, tasinmaz),
-      el('div', { class: 'ek-mal-icra' }, el('label', { class: 'ek-banka-field' }, 'İl (isteğe bağlı)', il), el('label', { class: 'ek-banka-field' }, 'Dosya yılı (isteğe bağlı)', yil), icra),
-      el('div', { class: 'ek-banka-eylem' }, stop), status, rows,
-      el('details', { class: 'ek-banka-help' }, el('summary', null, 'Bu sorgular hakkında'),
-        el('p', null, 'İl ve yıl yalnız icra dosyası sorgusunu daraltır; şirket ve kurum borçlularında en az biri gerekir. Sonuçlar kaydedilmez, dosya ekranı kapanınca silinir. Haciz talebi hazırlanmaz ve gönderilmez. Kayıt dönmemesi malvarlığı bulunmadığını kanıtlamaz.')));
+  // Bir sorgunun bölümü: başlık, son sorgunun özeti, düğme, ileti ve kayıtlar yan yana durur; hangi iletinin hangi sorguya ait olduğu bellidir.
+  function bolumKur(el, tur, { baslat, durdur, ek = [] }) {
+    const ozet = el('div', { class: 'dp-muted', 'data-mal-ozet': tur });
+    const dugme = el('button', { type: 'button', class: 'chip', disabled: true, 'data-mal': tur, 'aria-label': TURLER[tur].dugme }, 'Sorgula');
+    const stop = el('button', { type: 'button', class: 'chip', hidden: true, 'data-mal-stop': tur }, 'Durdur');
+    const ileti = el('div', { class: 'dp-muted ek-banka-status', role: 'status', 'aria-live': 'polite', 'data-mal-ileti': tur });
+    const kayitlar = el('div', { class: 'ek-banka-saved', 'data-mal-kayit': tur });
+    dugme.addEventListener('click', baslat); stop.addEventListener('click', durdur);
+    let cizilen = null;
+    function ciz({ kapali, suruyor, kayit, bildirim, secili }) {
+      dugme.disabled = kapali; stop.hidden = !suruyor;
+      const yazi = suruyor ? 'Sorgulanıyor…' : kayit ? 'Yeniden sorgula' : 'Sorgula';
+      if (dugme.textContent !== yazi) dugme.textContent = yazi;
+      dugme.setAttribute('aria-label', kayit ? `${TURLER[tur].baslik}: yeniden sorgula` : TURLER[tur].dugme);
+      ozet.textContent = kayit ? ozetYazisi(kayit) : secili && !suruyor ? 'Bu ekranda henüz sorgulanmadı' : '';
+      const metin = bildirim?.yazi || '';
+      if (ileti.textContent !== metin) ileti.textContent = metin;
+      ileti.setAttribute('data-hata', bildirim?.hata ? '1' : '0');
+      // Ekran sık yeniden çizilir: sonuç değişmediyse açılmış liste ve seçilmiş metin yerinde kalır.
+      if (cizilen !== kayit) { cizilen = kayit; kayitlar.replaceChildren(...(kayit ? kayitSatirlari(el, tur, kayit.sonuc) : [])); }
+    }
+    return { ciz, el: el('div', { class: 'ek-mal-bolum', role: 'group', 'aria-label': TURLER[tur].baslik, 'data-mal-bolum': tur },
+      el('div', { class: 'ek-mal-bas' }, el('div', null, el('b', null, TURLER[tur].baslik), ozet), stop, dugme), ...ek, ileti, kayitlar) };
   }
 
   // sorgula(tur, { il, yil }): sorguyu başlatır. durdur(): süren sorguyu keser.
   function create({ el, sorgula, durdur }) {
-    let bildirim = '';
+    // Aynı anda tek sorgu yürür: ileti ve Durdur, düğmesine son basılan bölümde görünür.
+    let aktif = '', bildirim = null;
     const sonuclar = new Map(), anahtar = (borclu, tur) => `${borclu.key}|${tur}`, { il, yil } = secimler(el);
-    const dugmeler = Object.keys(TURLER).map(tur => {
-      const b = el('button', { type: 'button', class: 'chip', disabled: true, 'data-mal': tur }, TURLER[tur].dugme);
-      b.addEventListener('click', () => sorgula(tur, { il: Number(il.value), yil: Number(yil.value) }));
-      return b;
-    });
-    const stop = el('button', { type: 'button', class: 'chip', hidden: true, 'data-mal': 'stop' }, 'Durdur');
-    stop.addEventListener('click', () => durdur());
-    const status = el('div', { class: 'dp-muted ek-banka-status', role: 'status', 'aria-live': 'polite', 'data-mal': 'status' });
-    const rows = el('div', { class: 'ek-banka-saved', 'data-mal': 'rows' });
-    const bildir = yazi => { bildirim = yazi; };
+    const kural = el('p', { class: 'dp-muted', 'data-mal': 'kural' });
+    const suzgec = el('div', { class: 'ek-mal-suzgec' }, el('label', { class: 'ek-banka-field' }, 'İl', il), el('label', { class: 'ek-banka-field' }, 'Dosya yılı', yil), kural);
+    const bildir = (yazi, hata = false) => { bildirim = yazi ? { yazi, hata } : null; };
+    const bolumler = Object.keys(TURLER).map(tur => ({ tur, ...bolumKur(el, tur, { ek: tur === 'icra' ? [suzgec] : [], durdur: () => durdur(),
+      baslat: () => { aktif = tur; bildir(''); return sorgula(tur, { il: Number(il.value), yil: Number(yil.value) }); } }) }));
+    const secili = el('div', { class: 'dp-muted ek-banka-status', 'data-mal': 'secili' });
 
     function ciz({ mesgul, borclu, suruyor }) {
-      for (const x of [...dugmeler, il, yil]) x.disabled = mesgul || !borclu;
-      stop.hidden = !suruyor;
-      status.textContent = bildirim || (borclu ? `${borclu.label} seçili. Sorgulamak istediğiniz bilgiyi seçin.` : 'Önce yukarıdan borçluları getirin ve bir borçlu seçin.');
-      const kayitli = borclu ? Object.keys(TURLER).map(tur => [tur, sonuclar.get(anahtar(borclu, tur))]).filter(([, s]) => s) : [];
-      rows.replaceChildren(...kayitli.map(([tur, s]) => sonucBolumu(el, tur, s.sonuc, s.suzgec)));
+      const kapali = mesgul || !borclu;
+      il.disabled = yil.disabled = kapali;
+      secili.textContent = borclu ? `Seçili borçlu: ${borclu.label}` : 'Önce yukarıdan borçluları getirin ve bir borçlu seçin.';
+      kural.textContent = borclu?.turu === 1 ? 'Şirket ve kurumlarda il ya da dosya yılı seçmeniz gerekir.' : 'İsteğe bağlı; yalnız icra dosyası listesini daraltır.';
+      for (const b of bolumler) {
+        const benim = b.tur === aktif;
+        b.ciz({ kapali, secili: !!borclu, suruyor: suruyor && benim, bildirim: benim ? bildirim : null, kayit: borclu && sonuclar.get(anahtar(borclu, b.tur)) || null });
+      }
     }
     return Object.freeze({
-      el: govde(el, { il, yil, dugmeler, stop, status, rows }), ciz, bildir, onay: onayMetni,
-      adim: (tur, ad) => bildir(ad === 'sorgu' ? `${buyukHarf(TURLER[tur].ad)} sorgulanıyor…` : 'Sorgu uygunluğu ve ücret kontrol ediliyor…'),
-      hata: error => bildir(hataMetni(error)),
+      el: el('div', { class: 'dp-card ek-banka-takip' }, el('h4', null, 'Araç, taşınmaz ve icra dosyası sorgusu'),
+        el('p', { class: 'dp-muted' }, 'Her sorgudan önce kalan ücretsiz hak ya da ücret gösterilir ve onayınız istenir.'), secili, ...bolumler.map(b => b.el),
+        el('details', { class: 'ek-banka-help' }, el('summary', null, 'Bu sorgular hakkında'),
+          el('p', null, 'Sonuçlar kaydedilmez, dosya ekranı kapanınca silinir. Haciz talebi hazırlanmaz ve gönderilmez. Kayıt dönmemesi malvarlığı bulunmadığını kanıtlamaz.'))),
+      ciz, bildir, onay: onayMetni,
+      adim: (tur, ad) => { aktif = tur; bildir(ad === 'sorgu' ? `${buyukHarf(TURLER[tur].ad)} sorgulanıyor…` : 'Sorgu uygunluğu ve ücret kontrol ediliyor…'); },
+      hata: error => bildir(hataMetni(error), error?.name !== 'AbortError'),
       // sonuc null: kullanıcı onay vermedi; önceki sonuç yerinde kalır.
       sonuc(tur, borclu, sonuc, secim) {
-        if (!sonuc) { bildir('Sorgu başlatılmadı.'); return; }
+        if (!sonuc) { aktif = tur; bildir('Sorgu başlatılmadı.'); return; }
         sonuclar.set(anahtar(borclu, tur), { sonuc, suzgec: tur === 'icra' ? suzgecYazisi(secim) : '' });
         bildir('');
       }

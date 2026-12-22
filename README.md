@@ -71,7 +71,7 @@ Dilekçeler cihazda hazırlanır. Ayarlar’a girdiğiniz isteğe bağlı baro v
 |---|---|
 | **Özet** | Dosya bilgileri, son hareketler ve taraflar; icra dosyalarında UYAP'ın hesap ve tahsilat başlıkları ile tutarları. |
 | **Evrak** | İlk açılışta en yeni 20 evrak. Tüm evraklar içinde dosya ve tür klasörleri. PDF, UDF, TIFF ve EYP önizleme. |
-| **Banka sorgusu** | İcra dosyasında borçlu seçimi, banka sorgusu, talep kontrolü, banka cevapları ve araç, taşınmaz, icra dosyası sorgusu. |
+| **Borçlu sorguları** | İcra dosyasında borçlu seçimi, banka sorgusu, talep kontrolü, banka cevapları ve araç, taşınmaz, icra dosyası sorgusu. |
 | **Tebligat sorgusu** | Seçilebilir tebligat zarfları, içerik ve barkod, eşleşen mazbatanın olayları ve isteğe bağlı resmî hizmet sorgusu. |
 | **Safahat** | Son kaydedilmiş işlem listesi ve kullanıcı düğmeyle başlattığında güncel UYAP kaydı. |
 | **Notlar / Toplu indir** | Dosyaya ait notlar ve seçtiğiniz evrakların özgün biçimleriyle indirilmesi. |
@@ -127,9 +127,9 @@ HTML, TXT ve XML taramasında dosya sınırı **10 MB**, metin sınırı **2 MB*
 
 **Tam metni aç** ve **Kararı bul**, yalnız siz tıklayınca [Legaluga karar arama sayfasını](https://mcp.legaluga.com/karar-bul) normal bir yeni sekmede açar. Bağlantının `#k=` bölümünde yalnız mahkeme/daire, varsa il, esas veya başvuru numarası, karar numarası, varsa tarih ve künye uyarısı taşınır; seçilen künye önce gelir, listeden en çok 10 künye aktarılır. Belge, belge metni, seçimin ham metni, taraf/dosya bilgisi ve UYAP oturumu aktarılmaz. `#k=` sayfanın istemci kodu tarafından okunabilir; Base64URL kodlaması şifreleme değildir. Atıf paneli açıldığında, listeden en çok 20 tanınmış künye için eklentinin arka planı gerektiğinde `https://legaluga.com/havuz/v1/` adresinden dizin ve veri dosyalarını kendiliğinden indirir. İstenen dosyanın yolu kaynak, daire kodu ve yıl bilgilerini gösterebilir; esas, başvuru ve karar numaraları cihazda eşleştirilir. Belge metni, alıntı, taraf, dosya bilgisi ve UYAP oturumu bu isteğe eklenmez, panel açılmazsa istek yapılmaz. Bunun dışında belge yükleme veya otomatik dış sorgu yapılmaz. **Seçilenleri aç**, işaretlediğiniz künyeleri seçim sırasıyla aynı sayfada tek sekmede açar; karar numarası olmayan künyeler (Anayasa Mahkemesi bireysel başvurusu hariç) seçilemez, en çok 10 künye seçilir ve adres 4096 karakteri aşarsa kaçının aktarılacağı yazılır.
 
-## Banka sorgusu ve cevapları
+## Borçlu sorguları ve banka cevapları
 
-İcra dosyasında **Banka sorgusu → Borçluları getir** ile başlayın. Gerçek kişiyi adıyla, şirket veya kurumu unvanıyla seçin; ardından **Bankaları sorgula** düğmesine basın.
+İcra dosyasında **Borçlu sorguları → Borçluları getir** ile başlayın. Gerçek kişiyi adıyla, şirket veya kurumu unvanıyla seçin; ardından **Bankaları sorgula** düğmesine basın.
 
 Önce UYAP'ın sorgu uygunluğu ve ücret bilgisi kontrol edilir. Ücret bildiriliyorsa tutar gösterilir ve ayrıca onayınız istenir. Uygunluk veya ücret yanıtı doğrulanamazsa sorgu başlatılmaz. Ücretli sorgu kendiliğinden tekrarlanmaz.
 
@@ -143,7 +143,7 @@ HTML, TXT ve XML taramasında dosya sınırı **10 MB**, metin sınırı **2 MB*
 
 **Talepleri kontrol et** kayıtlı sorguyu dosyanın ilgili evraklarıyla karşılaştırır. Talep göndermez; talebin gönderildiğini veya tebliğ edildiğini tek başına kanıtlamaz. Cevap bulunmaması da talep gönderilmediği anlamına gelmez.
 
-**Araç, taşınmaz ve icra dosyası sorgusu** aynı sekmede, seçtiğiniz borçlunun araçlarını (EGM), taşınmazlarını (TAKBİS) ve alacaklı olduğu icra dosyalarını sorgular. Sorgu dosyanın ücretsiz sorgu hakkından düşebildiği için her seferinde kalan hak veya ücret gösterilir ve onayınız istenir. Onay başına tek sorgu yapılır. Şirket ve kurum borçlularında icra dosyası sorgusu için il veya dosya yılı seçin. Sonuçlar yalnız ekranda gösterilir; kaydedilmez, dosya ekranı kapanınca silinir. Kayıt dönmemesi malvarlığı bulunmadığını kanıtlamaz. Haciz talebi hazırlanmaz ve gönderilmez.
+**Araç, taşınmaz ve icra dosyası sorgusu** aynı sekmede, seçtiğiniz borçlunun araçlarını (EGM), taşınmazlarını (TAKBİS) ve alacaklı olduğu icra dosyalarını sorgular. Sorgu dosyanın ücretsiz sorgu hakkından düşebildiği için her seferinde kalan hak veya ücret gösterilir ve onayınız istenir. Onay başına tek sorgu yapılır. Şirket ve kurum borçlularında icra dosyası sorgusu için il veya dosya yılı seçin. Her sorgunun durumu, iletisi ve sonucu kendi bölümünde görünür; uzun listenin ilk 10 kaydı açık gelir. Sonuçlar yalnız ekranda gösterilir; kaydedilmez, dosya ekranı kapanınca silinir. Kayıt dönmemesi malvarlığı bulunmadığını kanıtlamaz. Haciz talebi hazırlanmaz ve gönderilmez.
 
 Eklenti ücretsizdir. UYAP banka, araç, taşınmaz ve icra dosyası sorgularının ücretleri, limitleri ve PTT/UETS hizmetlerinin koşulları ilgili resmî hizmete aittir; eklenti bu koşulları kaldırmaz.
 

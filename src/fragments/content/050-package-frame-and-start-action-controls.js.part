@@ -1,5 +1,5 @@
 
-    // ------------------------------------------------ İcra Banka sorgusu sekmesi: sorgu, talep kontrolü ve banka cevapları
+    // ------------------------------------------------ İcra Borçlu sorguları sekmesi: sorgu, talep kontrolü ve banka cevapları
     // Banka (gönderen), özgün başlık ve tarih yalnız evrak listesinden gelir. Cevaplar yorumlanmaz;
     // Cevabı aç yalnız seçilen özgün evrakı ayrı önizlemede getirir. Görüntülendi işareti yalnız açık dosya ekranında tutulur.
     const BANKA_BELGE_MAX = 200, BANKA_BYTE_MAX = 64 * 1024 * 1024;   // metin motoruyla aynı cevap başına sınırlar
