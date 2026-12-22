@@ -118,7 +118,7 @@
     function ciz({ mesgul, borclu, suruyor }) {
       const kapali = mesgul || !borclu;
       il.disabled = yil.disabled = kapali;
-      secili.textContent = borclu ? `Seçili borçlu: ${borclu.label}` : 'Önce yukarıdan borçluları getirin ve bir borçlu seçin.';
+      secili.textContent = borclu ? `Seçili borçlu: ${borclu.label}` : 'Önce yukarıdan bir borçlu seçin.';
       kural.textContent = borclu?.turu === 1 ? 'Şirket ve kurumlarda il ya da dosya yılı seçmeniz gerekir.' : 'İsteğe bağlı; yalnız icra dosyası listesini daraltır.';
       for (const b of bolumler) {
         const benim = b.tur === aktif;
