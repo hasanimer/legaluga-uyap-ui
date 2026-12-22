@@ -87,8 +87,9 @@
     const kayitlar = el('div', { class: 'ek-banka-saved', 'data-mal-kayit': tur });
     dugme.addEventListener('click', baslat); stop.addEventListener('click', durdur);
     let cizilen = null;
-    function ciz({ kapali, suruyor, kayit, bildirim, bos }) {
-      dugme.disabled = kapali; stop.hidden = !suruyor;
+    function ciz({ kapali, suruyor, gonderildi, kayit, bildirim, bos }) {
+      dugme.disabled = kapali;
+      stop.hidden = !suruyor || gonderildi; stop.disabled = gonderildi;   // gönderilmiş ücretli sorgu durdurulmaz
       const yazi = suruyor ? 'Sorgulanıyor…' : kayit ? 'Yeniden sorgula' : 'Sorgula';
       if (dugme.textContent !== yazi) dugme.textContent = yazi;
       dugme.setAttribute('aria-label', kayit ? `${TURLER[tur].baslik}: yeniden sorgula` : TURLER[tur].dugme);
@@ -116,14 +117,15 @@
       baslat: () => { aktif = tur; bildir(''); return sorgula(tur, { il: Number(il.value), yil: Number(yil.value) }); } }) }));
     const secili = el('div', { class: 'dp-muted ek-banka-status', 'data-mal': 'secili' });
 
-    function ciz({ mesgul, borclu, suruyor }) {
+    // gonderildi: süren sorgunun ücretli isteği UYAP'a çıktı.
+    function ciz({ mesgul, borclu, suruyor, gonderildi = false }) {
       const kapali = mesgul || !borclu;
       il.disabled = yil.disabled = kapali;
       secili.textContent = borclu ? `Seçili borçlu: ${borclu.label}` : 'Önce yukarıdan bir borçlu seçin.';
       kural.textContent = borclu?.turu === 1 ? 'Şirket ve kurumlarda il ya da dosya yılı seçmeniz gerekir.' : 'İsteğe bağlı; yalnız icra dosyası listesini daraltır.';
       for (const b of bolumler) {
         const benim = b.tur === aktif;
-        b.ciz({ kapali, bos: borclu ? bosYazi : '', suruyor: suruyor && benim, bildirim: benim ? bildirim : null, kayit: borclu && sonuclar.get(anahtar(borclu, b.tur)) || null });
+        b.ciz({ kapali, bos: borclu ? bosYazi : '', suruyor: suruyor && benim, gonderildi, bildirim: benim ? bildirim : null, kayit: borclu && sonuclar.get(anahtar(borclu, b.tur)) || null });
       }
     }
     return Object.freeze({
@@ -132,7 +134,8 @@
         el('details', { class: 'ek-banka-help' }, el('summary', null, 'Bu sorgular hakkında'),
           el('p', null, 'Son sonuç bu Chrome profilinde şifreli saklanır ve 90 gün sonra silinir. Liste, son güncelleme tarihindeki durumu gösterir; güncel durum için yeniden sorgulayın. Haciz talebi hazırlanmaz ve gönderilmez. Kayıt dönmemesi malvarlığı bulunmadığını kanıtlamaz.'))),
       ciz, bildir, onay: onayMetni,
-      adim: (tur, ad) => { aktif = tur; bildir(ad === 'sorgu' ? `${buyukHarf(TURLER[tur].ad)} sorgulanıyor…` : 'Sorgu uygunluğu ve ücret kontrol ediliyor…'); },
+      adim: (tur, ad) => { aktif = tur; bildir(ad === 'sorgu' ? `${buyukHarf(TURLER[tur].ad)} sorgulanıyor…`
+        : ad === 'gonderildi' ? 'Ücretli sorgu UYAP’a gönderildi; sonucu bekleniyor. Ekranı kapatsanız da sonuç kaydedilir.' : 'Sorgu uygunluğu ve ücret kontrol ediliyor…'); },
       hata: error => bildir(hataMetni(error), error?.name !== 'AbortError'),
       // kayitlar: { borçlu anahtarı: { tür: saklanan sonuç } }; null: okunamadı. Bu ekranda yapılmış sorgunun yerini almaz.
       yukle(kayitlar) {

@@ -5,7 +5,7 @@
       select.disabled = busy; load.disabled = busy;
       query.disabled = busy || !bankLive(); requests.disabled = busy || !bankSubjects[bankSelected];
       stop.hidden = !bankRun || !!bankRun.mal || !!bankRun.paid; stop.disabled = !bankRun || !!bankRun.paid;   // gönderilmiş ücretli sorgu durdurulmaz
-      malCard?.ciz({ mesgul: busy, borclu: bankLive(), suruyor: !!bankRun?.mal });
+      malCard?.ciz({ mesgul: busy, borclu: bankLive(), suruyor: !!bankRun?.mal, gonderildi: !!bankRun?.paid });
       const snapshot = bankSubjects[bankSelected];
       load.textContent = bankBorrowers.length ? 'Borçluları yenile' : 'Borçluları getir';
       status.textContent = bankNotice || (snapshot ? `${snapshot.debtorLabel} · Son güncelleme: ${snapshot.queryDate?.replaceAll('/', '.') || 'tarih bilinmiyor'} · ${snapshot.banks.length} banka. Kaydedilen sorgu sonucu.` : bankLive() ? `${bankLive().label} seçili. Güncel banka bilgileri için “Bankaları sorgula”ya basın.` : bankBorrowers.length ? 'Devam etmek için listeden bir borçlu seçin.' : bankOto && busy ? 'Süren işlem bitince borçlular kendiliğinden alınacak.' : 'Borçlu listesi henüz alınmadı. “Borçluları getir”e basın.');

@@ -124,7 +124,7 @@
     },
     {
       "path": "publication/FRAGMENTS.json",
-      "sha256": "0f1123e2fb4c01e523eeed3747b5e257560c2f2b6d5fd0049eabbb9f32ad2581"
+      "sha256": "58d993c4b19d6e9d23e7026e350ce46927b761160420d1334633197d396565c9"
     },
     {
       "path": "publication/PUBLIC-FILES.json",
@@ -256,7 +256,7 @@
     },
     {
       "path": "tests/malvarligi-sorgu.test.js",
-      "sha256": "a0169eab46b0d8aac6789188958f49be411b9a2a23f3c2a2ff2f91ee3bf78310"
+      "sha256": "fadeed26fa1f7a80730676aed0dc94552e789aea41a03153c0608cb04411790b"
     },
     {
       "path": "tests/masaustu-senkron.test.js",
@@ -276,7 +276,7 @@
     },
     {
       "path": "src/extension/malvarligi-sorgu.js",
-      "sha256": "abf5809b55d0be73066e33578228a115ce582bf473fa6fadbdfc36bf2658f864"
+      "sha256": "c89e12b26707c3774b6e306320e225a74ecafb6dec759e2ede8d871d6d24ccff"
     },
     {
       "path": "src/extension/manifest.json",
@@ -648,7 +648,7 @@
     },
     {
       "path": "src/fragments/content/063-full-viewer-HTML-render-and-action-controls.js.part",
-      "sha256": "9b497b86f76e400f35f7db30dff0511c6d147e3dbbe4e6d20d994da79fdf2705"
+      "sha256": "9f48bc151f0583c1b1cf89153f66aa9cc297b09669d2a6f8aab3fb1488a616f2"
     },
     {
       "path": "src/fragments/content/067-full-viewer-HTML-render-and-action-controls.js.part",
@@ -684,7 +684,7 @@
     },
     {
       "path": "src/fragments/content/118-viewer-list-loading-retry-and-error-controls.js.part",
-      "sha256": "4d811867d0c2a5af65ef33fc489b35571e98b0d255ce7339b4efd4935ec6844d"
+      "sha256": "529e3200c89b5a267ca772215bebaea0ec4f4c0a44c65c13c4e5e1aab01bab0d"
     },
     {
       "path": "src/fragments/content/121-toast-announcement-and-runtime-action-UI.js.part",
