@@ -197,3 +197,97 @@ test('evrak HTML çerçevesinin CSP metni değişmez', () => {
   assert.equal(satirlar.length, 1);
   assert.equal(satirlar[0].trim(), "const HTML_CSP = \"default-src 'none'; style-src 'unsafe-inline'; img-src data:; font-src data:\";");
 });
+
+// ---- İşçi: taranmış TIFF gerçek tiff.js ve UTIF ile açılır; tuval, bitmap ve Tesseract sahtedir.
+const PAKET = path.join(KOK, 'extension');
+// Sentetik tek sayfa, sıkıştırmasız 1 bit TIFF: yön (274) ve inç başına çözünürlük (282/283) alanlarıyla.
+function tiffYap({ g, y, yon = 1, dx = 200, dy = 200 }) {
+  const veri = Math.ceil(g / 8) * y;
+  const alanlar = [[256, 4, 1, g], [257, 4, 1, y], [258, 3, 1, 1], [259, 3, 1, 1], [262, 3, 1, 0], [273, 4, 1, 'veri'],
+    [274, 3, 1, yon], [277, 3, 1, 1], [278, 4, 1, y], [279, 4, 1, veri], [282, 5, 1, 'dx'], [283, 5, 1, 'dy'], [296, 3, 1, 2]];
+  const ifd = 8, oranYeri = ifd + 2 + alanlar.length * 12 + 4, veriYeri = oranYeri + 16;
+  const bytes = new Uint8Array(veriYeri + veri);
+  const v = new DataView(bytes.buffer);
+  bytes.set([0x49, 0x49, 42, 0]); v.setUint32(4, ifd, true);
+  v.setUint16(ifd, alanlar.length, true);
+  const yer = { veri: veriYeri, dx: oranYeri, dy: oranYeri + 8 };
+  alanlar.forEach(([etiket, tur, sayi, deger], i) => {
+    const p = ifd + 2 + i * 12;
+    v.setUint16(p, etiket, true); v.setUint16(p + 2, tur, true); v.setUint32(p + 4, sayi, true);
+    v.setUint32(p + 8, yer[deger] ?? deger, true);
+  });
+  v.setUint32(oranYeri, dx, true); v.setUint32(oranYeri + 4, 1, true);
+  v.setUint32(oranYeri + 8, dy, true); v.setUint32(oranYeri + 12, 1, true);
+  for (let i = 0; i < veri; i++) bytes[veriYeri + i] = i % 7 ? 0 : 0x81;
+  return bytes.buffer;
+}
+async function isciCalistir(bytes, tur = 'tiff') {
+  const tuvaller = [], okunan = [], iletiler = [];
+  class OffscreenCanvas {
+    constructor(width, height) { this.width = width; this.height = height; this.cizim = []; tuvaller.push(this); }
+    getContext() {
+      const c = this.cizim;
+      return { fillRect() {}, transform: (...a) => c.push(['transform', ...a]), drawImage: (b, ...a) => c.push(['drawImage', b.width, b.height, ...a]) };
+    }
+    async convertToBlob({ type }) { return { tuval: this, type }; }
+  }
+  const baglam = vm.createContext({
+    ArrayBuffer, Blob, URL, console, performance, DOMException, setTimeout, OffscreenCanvas,
+    ImageData: class { constructor(data, width, height) { Object.assign(this, { data, width, height }); } },
+    createImageBitmap: async (kaynak, o = {}) => ({ width: o.resizeWidth || kaynak.width, height: o.resizeHeight || kaynak.height, close() {} }),
+    location: { href: UZANTI + 'atif-ocr-worker.js' },
+    postMessage: m => iletiler.push(m)
+  });
+  baglam.self = baglam;
+  baglam.importScripts = (...adlar) => {
+    for (const ad of adlar) {
+      if (!ad.startsWith('vendor/tesseract/')) { vm.runInContext(fs.readFileSync(path.join(PAKET, ad), 'utf8'), baglam); continue; }
+      baglam.Tesseract = { createWorker: async () => ({ async setParameters() {}, async terminate() {},
+        async recognize(png) { okunan.push(png.tuval); return { data: { text: 'Yargıtay 3. HD 2010/119 E., 2010/478 K.' } }; } }) };
+    }
+  };
+  vm.runInContext(fs.readFileSync(path.join(PAKET, 'atif-ocr-worker.js'), 'utf8'), baglam);
+  baglam.onmessage({ data: { type: 'OCR', runId: 'ocr-1', tur, bytes, sayfaSiniri: 12 } });
+  for (let i = 0; i < 400 && !iletiler.some(m => m.type === 'OCR_READY'); i++) await new Promise(r => setTimeout(r, 5));
+  return { tuvaller, okunan, iletiler, hazir: iletiler.find(m => m.type === 'OCR_READY') };
+}
+const cizimi = t => t.cizim.find(c => c[0] === 'drawImage');
+const donusumu = t => t.cizim.find(c => c[0] === 'transform');
+
+const KENAR = Number(/const KENAR = (\d+);/.exec(ISCI)[1]);
+
+test('OCR işçisi TIFF sayfasını görüntüleyicideki yön ve faks piksel oranıyla Tesseract\'a verir', async () => {
+  // 204×98 dpi A4 faks: kaynak 1728×1143 piksel, görünen oran ≈ 1728×2379; uzun kenar KENAR'a sığar.
+  const faks = await isciCalistir(tiffYap({ g: 1728, y: 1143, dx: 204, dy: 98 }));
+  assert.equal(faks.hazir.code, undefined);
+  assert.equal(faks.okunan.length, 1);
+  const t = faks.okunan[0];
+  assert.equal(Math.max(t.width, t.height), KENAR);
+  assert.ok(Math.abs(t.height / t.width - 1143 * (204 / 98) / 1728) < 0.005, `${t.width}×${t.height}`);
+  const [, bg, by, x, yy, w, hh] = cizimi(t);
+  assert.deepEqual([x, yy, w, hh], [0, 0, t.width, t.height]);
+  assert.equal(bg, t.width, 'kaynak eksenindeki bitmap görünen enle çözülür');
+  assert.ok(by < hh * 0.5, 'faks sayfası dikeyde uzatılır');
+  assert.equal(donusumu(t), undefined, 'yönsüz sayfa döndürülmez');
+
+  // Orientation=6: yatay taranıp etiketlenen sayfa dik okunur; kaynak 60×40, görünen 40×60.
+  const dik = (await isciCalistir(tiffYap({ g: 60, y: 40, yon: 6 }))).okunan[0];
+  assert.deepEqual([dik.width, dik.height], [40, 60]);
+  assert.deepEqual(donusumu(dik), ['transform', 0, 1, -1, 0, 40, 0]);
+  assert.deepEqual(cizimi(dik), ['drawImage', 60, 40, 0, 0, 60, 40]);
+
+  // Orientation=8 ve faks oranı birlikte: kaynak 50×20, dikey katsayı 204/98 → görünen ≈ 42×50.
+  const ikisi = (await isciCalistir(tiffYap({ g: 50, y: 20, yon: 8, dx: 204, dy: 98 }))).okunan[0];
+  assert.deepEqual([ikisi.width, ikisi.height], [42, 50]);
+  assert.deepEqual(donusumu(ikisi), ['transform', 0, -1, 1, 0, 0, 50]);
+  assert.deepEqual(cizimi(ikisi), ['drawImage', 50, 20, 0, 0, 50, 42]);
+});
+
+test('OCR işçisi her okunan sayfayı ayrıca bildirir; son ileti aynı sayfaları taşır', async () => {
+  const { iletiler, hazir } = await isciCalistir(tiffYap({ g: 60, y: 40 }));
+  assert.deepEqual(iletiler.map(m => m.type), ['OCR_PROGRESS', 'OCR_PAGE', 'OCR_READY']);
+  const sayfa = iletiler[1];
+  assert.deepEqual(Object.keys(sayfa).sort(), ['metin', 'no', 'runId', 'type']);
+  assert.deepEqual([sayfa.runId, sayfa.no, sayfa.metin], ['ocr-1', 1, 'Yargıtay 3. HD 2010/119 E., 2010/478 K.']);
+  assert.deepEqual([...hazir.sayfalar].map(p => [p.no, p.metin]), [[1, sayfa.metin]]);   // dizi işçinin vm alanında kurulur
+});

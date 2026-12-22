@@ -124,7 +124,7 @@
     },
     {
       "path": "publication/FRAGMENTS.json",
-      "sha256": "b5dc46415087b68b9f34737b093a568bcb42395a8523c278639b0be348180b87"
+      "sha256": "0f1123e2fb4c01e523eeed3747b5e257560c2f2b6d5fd0049eabbb9f32ad2581"
     },
     {
       "path": "publication/PUBLIC-FILES.json",
@@ -164,11 +164,11 @@
     },
     {
       "path": "src/extension/atif-ocr-worker.js",
-      "sha256": "47de0f22cf8de5d27e78902c80bb1865626433ddff2b917c65fe3cde83a3074d"
+      "sha256": "88bff457a9f504d2e31b2071bc6abeca694876e8f1110b51fde9e0a375442ff8"
     },
     {
       "path": "src/extension/atif-paneli.js",
-      "sha256": "3448d13288d3d9724512eaf5748e6e2564ee75ff1b609186fec943c7e8c8f081"
+      "sha256": "6483659ae01efc04a94142c25eb67bbcd3181e6d34323cc74929fc8fafe50566"
     },
     {
       "path": "src/extension/belge-pdf.js",
@@ -208,7 +208,7 @@
     },
     {
       "path": "src/extension/durusma-paketi-ui.js",
-      "sha256": "70a99a51580e134b695349b7ca56850dd12761e1c3be518c324c0c5d763fc705"
+      "sha256": "84aea8a476cc403e0b53334ac4202866b925d067969a9ea4a37eeaa709bc202d"
     },
     {
       "path": "src/extension/durusma-paketi-worker.js",
@@ -272,7 +272,7 @@
     },
     {
       "path": "src/extension/kunye-ayikla.js",
-      "sha256": "92898d9cbe615e5d46fa50df056fb8cd0d2b4326dfb3e16e189dc83b1593c01d"
+      "sha256": "3eb55857d65bb738986015e3777bd3a9d41e3d205febe3a01a32e7aa2c1f6fa3"
     },
     {
       "path": "src/extension/malvarligi-sorgu.js",
@@ -328,7 +328,7 @@
     },
     {
       "path": "src/extension/storage.js",
-      "sha256": "dd08a87ebc4340b47b62621a85ef620ec467b7ed6c95552821ca5c7704dfdd5d"
+      "sha256": "8cc052d4507d8192e74dd0608b3e347c3b932cc57ee158c409fb324605ce7347"
     },
     {
       "path": "src/extension/tabs.js",
@@ -648,7 +648,7 @@
     },
     {
       "path": "src/fragments/content/063-full-viewer-HTML-render-and-action-controls.js.part",
-      "sha256": "1004d305c9ed66bbf85a98c19b2b08384d47423ec1f744a9eaa6cc9cee688cae"
+      "sha256": "9b497b86f76e400f35f7db30dff0511c6d147e3dbbe4e6d20d994da79fdf2705"
     },
     {
       "path": "src/fragments/content/067-full-viewer-HTML-render-and-action-controls.js.part",
@@ -656,7 +656,7 @@
     },
     {
       "path": "src/fragments/content/083-full-viewer-HTML-render-and-action-controls.js.part",
-      "sha256": "75d421902f1ab0004a2122adc95337f27bb6265ba137197ed6d27a445324dafe"
+      "sha256": "54693c1d5827a7cef81b4c6883c44cbeea076ffc10e294c42155e49509bcfcb1"
     },
     {
       "path": "src/fragments/content/085-full-viewer-HTML-render-and-action-controls.js.part",
@@ -684,7 +684,7 @@
     },
     {
       "path": "src/fragments/content/118-viewer-list-loading-retry-and-error-controls.js.part",
-      "sha256": "27ee220607bf9b422a3f31f1632036e74d45db4755bc943876f8567dc30b6d2a"
+      "sha256": "4d811867d0c2a5af65ef33fc489b35571e98b0d255ce7339b4efd4935ec6844d"
     },
     {
       "path": "src/fragments/content/121-toast-announcement-and-runtime-action-UI.js.part",
@@ -708,7 +708,7 @@
     },
     {
       "path": "tests/atif-ocr-worker.test.js",
-      "sha256": "df822577b3be09e5126975b2365d5d72d14b5da55588d3768c5be87cd8aa8cbb"
+      "sha256": "ad5f551932a0c7647a07699760658034aef20e2d4503c1b8b6be6df30fba2349"
     },
     {
       "path": "tests/crypto-invariants.test.js",

@@ -4,7 +4,7 @@
       const busy = bankBusy(); if (bankOto && !busy && !bankBorrowers.length) Promise.resolve().then(bankLoadBorrowers);
       select.disabled = busy; load.disabled = busy;
       query.disabled = busy || !bankLive(); requests.disabled = busy || !bankSubjects[bankSelected];
-      stop.hidden = !bankRun || !!bankRun.mal; stop.disabled = !bankRun;
+      stop.hidden = !bankRun || !!bankRun.mal || !!bankRun.paid; stop.disabled = !bankRun || !!bankRun.paid;   // gönderilmiş ücretli sorgu durdurulmaz
       malCard?.ciz({ mesgul: busy, borclu: bankLive(), suruyor: !!bankRun?.mal });
       const snapshot = bankSubjects[bankSelected];
       load.textContent = bankBorrowers.length ? 'Borçluları yenile' : 'Borçluları getir';
