@@ -111,8 +111,8 @@
       "source": "background.js",
       "order": 10,
       "path": "src/fragments/background/019-panel-ve-vergi-iletileri.js.part",
-      "sha256": "e78cf82b4d8f84c1f6a0a893896f978027f961a021eb86667fdecdf57f551a00",
-      "bytes": 11950,
+      "sha256": "7d7795a2ae2466d2ed15b4354903d1d1ab7a967d405e5e375c53026793755d9e",
+      "bytes": 14862,
       "purpose": "Panel-ready, popup focus-tab, page-zoom and shortcut messages with sender authorization; panel toggle, popup fallback and one-time Vergi Takibi handoff"
     },
     {
@@ -247,8 +247,8 @@
       "source": "content.js",
       "order": 33,
       "path": "src/fragments/content/039-full-viewer-HTML-render-and-action-controls.js.part",
-      "sha256": "e1c875fc866c3dd28caf664f92a6bf8d4ec685dd0986c38375543c4fe06c07c2",
-      "bytes": 63237,
+      "sha256": "2aa86ad90b9b76167cfbf5b47597d588e0c5839a130ce10df3a654e30a669318",
+      "bytes": 63675,
       "purpose": "full-viewer-HTML-render-and-action-controls"
     },
     {
