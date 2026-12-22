@@ -2,6 +2,13 @@
 
 Legaluga UYAP Asistanı sürüm notları; en yeni sürüm üsttedir. Mağazada yayımlanan sürüm ayrıca kontrol edilmelidir; buradaki yeni özelliklerin tamamı mağaza sürümünde henüz bulunmayabilir.
 
+## 1.19.86
+
+- **Araç, taşınmaz ve icra dosyası sorgusu:** icra dosyasının **Borçlu sorguları** sekmesinde, seçtiğiniz borçlunun araçlarını (EGM), taşınmazlarını (TAKBİS) ve alacaklı olduğu icra dosyalarını sorgulayabilirsiniz. Her sorgudan önce kalan ücretsiz hak veya ücret gösterilir ve onayınız istenir. Haciz talebi hazırlanmaz ve gönderilmez.
+- **Son güncelleme:** bu sorguların son sonucu bilgisayarınızda şifreli saklanır. Dosyayı yeniden açtığınızda yeni sorgu yapılmadan tarihiyle gösterilir; 90 günü geçen sonuç silinir. Banka sonuçlarında da aynı tarih yazar.
+- **Borçlu listesi:** **Borçlu sorguları** sekmesi açılınca liste kendiliğinden gelir. Her sorgunun durumu ve sonucu kendi bölümünde görünür; uzun listenin ilk 10 kaydı açık gelir.
+- **Dilekçeyi UYAP editöründe aç:** mahkeme, esas numarası, taraflar ve imza bölümü yazılı dilekçe, UYAP Doküman Editörü'nde (`udf.adalet.gov.tr`) yeni sekmede açılır. Chrome bu site için izni yalnız ilk kullanımda sorar. İzin vermezseniz ya da editör açılamazsa dilekçe UDF olarak iner. İmzalamak ve göndermek size kalır.
+
 ## 1.19.85
 
 - **Yeni evrak'ta Güncelle:** düğme artık bütün dosyaları baştan taramaz, yalnız listenizdeki açık dosyalarda yeni evrak arar. Yeni açılmış dosyaları ve duruşmaları Dosyalarım görünümündeki **Güncelle** alır.
