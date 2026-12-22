@@ -20,6 +20,9 @@
     atif: 'Atıf tarama hatası', havuz: 'Künye havuzu hatası', setup: 'Kurulum bağlantısı hatası', download: 'Parçalı indirme hatası',
     vergi: 'Vergi Takibi devri hatası'
   });
+  // Beklenen hataların nedeni (err.kind) ve denetim akışı türleri yalnız ozet() satırında kullanılır; hepsi kaynaktaki sabitlerdir.
+  const KINDS = new Set(['baglanti', 'belgeYok', 'bos', 'bulunamadi', 'gecici', 'guvenlik', 'kapi', 'kimlik', 'koruma', 'motorKapali', 'motorZaman', 'reddedildi', 'secenek', 'sunucu', 'uyari', 'zaman']);
+  const AKIS = new Set(['AbortError', 'Stopped', 'Superseded', 'Blocked', 'TimeoutError', 'NetworkError', 'QuotaExceededError']);
   const SOURCES = new Set(['background', 'popup', 'content']);
   const source = typeof document === 'undefined' ? 'background' : location.protocol === 'chrome-extension:' ? 'popup' : 'content';
   const prefix = chrome.runtime.getURL('');
@@ -58,6 +61,21 @@
     const stack = (value.frames || []).slice().reverse().map(f => `    at ${f.file}:${f.line}${f.column ? ':' + f.column : ''}`);
     return [parts.join(' · '), ...stack].join('\n');
   }
+  // Raporlayıcı dışındaki konsol satırları için hatanın süzülmüş özeti: tür, UYAP kaynaklı mı, neden, kod, HTTP durumu ve en içteki
+  // eklenti satırı. Ham ileti (UYAP yanıtından metin taşıyabilir) ve tanınmayan değer yazılmaz.
+  function ozet(error) {
+    try {
+      const { name, kind, code, status, uyap, stack } = Object(error);
+      const parts = [TYPES.has(name) || AKIS.has(name) ? name : 'Error'];
+      if (uyap === true) parts.push('UYAP');
+      if (KINDS.has(kind)) parts.push(kind);
+      if (CODES.has(code)) parts.push(code);
+      if (Number.isInteger(status) && status >= 400 && status <= 599) parts.push(String(status));
+      const f = framesOf(stack).at(-1);
+      if (f) parts.push(`${f.file}:${f.line}${f.column ? ':' + f.column : ''}`);
+      return parts.join(' · ');
+    } catch { return 'Error'; }
+  }
   function report(error, operation = 'unhandled') {
     try {
       if (!error || ['AbortError', 'Stopped', 'Superseded', 'Blocked'].includes(error.name) ||
@@ -71,7 +89,7 @@
       console.error('Legaluga eklenti hatası:', consoleLine(value));
     } catch { /* raporlama hatası kullanıcı işlemini kesmez */ }
   }
-  globalThis.UHDReporter = { report, normalize, consoleLine };
+  globalThis.UHDReporter = { report, normalize, consoleLine, ozet };
   if (typeof globalThis.addEventListener === 'function') {
     globalThis.addEventListener('error', event => {
       if (framesOf(event.error?.stack).length) report(event.error);

@@ -104,7 +104,7 @@ Ayarlar’daki **Legaluga Masaüstü ile eşitle** seçeneği varsayılan olarak
 
 ## Teknik hata kayıtları
 
-**1.19.77 ve sonraki sürümlerde hata kayıtları cihazınızda kalır.** Uzantı teknik hatanın işlem adını, türünü, varsa izinli hata kodunu, HTTP durumunu ve uzantı dosyasındaki konumunu yalnız tarayıcı konsoluna yazar. Bu kayıtlar ağ üzerinden gönderilmez. Ham hata mesajı, kişi veya dosya bilgileri, UYAP yanıtı, belge, barkod, sayfa adresi, çerez ve oturum bilgileri bu kayıtlara girmez. Uzantının öteki tanı satırlarında hata metni, UYAP'ın hata iletisi ve evrak türü aynı konsolda görünebilir; bunlar da ağ üzerinden gönderilmez.
+**1.19.77 ve sonraki sürümlerde hata kayıtları cihazınızda kalır.** Uzantı teknik hatanın işlem adını, türünü, varsa izinli hata kodunu, HTTP durumunu ve uzantı dosyasındaki konumunu yalnız tarayıcı konsoluna yazar. Bu kayıtlar ağ üzerinden gönderilmez. Ham hata mesajı, kişi veya dosya bilgileri, UYAP yanıtı, belge, barkod, sayfa adresi, çerez ve oturum bilgileri bu kayıtlara girmez. 1.19.84 ve önceki sürümlerin öteki tanı satırlarında hata metni, UYAP'ın hata iletisi ve evrak türü aynı konsolda görünebilir; sonraki sürümlerde bu satırlar da süzülür. Hiçbiri ağ üzerinden gönderilmez.
 
 **Önceki sürümler.** İsteğe bağlı raporlamayı açtıysanız Sentry (Functional Software, Inc.) işlem ve hata türü, hata kodu, sürüm, olay zamanı ve kaynak konumu gibi teknik bilgileri almış olabilir. Hizmet bağlantının IP adresini görebilir. Saklama süresi hizmet planına ve proje ayarlarına bağlıdır. Güncelleme veya yerel verileri silme işlemi eski raporları geri çekmez. Silme talebi için varsa olay kimliği ve yaklaşık zamanı iletebilirsiniz.
 

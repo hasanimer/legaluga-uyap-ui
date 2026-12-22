@@ -248,7 +248,7 @@
     return changed;
   }
 
-  const log = (...a) => console.info('[Legaluga]', ...a);
+  const log = (...a) => console.info('[Legaluga]', ...a.map(x => x && typeof x === 'object' && !Array.isArray(x) ? globalThis.UHDReporter?.ozet?.(x) || 'Error' : x)); // hata nesnesi verilir, özeti yazılır
 
   // Sonuç tablosu: kimliğiyle; bulunamazsa pencere içinde olmayan ve "Pencere Görünümü" düğmesi ya da
   // "Dosya No"/"Dosya Görüntüle" başlığı taşıyan tablo. Dar ekranda sütunlar gizlenip başlıktan kaybolabilir.

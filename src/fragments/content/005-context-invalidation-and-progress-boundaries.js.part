@@ -46,7 +46,7 @@
     if (!contextAvailable()) return;
     Promise.resolve().then(task).catch(error => {
       if (invalidated(error) || !contextAvailable()) stopInvalidatedContext();
-      else if (!deneme && (error?.code === 'depo-gecici' || error?.code === 'depo-yanitsiz')) setTimeout(() => scheduled(task, 1), 15000); else { globalThis.UHDReporter?.report(error, 'scheduled'); console.error('Legaluga zamanlı işlem hatası:', error); }
+      else if (!deneme && (error?.code === 'depo-gecici' || error?.code === 'depo-yanitsiz')) setTimeout(() => scheduled(task, 1), 15000); else { globalThis.UHDReporter?.report(error, 'scheduled'); console.error('Legaluga zamanlı işlem hatası:', globalThis.UHDReporter?.ozet?.(error)); }
     });
   }
 
