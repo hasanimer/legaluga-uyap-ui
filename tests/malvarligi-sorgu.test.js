@@ -16,7 +16,9 @@ function kur() {
   const el = (tag, attrs, ...kids) => { const node = new Node(tag, attrs, document); node.append(...kids); return node; };
   const kart = context.UHDMalvarligi.create({ el, sorgula: (tur, secim) => sorgular.push({ tur, ...secim }), durdur: () => { durduruldu++; } });
   const bul = ad => all(kart.el).find(n => n.attrs['data-mal'] === ad);
-  return { kart, bul, sorgular, durduruldu: () => durduruldu, ILLER: context.UHDMalvarligi.ILLER };
+  const bolum = (ad, tur) => all(kart.el).find(n => n.attrs[`data-mal-${ad}`] === tur);
+  const birlesik = ad => ['arac', 'tasinmaz', 'icra'].map(tur => bolum(ad, tur).textContent).join('');
+  return { kart, bul, bolum, birlesik, all, sorgular, durduruldu: () => durduruldu, ILLER: context.UHDMalvarligi.ILLER };
 }
 const borclu = { key: 'k1', label: 'Uydurma Kişi' };
 const sonuc = (kayitlar, toplam = kayitlar.length) => ({ kayitlar, toplam, sorguTarihi: '03/10/2026 15:30' });
@@ -37,11 +39,14 @@ test('düğmeler borçlu seçilince açılır, seçilen il ve yılı sayı olara
   t.bul('il').value = '6'; t.bul('yil').value = '2024';
   await dugme.click();
   assert.deepEqual(t.sorgular, [{ tur: 'icra', il: 6, yil: 2024 }]);
-  assert.equal(t.bul('stop').hidden, true);
+  assert.equal(t.bolum('stop', 'icra').hidden, true);
   t.kart.ciz({ mesgul: true, borclu, suruyor: true });
   assert.equal(dugme.disabled, true);
-  assert.equal(t.bul('stop').hidden, false);
-  await t.bul('stop').click();
+  assert.equal(t.bolum('stop', 'icra').hidden, false);
+  assert.equal(t.bolum('stop', 'arac').hidden, true);
+  assert.equal(dugme.textContent, 'Sorgulanıyor…');
+  assert.equal(t.bul('arac').textContent, 'Sorgula');
+  await t.bolum('stop', 'icra').click();
   assert.equal(t.durduruldu(), 1);
 });
 
@@ -50,23 +55,30 @@ test('sonuç borçluya bağlıdır; boş alan yazılmaz, onay verilmeyen sorgu �
   t.kart.sonuc('tasinmaz', borclu, sonuc([{ ada: '10', parsel: '', nitelik: 'ARSA', il: 'ÖRNEKİL' }]), {});
   t.kart.sonuc('icra', borclu, sonuc([]), { il: 34, yil: 0 });
   ciz(borclu);
-  const metin = t.bul('rows').textContent;
+  const metin = t.birlesik('kayit');
   assert.match(metin, /Ada 10 \/ Parsel -ÖRNEKİL · ARSA/);
-  assert.match(metin, /İstanbul · 0 kayıtUYAP bu borçlunun alacaklı olduğu icra dosyası bildirmedi/);
+  assert.match(metin, /UYAP bu borçlunun alacaklı olduğu icra dosyası bildirmedi/);
+  assert.match(t.bolum('ozet', 'icra').textContent, /^0 kayıt · İstanbul · Sorgu: /);
+  assert.equal(t.bolum('ozet', 'arac').textContent, 'Bu ekranda henüz sorgulanmadı');
+  assert.deepEqual([t.bul('icra').textContent, t.bul('arac').textContent], ['Yeniden sorgula', 'Sorgula']);
   assert.doesNotMatch(metin, /undefined|Kat:|Araçlar/);
   t.kart.sonuc('tasinmaz', borclu, null, {});
   ciz(borclu);
-  assert.equal(t.bul('rows').textContent, metin);
-  assert.equal(t.bul('status').textContent, 'Sorgu başlatılmadı.');
+  assert.equal(t.birlesik('kayit'), metin);
+  assert.equal(t.bolum('ileti', 'tasinmaz').textContent, 'Sorgu başlatılmadı.');
   ciz({ key: 'k2', label: 'Öteki' });
-  assert.equal(t.bul('rows').textContent, '');
+  assert.equal(t.birlesik('kayit'), '');
 });
 
 test('hata iletisi: tanınan hata kendi metnini gösterir, tanınmayan hatanın ham metni gösterilmez', () => {
-  const t = kur(), yazi = error => { t.kart.hata(error); t.kart.ciz({ mesgul: false, borclu, suruyor: false }); return t.bul('status').textContent; };
+  const t = kur(), ileti = t.bolum('ileti', 'tasinmaz');
+  const yazi = error => { t.kart.adim('tasinmaz', 'sorgu'); t.kart.hata(error); t.kart.ciz({ mesgul: false, borclu, suruyor: false }); return ileti.textContent; };
   assert.equal(yazi(Object.assign(new Error('Sonuç doğrulanamadı.'), { code: 'API_RESPONSE' })), 'Sonuç doğrulanamadı.');
   assert.match(yazi(new Error('ham sunucu metni')), /^Sorgu tamamlanamadı\. Otomatik tekrar yapılmadı/);
+  assert.equal(ileti.attrs['data-hata'], '1');
+  assert.equal(t.birlesik('ileti'), ileti.textContent, 'hata yalnız ait olduğu bölümde görünür');
   assert.match(yazi(Object.assign(new Error('x'), { name: 'AbortError' })), /^Durduruldu/);
+  assert.equal(ileti.attrs['data-hata'], '0');
 });
 
 test('onay metni ücreti ya da kalan hakkı yazar; hak bilinmiyorsa sayı yazmaz', () => {
@@ -75,4 +87,28 @@ test('onay metni ücreti ya da kalan hakkı yazar; hak bilinmiyorsa sayı yazmaz
   assert.doesNotMatch(kart.onay('arac', borclu, { ...bilgi, hak: null }).ileti, /Kalan hak/);
   const ucretli = kart.onay('icra', borclu, { ...bilgi, charged: true, chargedFiles: 1, tutar: '5,25 TL' });
   assert.match(ucretli.baslik + ucretli.ileti, /Ücretli icra dosyası.*5,25 TL.*1 dosya/);
+});
+
+test('uzun listenin ilk 10 kaydı açık gelir; yeniden çizim açılmış listeyi kapatmaz, yeni sonuç yeniler', () => {
+  const t = kur(), ciz = () => t.kart.ciz({ mesgul: false, borclu, suruyor: false });
+  const liste = n => sonuc(Array.from({ length: n }, (_, i) => ({ birim: 'Örnek İcra Dairesi', dosyaNo: `2025/${i + 1}` })));
+  const kalan = () => t.all(t.bolum('kayit', 'icra')).find(n => n.tag === 'details');
+  t.kart.sonuc('icra', borclu, liste(10), { il: 0, yil: 2025 }); ciz();
+  assert.equal(kalan(), undefined);
+  t.kart.sonuc('icra', borclu, liste(14), { il: 0, yil: 2025 }); ciz();
+  const ilk = kalan();
+  assert.match(ilk.textContent, /^Kalan 4 kaydı göster.*2025\/11.*2025\/14/);
+  ciz();
+  assert.equal(kalan(), ilk);
+});
+
+test('seçili borçlu kartta yazar; şirket ve kurumda il ya da yıl gerektiği sorgudan önce söylenir', () => {
+  const t = kur(), ciz = b => t.kart.ciz({ mesgul: false, borclu: b, suruyor: false });
+  ciz(null);
+  assert.match(t.bul('secili').textContent, /borçluları getirin/);
+  ciz({ ...borclu, turu: 0 });
+  assert.equal(t.bul('secili').textContent, 'Seçili borçlu: Uydurma Kişi');
+  assert.match(t.bul('kural').textContent, /^İsteğe bağlı/);
+  ciz({ ...borclu, turu: 1 });
+  assert.match(t.bul('kural').textContent, /seçmeniz gerekir/);
 });
