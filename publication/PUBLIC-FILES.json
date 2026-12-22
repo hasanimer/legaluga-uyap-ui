@@ -32,7 +32,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "8711aed634de000d8bb3feabe87cbbda3406b1d38cc3ceadadc12c8da6ff3041"
+      "sha256": "c9d640b74b836ba5650bf42ea0b35fd07a95cbc5ca7dbce83324f76ab9d80a77"
     },
     {
       "path": "LICENSE",
@@ -40,7 +40,7 @@
     },
     {
       "path": "README.md",
-      "sha256": "90fe32c83afda3d0aee9a947ee51cb7fbb501e84c3483555c82849d1aa20b787"
+      "sha256": "284dfda6718a3a82b5e435e179b48ec01853e82bba8846f87e292c1e7676b6ef"
     },
     {
       "path": "SECURITY.md",
@@ -124,7 +124,7 @@
     },
     {
       "path": "publication/FRAGMENTS.json",
-      "sha256": "1066658c0bdac0fc4c7adaa2ec3027541c8c8e7960fd326ac031c9d82b59e502"
+      "sha256": "b5dc46415087b68b9f34737b093a568bcb42395a8523c278639b0be348180b87"
     },
     {
       "path": "publication/PUBLIC-FILES.json",
@@ -224,7 +224,7 @@
     },
     {
       "path": "src/extension/evrak-zip.js",
-      "sha256": "9163c01793f467a0573459bb346b62d4959ea29e7ed44df679a02ea44920e587"
+      "sha256": "6be693c88acba10dabad78a7afebda9ae8a78ffd8170125faf710bda45455df4"
     },
     {
       "path": "src/extension/hesap-kimligi.js",
@@ -252,7 +252,7 @@
     },
     {
       "path": "src/extension/masaustu-senkron.js",
-      "sha256": "722aa627fa2b48ed63ffb36dba0289e96720fe4b27da7396e9d5bf9d14931bc0"
+      "sha256": "f15609da7665b88ee48ebd161a317f0139d92b08e0e196555fc810c3156110e8"
     },
     {
       "path": "tests/malvarligi-sorgu.test.js",
@@ -260,7 +260,7 @@
     },
     {
       "path": "tests/masaustu-senkron.test.js",
-      "sha256": "67ecc540c12c21256501c1bfec759153907397925d78b35bbb813604ccb2c652"
+      "sha256": "e3dd7a41ded66c51238b9136188a23c3ca3750ea408909a565907de928385e54"
     },
     {
       "path": "src/extension/indirme-agaci.js",
@@ -628,7 +628,7 @@
     },
     {
       "path": "src/fragments/content/039-full-viewer-HTML-render-and-action-controls.js.part",
-      "sha256": "da0edba95d57f0d82534593ffb26847049df17d7d7295afbb0d48a7d3002aaa4"
+      "sha256": "bb4c89e8804e34498772226095b325345634a8dba543ee06b9989df848de78fe"
     },
     {
       "path": "src/fragments/content/041-full-viewer-HTML-render-and-action-controls.js.part",
@@ -676,7 +676,7 @@
     },
     {
       "path": "src/fragments/content/103-full-viewer-HTML-render-and-action-controls.js.part",
-      "sha256": "5749bf9e81964a7ddc9359259661f77169b96796fa2677c2555f5d5f1f564d5a"
+      "sha256": "56cc928ba66a0df55c47c81b1b36cee0a0f813fe3e93454ac5f7d8f4dbce6d42"
     },
     {
       "path": "src/fragments/content/105-viewer-document-load-and-list-ready.js.part",

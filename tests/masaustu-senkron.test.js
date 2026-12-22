@@ -265,6 +265,7 @@ test('parçalı indirme: klasör düzenindeki planın parçası eşitleme klasö
   const d = duzenek({ yerel: { ...ACIK, ...VERI } });
   assert.equal(await d.calisan.parcaYolu({ klasorDuzeni: DUZEN }, ZIP_ADI), ZIP_YOLU);
   assert.equal(await d.calisan.parcaYolu({ klasorDuzeni: null }, ZIP_ADI), null, 'düz arşiv eşitleme klasörüne girmez');
+  assert.equal(await d.calisan.parcaYolu({ klasorDuzeni: { ...DUZEN, sade: true } }, ZIP_ADI), null, 'sade düzendeki arşiv eşitleme klasörüne girmez');
   assert.equal(await d.calisan.parcaYolu({ klasorDuzeni: DUZEN }, '../a.zip'), null);
   assert.equal(await d.calisan.arsivBitti(ANAHTAR, 'C:\\Users\\sentetik\\Downloads\\Legaluga-Senkron\\arsivler\\Sentetik 2031-100\\Parça 1 (1).zip'), true);
   assert.equal(await d.calisan.arsivBitti(ANAHTAR, '/Users/sentetik/Downloads/Legaluga-Senkron/arsivler/Sentetik 2031-100/Parça 2.zip'), true);
