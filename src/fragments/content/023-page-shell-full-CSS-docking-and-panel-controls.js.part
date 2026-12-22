@@ -155,7 +155,7 @@
 .announcement-body :is(h1,h2,h3){line-height:1.35}.announcement-body table{display:block;max-width:100%;overflow:auto;border-collapse:collapse}
 .announcement-body :is(td,th){border:1px solid var(--shell-line);padding:6px}
 @media(prefers-reduced-motion:reduce){.launch,.panel .grip::after{transition:none}.toast.busy .txt::before{animation:none}}
-.viewer{position:fixed;inset:0;background:rgba(16,24,40,.55);z-index:4;display:flex;align-items:center;justify-content:center}
+.viewer{scrollbar-color:var(--shell-muted) var(--shell-bg);position:fixed;inset:0;background:rgba(16,24,40,.55);z-index:4;display:flex;align-items:center;justify-content:center}
 :host(:is([data-dock=side],[data-dock=drawer])) .panel:not([hidden]) ~ .viewer{right:var(--dock-width)}
 :host([data-dock=bottom]) .panel:not([hidden]) ~ .viewer{bottom:var(--dock-height)}
 .viewer .box{background:var(--shell-bg);width:calc(100% - 32px);height:calc(100% - 32px);border-radius:16px;display:flex;flex-direction:column;min-width:0;min-height:0;overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,.35);font:13px/1.4 "Segoe UI",system-ui,sans-serif;color:var(--shell-text)}
@@ -389,7 +389,7 @@
 .viewer .ek-oge.paketli .ek-oge-metin{flex:1;min-width:0}
 .viewer .ek-paket-kutu{flex:none;width:16px;height:16px;margin:1px 0 0;accent-color:var(--shell-accent);cursor:pointer}
 .viewer .ek-paket-no{flex:none;min-width:20px;padding:0 5px;border-radius:9px;background:var(--shell-accent);color:var(--shell-bg);font-size:11px;font-weight:700;text-align:center;line-height:18px}
-.viewer .ek-paket-panel{padding:16px 18px;overflow:auto;max-width:860px}
+.viewer .ek-paket-panel{padding:16px 18px;overflow:auto}.viewer .ek-paket-panel>*{max-width:824px}
 .viewer .ek-paket-panel h3{margin:0 0 4px;font-size:15px}
 .viewer .ek-paket-liste{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:4px}
 .viewer .ek-paket-satir{display:flex;gap:6px;align-items:center;padding:6px 8px;border:1px solid var(--shell-line);border-radius:7px;background:var(--shell-bg)}
@@ -399,7 +399,7 @@
 .viewer .ek-paket-ad small{display:block;color:var(--shell-muted);font-size:11px}
 .viewer .ek-paket-tutamak{cursor:grab;touch-action:none}
 .viewer .ek-paket-satir :disabled{opacity:.45;cursor:default}
-.viewer .ti{max-width:760px;display:flex;flex-direction:column;gap:12px}
+.viewer .ti,.viewer .ti-yan{display:flex;flex-direction:column;gap:12px}
 .viewer .ti h3{margin:0;font-size:15px}
 .viewer .ti p{margin:0}
 .viewer .ti-alan{border:1px solid var(--shell-line);border-radius:8px;padding:8px 12px 10px;margin:0;display:flex;flex-direction:column;gap:6px}
@@ -418,7 +418,7 @@
 .viewer .ti-secenek small{display:block;color:var(--shell-muted)}
 .viewer .ti-eylem{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .viewer .ti-eylem :is(button,a):disabled{opacity:.45;cursor:default}
-.viewer .ti progress{width:100%;height:8px;accent-color:var(--shell-accent)}
+.viewer .ti progress{width:100%;height:8px;accent-color:var(--shell-accent)}/* Geniş pencerede ağaç solda, seçenekler sağda; Tab sırası aynı. */@container ekran (min-width:960px){.viewer .ti{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(320px,1fr);align-items:start;align-content:start;gap:12px 16px}.viewer .ti>*{grid-column:1/-1;min-width:0}.viewer .ti>.ti-tur{grid-column:1}.viewer .ti>.ti-yan{grid-column:2}.viewer .ti-agac{max-height:max(340px,48dvh)}}
 .viewer [hidden]{display:none!important}
 .viewer .ek-sekmebar{display:flex;align-items:end;flex-wrap:wrap;gap:6px;padding:8px 12px 0;border-bottom:1px solid var(--shell-line);background:var(--shell-soft)}
 .viewer .ek-sekmeler{display:flex;flex-wrap:wrap;gap:4px}

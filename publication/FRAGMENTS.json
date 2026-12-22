@@ -199,8 +199,8 @@
       "source": "content.js",
       "order": 21,
       "path": "src/fragments/content/023-page-shell-full-CSS-docking-and-panel-controls.js.part",
-      "sha256": "8ae8eae84b829d675185f7f0587bb30127bbeb747730d945a04c95cd4b3a36c6",
-      "bytes": 121448,
+      "sha256": "dc0c1d7ffc05b6bbf35e1cc01c7748401675729f967f84209002771b26ed56fe",
+      "bytes": 121926,
       "purpose": "page-shell-full-CSS-docking-and-panel-controls"
     },
     {
@@ -247,8 +247,8 @@
       "source": "content.js",
       "order": 33,
       "path": "src/fragments/content/039-full-viewer-HTML-render-and-action-controls.js.part",
-      "sha256": "e2d59df6c8ad91b5d49cdf9f661dd887413ba6c74d7979a663e6e6e3e7b149da",
-      "bytes": 68385,
+      "sha256": "da0edba95d57f0d82534593ffb26847049df17d7d7295afbb0d48a7d3002aaa4",
+      "bytes": 68417,
       "purpose": "full-viewer-HTML-render-and-action-controls"
     },
     {

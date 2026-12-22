@@ -7,7 +7,7 @@ Eklenti, **Av. Hasan İmer Akın** tarafından meslektaşlarının ücretsiz kul
 
 Bu depo arayüzü, genel araçları ve yerel şifreleme altyapısını **MIT lisansıyla** sunar. UYAP işlem motoru özel kaynaklıdır; tam eklenti mağazadan kurulur.
 
-> Bu rehber, **1.19.86** paketinin davranışlarını anlatır. Mağazada yayımlanan sürüm ayrıca kontrol edilmelidir; buradaki yeni özelliklerin tamamı mağaza sürümünde henüz bulunmayabilir.
+> Bu rehber, **1.19.87** paketinin davranışlarını anlatır. Mağazada yayımlanan sürüm ayrıca kontrol edilmelidir; buradaki yeni özelliklerin tamamı mağaza sürümünde henüz bulunmayabilir.
 > Sürüm notları [CHANGELOG.md](CHANGELOG.md) dosyasındadır; en yeni sürüm üsttedir.
 
 Görseller gerçek arayüz bileşenlerinden **örnek verilerle** hazırlanmıştır; gerçek kişi, dava veya UYAP oturumu içermez.
@@ -177,7 +177,7 @@ Yalnız seçtiğiniz barkod ilgili resmî hizmete gönderilir. **Durdur** veya d
 
 **Yalnız yeni gelenleri indirme.** Bir dosyadan toplu indirme yaptıysanız ekran **İnmemişler** seçili açılır ve atlanan evrak sayısını yazar. Hepsini yeniden almak için **Tümünü seç** düğmesine basın. Bir evrak ancak Chrome ZIP’in diske kaydedildiğini bildirince inmiş sayılır. Önizlediğiniz ya da tek başına indirdiğiniz evraklar bu kayda girmez. Uzantı ZIP’i sonradan silip silmediğinizi bilemez. Ayırt edilemeyen evraklar inmemiş sayılır ve yeniden indirilir. **Bu dosyanın indirme kaydını sıfırla** yalnız o dosyanın kaydını siler.
 
-Dosyanın bir bölümünü indirdiğinizde ZIP adına tarih ve saat eklenir. Önceki arşivin üstüne yazılmaz.
+Dosyanın bir bölümünü tek ZIP olarak indirdiğinizde ZIP adına tarih ve saat eklenir. Önceki arşivin üstüne yazılmaz.
 
 ![Toplu indir ekranında klasör ağacından evrak ve ek seçimi, örnek veriler](docs/images/07-evrak-turu-secimi.png)
 

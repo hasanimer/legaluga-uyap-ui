@@ -172,14 +172,14 @@
       el('h3', null, 'Evrakları indir'),
       el('p', { class: 'dp-muted' }, 'Evraklar özgün biçimleriyle ZIP’e konur. Büyük indirmeyi parçalara ayırarak durdurabilir ve kaldığı yerden devam edebilirsiniz. Tek ZIP, dosya penceresi kapansa da UYAP sekmesi açık kaldıkça sürer.'),
       el('fieldset', { class: 'ti-alan ti-tur' }, el('legend', null, 'Hangi evraklar?'), zipAgac?.root, zipKismi, zipTamListe, zipSifirla),
-      el('fieldset', { class: 'ti-alan' }, el('legend', null, 'Seçenekler'),
+      el('div', { class: 'ti-yan' }, el('fieldset', { class: 'ti-alan' }, el('legend', null, 'Seçenekler'),
         el('label', { class: 'ti-secenek' }, zipEkler, el('span', null, 'Ekleri de indir',
           el('small', null, 'Kapalıysa hiçbir ek indirilmez ve ağaçta gösterilmez. Açıkken her evrakın ekleri altında listelenir; tek tek seçebilirsiniz.'))),
         el('label', { class: 'ti-secenek' }, zipParts, el('span', null, 'Parçalı ve kaldığı yerden devam eden indirme',
           el('small', null, 'Her parçada en çok 100 evrak veya yaklaşık 32 MiB; daha büyük tek evrak ayrı parçaya konur (üst sınır 128 MiB). Parça en geç birkaç dakikada bir diske yazılır. UYAP sekmesi açıkken bu ekranı kapatsanız da indirme sürer. Sekme veya tarayıcı kapanırsa diske yazılmış parçadan devam edebilirsiniz.'))),
         el('label', { class: 'ti-secenek' }, zipKlasor, el('span', null, 'Klasör düzeninde indir',
           el('small', null, 'ZIP içinde Avukat / Yargı türü / Birim türü / Mahkeme ve esas no klasörü açılır; evraklar özgün biçimleriyle kategori klasörlerine, ekler evrakın yanındaki _ekler klasörüne konur. Dosya bilgileri uyap-project.json kaydına yazılır. Parçalı indirmede tüm parçaları aynı klasöre çıkarın; kayıtlı plan devam ederken başladığı düzeni korur.')))),
-      globalThis.UHDBulkPanel?.tempoAyari?.({ el }), bulkCard,
+      globalThis.UHDBulkPanel?.tempoAyari?.({ el })), bulkCard,
       el('div', { class: 'ti-eylem' }, zipIndir, zipDurdur, zipTekrar, zipKaydet, zipPanel), zipEngel,
       zipProgress, zipStatus);
     // Duruşma paketi: listede evraklar işaretlenir (önizleme sürer), sıra ve PDF bu ekranda; PDF görünmez uzantı çerçevesinde
