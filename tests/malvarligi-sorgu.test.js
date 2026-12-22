@@ -50,6 +50,17 @@ test('düğmeler borçlu seçilince açılır, seçilen il ve yılı sayı olara
   assert.equal(t.durduruldu(), 1);
 });
 
+test('ücretli istek gönderilince Durdur kapanır ve sonucun kaydedileceği yazar; sonraki sorguda Durdur yine açılır', () => {
+  const t = kur(), stop = t.bolum('stop', 'arac'), ciz = gonderildi => t.kart.ciz({ mesgul: true, borclu, suruyor: true, gonderildi });
+  t.kart.adim('arac', 'sorgu'); ciz(false);
+  assert.deepEqual([stop.hidden, stop.disabled], [false, false]);
+  t.kart.adim('arac', 'gonderildi'); ciz(true);
+  assert.deepEqual([stop.hidden, stop.disabled], [true, true]);
+  assert.match(t.bolum('ileti', 'arac').textContent, /^Ücretli sorgu UYAP’a gönderildi.*Ekranı kapatsanız da sonuç kaydedilir\.$/);
+  t.kart.adim('arac', 'kontrol'); ciz(false);
+  assert.deepEqual([stop.hidden, stop.disabled], [false, false]);
+});
+
 test('sonuç borçluya bağlıdır; boş alan yazılmaz, onay verilmeyen sorgu önceki sonucu silmez', () => {
   const t = kur(), ciz = b => t.kart.ciz({ mesgul: false, borclu: b, suruyor: false });
   t.kart.sonuc('tasinmaz', borclu, sonuc([{ ada: '10', parsel: '', nitelik: 'ARSA', il: 'ÖRNEKİL' }]), {});
