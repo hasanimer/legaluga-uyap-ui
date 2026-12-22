@@ -345,7 +345,7 @@
     };
     try {
       const tab = await waitFor(find, tanim.sure, 'yok');
-      log('Sekmeye geçiliyor:', tab.innerText.trim());
+      log('Sekmeye geçiliyor:', tanim.ad);
       tab.click();
       // Seçimin görünmesi kısa süre beklenir; görünmezse yeniden basılmaz.
       await soft(waitFor(() => { if (seq !== openSeq) throw new Superseded(); return sekmeSecili(tab); }, 1500));

@@ -22,12 +22,12 @@
           doc = await evrakOkuma.getir(e, ac.signal);
         }
         if (!gecerli()) return;
-        log('Evrak açılıyor:', e.tur);
+        log('Evrak açılıyor.');
         goster(e, doc);
       } catch (err) {
         if (!gecerli() || (err && err.name === 'AbortError')) return;
         if (yeni && yeni.length && ayni(yeni[yeni.length - 1], hedef)) gorulduGoster();   // en eski yeni evrak açılamasa da
-        log('Evrak açılamadı:', err.message);
+        log('Evrak açılamadı:', err);
         globalThis.UHDReporter?.report(err, 'evrak-open');
         const openUyap = el('button', { type: 'button', class: 'dp-go' }, 'Dosyayı UYAP’ta aç (Evrak sekmesi)');
         openUyap.addEventListener('click', () => { closeDosyaEkrani(false); openFile(rec, false, false, { sekme: 'evrak' }); });

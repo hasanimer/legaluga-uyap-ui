@@ -199,7 +199,7 @@ Yerel kayıtlar **AES-256-GCM** ile şifrelenir. Dışa aktarılamayan anahtar u
 
 **Şifreli yedekle** için yeni yedekte en az 10 karakterli kullanıcı parolası belirlenir; eski yedekler en az 6 karakterli parolayla açılır. Parola gönderilmez veya saklanmaz. Unutulan parola kurtarılamaz. Notlar ekranında Kaydet ve Vazgeç altında notların internete gönderilmediği, cihazda şifreli saklandığı ve başka cihazda yedek olmadan cihaz kaybında geri getirilemeyeceği açıklanır. Yanlış parola ya da bozuk yedek mevcut kayıtları değiştirmez. CSV dışa aktarımı şifresizdir; dosya bilgisi içeren çıktıları uygun yerde saklayın.
 
-Teknik hata kayıtları cihazda kalır: izin verilen teknik bilgiler yalnız tarayıcı konsoluna yazılır, ağ üzerinden gönderilmez. Kişi/dosya bilgileri, belgeler, ham UYAP yanıtı, çerez ve oturum bilgileri bu kayda girmez. Eklentinin öteki tanı satırlarında hata metni, UYAP'ın hata iletisi ve evrak türü aynı konsolda görünebilir; bunlar da ağ üzerinden gönderilmez. Veri akışı ve silme sınırları [Gizlilik politikası](docs/PRIVACY.md), güvenlik bildirim yolu [SECURITY.md](SECURITY.md) içindedir.
+Teknik hata kayıtları cihazda kalır: izin verilen teknik bilgiler yalnız tarayıcı konsoluna yazılır, ağ üzerinden gönderilmez. Kişi/dosya bilgileri, belgeler, ham UYAP yanıtı, çerez ve oturum bilgileri bu kayda girmez. 1.19.84 ve önceki sürümlerin öteki tanı satırlarında hata metni, UYAP'ın hata iletisi ve evrak türü aynı konsolda görünebilir; sonraki sürümlerde bu satırlar da süzülür. Hiçbiri ağ üzerinden gönderilmez. Veri akışı ve silme sınırları [Gizlilik politikası](docs/PRIVACY.md), güvenlik bildirim yolu [SECURITY.md](SECURITY.md) içindedir.
 
 ## Açık kaynak kapsamı ve depo yapısı
 

@@ -324,7 +324,7 @@
   function yanitla(soz, send, hataYaniti) {
     soz.then(value => { try { send(value); } catch { /* ileti kanalı kapandı */ } }, error => {
       if (invalidated(error)) stopInvalidatedContext();
-      else { globalThis.UHDReporter?.report(error, 'unhandled'); console.error('Legaluga ileti işleme hatası:', error); }
+      else { globalThis.UHDReporter?.report(error, 'unhandled'); console.error('Legaluga ileti işleme hatası:', globalThis.UHDReporter?.ozet?.(error)); }
       try { send(hataYaniti); } catch { /* ileti kanalı kapandı */ }
     });
     return true;

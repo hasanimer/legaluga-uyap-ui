@@ -135,8 +135,8 @@
       "source": "content.js",
       "order": 5,
       "path": "src/fragments/content/005-context-invalidation-and-progress-boundaries.js.part",
-      "sha256": "591dc3a6c423357052ae7aa80dd2627a63eda195e42e5f84c4713f90d65be928",
-      "bytes": 2523,
+      "sha256": "e461d0763bf9ba1e5986ad3998b12b70d302859fe28a2f2f5f539035f4050ea1",
+      "bytes": 2555,
       "purpose": "context-invalidation-and-progress-boundaries"
     },
     {
@@ -159,8 +159,8 @@
       "source": "content.js",
       "order": 11,
       "path": "src/fragments/content/013-native-window-navigation-and-identity-guards.js.part",
-      "sha256": "5543c1f8ca8de3735d684ddd8abdd569a4d746864237b44cb9b281d995879031",
-      "bytes": 17376,
+      "sha256": "96cf7d588e8a82b050d1b267c6d6a80b8bf4220f42541f33b218af016e5de600",
+      "bytes": 17527,
       "purpose": "native-window-navigation-and-identity-guards"
     },
     {
@@ -175,8 +175,8 @@
       "source": "content.js",
       "order": 15,
       "path": "src/fragments/content/017-native-window-navigation-and-identity-guards.js.part",
-      "sha256": "89a82d8bafd0d310a460ab3746028cc047a133addd170233ce214dde5e141a01",
-      "bytes": 22310,
+      "sha256": "ae3a802af1958f278983d6d77b176edee4d7fc6f55dd56899b08e7caabb6e8dd",
+      "bytes": 22298,
       "purpose": "native-window-navigation-and-identity-guards"
     },
     {
@@ -351,8 +351,8 @@
       "source": "content.js",
       "order": 60,
       "path": "src/fragments/content/105-viewer-document-load-and-list-ready.js.part",
-      "sha256": "711a5c10622dda378b7331fee1005a2773762b65fe109010d565755c544a41bd",
-      "bytes": 4229,
+      "sha256": "bf319cbe12ac6b6b0b861f7d2c636a014561bf7dc356027f25f92e666adaeeeb",
+      "bytes": 4214,
       "purpose": "viewer-document-load-and-list-ready"
     },
     {
@@ -367,8 +367,8 @@
       "source": "content.js",
       "order": 64,
       "path": "src/fragments/content/121-toast-announcement-and-runtime-action-UI.js.part",
-      "sha256": "52f5aba1f114a7c12f1f2595fabe107aa8c5f9aecf9540f383a91481578bec99",
-      "bytes": 18968,
+      "sha256": "fa46ee750076f56c7605437c42c0cb49f33d5e22bca73d89576e6baed1e5c8ec",
+      "bytes": 19000,
       "purpose": "toast-announcement-and-runtime-action-UI"
     },
     {

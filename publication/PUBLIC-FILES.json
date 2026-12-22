@@ -40,7 +40,7 @@
     },
     {
       "path": "README.md",
-      "sha256": "c13e82e0ef37e3f7d554be706c2bf0c9de6075a9ccd3eb1d3ec67b02f341d951"
+      "sha256": "b8d15c9f4442a41e6116b64e166a87f094c796a6693e66d06380fe3a0cf95a33"
     },
     {
       "path": "SECURITY.md",
@@ -68,7 +68,7 @@
     },
     {
       "path": "docs/PRIVACY.md",
-      "sha256": "b6a7fd44c8104c6680dcd7734efb5f2521ac9144d1507ce7ad0daca81c191eac"
+      "sha256": "7a4354d99618803b908cd7c6387b69c2439273f7775b4dce0f9c88ec9db2a845"
     },
     {
       "path": "docs/images/01-uyap-baglantisi.png",
@@ -124,7 +124,7 @@
     },
     {
       "path": "publication/FRAGMENTS.json",
-      "sha256": "4d6dfd2f2e0a5e51f869860ddbca5e2c0ece456a939d5f7fa748fda1795a5660"
+      "sha256": "3d94f72bbccbdcb2aaf1f76c294913c7997af547880c86437aab3be8eac61584"
     },
     {
       "path": "publication/PUBLIC-FILES.json",
@@ -332,7 +332,7 @@
     },
     {
       "path": "src/extension/telemetry.js",
-      "sha256": "8191a2035c0d79f87014f60cea3f011751dd90f63cbd29a430e3a9e6cee9f84f"
+      "sha256": "472f0c886329d4e4f2b9635544267def6455f817d7563f002dfc8185d1a7b136"
     },
     {
       "path": "src/extension/tiff.js",
@@ -564,7 +564,7 @@
     },
     {
       "path": "src/fragments/content/005-context-invalidation-and-progress-boundaries.js.part",
-      "sha256": "591dc3a6c423357052ae7aa80dd2627a63eda195e42e5f84c4713f90d65be928"
+      "sha256": "e461d0763bf9ba1e5986ad3998b12b70d302859fe28a2f2f5f539035f4050ea1"
     },
     {
       "path": "src/fragments/content/007-setup-profile-DOM-boundary.js.part",
@@ -576,7 +576,7 @@
     },
     {
       "path": "src/fragments/content/013-native-window-navigation-and-identity-guards.js.part",
-      "sha256": "5543c1f8ca8de3735d684ddd8abdd569a4d746864237b44cb9b281d995879031"
+      "sha256": "96cf7d588e8a82b050d1b267c6d6a80b8bf4220f42541f33b218af016e5de600"
     },
     {
       "path": "src/fragments/content/015-native-window-navigation-and-identity-guards.js.part",
@@ -584,7 +584,7 @@
     },
     {
       "path": "src/fragments/content/017-native-window-navigation-and-identity-guards.js.part",
-      "sha256": "89a82d8bafd0d310a460ab3746028cc047a133addd170233ce214dde5e141a01"
+      "sha256": "ae3a802af1958f278983d6d77b176edee4d7fc6f55dd56899b08e7caabb6e8dd"
     },
     {
       "path": "src/fragments/content/019-native-window-navigation-and-identity-guards.js.part",
@@ -672,7 +672,7 @@
     },
     {
       "path": "src/fragments/content/105-viewer-document-load-and-list-ready.js.part",
-      "sha256": "711a5c10622dda378b7331fee1005a2773762b65fe109010d565755c544a41bd"
+      "sha256": "bf319cbe12ac6b6b0b861f7d2c636a014561bf7dc356027f25f92e666adaeeeb"
     },
     {
       "path": "src/fragments/content/118-viewer-list-loading-retry-and-error-controls.js.part",
@@ -680,7 +680,7 @@
     },
     {
       "path": "src/fragments/content/121-toast-announcement-and-runtime-action-UI.js.part",
-      "sha256": "52f5aba1f114a7c12f1f2595fabe107aa8c5f9aecf9540f383a91481578bec99"
+      "sha256": "fa46ee750076f56c7605437c42c0cb49f33d5e22bca73d89576e6baed1e5c8ec"
     },
     {
       "path": "src/fragments/content/123-panel-command-action-boundary.js.part",
