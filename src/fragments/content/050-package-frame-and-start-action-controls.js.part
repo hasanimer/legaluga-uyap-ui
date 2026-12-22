@@ -20,7 +20,7 @@
     let bankCard = null, bankRun = null, bankBorrowers = [], bankSelected = '', bankNotice = '', bankOto = false;   // bankOto: sekme açılınca borçlular bir kez kendiliğinden istenir
     const bankSubjects = {}, bankRequests = new Map();
     let bankRequestsChecked = false;
-    let malCard = null;   // araç, taşınmaz ve icra dosyası sorgusu kartı (malvarligi-sorgu.js); sonuçları yalnız bellekte tutar
+    let malCard = null;   // araç, taşınmaz ve icra dosyası sorgusu kartı (malvarligi-sorgu.js); son sonuçlar uhdMalvarligi'nde saklanır
     const bankKey = x => JSON.stringify([x.k, x.dosya]);
     const bankMainGroup = group => !group || group === rec.dosyaNo ||
       [rec.dosyaTur, dosyaTurAdi(rec)].filter(Boolean).some(type => norm(group) === norm(`${rec.dosyaNo}(${type})`));

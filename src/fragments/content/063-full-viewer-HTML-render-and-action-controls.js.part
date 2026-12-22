@@ -8,7 +8,7 @@
       malCard?.ciz({ mesgul: busy, borclu: bankLive(), suruyor: !!bankRun?.mal });
       const snapshot = bankSubjects[bankSelected];
       load.textContent = bankBorrowers.length ? 'Borçluları yenile' : 'Borçluları getir';
-      status.textContent = bankNotice || (snapshot ? `${snapshot.debtorLabel} · Sorgu: ${snapshot.queryDate || 'tarih bilinmiyor'} · ${snapshot.banks.length} banka. Kaydedilen sorgu sonucu.` : bankLive() ? `${bankLive().label} seçili. Güncel banka bilgileri için “Bankaları sorgula”ya basın.` : bankBorrowers.length ? 'Devam etmek için listeden bir borçlu seçin.' : bankOto && busy ? 'Süren işlem bitince borçlular kendiliğinden alınacak.' : 'Borçlu listesi henüz alınmadı. “Borçluları getir”e basın.');
+      status.textContent = bankNotice || (snapshot ? `${snapshot.debtorLabel} · Son güncelleme: ${snapshot.queryDate?.replaceAll('/', '.') || 'tarih bilinmiyor'} · ${snapshot.banks.length} banka. Kaydedilen sorgu sonucu.` : bankLive() ? `${bankLive().label} seçili. Güncel banka bilgileri için “Bankaları sorgula”ya basın.` : bankBorrowers.length ? 'Devam etmek için listeden bir borçlu seçin.' : bankOto && busy ? 'Süren işlem bitince borçlular kendiliğinden alınacak.' : 'Borçlu listesi henüz alınmadı. “Borçluları getir”e basın.');
       rows.replaceChildren();
       if (!snapshot) return;
       if (!snapshot.banks.length) rows.append(el('p', { class: 'dp-muted' }, 'Bu sorguda banka kaydı dönmedi.'));

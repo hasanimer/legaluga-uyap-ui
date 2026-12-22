@@ -188,7 +188,7 @@
   const BACKUP_APP = 'legaluga-uyap-asistani';
   const BACKUP_FORMAT = 1;
   // Kaldırılan süre özelliğinin eski kayıtları yalnızca yedeklerde kayıpsız korunur.
-  const BACKUP_KEYS = ['uhdIndex', 'uhdEvrakIzi', 'uhdNotes', 'uhdSureler', 'uhdEvrakGoruldu', 'uhdDurusmalar', 'uhdPrefs', 'uhdRecent', 'uhdGizli', 'uhdTurFilter', 'uhdBankChecks', 'uhdSafahat', 'uhdBalances'];
+  const BACKUP_KEYS = ['uhdIndex', 'uhdEvrakIzi', 'uhdNotes', 'uhdSureler', 'uhdEvrakGoruldu', 'uhdDurusmalar', 'uhdPrefs', 'uhdRecent', 'uhdGizli', 'uhdTurFilter', 'uhdBankChecks', 'uhdSafahat', 'uhdBalances', 'uhdMalvarligi'];
   function checkBackup(obj) {
     const object = value => value !== null && typeof value === 'object' && !Array.isArray(value);
     if (!object(obj) || obj.app !== BACKUP_APP) throw new Error('Bu dosya Legaluga UYAP Asistanı yedeği değil.');
@@ -264,6 +264,10 @@
     if (Object.hasOwn(data, 'uhdBankChecks')) {
       if (!globalThis.UHDBankChecks) throw new Error('Banka takip yedeği bu ekranda doğrulanamadı.');
       data.uhdBankChecks = globalThis.UHDBankChecks.sanitizeStore(data.uhdBankChecks);
+    }
+    if (Object.hasOwn(data, 'uhdMalvarligi')) {
+      if (!globalThis.UHDBankChecks) throw new Error('Malvarlığı sorgusu yedeği bu ekranda doğrulanamadı.');
+      data.uhdMalvarligi = globalThis.UHDBankChecks.sanitizeAssets(data.uhdMalvarligi);
     }
     if (Object.hasOwn(data, 'uhdSafahat')) data.uhdSafahat = checkSafahatStore(data.uhdSafahat);
     if (Object.hasOwn(data, 'uhdBalances')) data.uhdBalances = checkBalanceStore(data.uhdBalances);

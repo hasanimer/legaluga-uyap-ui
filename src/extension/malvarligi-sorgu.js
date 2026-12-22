@@ -1,7 +1,7 @@
 'use strict';
 /* global module */
 // Araç, taşınmaz ve alacaklı olunan icra dosyası sorgusunun kartı. UYAP'a istek yapmaz: düğme dosya ekranının verdiği sorgula()
-// işlevini çağırır, sonucu ve iletiyi dosya ekranı bildirir. Sonuçlar yalnız kart açıkken bellekte durur, hiçbir yere yazılmaz.
+// işlevini çağırır, sonucu ve iletiyi dosya ekranı bildirir. Kart depoya da erişmez: saklanan son sonuçları dosya ekranı yukle() ile verir.
 (() => {
   if (globalThis.UHDMalvarligi) return;
 
@@ -52,7 +52,7 @@
   function ozetYazisi({ sonuc: { kayitlar, toplam, sorguTarihi }, suzgec }) {
     const sayi = kayitlar.length;
     const adet = toplam === null ? `ilk ${sayi} kayıt` : toplam > sayi ? `${toplam} kaydın ilk ${sayi} tanesi` : `${sayi} kayıt`;
-    return birlestir(adet, suzgec, `Sorgu: ${sorguTarihi}`);
+    return birlestir(adet, suzgec, `Son güncelleme: ${sorguTarihi.replaceAll('/', '.')}`);
   }
 
   // Uzun listenin ilk ACIK_KAYIT satırı açık, kalanı kapalı gelir.
@@ -87,12 +87,12 @@
     const kayitlar = el('div', { class: 'ek-banka-saved', 'data-mal-kayit': tur });
     dugme.addEventListener('click', baslat); stop.addEventListener('click', durdur);
     let cizilen = null;
-    function ciz({ kapali, suruyor, kayit, bildirim, secili }) {
+    function ciz({ kapali, suruyor, kayit, bildirim, bos }) {
       dugme.disabled = kapali; stop.hidden = !suruyor;
       const yazi = suruyor ? 'Sorgulanıyor…' : kayit ? 'Yeniden sorgula' : 'Sorgula';
       if (dugme.textContent !== yazi) dugme.textContent = yazi;
       dugme.setAttribute('aria-label', kayit ? `${TURLER[tur].baslik}: yeniden sorgula` : TURLER[tur].dugme);
-      ozet.textContent = kayit ? ozetYazisi(kayit) : secili && !suruyor ? 'Bu ekranda henüz sorgulanmadı' : '';
+      ozet.textContent = kayit ? ozetYazisi(kayit) : suruyor ? '' : bos;
       const metin = bildirim?.yazi || '';
       if (ileti.textContent !== metin) ileti.textContent = metin;
       ileti.setAttribute('data-hata', bildirim?.hata ? '1' : '0');
@@ -106,8 +106,9 @@
   // sorgula(tur, { il, yil }): sorguyu başlatır. durdur(): süren sorguyu keser.
   function create({ el, sorgula, durdur }) {
     // Aynı anda tek sorgu yürür: ileti ve Durdur, düğmesine son basılan bölümde görünür.
-    let aktif = '', bildirim = null;
+    let aktif = '', bildirim = null, bosYazi = 'Henüz sorgulanmadı';
     const sonuclar = new Map(), anahtar = (borclu, tur) => `${borclu.key}|${tur}`, { il, yil } = secimler(el);
+    const sakla = (borclu, tur, sonuc, secim) => sonuclar.set(anahtar(borclu, tur), { sonuc, suzgec: tur === 'icra' ? suzgecYazisi(secim) : '' });
     const kural = el('p', { class: 'dp-muted', 'data-mal': 'kural' });
     const suzgec = el('div', { class: 'ek-mal-suzgec' }, el('label', { class: 'ek-banka-field' }, 'İl', il), el('label', { class: 'ek-banka-field' }, 'Dosya yılı', yil), kural);
     const bildir = (yazi, hata = false) => { bildirim = yazi ? { yazi, hata } : null; };
@@ -122,21 +123,27 @@
       kural.textContent = borclu?.turu === 1 ? 'Şirket ve kurumlarda il ya da dosya yılı seçmeniz gerekir.' : 'İsteğe bağlı; yalnız icra dosyası listesini daraltır.';
       for (const b of bolumler) {
         const benim = b.tur === aktif;
-        b.ciz({ kapali, secili: !!borclu, suruyor: suruyor && benim, bildirim: benim ? bildirim : null, kayit: borclu && sonuclar.get(anahtar(borclu, b.tur)) || null });
+        b.ciz({ kapali, bos: borclu ? bosYazi : '', suruyor: suruyor && benim, bildirim: benim ? bildirim : null, kayit: borclu && sonuclar.get(anahtar(borclu, b.tur)) || null });
       }
     }
     return Object.freeze({
       el: el('div', { class: 'dp-card ek-banka-takip' }, el('h4', null, 'Araç, taşınmaz ve icra dosyası sorgusu'),
         el('p', { class: 'dp-muted' }, 'Her sorgudan önce kalan ücretsiz hak ya da ücret gösterilir ve onayınız istenir.'), secili, ...bolumler.map(b => b.el),
         el('details', { class: 'ek-banka-help' }, el('summary', null, 'Bu sorgular hakkında'),
-          el('p', null, 'Sonuçlar kaydedilmez, dosya ekranı kapanınca silinir. Haciz talebi hazırlanmaz ve gönderilmez. Kayıt dönmemesi malvarlığı bulunmadığını kanıtlamaz.'))),
+          el('p', null, 'Son sonuç bu Chrome profilinde şifreli saklanır ve 90 gün sonra silinir. Liste, son güncelleme tarihindeki durumu gösterir; güncel durum için yeniden sorgulayın. Haciz talebi hazırlanmaz ve gönderilmez. Kayıt dönmemesi malvarlığı bulunmadığını kanıtlamaz.'))),
       ciz, bildir, onay: onayMetni,
       adim: (tur, ad) => { aktif = tur; bildir(ad === 'sorgu' ? `${buyukHarf(TURLER[tur].ad)} sorgulanıyor…` : 'Sorgu uygunluğu ve ücret kontrol ediliyor…'); },
       hata: error => bildir(hataMetni(error), error?.name !== 'AbortError'),
+      // kayitlar: { borçlu anahtarı: { tür: saklanan sonuç } }; null: okunamadı. Bu ekranda yapılmış sorgunun yerini almaz.
+      yukle(kayitlar) {
+        if (!kayitlar) bosYazi = 'Kaydedilen sonuç okunamadı';
+        for (const [key, turler] of Object.entries(kayitlar || {})) for (const [tur, kayit] of Object.entries(turler))
+          if (!sonuclar.has(anahtar({ key }, tur))) sakla({ key }, tur, kayit, kayit.secim);
+      },
       // sonuc null: kullanıcı onay vermedi; önceki sonuç yerinde kalır.
       sonuc(tur, borclu, sonuc, secim) {
         if (!sonuc) { aktif = tur; bildir('Sorgu başlatılmadı.'); return; }
-        sonuclar.set(anahtar(borclu, tur), { sonuc, suzgec: tur === 'icra' ? suzgecYazisi(secim) : '' });
+        sakla(borclu, tur, sonuc, secim);
         bildir('');
       }
     });
