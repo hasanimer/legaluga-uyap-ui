@@ -3288,7 +3288,7 @@
       const btnClear = el('button', { class: 'btn sm danger', title: 'Eklentinin bu bilgisayarda sakladığı her şeyi siler.' }, 'Tüm verileri sil');
       btnClear.disabled = running();
       btnClear.addEventListener('click', async () => {
-        if (!(await onayIste(root, { baslik: 'Tüm veriler silinsin mi?', ileti: 'Dosya listesi, duruşmalar, notlarınız, gizlenen dosyalar, son açılanlar, banka ve borçlu sorgusu sonuçları, toplu indirme planları ve ayarlarınız bu bilgisayardan silinir. Bu işlem geri alınamaz; UYAP’taki dosyalarınız ve indirilmiş ZIP dosyaları etkilenmez.', onay: 'Tüm verileri sil', tehlikeli: true }))) return;
+        if (!(await onayIste(root, { baslik: 'Tüm veriler silinsin mi?', ileti: 'Dosya listesi, duruşmalar, notlarınız, gizlenen dosyalar, son açılanlar, banka ve borçlu sorgusu sonuçları, toplu indirme planları, indirilenler kaydı ve ayarlarınız bu bilgisayardan silinir. Bu işlem geri alınamaz; UYAP’taki dosyalarınız ve indirilmiş ZIP dosyaları etkilenmez.', onay: 'Tüm verileri sil', tehlikeli: true }))) return;
         // İş sahipliği ve bütün veriler tek commit ile silinir; eski sekme tarama verilerini geri yazamaz.
         let result;
         try { result = await globalThis.UHDStorage.clearAppData(); }

@@ -17,6 +17,12 @@
       }
     }) : null;
   globalThis.UHDBulkDownloads = downloadManager;
+  // "Tüm verileri sil", yedekten dönüş ya da hesap değişikliği: planı silinen parçalı iş ile kayda bağlı olmayan tek ZIP durur.
+  chrome.storage?.onChanged?.addListener?.((changes, area) => {
+    if (area !== 'local' || !Object.hasOwn(changes, 'uhdScanEpoch')) return;
+    downloadManager?.denetle?.().catch(() => {});
+    for (const { kosu } of zipJobs.values()) { kosu?.ac.abort(); kosu?.packAc.abort(); }
+  });
   // Tek ZIP indirmesi (parçasız) motor kaydına girmez: bu sekmenin belleğinde izlenir. Koşusu (kosu) sürdükçe burada durur:
   // dosya ekranı kapansa da sürer, ekran açılınca kosu() ile bağlanır; sekme kapanır ya da yenilenirse biter. Biten kayıt
   // koşuyu bırakır, evrak baytı tutmaz. Özeti indirme geçmişine yazılır; kart kullanıcı kaldırana kadar bütün sekmelerde
@@ -49,10 +55,11 @@
       };
       return {
         update(patch) { if (zipJob.stop && yaz(patch)) downloadEmit(); },
+        // bekleyen(): ZIP hazırlanamadı ya da diske yazılamadı; ekranda yeniden denenebilecek bellekteki evrak sayısı.
         // remove: indirme parçalı indirmeye devredildi; kart motorun kaydıyla gösterilir.
         end(patch = {}) {
           if (!zipJob.stop) return;
-          zipJob.stop = zipJob.kosu = null;
+          zipJob.stop = zipJob.kosu = null; zipJob.bekleyen = patch.bekleyen || null; delete patch.bekleyen;
           if (patch.remove) {
             if (zipJobs.get(key) === zipJob) zipJobs.delete(key);
             downloadView?.devret(key);
@@ -64,7 +71,7 @@
     },
     // kosu: bu dosyada süren tek ZIP koşusu (yoksa null; iptal edilmiş hazırlık koşusuna yeni ekran bağlanmaz).
     kosu(fileKey) { const zipJob = zipJobs.get('zip:' + fileKey); return zipJob?.stop && !(zipJob.kosu?.hazirlik && zipJob.kosu?.ac?.signal?.aborted) ? zipJob.kosu || null : null; },
-    bekleyen() { return [...zipJobs.values()].reduce((toplam, zipJob) => toplam + (zipJob.stop ? zipJob.kosu?.state?.entries?.length || 0 : 0), 0); }
+    bekleyen() { return [...zipJobs.values()].reduce((toplam, zipJob) => toplam + (zipJob.stop ? zipJob.kosu?.state?.entries?.length || 0 : zipJob.bekleyen?.() || 0), 0); }
   };
   globalThis.UHDZipDownloads = zipTracker;
   // İndirme geçmişi: bütün UYAP sekmelerinin indirmeleri kullanıcı kaldırana kadar listelenir ve sekmeler arasında canlı
@@ -396,8 +403,8 @@
 .viewer .ti h3{margin:0;font-size:15px}
 .viewer .ti p{margin:0}
 .viewer .ti-alan{border:1px solid var(--shell-line);border-radius:8px;padding:8px 12px 10px;margin:0;display:flex;flex-direction:column;gap:6px}
-.viewer .ti-alan legend{padding:0 4px;font-weight:600}
-.viewer .ti-agac-arac{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center}.viewer .ti-agac-arac input{flex:1;min-width:140px}
+.viewer .ti-alan legend{padding:0 4px;font-weight:600}.viewer .ti-alan>.chip{align-self:flex-start}
+.viewer .ti-agac-arac{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center}.viewer .ti-agac-arac input{flex:1;min-width:140px}.viewer .ti-agac-arac .chip[aria-pressed=true]{border-color:var(--shell-accent);color:var(--shell-accent);font-weight:600}
 .viewer .ti-agac{max-height:340px;overflow:auto;padding:2px;border:1px solid var(--shell-line);border-radius:7px;overscroll-behavior:contain}
 .viewer .ti-agac:focus-visible{outline:2px solid var(--shell-focus);outline-offset:2px}.viewer .ti-agac [role=group]{margin:0}
 .viewer .ti-dugum{display:flex;gap:6px;align-items:flex-start;min-height:28px;padding:3px 6px;border-radius:6px;cursor:pointer;box-sizing:border-box}

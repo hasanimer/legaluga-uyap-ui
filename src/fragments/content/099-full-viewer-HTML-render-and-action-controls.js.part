@@ -42,10 +42,11 @@
     // Tek ZIP koşusunun ekran yüzü: koşu ileti, ilerleme ve ZIP kaydını bununla yazar. Ekran kapanınca koşudan çıkar (koşu
     // sürer), aynı dosyanın ekranı açılınca zipBagla ile takılır. Ekransız biten koşunun ZIP'i DOM dışı bağlantıyla kaydedilir.
     const zipEkran = {
+      indi() { inenOku(true); },
       mesaj(text, error) { zipMessage(text, error); }, sync() { zipSync(); },
       ilerleme(value, max) { zipProgress.max = max; zipProgress.value = value; zipProgress.hidden = false; },
-      // senkronda: arşivi service worker eşitleme klasörüne indirdi; bağlantı yalnız yeniden indirmek için görünür kalır.
-      kaydet(url, name, senkronda) { zipUrl = url; zipKaydet.href = url; zipKaydet.download = name; zipKaydet.hidden = false; if (!senkronda) zipKaydet.click(); },
+      // tikla: service worker indirmeyi başlatamadı, bağlantıyla iner; yoksa bağlantı yalnız yeniden indirmek için görünür.
+      kaydet(url, name, tikla) { zipUrl = url; zipKaydet.href = url; zipKaydet.download = name; zipKaydet.hidden = false; if (tikla) zipKaydet.click(); },
       bitti(kosu, { tekrar, yazi }) { if (zipRun === kosu) zipRun = null; zipProgress.hidden = true; zipTekrar.hidden = !tekrar; zipTekrar.textContent = yazi; zipSync(); }
     };
     function zipBagla(kosu) {
@@ -54,5 +55,5 @@
       zipEkran.ilerleme(kosu.state.entries.length, kosu.state.total);
       if (kosu.sonYazi) zipMessage(...kosu.sonYazi);
     }
-    function zipEkransizKaydet(url, name, senkronda) { if (!senkronda) el('a', { href: url, download: name }).click(); setTimeout(() => URL.revokeObjectURL(url), 60000); }
+    function zipEkransizKaydet(url, name, tikla) { if (tikla) el('a', { href: url, download: name }).click(); setTimeout(() => URL.revokeObjectURL(url), 60000); }
     

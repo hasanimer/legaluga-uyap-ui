@@ -50,10 +50,11 @@
   // yuvadaki uhdPrefs'te, kalanı ortak uhdPrefs'tedir; okuma birleştirir, yazma böler. Hesap kaydı (uhdHesap) ve yuva adları
   // dışarıdan okunmaz ve yazılmaz. Kayıt yokken (hesap henüz tanınmadı) eski düz adlar kullanılır.
   const HESAP_ANAHTARLARI = new Set(['uhdIndex', 'uhdEvrakIzi', 'uhdJob', 'uhdProgress', 'uhdDurusmalar', 'uhdEvrakGoruldu', 'uhdGizli',
-    'uhdNotes', 'uhdRecent', 'uhdSafahat', 'uhdBalances', 'uhdBankChecks', 'uhdMalvarligi', 'uhdSureler', 'uhdBulkDownloadIndex', 'uhdPending', 'uhdIndirmeler',
+    'uhdNotes', 'uhdRecent', 'uhdSafahat', 'uhdBalances', 'uhdBankChecks', 'uhdMalvarligi', 'uhdSureler', 'uhdBulkDownloadIndex', 'uhdPending', 'uhdIndirmeler', 'uhdZipBekleyen',
     'uhdSenkronAyar', 'uhdSenkronArsiv', 'uhdSenkronDurum']);
-  // Sekmelere yayınlanmaz: evrak izini yalnız tarama, malvarlığı sonuçlarını yalnız açılan dosya ekranı okur.
-  const YAYINSIZ = ['uhdEvrakIzi', 'uhdMalvarligi'];
+  // Sekmelere yayınlanmaz: evrak izini yalnız tarama, malvarlığı sonuçlarını yalnız açılan dosya ekranı, kaydı süren tek ZIP'leri
+  // yalnız service worker okur.
+  const YAYINSIZ = ['uhdEvrakIzi', 'uhdMalvarligi', 'uhdZipBekleyen'];
   const HESAP_TERCIHLERI = ['myName', 'baro', 'baroSicil', 'kurulumVekilBekliyor', 'dosyaIsaretleri'];
   const HESAP = 'uhdHesap', YUVA = /^uhdH([0-9a-f]{16})_(uhd[A-Za-z0-9_]+)$/;
   const icAd = name => name === HESAP || YUVA.test(name);
@@ -412,6 +413,70 @@
         if ((await read(key, false)).data[key]?.pendingDownload) return true;
       return false;
     }
+    // "Tüm verileri sil" ya da yedekten dönüş yeni epoch yazar; ondan önce başlamış işin geç yazısı reddedilir. Epoch isteğe bağlıdır.
+    async function epochDenetle(args) {
+      if (args && Object.hasOwn(args, 'epoch') && ((await read('uhdScanEpoch', false)).data.uhdScanEpoch ?? null) !== (args.epoch ?? null))
+        throw Object.assign(new Error('Yerel veriler silindi ya da değişti; önceden başlamış indirme kaydedilmedi.'), { code: 'gec-yazi' });
+    }
+    // İndirilenler kaydı ("İnmemişler"): <plan anahtarı>_inen. Bozuk kayıt "bilinmiyor"dur ve hiçbir işi engellemez; çözülemeyen
+    // zarfın üzerine yazılmaz (yazilamaz). Plan sürerken inenler plandan sayılır, plan silinirken aynı yazıda buraya katlanır.
+    async function inenKaydi(bulk, key, fileKey) {
+      let ham;
+      try { ham = (await read(key, false)).data[key]; } catch { return { kayit: null, bozuk: true, yazilamaz: true }; }
+      const kayit = bulk.inenKayit(ham, fileKey);
+      return { kayit, bozuk: ham !== undefined && !kayit };
+    }
+    async function inenYamasi(bulk, inenKey, job) {
+      const { kayit, yazilamaz } = await inenKaydi(bulk, inenKey, job.fileKey), plandan = bulk.inenPlandan(job, kayit?.sifir);
+      if (yazilamaz || (!kayit && !plandan.inen.length && !plandan.atlanan.length)) return {};
+      const yeni = bulk.inenEkle(kayit, plandan, job.fileKey);
+      delete yeni.sifir;   // plan siliniyor; sıfırlanan bölümü kayda girmedi
+      return { [inenKey]: yeni };
+    }
+    // Bir dosyanın kaydını okur ya da sıfırlar. Sıfırlama plana dokunmaz: planda o ana dek inen bölüm sayılmaz olur (sifir).
+    async function inenIslemi(operation, args) {
+      const bulk = globalThis.UHDBulkDownload, fileKey = bulk.fileKey(args?.fileKey), key = await topluAnahtar(fileKey), inenKey = key + '_inen';
+      const { kayit, bozuk } = await inenKaydi(bulk, inenKey, fileKey), saved = (await read([key, key + '_plan'], false)).data;
+      let job = null;
+      try { job = saved[key] ? bulk.check({ ...saved[key + '_plan'], ...saved[key] }) : null; } catch { /* bozuk plandan belge sayılmaz */ }
+      if (operation === 'inenSifirla') {
+        // Ham yazı: çözülemeyen zarf okunmadan değiştirilir (kayıt adı hesaba özgü tuzla türetildiği için depo adıdır).
+        if (kayit || bozuk || job?.cursor) await write(job?.cursor ? { [inenKey]: { ...bulk.inenEkle(null, {}, fileKey), sifir: { id: job.id, cursor: job.cursor } } } : {},
+          job?.cursor ? [] : [inenKey], new Set([inenKey]), null, true);
+        return true;
+      }
+      if (bozuk) return { kimlikler: [], atlanan: [], bozuk: true };
+      const { kimlikler, atlanan } = bulk.inenEkle(kayit, job ? bulk.inenPlandan(job, kayit?.sifir) : {}, fileKey);
+      return { kimlikler, atlanan };
+    }
+    // Tek ZIP: belgelerin kimlikleri Chrome kaydı bitene dek uhdZipBekleyen'de durur; yalnız "complete" dosyanın kaydına geçer.
+    const ZIP_BEKLEYEN_MAX = 20, ZIP_BEKLEYEN_MS = 7 * 24 * 60 * 60 * 1000;
+    async function zipIslemi(operation, args) {
+      const bulk = globalThis.UHDBulkDownload, saved = (await read('uhdZipBekleyen', false)).data.uhdZipBekleyen;
+      const ogeler = (Array.isArray(saved?.ogeler) ? saved.ogeler : []).filter(x => x && typeof x.token === 'string' && Date.now() - x.at < ZIP_BEKLEYEN_MS);
+      const yaz = (sonraki, ek = {}, absent = []) => write({ ...(sonraki.length ? { uhdZipBekleyen: { v: 1, ogeler: sonraki } } : {}), ...ek },
+        [...(sonraki.length ? [] : ['uhdZipBekleyen']), ...absent], new Set(['uhdZipBekleyen', ...Object.keys(ek)]));
+      if (operation === 'zipBekleyenler') return ogeler.map(({ token, fileKey, name, at, downloadId }) => ({ token, fileKey, name, at, downloadId }));
+      if (operation === 'zipBekle') {
+        await epochDenetle(args);
+        // İletiyi worker iletir; sekmenin bağlı olduğu hesap (hesap) etkin değilse belgeler başka hesabın kaydına girmez.
+        if (args.hesap != null && yuva() && args.hesap !== yuva()) throw Object.assign(new Error('Bu sekmedeki UYAP hesabı artık etkin değil.'), { code: 'hesap-uyusmuyor' });
+        const token = crypto.randomUUID(), fileKey = bulk.fileKey(args.fileKey), { kimlikler } = bulk.inenEkle(null, { inen: args.inen }, fileKey);
+        await yaz([...ogeler, { token, fileKey, name: bulk.filename(args.name), at: Date.now(), downloadId: null, kimlikler }].slice(-ZIP_BEKLEYEN_MAX));
+        return token;
+      }
+      const oge = ogeler.find(x => x.token === args?.token);
+      if (!oge) return false;
+      if (operation === 'zipBagla') {
+        if (!Number.isSafeInteger(args.downloadId) || args.downloadId < 0) throw new Error('İndirme kimliği geçersiz.');
+        await yaz(ogeler.map(x => x === oge ? { ...x, downloadId: args.downloadId } : x));
+        return true;
+      }
+      const inenKey = await topluAnahtar(oge.fileKey) + '_inen', { kayit, yazilamaz } = await inenKaydi(bulk, inenKey, oge.fileKey);
+      const tamam = args.state === 'complete', ek = tamam && !yazilamaz ? { [inenKey]: bulk.inenEkle(kayit, { inen: oge.kimlikler }, oge.fileKey) } : {};
+      await yaz(ogeler.filter(x => x !== oge), ek);
+      return !(tamam && yazilamaz);
+    }
     // Eski hesabın süren ya da yarıda kalan işi o hesaba dönünce sürer; sahibi silinir ki eski sekme yazamasın.
     async function eskiIsiDurdur() {
       const { uhdJob: is, uhdProgress: ilerleme } = (await read(['uhdJob', 'uhdProgress'], false)).data;
@@ -687,15 +752,21 @@
         // Hesap tanınmışsa yalnız etkin hesabın dizinindeki planlar silinir; öteki hesapların planları yerinde kalır.
         const dizin = yuva() ? (await read('uhdBulkDownloadIndex', false)).data.uhdBulkDownloadIndex : null;
         const keys = yuva()
-          ? Object.values(dizin?.files || {}).filter(name => /^uhdBulkDownload_[0-9a-f]{64}$/.test(name)).flatMap(name => [name, name + '_plan'])
-          : Object.keys(await native.get(null)).filter(name => /^uhdBulkDownload_[0-9a-f]{64}(?:_plan)?$/.test(name));
+          ? Object.values(dizin?.files || {}).filter(name => /^uhdBulkDownload_[0-9a-f]{64}$/.test(name)).flatMap(name => [name, name + '_plan', name + '_inen'])
+          : Object.keys(await native.get(null)).filter(name => /^uhdBulkDownload_[0-9a-f]{64}(?:_plan|_inen)?$/.test(name));
         for (const name of keys) {
-          if (name.endsWith('_plan')) continue;
+          if (/_(?:plan|inen)$/.test(name)) continue;
           const job = (await read(name, false)).data[name];
           if (job?.pendingDownload) return { data: { cleared: false, pending: true }, revision };
         }
-        await write({}, [...keys, 'uhdBulkDownloadIndex']);
-        return { data: { cleared: true, plans: keys.filter(name => !name.endsWith('_plan')).length }, revision };
+        // Dizinde olmayan indirilenler kayıtları (yalnız tek ZIP inen ya da planı silinen dosyalar): ad, etkin hesabın tuzuyla yeniden türetilip eşleştirilir.
+        const inenler = [];
+        for (const name of yuva() ? Object.keys(await native.get(null)).filter(ad => /^uhdBulkDownload_[0-9a-f]{64}_inen$/.test(ad) && !keys.includes(ad)) : []) {
+          const kayit = (await read(name, false).catch(() => null))?.data[name];
+          if (typeof kayit?.fileKey === 'string' && await topluAnahtar(kayit.fileKey) + '_inen' === name) inenler.push(name);
+        }
+        await write({}, [...keys, ...inenler, 'uhdBulkDownloadIndex', 'uhdZipBekleyen']);
+        return { data: { cleared: true, plans: keys.filter(name => !/_(?:plan|inen)$/.test(name)).length }, revision };
       }
       // İndirme geçmişi (UHDIndirmeGecmisi): sekmelerin özet yazısı, kaldırma, başka sekmeye duraklatma isteği ve okuma.
       // Okuma, geçmişi tutulmadan önce kurulmuş planları da (sürüm yükseltmesi) bir kez özetler.
@@ -707,10 +778,13 @@
           : operation === 'indirmeSil' ? { tur: 'sil', anahtar: args?.anahtar }
             : operation === 'indirmeIstek' ? { tur: 'istek', anahtar: args?.anahtar, no: args?.no }
               : { tur: 'sekmeKapandi', sekme: args?.sekme, ...(operation === 'indirmeSekmeAcildi' ? { oturum: String(args?.oturum || '') } : {}) };
+        if (operation === 'indirmeKaydet') await epochDenetle(args);
         const yama = await gecmisYamasi(islem);
         if (Object.keys(yama).length) await write(yama);
         return { data: true, revision };
       }
+      if (operation === 'inenOku' || operation === 'inenSifirla') return { data: await inenIslemi(operation, args), revision };
+      if (['zipBekle', 'zipBagla', 'zipBitir', 'zipBekleyenler'].includes(operation)) return { data: await zipIslemi(operation, args), revision };
       if (['createBulkDownload', 'getBulkDownload', 'listBulkDownloads', 'discardBulkDownload', 'reserveBulkPart', 'attachBulkPart', 'settleBulkPart'].includes(operation)) {
         const bulk = globalThis.UHDBulkDownload;
         if (!bulk) throw new Error('Parçalı evrak indirme modülü yüklenemedi.');
@@ -728,7 +802,17 @@
         const fileKey = bulk.fileKey(args?.fileKey), key = await topluAnahtar(fileKey);
         const planKey = key + '_plan', values = (await read([key, planKey], false)).data;
         const saved = values[key], plan = values[planKey];
-        const job = saved ? bulk.check({ ...(plan || {}), ...saved }) : null;
+        const sessiz = new Set([planKey, key + '_inen']);   // bütün hedef listesi ve indirilenler kaydı sekmelere yayınlanmaz
+        const silinmis = id => { const files = { ...index.files }; delete files[fileKey];
+          return gecmisYamasi({ tur: 'planSil', fileKey, id }).then(yama => ({ uhdBulkDownloadIndex: { v: 1, files }, ...yama })); };
+        let job;
+        try { job = saved ? bulk.check({ ...(plan || {}), ...saved }) : null; } catch {
+          // Bozuk plan sürdürülemez ve inenleri bilinemez: yalnız kullanıcının açık isteğiyle (bozuk), kayda katlanmadan silinir.
+          if (operation !== 'discardBulkDownload' || args.bozuk !== true)
+            throw Object.assign(new Error('Bu dosyanın kayıtlı indirme planı bozulmuş; okunamıyor.'), { code: 'plan-bozuk' });
+          await write(await silinmis(saved.id), [key, planKey], sessiz);
+          return { data: true, revision };
+        }
         const planOf = value => ({ v: value.v, id: value.id, fileKey: value.fileKey, createdAt: value.createdAt,
           scope: value.scope, includeAttachments: value.includeAttachments,
           ...(value.klasorDuzeni ? { klasorDuzeni: value.klasorDuzeni } : {}), ...(value.dusen ? { dusen: value.dusen } : {}), targets: value.targets });
@@ -737,25 +821,26 @@
         if (job && job.fileKey !== fileKey) throw new Error('İndirme planının dosyası uyuşmuyor.');
         if (operation === 'getBulkDownload') return { data: job, revision };
         if (operation === 'createBulkDownload') {
-          if (job) return { data: job, revision };
-          if (Object.keys(index.files || {}).length >= 1000) throw new Error('İndirme kayıtları sınırına ulaşıldı. Tamamlanan planları kaldırın.');
+          await epochDenetle(args);
+          // yerine: yalnız tamamlanmış ve kaydı süren parçası olmayan o plan tek yazıda katlanıp değişir; başka plan olduğu gibi döner.
+          if (job && (args.yerine !== job.id || job.cursor < job.targets.length || job.pendingDownload)) return { data: job, revision };
+          if (!job && Object.keys(index.files || {}).length >= 1000) throw new Error('İndirme kayıtları sınırına ulaşıldı. Tamamlanan planları kaldırın.');
           const next = bulk.create(args, crypto.randomUUID());
           await write({ [planKey]: planOf(next), [key]: stateOf(next), uhdBulkDownloadIndex: { v: 1, files: { ...index.files, [fileKey]: key } },
-            ...await gecmisYamasi({ tur: 'plan', job: next, rec: await kayitEtiketi(fileKey) }) });
+            ...(job ? await inenYamasi(bulk, key + '_inen', job) : {}), ...await gecmisYamasi({ tur: 'plan', job: next, rec: await kayitEtiketi(fileKey) }) }, [], sessiz);
           return { data: next, revision };
         }
         if (!job || job.id !== args.jobId) return { data: null, revision };
         if (operation === 'discardBulkDownload') {
           if (job.pendingDownload) return { data: false, revision };
-          const files = { ...index.files }; delete files[fileKey];
-          await write({ uhdBulkDownloadIndex: { v: 1, files }, ...await gecmisYamasi({ tur: 'planSil', fileKey, id: job.id }) }, [key, planKey]);
+          await write({ ...await silinmis(job.id), ...await inenYamasi(bulk, key + '_inen', job) }, [key, planKey], sessiz);
           return { data: true, revision };
         }
         const next = operation === 'reserveBulkPart' ? bulk.reserve(job, args, crypto.randomUUID())
           : operation === 'attachBulkPart' ? bulk.attach(job, args.token, args.downloadId)
             : bulk.settle(job, args);
         // Parça kayıtları yalnız küçük ilerleme kaydını yazar (geçmiş büyüyebilir); geçmişteki ilerlemeyi işin sahibi sekme yazar.
-        if (next) await write({ [key]: stateOf(next), ...(!plan ? { [planKey]: planOf(next) } : {}) });
+        if (next) await write({ [key]: stateOf(next), ...(!plan ? { [planKey]: planOf(next) } : {}) }, [], sessiz);
         return { data: next, revision };
       }
       if (operation === 'getBalance' || operation === 'saveBalance') {
@@ -853,7 +938,7 @@
       const args = ['indirmeKaydet', 'indirmeSekmeAcildi'].includes(message.operation) && message.args && typeof message.args === 'object' ? { ...message.args, sekme: sender.tab?.id ?? null } : message.args;
       broker(message.operation, args, typeof message.hesap === 'string' ? message.hesap : null).then(result => reply({ ok: true, ...result }), error => reply(error?.code === 'storage-size'
         ? { ok: false, code: 'depo-boyut', error: 'Şifreli depolama işlemi 32 MiB sınırını aşıyor. Mevcut veriler değiştirilmedi.' }
-        : error?.code === 'hesap-uyusmuyor' ? { ok: false, code: 'hesap-uyusmuyor', error: error.message }
+        : ['hesap-uyusmuyor', 'plan-bozuk', 'gec-yazi'].includes(error?.code) ? { ok: false, code: error.code, error: error.message }
         : acilisHatasi && error === acilisHatasi.error && !acilisHatasi.kalici
           ? { ok: false, code: 'depo-gecici', error: 'Şifreli depolama geçici olarak açılamadı. Veriler sıfırlanmadı; birkaç saniye sonra yeniden deneyin.' }
           : { ok: false, code: 'depo-acilamadi', error: 'Şifreli depolama açılamadı veya yazılamadı. Veriler sıfırlanmadı; aynı Chrome profilinde tekrar deneyin.' }));
@@ -886,7 +971,7 @@
   }
   // Yalnız okuyan işlemler geçici hatada yinelenir: worker açılışı (SW yeniden başlarken) ya da kasanın 5 sn sonra yeniden
   // açılışı beklenir. Yazılar yinelenmez (çift yan etki olmasın); kalıcı hata ve süre dolan deneme kodlu hatayla düşer.
-  const OKUMALAR = new Set(['indirmeListesi', 'get', 'indexMeta', 'findRecord', 'getSafahat', 'getBalance', 'malvarligiOku', 'getBulkDownload', 'listBulkDownloads', 'status']);
+  const OKUMALAR = new Set(['indirmeListesi', 'get', 'indexMeta', 'findRecord', 'getSafahat', 'getBalance', 'malvarligiOku', 'getBulkDownload', 'listBulkDownloads', 'inenOku', 'status']);
   const GECICI = new Set(['depo-gecici', 'depo-yanitsiz']), TEKRAR_MS = [1000, 5000];
   // Sekmenin doğruladığı UYAP hesabı (hesapDegistir sonucu); istekle gönderilir, aracı başka hesaba yazmayı reddeder.
   let bagliHesap = null, hesapGecerli = true;
@@ -988,13 +1073,21 @@
     },
     listBulkDownloads: async () => (await request('listBulkDownloads')).data,
     indirmeListesi: async () => (await request('indirmeListesi')).data,
-    indirmeKaydet: async ogeler => (await request('indirmeKaydet', { ogeler })).data,
+    // epoch: özetlerin ait olduğu yerel veri sürümü; veriler bu arada silindiyse yazı reddedilir (gec-yazi).
+    indirmeKaydet: async (ogeler, epoch) => (await request('indirmeKaydet', { ogeler, ...(epoch === undefined ? {} : { epoch }) })).data,
     indirmeSil: async anahtar => (await request('indirmeSil', { anahtar })).data,
     indirmeIstek: async (anahtar, no) => (await request('indirmeIstek', { anahtar, no })).data,
     indirmeSekmeAcildi: async oturum => (await request('indirmeSekmeAcildi', { oturum })).data,
     clearBulkDownloads: async () => (await request('clearBulkDownloads')).data,
     clearAppData: async () => (await request('clearAppData')).data,
-    discardBulkDownload: async (fileKey, jobId) => (await request('discardBulkDownload', { fileKey, jobId })).data,
+    discardBulkDownload: async (fileKey, jobId, { bozuk = false } = {}) => (await request('discardBulkDownload', { fileKey, jobId, ...(bozuk ? { bozuk: true } : {}) })).data,
+    // İndirilenler kaydı: { kimlikler, atlanan, bozuk? }. Tek ZIP işlemlerini yalnız service worker kullanır.
+    inenOku: async fileKey => (await request('inenOku', { fileKey })).data,
+    inenSifirla: async fileKey => (await request('inenSifirla', { fileKey })).data,
+    zipBekle: async options => (await request('zipBekle', options)).data,
+    zipBagla: async options => (await request('zipBagla', options)).data,
+    zipBitir: async options => (await request('zipBitir', options)).data,
+    zipBekleyenler: async () => (await request('zipBekleyenler')).data,
     reserveBulkPart: async options => (await request('reserveBulkPart', options)).data,
     attachBulkPart: async options => (await request('attachBulkPart', options)).data,
     settleBulkPart: async options => (await request('settleBulkPart', options)).data,
@@ -1018,5 +1111,6 @@
       if (sonuc?.ok && typeof sonuc.hesap === 'string') { bagliHesap = sonuc.hesap; hesapGecerli = true; }
       return sonuc;
     },
+    bagliHesap: () => bagliHesap,
     hesapEtkin: () => hesapGecerli };
 })();

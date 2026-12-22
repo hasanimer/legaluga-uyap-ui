@@ -5,6 +5,10 @@
   const MAX_BYTES = 256 * 1024 * 1024;
   const MAX_ENTRIES = 5000;
   const MAX_NAME_BYTES = 220;
+  // Windows'ta tam yol 259 karakteri aşınca "Tümünü ayıkla" hata verir. Ayıklama ZIP adıyla yeni bir klasör açar; bu yüzden ZIP adı,
+  // içindeki yol ve indirme klasörü birlikte sığmalıdır: ad (uzantısız) en çok 64, dosya klasörüne inen parçada 50; içerideki
+  // yol ya da düz ad (uzantılı) en çok 150.
+  const ARCHIVE_NAME_MAX = 64, PART_NAME_MAX = 50, ENTRY_PATH_MAX = 150;
   const UINT32_MAX = 0xffffffff;
   const encoder = new TextEncoder();
   const typeKeyRaw = value => String(value).toLocaleLowerCase('tr-TR').normalize('NFD')
@@ -85,10 +89,38 @@
     return clean(base, 'Evrak', MAX_NAME_BYTES - encoder.encode(suffix).length) + suffix;
   }
 
-  function archiveName(rec, scope = '') {
-    const r = rec || {};
-    const parts = [clean(r.birimAdi, '', 95), clean(r.dosyaNo, '', 45), clean(scope, 'Evraklar', 60)].filter(Boolean);
-    return filename(parts.join('_'), 'zip');
+  const shorten = (value, max) => {
+    const chars = [...value];
+    return chars.length > max ? chars.slice(0, max).join('').replace(/[ ._-]+$/g, '') : value;
+  };
+  // Kısalan ad, tam adın dört haneli izini taşır: aynı esas numaralı iki dosyanın ZIP adı ve klasörü ayrı kalır.
+  function iz(value) {
+    let h = 0x811c9dc5;
+    for (const byte of encoder.encode(value)) h = Math.imul(h ^ byte, 0x01000193) >>> 0;
+    return '-' + ((h ^ h >>> 16) & 0xffff).toString(16).padStart(4, '0');
+  }
+  // Uzun dosya no kısalırken ("2031-12345 Talimat") esas numarası kalır.
+  const ESAS_MAX = 16;
+  const esasKisa = value => [...value].length <= ESAS_MAX ? value : (/\d{4}-\d{1,6}(?!\d)/.exec(value)?.[0] || shorten(value, ESAS_MAX - 5)) + iz(value);
+  // Birim adı kısalırken yer adı ve daire numarası korunur: "Örnekşehir Anadolu 12. Asliye-1a2b".
+  function birimKisa(value, max) {
+    const ad = clean(value, '', Infinity);
+    if ([...ad].length <= max) return ad;
+    const son = iz(ad), yer = max - son.length, m = /^(\D*)(\d{1,4})\.\s*(.*)$/u.exec(ad);
+    if (!m) return shorten(ad, yer) + son;
+    const no = `${m[1] ? ' ' : ''}${m[2]}.`, bas = shorten(m[1].trim(), Math.max(0, yer - no.length)) + no, kalan = yer - [...bas].length - 1;
+    return (kalan > 2 ? `${bas} ${shorten(m[3], kalan)}` : bas) + son;
+  }
+
+  // Kapsam ve parça eki olduğu gibi kalır; sığmayan adda dosya no'nun ek metni ve birim adı kısalır. onceki: planın ilk
+  // parçasının adı. Adların kısalmasından önce başlamış plan eski uzun adıyla sürer, parçaları aynı klasörde kalır.
+  function archiveName(rec, scope = '', onceki = '') {
+    const r = rec || {}, ek = clean(scope, 'Evraklar', 60), tamNo = clean(r.dosyaNo, '', Infinity);
+    const eskiBas = [clean(r.birimAdi, '', 95), clean(tamNo, '', 45)].filter(Boolean).join('_') + '_';
+    if (String(onceki).normalize('NFC').startsWith(eskiBas)) return filename(eskiBas + ek, 'zip');
+    const max = ek.startsWith('Parça_') ? PART_NAME_MAX : ARCHIVE_NAME_MAX, yer = no => max - [...ek].length - [...no].length - 2;
+    const no = [...clean(r.birimAdi, '', Infinity)].length <= yer(tamNo) ? tamNo : esasKisa(tamNo);
+    return filename([birimKisa(r.birimAdi, Math.max(10, yer(no))), no, ek].filter(Boolean).join('_'), 'zip');
   }
 
   function dateParts(value) {
@@ -116,25 +148,31 @@
     return parts;
   }
 
-  function documentName(rec, item, ext) {
+  // onekBoyu: çağıranın adın başına ekleyeceği metnin uzunluğu.
+  function documentName(rec, item, ext, onekBoyu = 0) {
     const x = item || {}, main = x.ana || x, e = x.e || {};
     const date = dateParts(x.onay || e.onaylandigiTarih || main.onay);
     const stamp = date ? date.slice(0, 3).map((n, i) => String(n).padStart(i ? 2 : 4, '0')).join('-') : 'Tarihsiz';
-    const parts = [];
     const group = String(x.dosya || main.dosya || '').trim();
     const groupMatch = /^(.*?)\((.*)\)$/.exec(group);
     const groupNo = (groupMatch ? groupMatch[1] : group).trim();
-    if (group && groupNo !== String((rec || {}).dosyaNo || '').trim()) parts.push(clean(groupMatch ? `${groupMatch[2]} ${groupMatch[1]}` : group, '', 55));
-    parts.push(stamp);
-    if (x.ana) {
-      parts.push(clean(main.tur || (main.e || {}).tur, 'Evrak', 60));
-      const type = x.ekTuru || x.tur || e.tur || '';
-      const number = Number.isInteger(x.ekIndis) && x.ekIndis >= 0 ? ` ${x.ekIndis + 1}` : '';
-      parts.push(clean(/^Ek(?:\s|$)/i.test(type) ? type : `Ek${number}${type ? ' - ' + type : ''}`, 'Ek', 60));
-    } else parts.push(clean(x.tur || e.tur, 'Evrak', 90));
     const no = x.no || e.birimEvrakNo || main.no || (main.e || {}).birimEvrakNo;
-    if (no != null && no !== '') parts.push(clean(no, '', 25));
-    return filename(parts.filter(Boolean).join('_'), ext);
+    const kur = (grupMax, anaMax, turMax, noMax) => {
+      const parts = [];
+      if (group && groupNo !== String((rec || {}).dosyaNo || '').trim()) parts.push(clean(groupMatch ? `${groupMatch[2]} ${groupMatch[1]}` : group, '', grupMax));
+      parts.push(stamp);
+      if (x.ana) {
+        parts.push(clean(main.tur || (main.e || {}).tur, 'Evrak', anaMax));
+        const type = x.ekTuru || x.tur || e.tur || '';
+        const number = Number.isInteger(x.ekIndis) && x.ekIndis >= 0 ? ` ${x.ekIndis + 1}` : '';
+        parts.push(clean(/^Ek(?:\s|$)/i.test(type) ? type : `Ek${number}${type ? ' - ' + type : ''}`, 'Ek', anaMax));
+      } else parts.push(clean(x.tur || e.tur, 'Evrak', turMax));
+      if (no != null && no !== '') parts.push(clean(no, '', noMax));
+      return filename(parts.filter(Boolean).join('_'), ext);
+    };
+    // Uzun adda bölümler kısalır; tarih ve evrak numarası adın içinde kalır.
+    const ad = kur(55, 60, 90, 25);
+    return ad.length + onekBoyu <= ENTRY_PATH_MAX - 5 ? ad : kur(32, 28, 60, 18);   // 5: aynı adlarda eklenen " (2)" payı
   }
 
   const collisionKey = name => name.normalize('NFC').toUpperCase();
@@ -146,7 +184,7 @@
     const sourceKey = collisionKey(original);
     for (let i = nextIndices && nextIndices.get(sourceKey) || 1; ; i++) {
       const suffix = i === 1 ? '' : ` (${i})`;
-      const head = clean(base, 'Evrak', MAX_NAME_BYTES - encoder.encode(suffix + ext).length);
+      const head = shorten(clean(base, 'Evrak', MAX_NAME_BYTES - encoder.encode(suffix + ext).length), ENTRY_PATH_MAX - suffix.length - ext.length);
       const name = head + suffix + ext;
       const key = collisionKey(name);
       if (!usedKeys.has(key)) {
@@ -287,9 +325,10 @@
   }
 
   // Klasör düzeninde indirme: avukat / yargı türü / birim türü / dosya ağacı. Evraklar özgün biçimleriyle kalır.
-  // Yollar (uzantı dahil) 200 karakteri aşmaz; Windows'un 260 sınırında çıkarma klasörüne yer kalır. Ana evrak adı,
-  // yanındaki _ekler klasöründe en az 16 karakterlik ek adına yer bırakacak kadar kısaltılır.
-  const FOLDER_PATH_MAX = 200, EK_ROOM = 7 + 16;
+  // Yol sınırı düzenin kaydındadır (yolSiniri). Kaydında sınır olmayan yarım planlar eski kuralla (200) sürer: önceki parçaların
+  // yolları değişmez. Ana evrak adı, yanındaki _ekler klasöründe ek adına yer bırakacak kadar kısaltılır.
+  const FOLDER_PATH_MAX = 200, EK_ROOM = 7 + 16, KOK_MAX = 66;
+  const yolSiniri = layout => Number.isInteger(layout?.yolSiniri) ? layout.yolSiniri : FOLDER_PATH_MAX;
   /** @type {readonly (readonly [string, readonly string[]])[]} */
   const KATEGORILER = Object.freeze([
     // Önce özgül kurallar: aynı kelimeyi taşıyan genel kurallardan önce eşleşir.
@@ -345,26 +384,49 @@
     }
     return clean(upperTr(text.replace(/\s+/g, ' ')), 'BİRİM', 60);
   }
-  const shorten = (value, max) => {
-    const chars = [...value];
-    return chars.length > max ? chars.slice(0, max).join('').replace(/[ ._-]+$/g, '') : value;
-  };
   const segment = (value, fallback, max) => shorten(clean(value, fallback, Infinity), max) || fallback;
-  function folderLayout(rec, avukat, now = Date.now()) {
+  // Kısmi arşivin (İnmemişler, seçili evraklar, eksik ZIP) adı ve kök klasörü tarihlidir: eski arşivin üzerine açılınca onun
+  // evraklarını ve uyap-project.json kaydını değiştirmesin.
+  function tarihEki(now = Date.now()) {
+    const [yil, ay, gun, saat, dakika, saniye] = (dateParts(now) || dateParts(Date.now())).map((n, i) => String(n).padStart(i ? 2 : 4, '0'));
+    return `${yil}-${ay}-${gun} ${saat}.${dakika}.${saniye}`;
+  }
+  function folderLayout(rec, avukat, now = Date.now(), ek = '') {
     const r = rec || {}, yargi = yargiKlasoru(r);
-    return { v: 1, avukat: segment(avukat, 'Avukat', 30), yargi, birimTuru: birimTuru(r),
+    return { v: 1, yolSiniri: ENTRY_PATH_MAX, avukat: segment(avukat, 'Avukat', 30), yargi, birimTuru: birimTuru(r),
       mahkeme: segment(r.birimAdi, 'Mahkeme', 80), esasNo: String(r.dosyaNo || '').slice(0, 60),
       dosyaId: String(r.dosyaId ?? '').slice(0, 100), birimId: String(r.birimId ?? '').slice(0, 100),
       caseType: String(r.dosyaTur || r.yargiTuruAdi || yargi).slice(0, 100), isIcra: yargi === 'İcra',
-      clonedAt: new Date(now).toISOString() };
+      clonedAt: new Date(now).toISOString(), ...(ek ? { ek: String(ek).slice(0, 40) } : {}) };
+  }
+  // Sığan ad değişmez. Sığmayınca sırayla birim türü, avukat, dosya no'nun ek metni ve mahkeme adı kısalır; esas numarası ile kısmi arşivin tarihi kalır.
+  function kisaKok(l) {
+    const yargi = segment(l.yargi, 'Hukuk', 10), mahkeme = clean(l.mahkeme, 'Mahkeme', Infinity);
+    const tarih = l.ek ? segment(String(l.ek).replace(/^\d\d(\d\d)-(\d\d)-(\d\d) (\d\d)\.(\d\d)\.(\d\d)$/, '$1$2$3-$4$5$6'), '', 16) : '';
+    let esas = clean(String(l.esasNo || '').replace(/[\\/]/g, '-'), '', Infinity);
+    let avukat = segment(l.avukat, 'Avukat', 30), birim = segment(l.birimTuru, 'BİRİM', 35);
+    const max = l.ek ? KOK_MAX + 2 : KOK_MAX, dar = l.ek ? 12 : 14;
+    const son = () => [esas, tarih].filter(Boolean).map(x => ' ' + x).join('');
+    const yer = () => max - 3 - [...avukat + yargi + birim + son()].length, sigar = () => [...mahkeme].length <= yer();
+    if (!sigar()) birim = segment(birim.replace(/ (?:MAHKEMESİ|DAİRESİ|MÜDÜRLÜĞÜ|BAŞSAVCILIĞI)$/u, ''), 'BİRİM', dar);
+    if (!sigar()) avukat = segment(avukat, 'Avukat', dar);
+    if (!sigar()) esas = esasKisa(esas);
+    return [avukat, yargi, birim, birimKisa(mahkeme, Math.max(10, yer())) + son()].join('/');
   }
   function caseRoot(layout) {
     const l = layout || {};
+    if (yolSiniri(l) < FOLDER_PATH_MAX) return kisaKok(l);
     const esas = String(l.esasNo || '').replace(/[\\/]/g, '-');
     // Esas numarası kısaltmada korunur: mahkeme adı kısalır.
     const mahkeme = segment(l.mahkeme, 'Mahkeme', Math.max(10, 49 - esas.length));
     return [segment(l.avukat, 'Avukat', 30), segment(l.yargi, 'Hukuk', 10), segment(l.birimTuru, 'BİRİM', 35),
-      segment([mahkeme, esas].filter(Boolean).join(' '), 'Dosya', 50)].join('/');
+      [segment([mahkeme, esas].filter(Boolean).join(' '), 'Dosya', 50), ...(l.ek ? [segment(l.ek, 'Seçim', 40)] : [])].join(' ')].join('/');
+  }
+  // Eksik kalan ZIP de kısmi arşivdir: yolları tarihli kök klasörle yeniden türetilir (hedefler ilk hedef listesidir).
+  function kismiYollar(layout, targets, entries, rows, ek) {
+    const yeni = { ...layout, ek }, eski = folderPaths(layout, targets), yollar = folderPaths(yeni, targets), es = new Map(eski.map((yol, i) => [yol, yollar[i]]));
+    const cevir = yol => { const nokta = yol.lastIndexOf('.'); return es.has(yol) ? es.get(yol) : es.has(yol.slice(0, nokta)) ? es.get(yol.slice(0, nokta)) + yol.slice(nokta) : yol; };
+    return { layout: yeni, entries: entries.map(x => x.path ? { ...x, name: cevir(x.name) } : x), rows: rows.map(x => ({ ...x, path: cevir(x.path) })) };
   }
   // UYAP'ta evrakın yönü (gelen/giden) varsa kullanılır; liste verisinde yoksa Dosya.
   function yon(item) {
@@ -385,19 +447,23 @@
   }
   // Hedeflerin tamamı için kararlı ve benzersiz yollar (uzantısız). Devamda aynı hedef listesi aynı yolları verir.
   function folderPaths(layout, targets) {
-    const root = caseRoot(layout), used = new Set(), mains = new Map(), out = [];
-    const take = (dir, base, reserve = 0) => {
+    const root = caseRoot(layout), used = new Set(), mains = new Map(), out = [], sinir = yolSiniri(layout), eski = sinir >= FOLDER_PATH_MAX;
+    const take = (dir, base, reserve = 0, taban = 7) => {
       for (let i = 1; ; i++) {
         const suffix = i === 1 ? '' : ` (${i})`;
-        const room = Math.max(12, FOLDER_PATH_MAX - [...dir].length - 1 - 6 - reserve - suffix.length);
+        const room = Math.max(eski ? 12 : taban, sinir - [...dir].length - 1 - 6 - reserve - suffix.length);
         const name = shorten(base, room) + suffix, key = collisionKey(dir + '/' + name);
         if (!used.has(key)) { used.add(key); return dir + '/' + name; }
       }
     };
     // Ana evrak [anahtar, dosya grubu, aynı bilgili gruptaki sıra] ile tekildir; ek, kendi ana evrakının klasörüne girer.
+    const kimlik = main => JSON.stringify([main.k, main.dosya || '', main.grupSira || 0]);
+    const ekli = new Set((Array.isArray(targets) ? targets : []).filter(x => x?.ana).map(x => kimlik(x.ana)));
+    // Yer yalnız eki de inen evrakta ayrılır: kalan yerin beşte ikisi, en az 13 karakter ("Ek01_" ve adın başı).
+    const ekPayi = (dir, id) => eski ? EK_ROOM : ekli.has(id) ? 7 + Math.max(13, Math.floor((sinir - [...dir].length - 14) * 0.4)) : 0;
     const mainPath = main => {
-      const id = JSON.stringify([main.k, main.dosya || '', main.grupSira || 0]);
-      if (!mains.has(id)) mains.set(id, take(`${root}/evraklar/${yon(main)}/${kategori(main.tur || main.e?.tur)}`, mainBase(main), EK_ROOM));
+      const id = kimlik(main), dir = `${root}/evraklar/${yon(main)}/${kategori(main.tur || main.e?.tur)}`;
+      if (!mains.has(id)) mains.set(id, take(dir, mainBase(main), ekPayi(dir, id), 10));   // tarih hiç kesilmez
       return mains.get(id);
     };
     for (const item of Array.isArray(targets) ? targets : []) if (item && !item.ana) mainPath(item);
@@ -514,7 +580,7 @@
   }
 
   globalThis.UHD = globalThis.UHD || {};
-  globalThis.UHD.evrakZip = { kategori, yargiKlasoru, birimTuru, folderLayout, caseRoot, folderPaths, projectJson, folderExtras, FOLDER_PATH_MAX,
+  globalThis.UHD.evrakZip = { kategori, yargiKlasoru, birimTuru, tarihEki, kismiYollar, folderLayout, caseRoot, folderPaths, projectJson, folderExtras, FOLDER_PATH_MAX, yolSiniri,
     archiveName, documentName, uniqueName, createZip, documentType, typeGroups, selectRows, MAX_BYTES, MAX_ENTRIES,
     desktopControls, bindDesktopTransfer, desktopExtension, desktopPackage, DESKTOP_EXTENSIONS, DESKTOP_MAX_BYTES, DESKTOP_FILENAME };
 })();

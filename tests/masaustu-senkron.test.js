@@ -14,7 +14,6 @@ const durusma = (extra = {}) => ({ id: 'd-1', key: ANAHTAR, dosyaNo: '2031/100',
 const DUZEN = { v: 1, isIcra: false, avukat: 'Av. Sentetik Vekil', yargi: 'Hukuk', mahkeme: 'Sentetik 1. Asliye Hukuk Mahkemesi', esasNo: '2031/100' };
 const ZIP_ADI = 'Sentetik 1. Asliye Hukuk Mahkemesi_2031-100_Evraklar.zip';
 const ZIP_YOLU = `Legaluga-Senkron/arsivler/Sentetik 1. Asliye Hukuk Mahkemesi 2031-100/${ZIP_ADI}`;
-const BLOB = 'blob:https://avukat.uyap.gov.tr/00000000-0000-4000-8000-000000000001';
 const UYAP_SEKMESI = { id: 'ext', tab: { id: 3 }, frameId: 0, url: 'https://avukat.uyap.gov.tr/main/avukat/index.jsp', documentLifecycle: 'active' };
 const AYARLAR_SAYFASI = { id: 'ext', url: 'chrome-extension://ext/options.html', documentLifecycle: 'active' };
 const kopya = v => (v === undefined ? undefined : JSON.parse(JSON.stringify(v)));
@@ -144,7 +143,7 @@ test('eşitleme kapalıyken hiçbir şey yazılmaz', async () => {
   d.yay({ uhdProgress: { newValue: { running: false, final: true } } });
   await d.calisan.bosta();
   assert.deepEqual(await d.ileti({ type: 'uhd-senkron-simdi' }, AYARLAR_SAYFASI), { ok: false, kapali: true });
-  assert.deepEqual(await d.ileti({ type: 'uhd-senkron-zip', fileKey: ANAHTAR, url: BLOB, name: ZIP_ADI, layout: DUZEN }, UYAP_SEKMESI), { ok: false });
+  assert.equal(await d.calisan.parcaYolu({ klasorDuzeni: DUZEN }, ZIP_ADI), null);
   assert.equal(await d.calisan.parcaYolu({ klasorDuzeni: DUZEN }, ZIP_ADI), null);
   assert.deepEqual(d.cagrilar, []);
   assert.ok(!('uhdSenkronDurum' in d.depo));
@@ -231,41 +230,23 @@ test('dosya beklenen adla kaydedilemezse hata kaydedilir ve sonraki tetikleyici 
   assert.match((await d.calisan.yaz(true)).durum.hata, /yazılamadı/);
 });
 
-test('tek arşiv eşitleme klasörüne iner; bitince yolu dosyanın kaydına ve eşitleme dosyasına girer', async () => {
-  const d = duzenek({ yerel: { ...ACIK, ...VERI } });
-  const istek = { type: 'uhd-senkron-zip', fileKey: ANAHTAR, url: BLOB, name: ZIP_ADI, layout: { mahkeme: DUZEN.mahkeme, esasNo: DUZEN.esasNo } };
-  assert.deepEqual(await d.ileti(istek, UYAP_SEKMESI), { ok: true });
-  assert.deepEqual(d.indirmeler(ZIP_YOLU), [{ url: BLOB, filename: ZIP_YOLU, saveAs: false, conflictAction: 'overwrite' }]);
-  const kimlik = d.sonKimlik();
-  assert.deepEqual(d.depo.uhdSenkronArsiv.bekleyen[kimlik].key, ANAHTAR);
-  await d.calisan.bosta();
-  assert.deepEqual(icerik(d.yazilar().at(-1).url).dosyalar[0].arsivler, [], 'inmekte olan arşiv listeye girmez');
-  d.bitir(kimlik);
-  const goreli = ZIP_YOLU.slice('Legaluga-Senkron/'.length);
-  await bekleKadar(() => d.yazilar().length > 1 && icerik(d.yazilar().at(-1).url).dosyalar[0].arsivler.length === 1, 'arşiv yolunun yazılması');
-  assert.deepEqual(d.depo.uhdSenkronArsiv, { v: 1, dosyalar: { [ANAHTAR]: [goreli] }, bekleyen: {} });
+test('biten arşivin yolu dosyanın kaydına ve eşitleme dosyasına bir kez girer', async () => {
+  const d = duzenek({ yerel: { ...ACIK, ...VERI } }), goreli = ZIP_YOLU.slice('Legaluga-Senkron/'.length);
+  assert.equal(await d.calisan.arsivBitti(ANAHTAR, `/Users/sentetik/Downloads/${ZIP_YOLU}`), true);
+  await bekleKadar(() => d.yazilar().length > 0 && icerik(d.yazilar().at(-1).url).dosyalar[0].arsivler.length === 1, 'arşiv yolunun yazılması');
+  assert.deepEqual(d.depo.uhdSenkronArsiv, { v: 1, dosyalar: { [ANAHTAR]: [goreli] } });
   assert.deepEqual(icerik(d.yazilar().at(-1).url).dosyalar[0].arsivler, [goreli]);
   assert.equal(d.depo.uhdSenkronDurum.arsiv, 1);
-  // Aynı arşiv yeniden inince yol yinelenmez.
-  assert.deepEqual(await d.ileti(istek, UYAP_SEKMESI), { ok: true });
-  d.bitir(d.sonKimlik());
-  await bekleKadar(() => Object.keys(d.depo.uhdSenkronArsiv.bekleyen).length === 0, 'ikinci indirmenin kapanması');
-  assert.deepEqual(d.depo.uhdSenkronArsiv.dosyalar[ANAHTAR], [goreli]);
-  // Yarıda kesilen indirme listeye girmez; bekleyen kaydı silinir.
-  assert.deepEqual(await d.ileti({ ...istek, fileKey: ANAHTAR2 }, UYAP_SEKMESI), { ok: true });
-  d.bitir(d.sonKimlik(), 'interrupted', '');
-  await bekleKadar(() => Object.keys(d.depo.uhdSenkronArsiv.bekleyen).length === 0, 'kesilen indirmenin kapanması');
-  assert.ok(!(ANAHTAR2 in d.depo.uhdSenkronArsiv.dosyalar));
+  await d.calisan.arsivBitti(ANAHTAR, `/Users/sentetik/Downloads/${ZIP_YOLU}`);
+  assert.deepEqual(d.depo.uhdSenkronArsiv.dosyalar[ANAHTAR], [goreli], 'aynı arşiv yeniden inince yol yinelenmez');
 });
 
 test('arsivler listesine Chrome\'un diske yazdığı son ad girer: " (1)" eki alan arşiv istenen adla değil, biten adla kaydedilir', async () => {
   const d = duzenek({ yerel: { ...ACIK, ...VERI, uhdIndex: { ...VERI.uhdIndex, records: [kayit(), kayit({ key: ANAHTAR2, dosyaNo: '2031/200' })] } } });
-  const istek = { type: 'uhd-senkron-zip', fileKey: ANAHTAR, url: BLOB, name: ZIP_ADI, layout: { mahkeme: DUZEN.mahkeme, esasNo: DUZEN.esasNo } };
   const ekli = ZIP_YOLU.slice('Legaluga-Senkron/'.length).replace(/\.zip$/, ' (1).zip');
   const arsivler = anahtar => icerik(d.yazilar().at(-1).url).dosyalar.find(x => x.key === anahtar).arsivler;
   // Tek ZIP: Chrome indirmeyi başka adla bitirirse (aynı ad kilitliyse ya da başka bir ayar ek koyduysa) kayıt o adı taşır.
-  assert.deepEqual(await d.ileti(istek, UYAP_SEKMESI), { ok: true });
-  d.bitir(d.sonKimlik(), 'complete', `/Users/sentetik/Downloads/Legaluga-Senkron/${ekli}`);
+  assert.equal(await d.calisan.arsivBitti(ANAHTAR, `/Users/sentetik/Downloads/Legaluga-Senkron/${ekli}`), true);
   await bekleKadar(() => d.yazilar().length > 0 && arsivler(ANAHTAR).length === 1, 'ekli adın yazılması');
   assert.deepEqual(arsivler(ANAHTAR), [ekli]);
   assert.equal(JSON.stringify(d.depo.uhdSenkronArsiv).includes(ZIP_ADI), false, 'istenen ad kayda girmez');
@@ -275,29 +256,9 @@ test('arsivler listesine Chrome\'un diske yazdığı son ad girer: " (1)" eki al
   await bekleKadar(() => arsivler(ANAHTAR).length === 2, 'parça adının yazılması');
   assert.deepEqual(arsivler(ANAHTAR), [ekli, parca]);
   // Chrome arşivi eşitleme klasörünün dışına kaydettiyse (ör. adı başka bir eklenti değiştirdi) yol listeye girmez.
-  assert.deepEqual(await d.ileti({ ...istek, fileKey: ANAHTAR2 }, UYAP_SEKMESI), { ok: true });
-  d.bitir(d.sonKimlik(), 'complete', '/Users/sentetik/Downloads/baska-ad.zip');
-  await bekleKadar(() => Object.keys(d.depo.uhdSenkronArsiv.bekleyen).length === 0, 'klasör dışı indirmenin kapanması');
+  assert.equal(await d.calisan.arsivBitti(ANAHTAR2, '/Users/sentetik/Downloads/baska-ad.zip'), false);
   await d.calisan.bosta();
   assert.deepEqual(arsivler(ANAHTAR2), []);
-});
-
-test('arşiv isteği yalnız UYAP üst çerçevesinden, UYAP blob adresi ve güvenli adla kabul edilir', async () => {
-  const d = duzenek({ yerel: { ...ACIK, ...VERI } });
-  const istek = { type: 'uhd-senkron-zip', fileKey: ANAHTAR, url: BLOB, name: ZIP_ADI, layout: DUZEN };
-  const redler = [
-    [istek, { ...UYAP_SEKMESI, id: 'baska-eklenti' }], [istek, { ...UYAP_SEKMESI, frameId: 4 }], [istek, { ...UYAP_SEKMESI, url: 'https://ornek.invalid/' }],
-    [istek, AYARLAR_SAYFASI], [istek, { ...UYAP_SEKMESI, documentLifecycle: 'prerender' }],
-    [{ ...istek, url: 'https://ornek.invalid/a.zip' }, UYAP_SEKMESI], [{ ...istek, url: 'blob:https://ornek.invalid/00000000-0000-4000-8000-000000000001' }, UYAP_SEKMESI],
-    [{ ...istek, name: '../../a.zip' }, UYAP_SEKMESI], [{ ...istek, name: 'a.exe' }, UYAP_SEKMESI], [{ ...istek, layout: null }, UYAP_SEKMESI],
-    [{ ...istek, fileKey: '' }, UYAP_SEKMESI]];
-  for (const [msg, sender] of redler) assert.deepEqual(await d.ileti(msg, sender), { ok: false });
-  // Sekme bu arada UYAP'tan ayrıldıysa indirme başlamaz; Chrome yolu reddederse içerik betiği eski yola döner.
-  d.ayar.sekmeAdresi = 'https://ornek.invalid/';
-  assert.deepEqual(await d.ileti(istek, UYAP_SEKMESI), { ok: false });
-  d.ayar.sekmeAdresi = UYAP_SEKMESI.url; d.ayar.reddet = true;
-  assert.deepEqual(await d.ileti(istek, UYAP_SEKMESI), { ok: false });
-  assert.deepEqual(d.indirmeler(), []);
 });
 
 test('parçalı indirme: klasör düzenindeki planın parçası eşitleme klasörüne yönlenir, biten parçanın yolu kaydedilir', async () => {
@@ -367,20 +328,13 @@ test('onaylanınca ayar kaydedilir ve ilk eşitleme istenir; kapatınca yazı du
   assert.deepEqual(s.bildirimler.at(-1), ['Eşitleme kapatıldı. Legaluga-Senkron klasöründeki dosyalar silinmedi.', undefined]);
 });
 
-test('eşitleme başarısızsa neden gösterilir; içerik betiği arşiv isteğinde yalnız klasör adının iki alanını gönderir', async t => {
+test('eşitleme başarısızsa neden gösterilir', async t => {
   const hata = 'Eşitleme dosyası İndirilenler klasörüne yazılamadı.';
   const s = sayfa(t, { yerel: { uhdSenkronAyar: { acik: true, at: 1 }, uhdSenkronDurum: { at: 9, hata } }, yanit: { ok: false, durum: { hata } } }), kutu = s.kutu();
   await s.tik();
   assert.equal(kutu.querySelector('[data-senkron="durum"]').textContent, `Son eşitleme başarısız: ${hata}`);
   await kutu.querySelector('[data-senkron="simdi"]').click();
   assert.deepEqual(s.bildirimler.at(-1), [hata, 'err']);
-  // Klasör düzenindeki avukat adı gibi alanlar iletiye girmez.
-  assert.equal(await S.zipGonder(ANAHTAR, BLOB, ZIP_ADI, DUZEN), false);
-  assert.deepEqual(s.iletiler.at(-1), { type: 'uhd-senkron-zip', fileKey: ANAHTAR, url: BLOB, name: ZIP_ADI, layout: { mahkeme: DUZEN.mahkeme, esasNo: DUZEN.esasNo } });
-  globalThis.chrome.runtime.sendMessage = async () => ({ ok: true });
-  assert.equal(await S.zipGonder(ANAHTAR, BLOB, ZIP_ADI, DUZEN), true);
-  globalThis.chrome.runtime.sendMessage = async () => { throw new Error('Extension context invalidated.'); };
-  assert.equal(await S.zipGonder(ANAHTAR, BLOB, ZIP_ADI, DUZEN), false);
 });
 
 test('girişte tarama: az önceki genel güncelleme yeniden başlatmaz, yalnız evrak taraması güncelleme sayılmaz', async () => {

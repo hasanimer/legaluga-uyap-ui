@@ -10,16 +10,27 @@
     zipEkler.addEventListener('change', zipSync);
     zipKlasor.addEventListener('change', () => { Promise.resolve(globalThis.chrome?.storage?.local?.set?.({ uhdKlasorDuzeni: zipKlasor.checked })).catch(() => {}); zipSync(); });
     zipParts.addEventListener('change', () => { bulkChoice = true; zipSync(); });
-    bulkResume.addEventListener('click', bulkDownload);
+    bulkResume.addEventListener('click', () => bulkDownload({ devam: true }));
+    zipSifirla.addEventListener('click', async () => {
+      if (closed || zipRun || !(await onaySor({ baslik: 'Bu dosyanın indirme kaydı sıfırlansın mı?', ileti: 'Eklenti bu dosyada hangi evrakları indirdiğini unutur; “İnmemişler” bütün evrakları yeniden seçer. İndirilmiş ZIP dosyaları bilgisayarınızda kalır.', onay: 'Kaydı sıfırla', tehlikeli: true })) || closed || zipRun) return;
+      try { await globalThis.UHDStorage.inenSifirla(rec.key); await inenOku(); zipAgac?.odakla(); zipMessage('İndirme kaydı sıfırlandı.'); }
+      catch (err) { if (!closed) zipMessage(`İndirme kaydı sıfırlanamadı: ${err.message}`, true); }
+    });
     bulkSkip.addEventListener('click', () => {
       const t = bulkTakilan();
       if (closed || zipRun || !t || !downloads) return;
       try { downloads.resume(rec.key, { skip: { jobId: t.jobId, cursor: t.cursor } }); }
       catch (err) { zipMessage(err?.code === 'SOURCE_REQUIRED' ? 'Devam etmek için “Kaldığı yerden devam et”e basın.' : err.message, true); }
     });
+    async function bozukPlanSil() {
+      if (closed || zipRun || !(await onaySor({ baslik: 'Bozuk indirme planı silinsin mi?', ileti: 'Kayıtlı plan okunamıyor; hangi evrakların indiği ondan öğrenilemez. İndirilmiş ZIP dosyaları bilgisayarınızda kalır.', onay: 'Planı sil', tehlikeli: true })) || closed || zipRun) return;
+      try { await globalThis.UHDStorage.discardBulkDownload(rec.key, '', { bozuk: true }); await bulkLoad(true); zipAgac?.odakla(); zipMessage('Bozuk plan silindi; yeni indirmeyi başlatabilirsiniz.'); }
+      catch (err) { if (!closed) zipMessage(err.message, true); }
+    }
     bulkNew.addEventListener('click', async () => {
+      if (bulkBozuk) return bozukPlanSil();
       if (closed || zipRun || (!bulkJob && !bulkState) || !globalThis.navigator?.locks) return;
-      if (!globalThis.UHDBulkPanel?.bosPlan?.(bulkState, bulkJob) && !(await onaySor({ baslik: 'Kaydedilmiş indirme planı sıfırlansın mı?', ileti: 'İndirilmiş ZIP dosyaları bilgisayarınızda kalır. Sonraki indirme yukarıdaki kapsamla yeni bir plan oluşturur.', onay: 'Planı sıfırla', tehlikeli: true }))) return;
+      if (!globalThis.UHDBulkPanel?.bosPlan?.(bulkState, bulkJob) && !(await onaySor({ baslik: 'Kaydedilmiş indirme planı sıfırlansın mı?', ileti: 'İndirilmiş ZIP dosyaları bilgisayarınızda, inen evrakların kaydı eklentide kalır. Sonraki indirme yukarıdaki seçimle yeni bir plan oluşturur.', onay: 'Planı sıfırla', tehlikeli: true }))) return;
       if (closed || zipRun || (!bulkJob && !bulkState)) return;   // onay beklerken ekran kapandı ya da indirme başladı
       try {
         await globalThis.navigator.locks.request(`uhd-bulk-download:${rec.key}`, { ifAvailable: true }, async lock => {
@@ -32,7 +43,7 @@
             if (!downloads.forget(rec.key)) throw new Error('Bu dosyanın indirmesi sürerken plan sıfırlanamaz.');
           }
           bulkState = null;
-          bulkJob = null; bulkIssue = ''; bulkLoaded = true;
+          bulkJob = null; bulkIssue = ''; bulkLoaded = true; await inenOku();
           zipMessage('Plan sıfırlandı. İndirilmiş ZIP dosyaları korundu; yeni indirmeyi başlatabilirsiniz.');
         });
       } catch (err) { if (!closed) zipMessage(err.message, true); }
