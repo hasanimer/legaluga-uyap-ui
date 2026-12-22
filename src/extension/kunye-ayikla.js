@@ -91,7 +91,9 @@
   const DP = `(?:danistay ${KAP}|dan\\. ?|d\\. ?)`;
   const kis = harfler => harfler.split('').join('\\.? ?') + `\\.?${S}${KEK}`;   // HGK, H.G.K., H. G. K.
   // Numaradan önce gelebilen karar tarihi ve esas etiketi: "12.03.2021 tarihli ve 2021/3 …", "Esas No: 2021/3 …".
-  const NUMARA_ON = '(?:\\d{1,2}[./]\\d{1,2}[./]\\d{4}(?: (?:gun|tarihli|tarih))? ?,? ?(?:ve )?)?(?:(?:esas(?: (?:no(?:su)?|numarasi|sayisi))?|e\\.?(?: ?no)?)\\.? ?:? ?)?(?:19|20)\\d{2} ?/';
+  const TARIH_ON = '\\d{1,2}[./]\\d{1,2}[./]\\d{4}(?: (?:gun|tarihli|tarih))? ?,? ?(?:ve )?';
+  const ESAS_ON = '(?:(?:esas(?: (?:no(?:su)?|numarasi|sayisi))?|e\\.?(?: ?no)?)\\.? ?:? ?)?(?:19|20)\\d{2} ?/';
+  const NUMARA_ON = `(?:${TARIH_ON})?${ESAS_ON}`;
   // Sıra önemlidir: aynı yerde başlayan seçeneklerden ilk eşleşen alınır.
   const ANMA = [
     ['ibk', `${YP}?(?:ictiha(?:di|tlari|t) birlestirme (?:buyuk |hukuk |ceza )?genel kurulu${EK}|y?${kis('ibbgk')}|y?${kis('ibgk')}|y?${kis('ibk')})`],
@@ -116,7 +118,9 @@
     // Denetlenen alt derece kararı: "yerel mahkeme kararı (2021/100 E. …)", "istinaf dairesinin 12.03.2021 tarihli ve 2021/3 E. …".
     // Engel değildir: yalnız hemen ardındaki numara alt derecenindir (altDereceNumarasi), sonrakiler yine dairenindir.
     ['alt', `(?:istinaf daire(?:si|sinin|since)|(?:yerel mahkeme|ilk derece(?: mahkeme)?) kararinin)(?= ?\\(? ?${NUMARA_ON})|` +
-      `(?:yerel mahkeme|ilk derece(?: mahkeme)?|istinaf(?: dairesi)?) karar${EK}(?= ?[(:] ?${NUMARA_ON})`]
+      `(?:yerel mahkeme|ilk derece(?: mahkeme)?|istinaf(?: dairesi)?) karar${EK}(?= ?[(:] ?${NUMARA_ON})|` +
+      // Yalın "mahkeme 2021/100 E." ve araya karar tarihi giren "Mahkememizin 12.03.2021 tarihli ve 2021/100 E." (mahkemeninMi).
+      `ilk derece(?= ?\\(? ?${NUMARA_ON})|(?:(?:yuksek|yuce|ust|yerel|ilk derece) )?mahkeme(?:(?= ?\\(? ?${NUMARA_ON})|(?:ce|nin|niz|miz)${EK}(?= ?\\(? ?${TARIH_ON}${ESAS_ON}))`]
   ];
   // Yönelme eki ("Dairesine", "Daire'ye", "Kuruluna", "HGK'ya", "BAŞKANLIĞI'NA") dilekçenin gönderildiği yeri gösterir;
   // ardındaki "ESAS NO … KARAR NO …" alt mahkemenin dosyasıdır, künye değildir. AYM'ye "yapılan başvuru" bundan ayrıktır;
@@ -233,7 +237,7 @@
       while (m[t] === undefined) t++;
       const a = anmaCoz(ANMA[t - 1][0], m[0]);
       a.b = m.index; a.s = m.index + m[0].length;
-      if (a.alt) { a.istinaf = m[0].startsWith('istinaf'); altlar.push(a); continue; }
+      if (a.alt) { a.istinaf = m[0].startsWith('istinaf'); a.mahkemeSozu = /mahkeme(?! ?karar)/.test(m[0]) ? m[0] : ''; altlar.push(a); continue; }
       if (a.mahkeme && a.mahkeme !== 'AYM' && YONELME.test(m[0]) && !ATIF_BAGLACI.test(duz.slice(a.s, a.s + 80))) a.engel = true;
       // "Bölge Adliye/İdare Mahkemesi ... 3. Hukuk Dairesi": yargı yeri belirtilmemiş daire o bağlama aittir.
       const p = anmalar[anmalar.length - 1];
@@ -286,9 +290,37 @@
   // Numara, hemen önünde anılan alt derece kararının mı? Bölge mahkemesinin "istinaf kararı (…)" kendi kararıdır; ayraçtaki
   // "… sayılı ilamıyla", "… sayılı kararıyla" da denetleyen dairenindir.
   const DENETLEYENIN = /^ ?sayili (?:ilam|karariyla|karari ile)/;
+  // Adı anılmadan yazılan mahkemenin ("mahkemece 15.03.2020 tarihli ve 2019/1 E. …") önündeki numara kimin?
+  // - "Yüksek/Yüce Mahkeme" yalnız bölge adliye mahkemesinden sonra başka yargı yeridir (Yargıtay); "Üst Mahkeme" hep anılan yargı
+  //   yeridir. Anayasa Mahkemesinden sonra yalın "Mahkeme" de odur. "Mahkemenize" kararın sunulduğu yerdir.
+  // - Tamlayan ("Mahkememizin … sayılı kararı") sahibi söyler; bozma, onama ve kaldırma kararı, adıyla yazılan üst mahkeme kararı ve
+  //   uyulan "ilama", "ilamda belirtilen" ayrıktır.
+  // - Ötekilerde mahkeme cümlenin öznesidir: numara uyduğu, direndiği ya da değerlendirdiği üst mahkeme kararının da olabilir. "sayılı"
+  //   yazılmışsa numara yalnız mahkemenin karar verdiği açıkça anlatılıyorsa onundur; tanınmayan yazımda anılan üst mahkemede kalır.
+  const ARDI = "^[ )]{0,2}(?:(?:sayili|numarali|nolu|no'?lu) )?(?:ve )?(?:\\d{1,2}[./]\\d{1,2}[./]\\d{4} (?:gunlu|tarihli|tarih) )?";
+  const USTUN_SOZU = '(?:duzelt[a-z]{1,8} )?(?:bozma|onama|kaldirma)(?![a-z]* (?:sonra|once|uzerine|uyma karar))';
+  const DAIRE_ADI = "(?:\\d{1,2} ?\\.? ?(?:(?:hukuk |ceza )?daire|[hc]\\.? ?d(?![a-z]))|(?:hukuk|ceza) genel kurulu|ida(?:ri|re) dava daire|vergi dava daire|[hc]gk|iddk|vddk)[a-z']{0,10}";
+  const USTUN_ADI = "(?:[a-z]{3,12} )?(?:yargitay|danistay|bam|bolge (?:adliye|idare) mahkemesi|istinaf|anayasa mahkemesi|aym)[a-z']{0,8}";
+  const USTUN_KARARI = new RegExp(ARDI + '(?:(?:kismen|kismi|usulden|esastan|daire) ){0,2}' +
+    '(?:' + USTUN_SOZU + '|(?:' + USTUN_ADI + '(?: ' + DAIRE_ADI + ')?|' + DAIRE_ADI + ') (?:' + USTUN_SOZU + '|ilam|karar))');
+  const UYULAN = new RegExp(ARDI + '(?:(?:ilam|karar)a (?:karsi )?(?:uy|diren)|ilamda (?:belirtilen|isaret|gosterilen|aciklanan))');
+  const SAYILI = /^[ )]{0,2}(?:sayili|numarali|nolu|no'?lu) |^ ilam/;
+  const DEGIL = '(?![^.;]{0,30}(?:boz|onan|onam|kaldir|isaret|belirtilen|gosterilen|vurgulan))';
+  const KENDI_KARARI = new RegExp(ARDI + '(?:direnme|hukum|(?:bozma|kaldirma|iade)[a-z]* (?:ilami |karari )?sonra[a-z]* (?:verilen |kurulan )?(?:karar|hukum)|' +
+    '(?:ilam|karar)(?:i?yla|la|i? ile)(?![a-z])' + DEGIL + '|(?:(?:gerekceli|nihai|yeni|son|ilk|iptal|ret|red|kabul) )?karar(?:i|ini|lar[a-z]*)? (?:ver|tesis|kur|olustur|yaz|al(?:di|in)))');
+  const KENDI_KARARINDA = new RegExp(ARDI + 'kararinda');
+  function mahkemeninMi(soz, a, ardi) {
+    if (/^ust |(?:niz|miz)e$/.test(soz)) return false;
+    if (/^yu(?:ksek|ce) /.test(soz)) return a.mahkeme === 'BAM';
+    if (a.mahkeme === 'AYM' && /^mahkeme(?:ce|nin)?$/.test(soz)) return false;
+    if (USTUN_KARARI.test(ardi) || UYULAN.test(ardi)) return false;
+    if (/[nz]in$/.test(soz) || !SAYILI.test(ardi)) return true;
+    return KENDI_KARARI.test(ardi) || (!soz.endsWith('ce') && KENDI_KARARINDA.test(ardi));
+  }
   function altDereceNumarasi(duz, alt, a, gb, gs) {
-    return !!alt && !(alt.istinaf && /^(?:BAM|BIM)$/.test(a.mahkeme)) &&
-      !/[0-9]{4} ?\//.test(duz.slice(alt.s, gb)) && !DENETLEYENIN.test(duz.slice(gs, gs + 24));
+    if (!alt || /[0-9]{4} ?\//.test(duz.slice(alt.s, gb))) return false;
+    if (alt.mahkemeSozu) return mahkemeninMi(alt.mahkemeSozu, a, duz.slice(gs, gs + 120));
+    return !(alt.istinaf && /^(?:BAM|BIM)$/.test(a.mahkeme)) && !DENETLEYENIN.test(duz.slice(gs, gs + 24));
   }
   // Karar numarasının yılı karar tarihinin yılıdır; aradaki başka yılın tarihi (dilekçe, bozma) künyeye bağlanmaz. Numaradan sonra
   // gelen başka yılın tarihi de öndeki böyle elendiyse ya da hemen ardından başka numara geliyorsa ("… K. ve 15.03.2021 tarihli
@@ -323,7 +355,7 @@
       if (bireysel && a.mahkeme !== 'AYM') continue;
       if (tekEsas && (a.mahkeme === 'AYM' || (a.ciplak && a.mahkeme === 'YARGITAY') ||
         EKSIK_KARAR.test(duz.slice(gs, gs + 80)) || DOSYA_ESASI.test(duz.slice(gs, gs + 80)) || DOSYA_ON.test(duz.slice(bas, gb)))) continue;
-      if (altDereceNumarasi(duz, alt, a, gb, gs)) { onceki = { anma: a, s: gs }; tuketilen = gs; continue; }
+      if (!bireysel && altDereceNumarasi(duz, alt, a, gb, gs)) { onceki = { anma: a, s: gs }; tuketilen = gs; continue; }
       const alan = { mahkeme: a.mahkeme, daire: a.daire, il: a.il };
       if (a.mahkeme === 'AYM') alan.daire = bireysel ? 'Bireysel başvuru' : 'Norm denetimi';
       alan.esasNo = numara(bireysel || g[1] || g[3] || tekEsas);

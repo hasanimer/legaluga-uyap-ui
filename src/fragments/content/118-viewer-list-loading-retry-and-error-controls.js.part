@@ -181,7 +181,7 @@
     // Ekran kapanınca süren sorgu ve okumalar biter; parçalı indirme ve evrak alan tek ZIP sürer. Kapatma ve UYAP'a geçiş onayında söylenir.
     const devamEden = () => zipRun?.managed ? '\nParçalı indirme arka planda sürer; UYAP sekmesini açık tutun.'
       : zipRun && !zipRun.bulk && !zipRun.hazirlik ? '\nTek ZIP indirmesi arka planda sürer; UYAP sekmesini açık tutun.'
-      : zipRun || paketRun || bankRun || bankaOkuma || tebligatRead ? '\nDevam eden indirme, sorgu veya okuma da durdurulur.' : '';
+      : bankRun?.paid ? '\nGönderilen ücretli banka sorgusu arka planda tamamlanır; UYAP sekmesini açık tutun.' : zipRun || paketRun || bankRun || bankaOkuma || tebligatRead ? '\nDevam eden indirme, sorgu veya okuma da durdurulur.' : '';
     close.addEventListener('click', () => done());
     // Ödeme ↗ / Evrak Gönder ↗: dosya UYAP'ta açılıp ilgili sekmeye geçilir (gotoTab). Süren iş varsa önce sorulur.
     for (const b of uyapIslemleri ? uyapIslemleri.querySelectorAll('button') : []) b.addEventListener('click', async () => {

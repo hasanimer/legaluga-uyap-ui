@@ -107,7 +107,7 @@
     if (!('window' in globalThis)) globalThis.window = undefined;
     importScripts('vendor/UTIF.js', 'tiff.js');
     const tiff = globalThis.UHD.tiff;
-    if (!tiff?.ac || !tiff?.sayfaBitmap) throw new Error('motor');
+    if (!tiff?.ac || !tiff?.sayfaBitmap || !tiff?.yonDonusumu) throw new Error('motor');
     let belge;
     try { belge = await tiff.ac(new Blob([bytes], { type: 'image/tiff' }), {}); }
     catch { return { code: 'ocr-sayfa' }; }
@@ -116,11 +116,27 @@
     const adet = Math.min(toplamSayfa, son);
     return {
       adet, toplamSayfa, sayfaKesildi: toplamSayfa > adet,
+      // Görüntüleyicideki gibi yön (Orientation) ve piksel oranı (faks 204×98 dpi gibi) uygulanır: Tesseract sayfayı
+      // görünen yönde ve oranda okur. Görünen boy = en × s.oran; sayfa büyütülmez, uzun kenar KENAR'ı aşmaz.
       async png(no) {
         const s = belge.sayfalar[no - 1];
-        const uzun = Math.max(s.g, s.y) || 1;
-        const bitmap = await tiff.sayfaBitmap(belge, s, Math.max(1, Math.round(KENAR * s.g / uzun)));
-        return pngOlcek(bitmap);
+        const oran = s.oran > 0 ? s.oran : 1;
+        const dondu = s.yon >= 5;
+        const en = dondu ? s.g / oran : s.g, boy = en * oran;
+        const k = Math.min(1, KENAR / (Math.max(en, boy) || 1));
+        const cw = Math.max(1, Math.round(en * k)), ch = Math.max(1, Math.round(boy * k));
+        const ig = dondu ? ch : cw, iy = dondu ? cw : ch;   // kaynak eksenindeki çizim boyutu
+        const bitmap = await tiff.sayfaBitmap(belge, s, ig);
+        try {
+          const tuval = new OffscreenCanvas(cw, ch);
+          const ctx = tuval.getContext('2d', { alpha: false });
+          ctx.imageSmoothingQuality = 'high';
+          ctx.fillStyle = '#fff';
+          ctx.fillRect(0, 0, cw, ch);
+          tiff.yonDonusumu(ctx, s.yon, ig, iy);
+          ctx.drawImage(bitmap, 0, 0, ig, iy);
+          return tuval.convertToBlob({ type: 'image/png' });
+        } finally { bitmap.close?.(); }
       },
       async kapat() { return undefined; }
     };
@@ -194,6 +210,8 @@
           const parca = karakter + metin.length > METIN ? metin.slice(0, METIN - karakter) : metin;
           if (parca.length < metin.length) kesildi = true;
           sayfalar.push({ no, metin: parca });
+          // Süre dolup işçi durdurulursa o ana dek okunan sayfalar kaybolmasın: her sayfa ayrıca bildirilir.
+          postMessage({ type: 'OCR_PAGE', runId, no, metin: parca });
           karakter += parca.length + 1;
         } catch { hatali++; }
       }

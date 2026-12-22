@@ -15,9 +15,11 @@
   // dilim: alt çizgi çiziminde bir adımda işlenen paragraf sayısı. PDF: pdfBayt motorun kabul ettiği en büyük evrak, pdfSayfa
   // taranan en çok sayfa; pdfHazir motor çerçevesinin bağlanma, pdfSure işin üst süresi (motorun 120 sn'sinin üstünde);
   // pdfBekleme çerçevenin load olayı gelmezse taramanın başlama süresi; pdfYokla köprünün başka işe geçip geçmediğine bakma aralığı.
+  // OCR: ocrSure ilk üst süre, ocrAdim son sayfa bildiriminden sonraki süre. İkisi de motorunkinden (240 ve 90 sn) uzundur: önce motor biter,
+  // okuduğu sayfaları döndürür.
   const SINIR = Object.freeze({ karakter: 2 * 1024 * 1024, bayt: 10 * 1024 * 1024, dilim: 40,
     pdfBayt: 64 * 1024 * 1024, pdfSayfa: 300, pdfHazir: 20000, pdfSure: 125000, pdfBekleme: 4000, pdfYokla: 400,
-    ocrSayfa: 12, ocrSure: 250000 });
+    ocrSayfa: 12, ocrSure: 270000, ocrAdim: 100000 });
   const RENK = globalThis.UHD?.BRAND?.primary || '#0f817e';   // evrak kâğıdı hep açık renk: çizgi temadan bağımsızdır
   const RESIM = new Set(['tif', 'tiff', 'jpg', 'jpeg', 'png', 'gif', 'bmp']);
   const ILETI = Object.freeze({
@@ -38,6 +40,7 @@
     pdfYer: 'PDF evrakta atıfın yerine gidilemez; künye yalnız listede gösterilir.',
     ocrYok: 'Taranmış metinde karar atfı bulunamadı.',
     ocrKesik: 'Taranmış belgenin yalnız ilk 12 sayfası okundu.',
+    ocrYarim: 'Okuma süre sınırını aştı; yalnız o ana dek okunan sayfalar tarandı.',
     ocrHata: 'Taranmış belge okunamadı. Bir kez daha deneyebilirsiniz.',
     ocrNot: 'Künyeler taranmış görüntüden okundu. O/0, l/1 ve eksik eğik çizgi düzeltilmiş olabilir; evrakla karşılaştırın.'
   });
@@ -942,17 +945,19 @@
     function ocrDurumYazisi() {
       return ocrHedef?.tur === 'pdf' ? ILETI.pdfMetinsiz : ILETI.resim;
     }
+    // Yarım okumanın listesi yeni okuma bitene dek durur; durum yazısı değişince sayacı da kalır.
+    const eldekiSayi = () => satirlar.length ? String(satirlar.length) : '';
     function ocrDurdur() {
       ocrNesil++;
       ocrCalisiyor = false;
       ocrAra.textContent = 'Taranmış belgede atıfı ara';
-      if (ocrHedef?.surer()) durumYazi.textContent = ocrDurumYazisi();
+      if (ocrHedef?.surer()) goster(satirlar.length ? '' : ocrDurumYazisi(), eldekiSayi());
       motor?.kapat('iptal');
     }
     function ocrHataGoster() {
       ocrCalisiyor = false;
       ocrAra.textContent = 'Taranmış belgede atıfı ara';
-      goster(ILETI.ocrHata, '', () => { if (ocrHedef?.surer() && !ocrCalisiyor) { ocrCalisiyor = true; ocrAra.textContent = 'Durdur'; void ocrCalistir(); } });
+      goster(ILETI.ocrHata, eldekiSayi(), () => { if (ocrHedef?.surer() && !ocrCalisiyor) { ocrCalisiyor = true; ocrAra.textContent = 'Durdur'; void ocrCalistir(); } });
       if (ocrHedef) ocrAra.hidden = false;
     }
     function ocrSayfaBirlestir(sayfalar) {
@@ -976,7 +981,7 @@
         metin: O.duzelt(ocrDenetimTemiz(p.metin))
       })).filter(p => p.metin.trim());
       /** @type {string[]} */
-      const notlar = [ILETI.ocrNot, onbellek.sayfaKesildi && ILETI.ocrKesik].filter(Boolean);
+      const notlar = [ILETI.ocrNot, onbellek.sayfaKesildi && ILETI.ocrKesik, onbellek.yarim && ILETI.ocrYarim].filter(Boolean);
       if (!sayfalar.length) {
         goster(ILETI.ocrYok);
         not.textContent = notlar.join(' ');
@@ -991,10 +996,18 @@
       const bulunan = K.tekillestir(hepsi).map(k => ({ ...k, kaynak: 'ocr' }));
       alintiMetni = metin;
       alintiBirimleri = birimler;
-      if (metinKesik || hepsi.kesildi || (onbellek.kesildi && !onbellek.sayfaKesildi)) notlar.push(ILETI.kesik);
+      if (metinKesik || hepsi.kesildi || (onbellek.kesildi && !onbellek.sayfaKesildi && !onbellek.yarim)) notlar.push(ILETI.kesik);
       listeCiz(bulunan, notlar);
       if (!bulunan.length) durumYazi.textContent = ILETI.ocrYok;
       ocrAra.hidden = false;
+    }
+    // Motor yanıtından panelin sonucu; okunan sayfa yoksa ya da motor hata bildirdiyse null. Süre dolunca o ana dek okunan
+    // sayfalar yarim olarak döner: notla listelenir, önbelleğe girmez, düğme belgeyi yeniden okur.
+    function ocrSonucAl(m, imza) {
+      if (!m) return null;
+      const sayfalar = Array.isArray(m.sayfalar) ? m.sayfalar.filter(p => p && typeof p.metin === 'string' && Number.isSafeInteger(p.no) && p.no > 0) : [];
+      const yarim = m.code === 'ocr-timeout' && sayfalar.length > 0;
+      return m.code && !yarim ? null : { imza, sayfalar, kesildi: m.kesildi === true, sayfaKesildi: m.sayfaKesildi === true, yarim };
     }
     async function ocrCalistir() {
       const nesil = ocrNesil;
@@ -1021,7 +1034,7 @@
       if (mesgul()) {
         ocrCalisiyor = false;
         ocrAra.textContent = 'Taranmış belgede atıfı ara';
-        goster(ILETI.pdfMesgul, '', () => { if (guncel() && !ocrCalisiyor) { ocrCalisiyor = true; ocrAra.textContent = 'Durdur'; void ocrCalistir(); } });
+        goster(ILETI.pdfMesgul, eldekiSayi(), () => { if (guncel() && !ocrCalisiyor) { ocrCalisiyor = true; ocrAra.textContent = 'Durdur'; void ocrCalistir(); } });
         ocrAra.hidden = false;
         return;
       }
@@ -1037,15 +1050,14 @@
       ocrCalisiyor = false;
       ocrAra.textContent = 'Taranmış belgede atıfı ara';
       if (r.durum === 'durdu') {
-        goster(ILETI.pdfDurdu, '', () => { if (guncel() && !ocrCalisiyor) { ocrCalisiyor = true; ocrAra.textContent = 'Durdur'; void ocrCalistir(); } });
+        goster(ILETI.pdfDurdu, eldekiSayi(), () => { if (guncel() && !ocrCalisiyor) { ocrCalisiyor = true; ocrAra.textContent = 'Durdur'; void ocrCalistir(); } });
         ocrAra.hidden = false;
         return;
       }
-      const m = r.durum === 'tamam' ? r.sonuc : null;
-      if (!m || m.code) { ocrHataGoster(); return; }
-      const sayfalar = Array.isArray(m.sayfalar) ? m.sayfalar.filter(p => p && typeof p.metin === 'string' && Number.isSafeInteger(p.no) && p.no > 0) : [];
-      ocrOnbellek = { imza, sayfalar, kesildi: m.kesildi === true, sayfaKesildi: m.sayfaKesildi === true };
-      ocrSonucUygula(ocrOnbellek, hedef);
+      const sonuc = ocrSonucAl(r.durum === 'tamam' ? r.sonuc : null, imza);
+      if (!sonuc) { ocrHataGoster(); return; }
+      if (!sonuc.yarim) ocrOnbellek = sonuc;
+      ocrSonucUygula(sonuc, hedef);
     }
     function ocrMotoru(bayt, kaynakTur, guncel, ilerleme) {
       return new Promise(coz => {
@@ -1054,11 +1066,12 @@
         if (typeof k?.create !== 'function' || typeof motorKabi?.append !== 'function') { coz({ durum: 'hata' }); return; }
         const cerceve = el('iframe', { title: 'Atıf okuyucu', class: 'paket-motor', tabindex: '-1', 'aria-hidden': 'true' });
         const jobId = `atif-${++isNo}`, zamanlar = [];
-        let oturum = null, hazir = false, gonderildi = false, bitti = false;
+        let oturum = null, hazir = false, gonderildi = false, bitti = false, ilkDoldu = false, adim = null;
         const kapat = (durum, sonuc) => {
           if (bitti) return;
           bitti = true;
           zamanlar.forEach(vazgec);
+          vazgec(adim);
           if (motor === bu) motor = null;
           if (durum === 'iptal' && gonderildi && !oturum?.closed) {
             try { oturum.send({ type: 'CANCEL_TEXT', jobId }); } catch { /* çerçeve zaten kaldırılıyor */ }
@@ -1081,6 +1094,8 @@
                 gonderildi = true;
               } catch { kapat('hata'); }
             } else if (m.type === 'OCR_PROGRESS' && m.jobId === jobId) {
+              vazgec(adim);
+              adim = sonra(() => { adim = null; if (ilkDoldu) kapat('hata'); }, SINIR.ocrAdim);
               const sayfa = Number.isSafeInteger(m.sayfa) && m.sayfa > 0 && m.sayfa <= SINIR.ocrSayfa ? m.sayfa : 0;
               const toplam = Number.isSafeInteger(m.toplam) && m.toplam > 0 && m.toplam <= SINIR.ocrSayfa ? m.toplam : 0;
               if (sayfa && toplam && sayfa <= toplam) ilerleme(sayfa, toplam);
@@ -1093,7 +1108,7 @@
           else if (oturum?.closed) kapat('durdu');
           else zamanlar[2] = sonra(yokla, SINIR.pdfYokla);
         };
-        zamanlar.push(sonra(() => { if (!hazir) kapat('hata'); }, SINIR.pdfHazir), sonra(() => kapat('hata'), SINIR.ocrSure), sonra(yokla, SINIR.pdfYokla));
+        zamanlar.push(sonra(() => { if (!hazir) kapat('hata'); }, SINIR.pdfHazir), sonra(() => { ilkDoldu = true; if (adim === null) kapat('hata'); }, SINIR.ocrSure), sonra(yokla, SINIR.pdfYokla));
       });
     }
 

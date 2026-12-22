@@ -253,28 +253,42 @@
       send('OCR_RESULT', { jobId, ...bos('ocr-invalid') }); return;
     }
     const sayfaSiniri = Number.isSafeInteger(message.sayfaSiniri) && message.sayfaSiniri > 0 && message.sayfaSiniri <= 12 ? message.sayfaSiniri : 12;
-    let w, zaman, finished = false;
+    const sayfaTemiz = p => p && typeof p.metin === 'string' && Number.isSafeInteger(p.no);
+    const okunan = [];
+    let w, ilk = null, adim = null, finished = false;
     const bitir = (sonuc, shouldNotify = true) => {
       if (finished) return;
-      finished = true; clearTimeout(zaman);
+      finished = true; clearTimeout(ilk); clearTimeout(adim);
       if (textJob === is) textJob = null;
       if (w) { w.onmessage = null; w.onerror = null; w.onmessageerror = null; try { w.terminate(); } catch {} }
       if (shouldNotify) send('OCR_RESULT', { jobId, ...sonuc });
     };
     const is = { jobId, finish: (_texts, _hata, shouldNotify = true) => bitir(bos('ocr-stopped'), shouldNotify) };
     textJob = is;
-    zaman = setTimeout(() => bitir(bos('ocr-timeout')), 240000);
+    // İlk 240 saniye model açılışını ve yavaş sayfayı kapsar. Sonrasında iş, son sayfa bildiriminden beri 90 saniye geçmedikçe kesilmez;
+    // süre dolunca o ana dek okunan sayfalar kesik sonuç olarak döner.
+    const sureDoldu = () => bitir({ ...bos('ocr-timeout'), sayfalar: okunan.slice(), kesildi: okunan.length > 0 });
+    ilk = setTimeout(() => { ilk = null; if (adim === null) sureDoldu(); }, 240000);
+    const ilerledi = () => {
+      clearTimeout(adim);
+      adim = setTimeout(() => { adim = null; if (ilk === null) sureDoldu(); }, 90000);
+    };
     try { w = new Worker(chrome.runtime.getURL('atif-ocr-worker.js')); }
     catch { bitir(bos('ocr-worker')); return; }
     w.onmessage = e => {
       const d = e.data;
       if (!d || d.runId !== jobId) return;
       if (d.type === 'OCR_PROGRESS') {
+        ilerledi();
         send('OCR_PROGRESS', { jobId, sayfa: Number.isSafeInteger(d.sayfa) ? d.sayfa : 0, toplam: Number.isSafeInteger(d.toplam) ? d.toplam : 0 });
         return;
       }
+      if (d.type === 'OCR_PAGE') {
+        if (sayfaTemiz(d) && okunan.length < 12) okunan.push({ no: d.no, metin: d.metin.slice(0, 200000) });
+        return;
+      }
       if (d.type !== 'OCR_READY') return;
-      const sayfalar = Array.isArray(d.sayfalar) ? d.sayfalar.filter(p => p && typeof p.metin === 'string' && Number.isSafeInteger(p.no)).slice(0, 12).map(p => ({ no: p.no, metin: p.metin.slice(0, 200000) })) : [];
+      const sayfalar = Array.isArray(d.sayfalar) ? d.sayfalar.filter(sayfaTemiz).slice(0, 12).map(p => ({ no: p.no, metin: p.metin.slice(0, 200000) })) : [];
       const code = typeof d.code === 'string' && /^ocr-[a-z0-9-]{1,24}$/.test(d.code) ? d.code : '';
       bitir({ sayfalar, toplamSayfa: Number.isSafeInteger(d.toplamSayfa) && d.toplamSayfa >= 0 ? d.toplamSayfa : 0, kesildi: d.kesildi === true,
         ...(d.sayfaKesildi === true ? { sayfaKesildi: true } : {}), ...(code ? { code } : {}) });

@@ -741,6 +741,7 @@
       }
       if (operation === 'mergeBankCheck') {
         if (!args || typeof args.fileKey !== 'string' || !args.snapshot) throw new Error('Banka takip isteği geçersiz.');
+        await epochDenetle(args);
         const current = (await read('uhdBankChecks')).data.uhdBankChecks;
         const next = globalThis.UHDBankChecks.mergeSnapshot(current, args.fileKey, args.snapshot);
         await write({ uhdBankChecks: next });
@@ -1094,7 +1095,7 @@
     togglePref: async name => (await request('togglePref', name)).data,
     writeScan: async (jobId, owner, values, absent = []) => (await request('writeScan', { jobId, owner, values, absent })).data,
     replaceBackup: async data => { await request('replaceBackup', data); },
-    mergeBankCheck: async (fileKey, snapshot) => (await request('mergeBankCheck', { fileKey, snapshot })).data,
+    mergeBankCheck: async (fileKey, snapshot, epoch) => (await request('mergeBankCheck', { fileKey, snapshot, ...(epoch === undefined ? {} : { epoch }) })).data,
     getBalance: async fileKey => (await request('getBalance', { fileKey })).data,
     saveBalance: async (fileKey, snapshot, epoch) => (await request('saveBalance', { fileKey, snapshot, epoch })).data,
     malvarligiOku: async fileKey => (await request('malvarligiOku', { fileKey })).data,
