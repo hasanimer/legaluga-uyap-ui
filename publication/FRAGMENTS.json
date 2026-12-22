@@ -55,8 +55,8 @@
       "source": "common.js",
       "order": 13,
       "path": "src/fragments/common/013-safahat-ve-bakiye.js.part",
-      "sha256": "3803611cfb9c93c353efbf73488b5012390b5ea15d14402745fd9900718e7789",
-      "bytes": 21822,
+      "sha256": "332149ef3e9e3a3e50157fa9a63d381d9fdefd5490e783f77772b3f01d9e979f",
+      "bytes": 22096,
       "purpose": "Generic UI/search/list/date helpers and auditable local-data/permission boundaries"
     },
     {
@@ -279,16 +279,16 @@
       "source": "content.js",
       "order": 41,
       "path": "src/fragments/content/050-package-frame-and-start-action-controls.js.part",
-      "sha256": "b9d88267ae7263df2502d3adef3683afaeabd5aad4c1458f398f060b09326d80",
-      "bytes": 4288,
+      "sha256": "72760d696c0badb09eb42c9df7d19065722792e91ee0396f40a8efc026c16ba5",
+      "bytes": 4295,
       "purpose": "package-frame-and-start-action-controls"
     },
     {
       "source": "content.js",
       "order": 43,
       "path": "src/fragments/content/063-full-viewer-HTML-render-and-action-controls.js.part",
-      "sha256": "b0bcbe62a7ad752893334fae7debf5f37d4fb63225e382925ac2e3b6d55c80b1",
-      "bytes": 4683,
+      "sha256": "1004d305c9ed66bbf85a98c19b2b08384d47423ec1f744a9eaa6cc9cee688cae",
+      "bytes": 4715,
       "purpose": "full-viewer-HTML-render-and-action-controls"
     },
     {
@@ -303,8 +303,8 @@
       "source": "content.js",
       "order": 48,
       "path": "src/fragments/content/083-full-viewer-HTML-render-and-action-controls.js.part",
-      "sha256": "340c7eda2f77a8171cb2ab855ceac498ea671b8def2010eff9418995732d590b",
-      "bytes": 14210,
+      "sha256": "75d421902f1ab0004a2122adc95337f27bb6265ba137197ed6d27a445324dafe",
+      "bytes": 14542,
       "purpose": "full-viewer-HTML-render-and-action-controls"
     },
     {

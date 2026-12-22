@@ -19,9 +19,12 @@
         load.addEventListener('click', bankLoadBorrowers); query.addEventListener('click', bankQuery); requests.addEventListener('click', bankScanRequests);
         select.addEventListener('change', () => { bankSelected = select.value; bankNotice = ''; malCard?.bildir(''); bankDraw(); });
         stop.addEventListener('click', () => bankRun?.ac.abort());
-        bankKayitKilidi().then(kilit => kilit ? { kilit } : chrome.storage.local.get('uhdBankChecks')).then(({ kilit, uhdBankChecks }) => {
+        // Malvarlığı kaydı okunamazsa banka kaydı yine açılır; kart bunu kendi bölümünde söyler.
+        const kayitOku = async () => { const [banka, mal] = await Promise.all([chrome.storage.local.get('uhdBankChecks'), globalThis.UHDStorage.malvarligiOku(rec.key).catch(() => null)]); return { ...banka, mal }; };
+        bankKayitKilidi().then(kilit => kilit ? { kilit } : kayitOku()).then(({ kilit, uhdBankChecks, mal }) => {
           if (closed) return;
           if (kilit) { bankNotice = kilit; bankDraw(); return; }
+          malCard?.yukle(mal);
           bankOto = !bankRun && !bankBorrowers.length;   // yalnız borçlu listesi; banka ve malvarlığı sorgusu tıklama ister
           const saved = uhdBankChecks && bankChecks.sanitizeStore(uhdBankChecks).files[rec.key]?.subjects || {};
           for (const [key, snapshot] of Object.entries(saved)) if (!bankSubjects[key] || bankSubjects[key].at < snapshot.at) bankSubjects[key] = snapshot;

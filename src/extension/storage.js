@@ -50,8 +50,10 @@
   // yuvadaki uhdPrefs'te, kalanı ortak uhdPrefs'tedir; okuma birleştirir, yazma böler. Hesap kaydı (uhdHesap) ve yuva adları
   // dışarıdan okunmaz ve yazılmaz. Kayıt yokken (hesap henüz tanınmadı) eski düz adlar kullanılır.
   const HESAP_ANAHTARLARI = new Set(['uhdIndex', 'uhdEvrakIzi', 'uhdJob', 'uhdProgress', 'uhdDurusmalar', 'uhdEvrakGoruldu', 'uhdGizli',
-    'uhdNotes', 'uhdRecent', 'uhdSafahat', 'uhdBalances', 'uhdBankChecks', 'uhdSureler', 'uhdBulkDownloadIndex', 'uhdPending', 'uhdIndirmeler',
+    'uhdNotes', 'uhdRecent', 'uhdSafahat', 'uhdBalances', 'uhdBankChecks', 'uhdMalvarligi', 'uhdSureler', 'uhdBulkDownloadIndex', 'uhdPending', 'uhdIndirmeler',
     'uhdSenkronAyar', 'uhdSenkronArsiv', 'uhdSenkronDurum']);
+  // Sekmelere yayınlanmaz: evrak izini yalnız tarama, malvarlığı sonuçlarını yalnız açılan dosya ekranı okur.
+  const YAYINSIZ = ['uhdEvrakIzi', 'uhdMalvarligi'];
   const HESAP_TERCIHLERI = ['myName', 'baro', 'baroSicil', 'kurulumVekilBekliyor', 'dosyaIsaretleri'];
   const HESAP = 'uhdHesap', YUVA = /^uhdH([0-9a-f]{16})_(uhd[A-Za-z0-9_]+)$/;
   const icAd = name => name === HESAP || YUVA.test(name);
@@ -337,7 +339,7 @@
     async function hesapDegerleri() {
       const { data } = await read([...HESAP_ANAHTARLARI, 'uhdPrefs'], false), changes = { uhdHesapDuyuru: { newValue: yuva() } };
       for (const name of [...HESAP_ANAHTARLARI, 'uhdPrefs']) {
-        if (name === 'uhdEvrakIzi') continue;   // evrak izi yayınlanmaz (yalnız tarama okur)
+        if (YAYINSIZ.includes(name)) continue;
         if (name === 'uhdIndex') { changes.uhdIndexRev = { newValue: revision }; continue; }   // dizin yalnız sürümle duyurulur
         changes[name] = Object.hasOwn(data, name) ? { newValue: data[name] } : {};
       }
@@ -482,7 +484,7 @@
     }
     // Hesaba bağlı anahtara yazan işlem, sekmenin doğruladığı hesap etkin hesap değilse reddedilir (eski sekme yeni hesabın
     // verisine yazamaz). Okumalar reddedilmez; hesap kaydı ve yuva adları dışarıdan hiç okunmaz ve yazılmaz.
-    const OKUYAN = new Set(['indirmeListesi', 'get', 'indexMeta', 'findRecord', 'getSafahat', 'getBalance', 'getBulkDownload', 'listBulkDownloads', 'status', 'hesapDegistir']);
+    const OKUYAN = new Set(['indirmeListesi', 'get', 'indexMeta', 'findRecord', 'getSafahat', 'getBalance', 'malvarligiOku', 'getBulkDownload', 'listBulkDownloads', 'status', 'hesapDegistir']);
     broker = (operation, args, istemciHesabi = null) => transact(async () => {
       if (istemciHesabi != null && yuva() && istemciHesabi !== yuva() && !OKUYAN.has(operation))
         throw Object.assign(new Error('Bu sekmedeki UYAP hesabı artık etkin değil. Sayfayı yenileyin.'), { code: 'hesap-uyusmuyor' });
@@ -654,7 +656,7 @@
         const data = globalThis.UHD.checkBackup({ app: UHD.BACKUP_APP, format: UHD.BACKUP_FORMAT, data: args });
         // Önce bütün yedek doğrulanır; eski işin iptali ve yedek tek şifreli commit ile birlikte görünür.
         await write({ ...data, uhdScanEpoch: crypto.randomUUID(), uhdProgress: { running: false, text: 'Yedek geri yüklendi.', endedAt: Date.now() } },
-          [...UHD.BACKUP_KEYS.filter(k => !Object.hasOwn(data, k)), 'uhdJob'], new Set(['uhdEvrakIzi']));
+          [...UHD.BACKUP_KEYS.filter(k => !Object.hasOwn(data, k)), 'uhdJob'], new Set(YAYINSIZ));
         return { revision };
       }
       if (operation === 'clearAppData') {
@@ -775,6 +777,26 @@
         await write({ uhdBalances: globalThis.UHD.checkBalanceStore(current) });
         return { data: snapshot, revision };
       }
+      // Araç, taşınmaz ve icra dosyası sorgularının son sonucu. Okuma yalnız istenen dosyanın kayıtlarını verir.
+      if (operation === 'malvarligiOku' || operation === 'malvarligiKaydet') {
+        const model = globalThis.UHDBankChecks, key = args?.fileKey, yaz = operation === 'malvarligiKaydet';
+        if (!globalThis.UHD.safahatFileKey(key)) throw new Error('Malvarlığı sorgusu dosya anahtarı geçersiz.');
+        if (yaz && (!Object.hasOwn(args, 'epoch') || args.epoch !== null &&
+            (typeof args.epoch !== 'string' || !args.epoch || args.epoch.length > 128))) throw new Error('Malvarlığı sorgu koruması geçersiz.');
+        const saved = (await read(['uhdMalvarligi', 'uhdScanEpoch'], false)).data;
+        const kaydet = store => write({ uhdMalvarligi: store }, [], new Set(YAYINSIZ));
+        if (!yaz) {
+          const { store, pruned } = model.pruneAssets(saved.uhdMalvarligi);
+          // Süresi dolan kayıt gösterilmez; depodan silinmesi yazılamazsa sonraki okumada yinelenir.
+          if (pruned) await kaydet(store).catch(() => {});
+          return { data: Object.hasOwn(store.files, key) ? store.files[key] : {}, revision };
+        }
+        if ((saved.uhdScanEpoch ?? null) !== args.epoch)
+          throw new Error('Malvarlığı sorgusundan sonra yerel veriler değişti; geç yanıt kaydedilmedi.');
+        const next = model.mergeAsset(saved.uhdMalvarligi, key, args.debtorKey, args.tur, args.kayit);
+        await kaydet(next);
+        return { data: next.files[key]?.[args.debtorKey]?.[args.tur] ?? null, revision };
+      }
       if (['getSafahat', 'beginSafahat', 'saveSafahat', 'cancelSafahat'].includes(operation)) {
         const key = args?.fileKey;
         if (!globalThis.UHD.safahatFileKey(key)) throw new Error('Safahat dosya anahtarı geçersiz.');
@@ -864,7 +886,7 @@
   }
   // Yalnız okuyan işlemler geçici hatada yinelenir: worker açılışı (SW yeniden başlarken) ya da kasanın 5 sn sonra yeniden
   // açılışı beklenir. Yazılar yinelenmez (çift yan etki olmasın); kalıcı hata ve süre dolan deneme kodlu hatayla düşer.
-  const OKUMALAR = new Set(['indirmeListesi', 'get', 'indexMeta', 'findRecord', 'getSafahat', 'getBalance', 'getBulkDownload', 'listBulkDownloads', 'status']);
+  const OKUMALAR = new Set(['indirmeListesi', 'get', 'indexMeta', 'findRecord', 'getSafahat', 'getBalance', 'malvarligiOku', 'getBulkDownload', 'listBulkDownloads', 'status']);
   const GECICI = new Set(['depo-gecici', 'depo-yanitsiz']), TEKRAR_MS = [1000, 5000];
   // Sekmenin doğruladığı UYAP hesabı (hesapDegistir sonucu); istekle gönderilir, aracı başka hesaba yazmayı reddeder.
   let bagliHesap = null, hesapGecerli = true;
@@ -982,6 +1004,8 @@
     mergeBankCheck: async (fileKey, snapshot) => (await request('mergeBankCheck', { fileKey, snapshot })).data,
     getBalance: async fileKey => (await request('getBalance', { fileKey })).data,
     saveBalance: async (fileKey, snapshot, epoch) => (await request('saveBalance', { fileKey, snapshot, epoch })).data,
+    malvarligiOku: async fileKey => (await request('malvarligiOku', { fileKey })).data,
+    malvarligiKaydet: async (fileKey, debtorKey, tur, kayit, epoch) => (await request('malvarligiKaydet', { fileKey, debtorKey, tur, kayit, epoch })).data,
     getSafahat: async fileKey => (await request('getSafahat', { fileKey })).data,
     beginSafahat: async fileKey => (await request('beginSafahat', { fileKey })).data,
     saveSafahat: async (fileKey, token, items) => (await request('saveSafahat', { fileKey, token, items })).data,

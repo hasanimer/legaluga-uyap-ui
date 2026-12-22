@@ -58,8 +58,8 @@ test('sonuç borçluya bağlıdır; boş alan yazılmaz, onay verilmeyen sorgu �
   const metin = t.birlesik('kayit');
   assert.match(metin, /Ada 10 \/ Parsel -ÖRNEKİL · ARSA/);
   assert.match(metin, /UYAP bu borçlunun alacaklı olduğu icra dosyası bildirmedi/);
-  assert.match(t.bolum('ozet', 'icra').textContent, /^0 kayıt · İstanbul · Sorgu: /);
-  assert.equal(t.bolum('ozet', 'arac').textContent, 'Bu ekranda henüz sorgulanmadı');
+  assert.match(t.bolum('ozet', 'icra').textContent, /^0 kayıt · İstanbul · Son güncelleme: 03\.10\.2026 15:30$/);
+  assert.equal(t.bolum('ozet', 'arac').textContent, 'Henüz sorgulanmadı');
   assert.deepEqual([t.bul('icra').textContent, t.bul('arac').textContent], ['Yeniden sorgula', 'Sorgula']);
   assert.doesNotMatch(metin, /undefined|Kat:|Araçlar/);
   t.kart.sonuc('tasinmaz', borclu, null, {});
@@ -111,4 +111,29 @@ test('seçili borçlu kartta yazar; şirket ve kurumda il ya da yıl gerektiği 
   assert.match(t.bul('kural').textContent, /^İsteğe bağlı/);
   ciz({ ...borclu, turu: 1 });
   assert.match(t.bul('kural').textContent, /seçmeniz gerekir/);
+});
+
+test('kaydedilen sonuç son güncelleme tarihiyle açılır; bu ekranda yapılan sorgunun yerini almaz', () => {
+  const t = kur(), ciz = b => t.kart.ciz({ mesgul: false, borclu: b, suruyor: false });
+  const eski = { at: 1000, sorguTarihi: '01/09/2026 09:05', toplam: 1500, secim: { il: 6, yil: 2024 }, kayitlar: [{ birim: 'Örnek İcra Dairesi', dosyaNo: '2024/1' }] };
+  t.kart.sonuc('arac', borclu, sonuc([{ plaka: '00 YENİ 00' }]), {});
+  t.kart.yukle({ k1: { icra: eski, arac: { ...eski, secim: undefined, kayitlar: [{ plaka: '00 ESKİ 00' }] } }, k2: { tasinmaz: { ...eski, toplam: 0, kayitlar: [] } } });
+  ciz(borclu);
+  assert.equal(t.bolum('ozet', 'icra').textContent, '1500 kaydın ilk 1 tanesi · Ankara · 2024 yılı · Son güncelleme: 01.09.2026 09:05');
+  assert.equal(t.bul('icra').textContent, 'Yeniden sorgula');
+  assert.match(t.bolum('kayit', 'arac').textContent, /00 YENİ 00/);
+  assert.equal(t.bolum('ozet', 'tasinmaz').textContent, 'Henüz sorgulanmadı', 'öteki borçlunun kaydı gösterilmez');
+  ciz({ key: 'k2', label: 'Öteki' });
+  assert.match(t.bolum('ozet', 'tasinmaz').textContent, /^0 kayıt · Son güncelleme: 01\.09\.2026 09:05$/);
+  assert.equal(t.sorgular.length, 0, 'kaydı göstermek sorgu başlatmaz');
+});
+
+test('kayıt okunamazsa "henüz sorgulanmadı" denmez', () => {
+  const t = kur();
+  t.kart.yukle(null);
+  t.kart.ciz({ mesgul: false, borclu, suruyor: false });
+  assert.equal(t.bolum('ozet', 'arac').textContent, 'Kaydedilen sonuç okunamadı');
+  t.kart.sonuc('arac', borclu, sonuc([]), {});
+  t.kart.ciz({ mesgul: false, borclu, suruyor: false });
+  assert.match(t.bolum('ozet', 'arac').textContent, /^0 kayıt · Son güncelleme: /);
 });
