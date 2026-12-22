@@ -2,6 +2,13 @@
 
 Legaluga UYAP Asistanı sürüm notları; en yeni sürüm üsttedir. Mağazada yayımlanan sürüm ayrıca kontrol edilmelidir; buradaki yeni özelliklerin tamamı mağaza sürümünde henüz bulunmayabilir.
 
+## 1.19.85
+
+- **Yeni evrak'ta Güncelle:** düğme artık bütün dosyaları baştan taramaz, yalnız listenizdeki açık dosyalarda yeni evrak arar. Yeni açılmış dosyaları ve duruşmaları Dosyalarım görünümündeki **Güncelle** alır.
+- Yarıda kalan genel güncelleme evrak taramasında kaybolmaz. Tarama bitince ya da iptal edilince yerine döner, **Sürdür** ile kaldığı yerden devam eder. Günüm'deki **Son güncelleme** değişiklikleri de korunur.
+- **Yan panel:** panel açılınca bildirim zili, Günüm ve gizlilik düğmeleri sayfanın ortasına kaymaz, sağ kenarda panelin yanında kalır.
+- Tarayıcı konsoluna yazılan hata kayıtlarında UYAP'ın hata metni ve evrak türü yer almaz.
+
 ## 1.19.84
 
 - **Dosya açma:** dosya penceresi yerine UYAP uyarısı gelirse uyarının metnini görürsünüz. UYAP yavaş yüklüyorsa eklenti hemen hata vermez, pencereyi 30 saniyeye kadar bekler. UYAP seçenek listesini göndermediyse "listeniz eski olabilir" demek yerine **Tekrar dene** sunar.
