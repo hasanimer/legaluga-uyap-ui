@@ -17,7 +17,7 @@
             el('details', { class: 'ek-banka-help' }, el('summary', null, 'Sorgu ve kayıt hakkında'),
               el('p', null, 'Banka listesi ve evrak özetleri bu Chrome profilinde şifreli saklanır. Cevap bulunmaması talep gönderilmediğini kanıtlamaz. Talep kontrolü evrak kaydını inceler; talep göndermez.'))) };
         load.addEventListener('click', bankLoadBorrowers); query.addEventListener('click', bankQuery); requests.addEventListener('click', bankScanRequests);
-        select.addEventListener('change', () => { bankSelected = select.value; bankNotice = ''; bankDraw(); });
+        select.addEventListener('change', () => { bankSelected = select.value; bankNotice = ''; malCard?.bildir(''); bankDraw(); });
         stop.addEventListener('click', () => bankRun?.ac.abort());
         bankKayitKilidi().then(kilit => kilit ? { kilit } : chrome.storage.local.get('uhdBankChecks')).then(({ kilit, uhdBankChecks }) => {
           if (closed) return;
@@ -32,7 +32,8 @@
           bankDraw();
         }).catch(() => { bankNotice = 'Şifreli banka kaydı açılamadı. Önce yerel kasa sorununu giderin.'; bankDraw(); });
       }
-      p.append(bankCard.el); bankDraw();
+      malCard ||= globalThis.UHDMalvarligi?.create({ el, sorgula: malQuery, durdur: () => bankRun?.ac.abort() }) || null;
+      p.append(bankCard.el, ...(malCard ? [malCard.el] : [])); bankDraw();
     }
     const bankaSatirlari = () => tum.filter(x => !x.ana && !x.yetimEk && ihbarCevabiMi(x.tur))
       .map(x => ({ x, ekler: bankEkleri(x).filter(e => !/dosyaBilgileri/i.test(e.tur)) }));

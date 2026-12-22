@@ -12,7 +12,7 @@ Legaluga UYAP Asistanı, Av. Hasan İmer Akın tarafından geliştirilen ücrets
 
 ## Hangi bilgiler işlenir?
 
-Eklenti, seçtiğiniz özellik için gerekli UYAP dosya numarası, mahkeme/birim, dosya durumu, taraf ve vekil adları, hesapta görünen ad, duruşma ve evrak kayıtlarını işler. İcra dosyası hesabındaki tutarlar, borçlu banka listesi ve seçtiğiniz banka cevapları da finansal bilgi içerebilir. Seçtiğiniz evrak, kendisinin içerdiği kişi ve dosya bilgileriyle birlikte cihazınızda görüntülenir veya indirilir. Genel evrak görüntüleme dışında sağlık veya iletişim verilerinden profil çıkaran ayrı bir özellik yoktur.
+Eklenti, seçtiğiniz özellik için gerekli UYAP dosya numarası, mahkeme/birim, dosya durumu, taraf ve vekil adları, hesapta görünen ad, duruşma ve evrak kayıtlarını işler. İcra dosyası hesabındaki tutarlar, borçlu banka listesi, sorguladığınız araç, taşınmaz ve icra dosyası kayıtları ve seçtiğiniz banka cevapları da finansal bilgi içerebilir. Seçtiğiniz evrak, kendisinin içerdiği kişi ve dosya bilgileriyle birlikte cihazınızda görüntülenir veya indirilir. Genel evrak görüntüleme dışında sağlık veya iletişim verilerinden profil çıkaran ayrı bir özellik yoktur.
 
 Dosya ve evrak takibi için dosya numarası, yargı türü, açılış tarihi, mahkeme veya birim, dosya durumu, evrak türü, gönderen, tarih ve ek ilişkileri kullanılır. Duruşma listesinde tarih, saat, mahkeme, işlem, dosya ve taraf bilgileri yer alabilir.
 
@@ -49,6 +49,8 @@ Dosya listesi taramasının kontrol noktası, alınmış dosya kayıtlarını ve
 **Dosyada kalan tutar.** Mahkeme ve icra dosyasının Özet ekranı açıldığında veya **Tutarları yenile** düğmesine basıldığında Tahsilat/Reddiyat bilgileri alınır. Kalan tutar ve alınma tarihi şifreli saklanır. Yalnız **Özet** ekranında gösterilir. Dosya taraması tutarları topluca sorgulamaz. Kayıt şifreli yedeğe dahildir ve yerel verileri silince kaldırılır.
 
 **Banka.** Sorguyu kullanıcı başlatır. UYAP uygunluk ve ücret yanıtları kontrol edilir. Ücret varsa ayrıca onay istenir. Dosya ve borçlu kapsamı doğrulanmadan sorgu sonucu kaydedilmez. Cevap başlıklarını listelemek veya bir cevabı açmak yeni ücretli banka sorgusu başlatmaz. Cevap metninden hukuki sonuç çıkarılmaz. Talep kontrolü ayrı kullanıcı işlemidir. Talep göndermez ve tebliğ kanıtı oluşturmaz.
+
+**Araç, taşınmaz ve icra dosyası sorgusu.** Yalnız kullanıcı, seçtiği borçlu için başlatır. Her sorgudan önce UYAP'ın bildirdiği kalan hak veya ücret gösterilir ve onay istenir. Sonuç, dosya ve borçlu kapsamı doğrulandıktan sonra yalnız açık dosya ekranında gösterilir. Kaydedilmez, yedeğe girmez ve ekran kapanınca bellekten silinir.
 
 **Oturum koruma.** Ayarlardan açılıp kapatılır. Güvenlik engeliyle duraklamış tarama varken yeni yoklama gönderilmez. Bekleyen yoklama iptal edilir. Birden çok UYAP sekmesi açıkken yoklamayı yalnız biri gönderir. Bunun için bu Chrome profilinde yalnız son yoklamanın zamanı tutulur.
 

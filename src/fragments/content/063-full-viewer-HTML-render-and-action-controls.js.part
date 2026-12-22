@@ -4,7 +4,8 @@
       const busy = bankBusy();
       select.disabled = busy; load.disabled = busy;
       query.disabled = busy || !bankLive(); requests.disabled = busy || !bankSubjects[bankSelected];
-      stop.hidden = !bankRun; stop.disabled = !bankRun;
+      stop.hidden = !bankRun || !!bankRun.mal; stop.disabled = !bankRun;
+      malCard?.ciz({ mesgul: busy, borclu: bankLive(), suruyor: !!bankRun?.mal });
       const snapshot = bankSubjects[bankSelected];
       load.textContent = bankBorrowers.length ? 'Borçluları yenile' : 'Borçluları getir';
       status.textContent = bankNotice || (snapshot ? `${snapshot.debtorLabel} · Sorgu: ${snapshot.queryDate || 'tarih bilinmiyor'} · ${snapshot.banks.length} banka. Kaydedilen sorgu sonucu.` : bankLive() ? `${bankLive().label} seçili. Güncel banka bilgileri için “Bankaları sorgula”ya basın.` : 'Başlamak için borçluları getirin ve bir borçlu seçin.');

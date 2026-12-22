@@ -71,7 +71,7 @@ Dilekçeler cihazda hazırlanır. Ayarlar’a girdiğiniz isteğe bağlı baro v
 |---|---|
 | **Özet** | Dosya bilgileri, son hareketler ve taraflar; icra dosyalarında UYAP'ın hesap ve tahsilat başlıkları ile tutarları. |
 | **Evrak** | İlk açılışta en yeni 20 evrak. Tüm evraklar içinde dosya ve tür klasörleri. PDF, UDF, TIFF ve EYP önizleme. |
-| **Banka sorgusu** | İcra dosyasında borçlu seçimi, banka sorgusu, talep kontrolü ve banka cevapları. |
+| **Banka sorgusu** | İcra dosyasında borçlu seçimi, banka sorgusu, talep kontrolü, banka cevapları ve araç, taşınmaz, icra dosyası sorgusu. |
 | **Tebligat sorgusu** | Seçilebilir tebligat zarfları, içerik ve barkod, eşleşen mazbatanın olayları ve isteğe bağlı resmî hizmet sorgusu. |
 | **Safahat** | Son kaydedilmiş işlem listesi ve kullanıcı düğmeyle başlattığında güncel UYAP kaydı. |
 | **Notlar / Toplu indir** | Dosyaya ait notlar ve seçtiğiniz evrakların özgün biçimleriyle indirilmesi. |
@@ -143,7 +143,9 @@ HTML, TXT ve XML taramasında dosya sınırı **10 MB**, metin sınırı **2 MB*
 
 **Talepleri kontrol et** kayıtlı sorguyu dosyanın ilgili evraklarıyla karşılaştırır. Talep göndermez; talebin gönderildiğini veya tebliğ edildiğini tek başına kanıtlamaz. Cevap bulunmaması da talep gönderilmediği anlamına gelmez.
 
-Eklenti ücretsizdir. UYAP banka sorgusunun ücretleri, limitleri ve PTT/UETS hizmetlerinin koşulları ilgili resmî hizmete aittir; eklenti bu koşulları kaldırmaz.
+**Araç, taşınmaz ve icra dosyası sorgusu** aynı sekmede, seçtiğiniz borçlunun araçlarını (EGM), taşınmazlarını (TAKBİS) ve alacaklı olduğu icra dosyalarını sorgular. Sorgu dosyanın ücretsiz sorgu hakkından düşebildiği için her seferinde kalan hak veya ücret gösterilir ve onayınız istenir. Onay başına tek sorgu yapılır. Şirket ve kurum borçlularında icra dosyası sorgusu için il veya dosya yılı seçin. Sonuçlar yalnız ekranda gösterilir; kaydedilmez, dosya ekranı kapanınca silinir. Kayıt dönmemesi malvarlığı bulunmadığını kanıtlamaz. Haciz talebi hazırlanmaz ve gönderilmez.
+
+Eklenti ücretsizdir. UYAP banka, araç, taşınmaz ve icra dosyası sorgularının ücretleri, limitleri ve PTT/UETS hizmetlerinin koşulları ilgili resmî hizmete aittir; eklenti bu koşulları kaldırmaz.
 
 ## Tebligat ve UETS
 

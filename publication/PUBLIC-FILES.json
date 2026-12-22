@@ -40,7 +40,7 @@
     },
     {
       "path": "README.md",
-      "sha256": "a7236637ae64ba499d91fba66964f6810bb0fee6d71e958e76f7fdafdb86fa2a"
+      "sha256": "9f843175af6cd74f5b5de31e272d7e7df9b31a79fea1b1853dab7c65f2ae81e9"
     },
     {
       "path": "SECURITY.md",
@@ -68,7 +68,7 @@
     },
     {
       "path": "docs/PRIVACY.md",
-      "sha256": "54d3c45891498054198ea91159fd6fcaf83ceb3bdfd5aaa66b5afa32444928a6"
+      "sha256": "b5c54a7ca3a3e30c722df122ee4645cc3510036e041cfe30504862fb5a855c1f"
     },
     {
       "path": "docs/images/01-uyap-baglantisi.png",
@@ -124,7 +124,7 @@
     },
     {
       "path": "publication/FRAGMENTS.json",
-      "sha256": "d7c57af2e6bd48d508f19689a1842a6695b4fc4ec195273c671aa1be914b58f0"
+      "sha256": "37356f6bb7a8ba302adf768eb1f6546ebc2633e6bd670cf38301efeca6e5741e"
     },
     {
       "path": "publication/PUBLIC-FILES.json",
@@ -255,6 +255,10 @@
       "sha256": "739787c051b836ece92776c322c57324bbf76b698c8c7d108b97b6034981054a"
     },
     {
+      "path": "tests/malvarligi-sorgu.test.js",
+      "sha256": "a2c8518974f864b6e1e7e21daa66995589ad721bece00330c8ecb58ef667227a"
+    },
+    {
       "path": "tests/masaustu-senkron.test.js",
       "sha256": "173ea5cbd7d61fd2d2618ea9c4c30aba689ab64dfe7a52ba1f28d87199aa9af9"
     },
@@ -271,8 +275,12 @@
       "sha256": "92898d9cbe615e5d46fa50df056fb8cd0d2b4326dfb3e16e189dc83b1593c01d"
     },
     {
+      "path": "src/extension/malvarligi-sorgu.js",
+      "sha256": "8ae97839b20cd33f4a97bdcecc51523b851907f4eac1fa293a823c3f45620ac7"
+    },
+    {
       "path": "src/extension/manifest.json",
-      "sha256": "8296ad7f888192f0744df3cdddd221d8c097366b846ba61184ca667ecee650e7"
+      "sha256": "ad5ffe49eae7cb25eaf5c8abccb6d8d46328e2b7ea6d5f972f2430dbd7f6b686"
     },
     {
       "path": "src/extension/mazeret-dilekcesi.js",
@@ -332,7 +340,7 @@
     },
     {
       "path": "src/extension/telemetry.js",
-      "sha256": "472f0c886329d4e4f2b9635544267def6455f817d7563f002dfc8185d1a7b136"
+      "sha256": "ab8ac91ee961546260f0abc7c7ecad0c6ec97451b5595c71dd678803c8158c4d"
     },
     {
       "path": "src/extension/tiff.js",
@@ -596,7 +604,7 @@
     },
     {
       "path": "src/fragments/content/023-page-shell-full-CSS-docking-and-panel-controls.js.part",
-      "sha256": "af80e82bf680a8826f6d69cb01fb68165c3eaba92498f3ef5d45081b1f81f619"
+      "sha256": "531c40875fdaf3ab195c32b4433116a98fc5a5f06ec6a77016b87f4e27688e9a"
     },
     {
       "path": "src/fragments/content/025-document-source-and-attachment-identity-validators.js.part",
@@ -636,11 +644,11 @@
     },
     {
       "path": "src/fragments/content/050-package-frame-and-start-action-controls.js.part",
-      "sha256": "0041b9e387c1f21a46cff86ac34afea0b165d47ce5105d5cc7422c6c3ed1ffa7"
+      "sha256": "7e4cdad49e38b3c8152dccf2fb5f49300d6afc28db495c3456fa264daf16ecb4"
     },
     {
       "path": "src/fragments/content/063-full-viewer-HTML-render-and-action-controls.js.part",
-      "sha256": "51fa4540f2455040c05c89a56ad458c52da6e17a99ce0eff65c2bdad605fbd07"
+      "sha256": "5f630b98c0478176cc03b8344518f4c6edabd769b637499ede8b4b511b8e84a6"
     },
     {
       "path": "src/fragments/content/067-full-viewer-HTML-render-and-action-controls.js.part",
@@ -648,7 +656,7 @@
     },
     {
       "path": "src/fragments/content/083-full-viewer-HTML-render-and-action-controls.js.part",
-      "sha256": "5df28599fe1f6c07322ea17dad4bc3a0d7140839af526116aecc5e801567545d"
+      "sha256": "8fab68e20cb17ed51d4e160efa2288f3f7a69e701338007ead4c74ae8e145385"
     },
     {
       "path": "src/fragments/content/085-full-viewer-HTML-render-and-action-controls.js.part",

@@ -1,0 +1,78 @@
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+const domTaklidi = require('./dom-taklidi.js');
+
+// Araç, taşınmaz ve icra dosyası kartı (malvarligi-sorgu.js) dosya ekranından bağımsız sınanır; kişi ve kayıtlar uydurmadır.
+const source = fs.readFileSync(path.join(__dirname, '../src/extension/malvarligi-sorgu.js'), 'utf8');
+
+function kur() {
+  const { Node, all } = domTaklidi(), document = {}, sorgular = [];
+  let durduruldu = 0;
+  const context = vm.createContext({});
+  vm.runInContext(source, context);
+  const el = (tag, attrs, ...kids) => { const node = new Node(tag, attrs, document); node.append(...kids); return node; };
+  const kart = context.UHDMalvarligi.create({ el, sorgula: (tur, secim) => sorgular.push({ tur, ...secim }), durdur: () => { durduruldu++; } });
+  const bul = ad => all(kart.el).find(n => n.attrs['data-mal'] === ad);
+  return { kart, bul, sorgular, durduruldu: () => durduruldu, ILLER: context.UHDMalvarligi.ILLER };
+}
+const borclu = { key: 'k1', label: 'Uydurma Kişi' };
+const sonuc = (kayitlar, toplam = kayitlar.length) => ({ kayitlar, toplam, sorguTarihi: '03/10/2026 15:30' });
+
+test('il listesi 81 tekil ildir; il kodu plaka kodudur', () => {
+  const t = kur();
+  assert.equal(t.ILLER.length, 81);
+  assert.equal(new Set(t.ILLER).size, 81);
+  assert.deepEqual(['Adana', 'Ankara', 'İstanbul', 'İzmir', 'Şanlıurfa', 'Zonguldak', 'Düzce'].map(ad => t.ILLER.indexOf(ad) + 1), [1, 6, 34, 35, 63, 67, 81]);
+});
+
+test('düğmeler borçlu seçilince açılır, seçilen il ve yılı sayı olarak verir; Durdur yalnız sorgu sürerken görünür', async () => {
+  const t = kur(), dugme = t.bul('icra');
+  t.kart.ciz({ mesgul: false, borclu: null, suruyor: false });
+  await dugme.click();
+  assert.equal(t.sorgular.length, 0);
+  t.kart.ciz({ mesgul: false, borclu, suruyor: false });
+  t.bul('il').value = '6'; t.bul('yil').value = '2024';
+  await dugme.click();
+  assert.deepEqual(t.sorgular, [{ tur: 'icra', il: 6, yil: 2024 }]);
+  assert.equal(t.bul('stop').hidden, true);
+  t.kart.ciz({ mesgul: true, borclu, suruyor: true });
+  assert.equal(dugme.disabled, true);
+  assert.equal(t.bul('stop').hidden, false);
+  await t.bul('stop').click();
+  assert.equal(t.durduruldu(), 1);
+});
+
+test('sonuç borçluya bağlıdır; boş alan yazılmaz, onay verilmeyen sorgu önceki sonucu silmez', () => {
+  const t = kur(), ciz = b => t.kart.ciz({ mesgul: false, borclu: b, suruyor: false });
+  t.kart.sonuc('tasinmaz', borclu, sonuc([{ ada: '10', parsel: '', nitelik: 'ARSA', il: 'ÖRNEKİL' }]), {});
+  t.kart.sonuc('icra', borclu, sonuc([]), { il: 34, yil: 0 });
+  ciz(borclu);
+  const metin = t.bul('rows').textContent;
+  assert.match(metin, /Ada 10 \/ Parsel -ÖRNEKİL · ARSA/);
+  assert.match(metin, /İstanbul · 0 kayıtUYAP bu borçlunun alacaklı olduğu icra dosyası bildirmedi/);
+  assert.doesNotMatch(metin, /undefined|Kat:|Araçlar/);
+  t.kart.sonuc('tasinmaz', borclu, null, {});
+  ciz(borclu);
+  assert.equal(t.bul('rows').textContent, metin);
+  assert.equal(t.bul('status').textContent, 'Sorgu başlatılmadı.');
+  ciz({ key: 'k2', label: 'Öteki' });
+  assert.equal(t.bul('rows').textContent, '');
+});
+
+test('hata iletisi: tanınan hata kendi metnini gösterir, tanınmayan hatanın ham metni gösterilmez', () => {
+  const t = kur(), yazi = error => { t.kart.hata(error); t.kart.ciz({ mesgul: false, borclu, suruyor: false }); return t.bul('status').textContent; };
+  assert.equal(yazi(Object.assign(new Error('Sonuç doğrulanamadı.'), { code: 'API_RESPONSE' })), 'Sonuç doğrulanamadı.');
+  assert.match(yazi(new Error('ham sunucu metni')), /^Sorgu tamamlanamadı\. Otomatik tekrar yapılmadı/);
+  assert.match(yazi(Object.assign(new Error('x'), { name: 'AbortError' })), /^Durduruldu/);
+});
+
+test('onay metni ücreti ya da kalan hakkı yazar; hak bilinmiyorsa sayı yazmaz', () => {
+  const { kart } = kur(), bilgi = { hak: { kalan: 3, limit: 5 }, charged: false, chargedFiles: 0, tutar: '0' };
+  assert.match(kart.onay('arac', borclu, bilgi).ileti, /Uydurma Kişi.*Kalan hak: 3\/5/);
+  assert.doesNotMatch(kart.onay('arac', borclu, { ...bilgi, hak: null }).ileti, /Kalan hak/);
+  const ucretli = kart.onay('icra', borclu, { ...bilgi, charged: true, chargedFiles: 1, tutar: '5,25 TL' });
+  assert.match(ucretli.baslik + ucretli.ileti, /Ücretli icra dosyası.*5,25 TL.*1 dosya/);
+});

@@ -79,6 +79,7 @@
         "indirme-gecmisi.js",
         "indirme-panel.js",
         "indirme-agaci.js",
+        "malvarligi-sorgu.js",
         "durusma-paketi-bridge.js",
         "belge-pdf.js",
         "mazeret-dilekcesi.js",
