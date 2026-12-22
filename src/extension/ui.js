@@ -698,6 +698,7 @@
       root.classList.toggle('downloads-open', on);
       btnDownloads.classList.toggle('on', on);
       btnDownloads.setAttribute('aria-expanded', String(on));
+      guncelleBasligi();
       if (on) downloadArea.querySelector('h3')?.focus();
       else btnDownloads.focus();
     }
@@ -2489,6 +2490,7 @@
       btnPrivacy.hidden = optionsPage || !loaded || !records.length;
       if (syncSetup()) { btnPrivacy.hidden = true; return; }
       if (optionsPage) return;   // ayarlar sayfasında liste yok
+      guncelleBasligi();
       const rn = root.getRootNode();
       const restore = odakYeri(rn && rn.activeElement);
       if (renderList(yalnizDizin, sekmeler) === false) return;   // liste yerinde kaldı; odak da yerinde
@@ -2604,9 +2606,7 @@
             action = { label: 'Dosyalarıma dön', fn: () => { switchView('files'); input.focus(); } };
           }
           if (filter.onlyNew && !res.tokens.length) {
-            text = evrakTracked ? 'Son güncellemeden bu yana yeni evrak yok.' : 'Evrak takibi henüz açılmadı.';
-            action = !evrakTracked ? { label: 'Takibi ayarla', fn: () => openSettingsAt('evrakTakip') }
-              : { label: 'Güncelle', fn: () => { setNotice(''); opts.onUpdate(false); } };
+            ({ text, action } = yeniEvrakBos());
           }
           const box = el('div', { class: 'empty' }, el('strong', null, text),
             res.tokens.length ? el('p', null, running()
@@ -2661,6 +2661,15 @@
         list.append(more);
       }
       list.scrollTop = scroll;
+    }
+
+    // Yeni evrakı olmayan görünüm: takip ya da kapsam taramaya izin vermiyorsa çalışmayacak bir Güncelle yerine ilgili ayar gösterilir.
+    function yeniEvrakBos() {
+      const takip = { label: 'Takibi ayarla', fn: () => openSettingsAt('evrakTakip') };
+      if (!evrakTracked) return { text: 'Evrak takibi henüz açılmadı.', action: takip };
+      if (evrakTakipKapali()) return { text: 'Evrak takibi kapalı.', action: takip };
+      if (prefs.taramaDurum === 'kapali') return { text: 'Tarama kapsamında açık dosyalar taranmıyor.', action: { label: 'Tarama kapsamını aç', fn: () => openSettingsAt('taramaDurum') } };
+      return { text: 'Son güncellemeden bu yana yeni evrak yok.', action: { label: 'Güncelle', fn: evrakTara } };
     }
 
     // ------------------------------------------------ müvekkil kartı
@@ -2808,11 +2817,24 @@
     // ------------------------------------------------ durum satırı
 
     let statusStopState = null, statusUpdateState = null;
+    // Durdurulurken yarım kalan evrak taramasının beklettiği güncelleme de sürdürülebilir.
+    const guncellemeYarida = () => !running() && !!pendingJob && (!pendingJob.stop || !!pendingJob.onceki);
+    const evrakTakipKapali = () => typeof prefs.evrakTakip === 'boolean' ? !prefs.evrakTakip : !!prefs.evrakKapali;
+    // Yeni evrak listesi ekrandayken (üstünde Ayarlar, kişi kartı ya da indirmeler yokken) Güncelle yalnız yeni evrak arar; yarıda kalan
+    // genel güncelleme varsa alt çubuk yine onu sürdürür.
+    const evrakGuncelle = () => filter.onlyNew && settings.hidden && !person && !(hasDownloads && !downloadArea.hidden) &&
+      evrakTracked && !evrakTakipKapali() && prefs.taramaDurum !== 'kapali' && !guncellemeYarida();
+    const evrakTara = () => { setNotice(''); opts.onUpdate(false, true); };
+    function guncelleBasligi() {
+      btnUpdate.title = guncellemeYarida() ? 'Yarıda kalan güncellemeyi kaldığı yerden sürdürür.'
+        : evrakGuncelle() ? 'Yalnız kayıtlı açık dosyalarınızda yeni evrak arar. Dosya listesi ve duruşmalar için Dosyalar görünümündeki Güncelle’yi kullanın.'
+          : 'Dosya listesini, yeni dosyaların taraflarını ve duruşmaları UYAP’tan yeniler.';
+    }
     function renderStatus() {
       if (document.hidden || (opts.isVisible && !opts.isVisible())) return;
       const run = running();
       if (!run) stopping = false;
-      const paused = !run && !!pendingJob && !pendingJob.stop;
+      const paused = guncellemeYarida();
       if (optionsPage) root.querySelector('footer').hidden = !run && !paused;
       btnStop.hidden = !run && !paused;
       btnStop.setAttribute('aria-disabled', String(run && stopping));   // disabled odağı düşürürdü
@@ -2828,7 +2850,7 @@
         btnUpdate.replaceChildren(icon('sync'), el('span', null, paused ? 'Sürdür' : 'Güncelle'));
         statusUpdateState = updateState;
       }
-      btnUpdate.title = paused ? 'Yarıda kalan güncellemeyi kaldığı yerden sürdürür.' : 'Dosya listesini, yeni dosyaların taraflarını ve duruşmaları UYAP’tan yeniler.';
+      guncelleBasligi();
       const err = !run && !!(progress && progress.error);
       statusText.classList.toggle('err', err);
       status.hidden = !run || !progress.total;
@@ -3003,6 +3025,7 @@
       btnSettings.setAttribute('aria-expanded', 'true');
       renderSettings();
       settings.scrollTop = 0;
+      guncelleBasligi();
       autoNotice();
       settings.querySelector('button:not([hidden]),input:not([type=file]),select')?.focus();
     }
@@ -3469,14 +3492,18 @@
       const kisayol = !shortcut ? '' : quick ? ` ${shortcut} bu pencereyi, UYAP sekmesinde ise paneli açar.` : ` ${shortcut} paneli açıp kapatır.`;
       setNotice('İsim, dosya no, mahkeme veya not yazın; Türkçe karakter gerekmez. ↑ ↓ ile sonuç seçin, Enter ile açın. Tab kontrollere geçer, Esc bir adım geri döner.' + kisayol, '', { label: 'Tamam', fn: () => { setNotice(''); input.focus(); } });
     });
-    btnUpdate.addEventListener('click', () => { setNotice(''); opts.onUpdate(false); });
-    btnStop.addEventListener('click', async () => {
+    btnUpdate.addEventListener('click', () => {
+      if (evrakGuncelle()) return evrakTara();
+      setNotice(''); opts.onUpdate(false);
+    });
+    btnStop.addEventListener('click', async e => {
+      if (e?.detail > 1) return;   // çift tıklamanın ikincisi, ilkinin geri koyduğu güncellemeyi iptal etmesin
       if (pendingJob?.setupPending) return opts.onStop();
       if (running()) {
         if (stopping) return;
         stopping = true;
         renderStatus();
-        return opts.onStop();
+        return opts.onStop(pendingJob?.id);
       }
       // Yürüten sekme yok: duraklamış işi doğrudan iptal et (popup'ta açık UYAP sekmesi olmayabilir).
       const pending = pendingJob, priorProgress = progress;

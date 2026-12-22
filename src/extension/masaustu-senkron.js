@@ -215,7 +215,8 @@
   function girisIzleyici({ hazir, mesgul, isVar, korumada, kurulumGerekli, canli, baslat, planla }) {
     const acik = ayar => ayar?.acik === true && ayar.giriste === true;
     const yeni = (meta, ilerleme) => {
-      const son = Math.max(meta?.updatedAt || 0, ilerleme?.endedAt || 0);
+      // Yalnız evrak taraması dosya listesini ve duruşmaları yenilemez; güncelleme sayılmaz.
+      const son = Math.max(meta?.updatedAt || 0, !ilerleme?.yalnizEvrak && ilerleme?.endedAt || 0);
       return son > 0 && Date.now() - son < 15 * 60000;
     };
     let etkin = null, deneme = null;
@@ -258,7 +259,7 @@
   function taramaDurumu(is, ilerleme) {
     if (is?.paused || is?.stop || ilerleme?.paused || ilerleme?.error) return 'durdu';
     if (is || ilerleme?.running) return 'suruyor';
-    if (!ilerleme?.final || ilerleme.cbsScope) return '';
+    if (!ilerleme?.final || ilerleme.cbsScope || ilerleme.yalnizEvrak) return '';
     return ilerleme.warn ? 'eksik' : 'bitti';
   }
   function durumDinle(chrome, storage, tetikle) {

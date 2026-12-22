@@ -1399,13 +1399,13 @@ ${(globalThis.UHD.udf && globalThis.UHD.udf.CSS) || ''}${(globalThis.UHD.tiff &&
       onSetupConnection: options => setupConnection(options),
       onSetupOpenUyap: () => chrome.runtime.sendMessage({ type: 'uhd-setup-open' }),
       onSetupScan: () => chrome.runtime.sendMessage({ type: 'uhd-setup-scan' }),
-      onUpdate: async full => {
-        const res = await startUpdate(full);
+      onUpdate: async (full, evrak) => {
+        const res = await (evrak ? startEvrakTaramasi() : startUpdate(full));
         if (!res.ok) ui.setNotice(res.error, 'err');
       },
       onCbsDirectory: ilKodu => startCbsDirectory(ilKodu),
       onCbsScan: scope => startCbsScan(scope),
-      onStop: () => stopUpdate(),
+      onStop: jobId => stopUpdate(jobId),
       onClose: () => closePanel(true),
       onEscape: closeTop,
       onInvalidated: stopInvalidatedContext

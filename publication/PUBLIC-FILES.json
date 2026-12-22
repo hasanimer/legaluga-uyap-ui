@@ -124,7 +124,7 @@
     },
     {
       "path": "publication/FRAGMENTS.json",
-      "sha256": "3d94f72bbccbdcb2aaf1f76c294913c7997af547880c86437aab3be8eac61584"
+      "sha256": "d7c57af2e6bd48d508f19689a1842a6695b4fc4ec195273c671aa1be914b58f0"
     },
     {
       "path": "publication/PUBLIC-FILES.json",
@@ -252,11 +252,11 @@
     },
     {
       "path": "src/extension/masaustu-senkron.js",
-      "sha256": "579d76bcbb544cb79383373d4a021ea3e7b9a8b60d68d5dd4563da72378d1fa7"
+      "sha256": "739787c051b836ece92776c322c57324bbf76b698c8c7d108b97b6034981054a"
     },
     {
       "path": "tests/masaustu-senkron.test.js",
-      "sha256": "1621f97497a574366ba566d090f4aede3fb6c3b0b37fc35b73ecc55efdb9ac56"
+      "sha256": "173ea5cbd7d61fd2d2618ea9c4c30aba689ab64dfe7a52ba1f28d87199aa9af9"
     },
     {
       "path": "src/extension/indirme-agaci.js",
@@ -292,7 +292,7 @@
     },
     {
       "path": "src/extension/options.js",
-      "sha256": "bc38f9d484743e2ed9780d5e00a8de5f1c9412d51dd721be0ce0931e59ee3c2a"
+      "sha256": "c12f327deb34b714919ce2d58b5927e4657319fe99a75ae9e48605bb783ce066"
     },
     {
       "path": "src/extension/panel-kilidi.js",
@@ -312,7 +312,7 @@
     },
     {
       "path": "src/extension/popup.js",
-      "sha256": "c23d336e6efff6aee1ae86e250fb14805c531ce612c7e52021c3c596caa5ee1d"
+      "sha256": "fd1a2c1770b66f65576ce65aba9c5f54a01fa1bebd4a289d5f38c40088e997b8"
     },
     {
       "path": "src/extension/ptt-offscreen.html",
@@ -320,11 +320,11 @@
     },
     {
       "path": "src/extension/storage.js",
-      "sha256": "cc84c9427a0e996e823b4837acde30c540e4a6acca2ad340253b4e812810eded"
+      "sha256": "7585c88dfa22cae51d1fb41326a75000c8d2c2a03f3d96d53149dd39caba0329"
     },
     {
       "path": "src/extension/tabs.js",
-      "sha256": "e8f633cd014565ceff7629f39d521ea91f1b5fb22422514ac97670b83bbbbf7d"
+      "sha256": "209ac181a2cb3a6112ef87366a720e154779456d65093af86255eda1832428e6"
     },
     {
       "path": "src/extension/tebligat-ui.js",
@@ -348,7 +348,7 @@
     },
     {
       "path": "src/extension/ui.js",
-      "sha256": "1d26956f0694ebcc251f01f7142f933f0ee6b06df978a2989465cb6fea126b7b"
+      "sha256": "0bda338629dda4d133a4067e5a4a48dbcde0a85dac49682b1d98a6b883c83535"
     },
     {
       "path": "src/extension/vault-crypto.js",
@@ -572,7 +572,7 @@
     },
     {
       "path": "src/fragments/content/009-explicit-scan-stop-and-owner-guards.js.part",
-      "sha256": "5963c4042e8ff0ef93f284e7f2d2da76908db441a2c4debd49d3b0f7e86c35dd"
+      "sha256": "501a496e65a43f152f3f73a382bbd8075573e86979362fbe54e78ce2c72c1f16"
     },
     {
       "path": "src/fragments/content/013-native-window-navigation-and-identity-guards.js.part",
@@ -596,7 +596,7 @@
     },
     {
       "path": "src/fragments/content/023-page-shell-full-CSS-docking-and-panel-controls.js.part",
-      "sha256": "4306e2de9b02c0a66dd0071fc40f094aa2948b3262d7567a6350fa603a223f33"
+      "sha256": "af80e82bf680a8826f6d69cb01fb68165c3eaba92498f3ef5d45081b1f81f619"
     },
     {
       "path": "src/fragments/content/025-document-source-and-attachment-identity-validators.js.part",
@@ -680,7 +680,7 @@
     },
     {
       "path": "src/fragments/content/121-toast-announcement-and-runtime-action-UI.js.part",
-      "sha256": "fa46ee750076f56c7605437c42c0cb49f33d5e22bca73d89576e6baed1e5c8ec"
+      "sha256": "8e608d60ffb4e7a8c28d4433fbb1a06862a46a98bb243bc82be7b1e391b85bd5"
     },
     {
       "path": "src/fragments/content/123-panel-command-action-boundary.js.part",
