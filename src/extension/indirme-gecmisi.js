@@ -218,7 +218,11 @@
     if (!d.bekleyen.size || d.kapali) return d.yaziZinciri;
     const ogeler = [...d.bekleyen.values()]; d.bekleyen.clear();
     // Yazılamadı (depo kapalı, hesap değişti): imza unutulur, sonraki değişiklikte yeniden denenir.
-    d.yaziZinciri = d.yaziZinciri.then(() => d.kaydet(ogeler)).catch(() => { for (const item of ogeler) d.yazilan.delete(item.anahtar); });
+    const { epoch } = d;   // özetlerin ait olduğu sürüm: zincirde beklerken veriler silinirse yazı reddedilir
+    d.yaziZinciri = d.yaziZinciri.then(() => d.kaydet(ogeler, epoch === undefined ? d.epoch : epoch)).catch(err => {
+      for (const item of ogeler) d.yazilan.delete(item.anahtar);
+      if (err?.code === 'gec-yazi' && d.epochOku) return surumYenile(d);
+    });
     return d.yaziZinciri;
   }
   function planla(d, item, hemen) {
@@ -230,6 +234,35 @@
   // Bu sekmede süren iş (ve bitişindeki son durum) yazılır; depoda hiç kaydı olmayan iş bir kez yazılır. Sürmeyen, yalnız
   // izlenen plan (Toplu İndir sekmesi açıldı) depodaki başka sekmenin özetini ezmez. zorla: nabız (süren iş yeniden yazılır).
   // İlk okumadan önce yalnız süren iş yazılır; depoda olup olmadığı henüz bilinmiyor.
+  // Veriler silinmeden önce başlamış iş (silinen) yazılmaz; aynı kartta yeni iş başlayınca (kimlik değişti ya da bitip yeniden sürdü) yazılır.
+  function silinmisIs(d, item, a) {
+    const eski = d.silinen.get(item.anahtar);
+    if (!eski) return false;
+    if (eski.id === item.id && !(a && eski.bitti)) { if (!a) eski.bitti = true; return true; }
+    d.silinen.delete(item.anahtar);
+    return false;
+  }
+  // Yerel verilerin sürümü değişti: veriler silindi, yedekten dönüldü ya da hesap değişti. Bu sekmenin işleri depoya geri yazılmaz;
+  // yalnız depoda kaydı duran aynı iş (yedekten dönüş) yazılmayı sürdürür.
+  function epochDegisti(d, epoch) {
+    d.epoch = epoch ?? null;
+    for (const s of d.yerelListe()) {
+      const item = ozetten(s, { oturum: d.oturum, now: d.now() });
+      if (!item) continue;
+      d.silinen.set(item.anahtar, { id: item.id, bitti: !aktif(item), benim: d.benim.has(item.anahtar) });
+      for (const m of [d.bekleyen, d.yazilan, d.benim]) m.delete(item.anahtar);
+    }
+    if (d.silinen.size) void Promise.resolve().then(d.oku).then(yeni => {
+      const { ogeler } = dizin(yeni);
+      // Kaydı duran iş yine bu sekmenindir: bu arada bittiyse son durumu da yazılır.
+      for (const [k, eski] of d.silinen) if (ogeler[k]?.id === eski.id) { d.silinen.delete(k); if (eski.benim) d.benim.add(k); }
+      yerelYaz(d);
+    }).catch(() => {});
+  }
+  // Sürüm yayınını kaçırmış sekme (tarayıcının geri/ileri önbelleğinden dönen sayfa, gec-yazi ile reddedilen yazı) sürümü yeniden okur.
+  const surumYenile = d => Promise.resolve().then(d.epochOku).then(epoch => {
+    if (!d.kapali && d.epoch !== undefined && (epoch ?? null) !== d.epoch) epochDegisti(d, epoch);
+  }).catch(() => {});
   const yazilir = (d, a, k) => a || d.benim.has(k) || (d.okundu && !d.kayitli.ogeler[k]);
   function yerelYaz(d, zorla = false) {
     if (d.kapali) return;
@@ -238,7 +271,9 @@
     for (const s of d.yerelListe()) {
       const item = ozetten(s, { oturum: d.oturum, now: simdi });
       if (!item) continue;
-      const a = aktif(item), nabizli = a || bekler(item), k = item.anahtar, onceki = d.yazilan.get(k);
+      const a = aktif(item);
+      if (silinmisIs(d, item, a)) continue;
+      const nabizli = a || bekler(item), k = item.anahtar, onceki = d.yazilan.get(k);
       if (a) d.benim.add(k);
       surer ||= nabizli;
       if (!yazilir(d, a, k)) continue;
@@ -276,6 +311,7 @@
   }
   // İçerik betiğindeki eşitleyici. Bağımlılıklar parametredir (depo, motor listesi, zamanlayıcılar); evrak ya da UYAP'a dokunmaz.
   //   oku(): depodaki dizin (ilk açılış), kaydet(ogeler): özetleri yazar, dinle(fn): depo değişikliğinde yeni dizinle çağırır,
+  //   dinle'nin ikinci işlevi yerel veri sürümü (uhdScanEpoch) değişince çağrılır; epochOku(): açılıştaki sürüm,
   //   yerelListe()/yerelDinle(fn): bu sekmenin motor ve tek ZIP özetleri, duraklat(anahtar): başka sekmenin isteğiyle durdurur,
   //   unut(anahtar): başka sekmede kaldırılan, burada sürmeyen kaydı bellekten atar.
   function esitle(o) {
@@ -284,14 +320,16 @@
       setT: o.setTimeout || setTimeout.bind(globalThis), clearT: o.clearTimeout || clearTimeout.bind(globalThis),
       setI: o.setInterval || setInterval.bind(globalThis), clearI: o.clearInterval || clearInterval.bind(globalThis),
       kayitli: { v: 1, ogeler: {} }, okundu: false, kapali: false, zamanlayici: null, nabiz: null, tazele: null, yaziZinciri: Promise.resolve(),
-      dinleyiciler: new Set(), yazilan: new Map(), benim: new Set(), bekleyen: new Map(), istekTamam: new Map(), yay: null };
+      dinleyiciler: new Set(), yazilan: new Map(), benim: new Set(), bekleyen: new Map(), istekTamam: new Map(), silinen: new Map(), epoch: undefined, yay: null };
     const liste = () => birlestir(d.yerelListe(), d.kayitli, { oturum: d.oturum, now: d.now() });
     d.yay = () => {
       if (d.kapali || !d.dinleyiciler.size) return;
       const l = liste();
       for (const fn of d.dinleyiciler) { try { fn(l); } catch { /* bir pencere öbürünü durdurmaz */ } }
     };
-    const birak = [d.yerelDinle(() => { yerelYaz(d); d.yay(); }), d.dinle(yeni => depoDegisti(d, yeni))];
+    const birak = [d.yerelDinle(() => { yerelYaz(d); d.yay(); }), d.dinle(yeni => depoDegisti(d, yeni), epoch => epochDegisti(d, epoch))];
+    // Sürüm okunana dek yazılar bekler; okunamazsa sürümsüz yazılır.
+    if (d.epochOku) d.yaziZinciri = Promise.resolve().then(d.epochOku).then(epoch => { if (d.epoch === undefined) d.epoch = epoch; }, () => {});
     // İlk okuma düşerse depo okunmamış sayılır (yalnız süren iş yazılır, başka sekmenin kaydı ezilmez) ve okuma yinelenir.
     const ilkOku = (kalan = 5) => Promise.resolve().then(d.oku).then(yeni => { if (!d.kapali && !d.okundu) depoDegisti(d, yeni); },
       () => { if (d.kapali || d.okundu) return; yerelYaz(d); d.yay(); if (kalan > 0) d.setT(() => ilkOku(kalan - 1), 30000); });
@@ -308,6 +346,7 @@
       // Sayfa kapanırken (pagehide) bekleyen özetler hemen gönderilir.
       bosalt: () => { yerelYaz(d); return bosalt(d); },
       yenile: () => d.yay(),
+      surumYenile: () => d.epochOku ? surumYenile(d) : Promise.resolve(),
       // Kart kaldırıldı ya da başka kayda devredildi: bekleyen yazısı da düşer, kayıt yeniden yazılmaz.
       birak(anahtar) { d.bekleyen.delete(anahtar); d.yazilan.delete(anahtar); d.benim.delete(anahtar); d.istekTamam.delete(anahtar); },
       kapat() {
@@ -326,11 +365,13 @@
   function gorunum(o) {
     const { manager, storage, zipJobs, yerelListe, yerelDinle, yerelYay, surdur, uuid } = o;
     const sync = storage?.indirmeListesi ? esitle({
-      oturum: uuid(), oku: () => storage.indirmeListesi(), kaydet: ogeler => storage.indirmeKaydet(ogeler),
+      oturum: uuid(), oku: () => storage.indirmeListesi(), kaydet: (ogeler, epoch) => storage.indirmeKaydet(ogeler, epoch),
+      epochOku: storage.local?.get ? async () => (await storage.local.get('uhdScanEpoch')).uhdScanEpoch ?? null : null,
       sekmeAcildi: oturum => storage.indirmeSekmeAcildi?.(oturum),
-      dinle(fn) {
+      dinle(fn, surumDegisti) {
         const dinleyici = (changes, area) => {
           if (area !== 'local') return;
+          if (Object.hasOwn(changes, 'uhdScanEpoch')) surumDegisti(changes.uhdScanEpoch?.newValue);
           if (Object.hasOwn(changes, ANAHTAR)) fn(changes[ANAHTAR]?.newValue);
           else if (Object.hasOwn(changes, 'uhdHesapDuyuru')) storage.indirmeListesi().then(fn, () => {});
         };
@@ -348,6 +389,8 @@
     const durum = key => list().find(s => (s.key || (s.kind === 'zip' ? 'zip:' + s.fileKey : s.fileKey)) === key) || null;
     const view = {
       list,
+      // Sayfa tarayıcı önbelleğinden döndü (pageshow, persisted): kaçan veri sürümü yayını tamamlanır.
+      donus: () => sync?.surumYenile(),
       subscribe(listener) {
         if (sync) return sync.subscribe(listener);
         if (typeof listener !== 'function') throw new TypeError('İndirme dinleyicisi fonksiyon olmalı.');

@@ -592,12 +592,11 @@
   }
   const yuzenBar = (container, opts) => canliBar(container, { ...opts, tip: 'float' });
   const ekranBari = (container, opts) => canliBar(container, { ...opts, tip: 'strip' });
-  // Kayıtlı plan Toplu indir ekranında yeni parçalı indirmeyi kapattığında düğmenin altında yazılan neden.
-  // bos: plan hiçbir parçayı diske yazmadı; yarim: kalan evrak var; ikisi de yoksa plan tamamlanmıştır.
-  function planEngeli({ bos = false, yarim = false } = {}) {
-    if (yarim && bos) return 'Kaydedilmiş planda henüz hiçbir evrak kaydedilmedi. Yukarıdaki seçimle indirmek için “Yeni indirme planı”na basın.';
-    if (yarim) return 'Bu dosyada yarım kalmış bir indirme planı var. Kalan evraklar için “Kaldığı yerden devam et”e, yukarıdaki seçimle baştan indirmek için “Yeni indirme planı”na basın.';
-    return 'Bu dosyanın indirmesi tamamlandı. Yeniden indirmek için “Yeni indirme planı”na basın.';
+  // Yarım kalmış plan Toplu indir ekranında yeni parçalı indirmeyi kapattığında düğmenin altında yazılan neden.
+  // Tamamlanmış plan engel değildir; yenisi yerine geçer. bos: plan hiçbir parçayı diske yazmadı.
+  function planEngeli(bos = false) {
+    if (bos) return 'Kaydedilmiş planda henüz hiçbir evrak kaydedilmedi. Yukarıdaki seçimle indirmek için “Yeni indirme planı”na basın.';
+    return 'Bu dosyada yarım kalmış bir indirme planı var. Kalan evraklar için “Kaldığı yerden devam et”e, yukarıdaki seçimle baştan indirmek için “Yeni indirme planı”na basın.';
   }
   // Plan hiçbir parçayı diske yazmadıysa sıfırlamak kayıp doğurmaz; onay sorulmaz.
   function bosPlan(state, job) {

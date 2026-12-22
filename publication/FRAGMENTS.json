@@ -63,8 +63,8 @@
       "source": "common.js",
       "order": 15,
       "path": "src/fragments/common/015-evrak-kategorileri-ve-ihrac.js.part",
-      "sha256": "692da23d2168f3adf41a11df5e236eb2193dd1e67d8951efb7ce548f160f3227",
-      "bytes": 44056,
+      "sha256": "f03fcaeca0864ae679e84242d43e8d5c70826bd1784261b431299b0e719dace8",
+      "bytes": 44353,
       "purpose": "Generic UI/search/list/date helpers and auditable local-data/permission boundaries"
     },
     {
@@ -119,8 +119,8 @@
       "source": "content.js",
       "order": 1,
       "path": "src/fragments/content/001-bootstrap-shared-request-safety.js.part",
-      "sha256": "dc443fd4c8604ed681bdf16e632e96fa0e157a03a036b525d86820d22952ddfe",
-      "bytes": 1470,
+      "sha256": "efd6bb37c65b4298b97fa5ed5ac0bebbc558e393659bee54dd6a84071d066855",
+      "bytes": 1477,
       "purpose": "bootstrap-shared-request-safety"
     },
     {
@@ -199,8 +199,8 @@
       "source": "content.js",
       "order": 21,
       "path": "src/fragments/content/023-page-shell-full-CSS-docking-and-panel-controls.js.part",
-      "sha256": "7da088cbe303048e68a526956f8199c7961b3cfa10f672b05dddcb3a1cc73392",
-      "bytes": 120639,
+      "sha256": "8ae8eae84b829d675185f7f0587bb30127bbeb747730d945a04c95cd4b3a36c6",
+      "bytes": 121448,
       "purpose": "page-shell-full-CSS-docking-and-panel-controls"
     },
     {
@@ -247,8 +247,8 @@
       "source": "content.js",
       "order": 33,
       "path": "src/fragments/content/039-full-viewer-HTML-render-and-action-controls.js.part",
-      "sha256": "2aa86ad90b9b76167cfbf5b47597d588e0c5839a130ce10df3a654e30a669318",
-      "bytes": 63675,
+      "sha256": "e2d59df6c8ad91b5d49cdf9f661dd887413ba6c74d7979a663e6e6e3e7b149da",
+      "bytes": 68385,
       "purpose": "full-viewer-HTML-render-and-action-controls"
     },
     {
@@ -335,16 +335,16 @@
       "source": "content.js",
       "order": 56,
       "path": "src/fragments/content/099-full-viewer-HTML-render-and-action-controls.js.part",
-      "sha256": "908d8efd3b4fa7accc478046a6b7988dff82828e3ce13ba10629b2720233a09c",
-      "bytes": 3793,
+      "sha256": "f2d6f5d10b825e9931d2038628e9b470a1ba22862c68d2898bd112fdf7b566a5",
+      "bytes": 3809,
       "purpose": "full-viewer-HTML-render-and-action-controls"
     },
     {
       "source": "content.js",
       "order": 58,
       "path": "src/fragments/content/103-full-viewer-HTML-render-and-action-controls.js.part",
-      "sha256": "1d3957eb75c5eaad7f65571937d01a20975a3e88a7a69a86aa9f462ef6383f07",
-      "bytes": 39612,
+      "sha256": "5749bf9e81964a7ddc9359259661f77169b96796fa2677c2555f5d5f1f564d5a",
+      "bytes": 41017,
       "purpose": "full-viewer-HTML-render-and-action-controls"
     },
     {

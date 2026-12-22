@@ -138,15 +138,16 @@
     const teyitSatir = el('div', { class: 'ek-teyit', role: 'status', 'aria-live': 'polite', tabindex: '-1', hidden: true });
     const zipTools = globalThis.UHD.evrakZip;
     const bulkTools = globalThis.UHDBulkDownload;
-    const downloads = globalThis.UHDBulkDownloads;
+    const downloads = globalThis.UHDBulkDownloads, indirmeMotoru = globalThis.UHDBulkDownloadEngine;
     // Toplu indirme kendi sekmesinde: hangi evrakların alınacağı, "Ekleri de indir", ilerleme ve sonuç bir arada.
     // Seçim ağacı (indirme-agaci.js): dosya ve tür klasörleri, evraklar ve ekleri; seçim yalnız bu ekranda tutulur.
-    const zipAgac = globalThis.UHDIndirmeAgaci?.create({ el, kimlik: `${kimlik}-ti`, fmtNum, norm, onChange: () => zipSync() }) || null;
+    const zipAgac = globalThis.UHDIndirmeAgaci?.create({ el, kimlik: `${kimlik}-ti`, fmtNum, norm, onChange: () => zipSync(), iz: x => bulkTools?.kimlik?.(x) }) || null;
     const zipIndir = el('button', { type: 'button', class: 'dp-go', 'data-zip': 'indir' }, 'ZIP olarak indir');
     const zipDurdur = el('button', { type: 'button', class: 'chip', hidden: true, 'data-zip': 'durdur' }, 'Durdur');
     const zipTekrar = el('button', { type: 'button', class: 'chip', hidden: true, 'data-zip': 'tekrar' }, 'Kalanları tekrar dene');
     const zipKaydet = el('a', { class: 'chip', hidden: true, 'data-zip': 'kaydet' }, 'ZIP’i yeniden indir');
-    const zipPanel = el('button', { type: 'button', class: 'chip', hidden: !downloads, 'data-zip': 'panel' }, 'İndirmeleri panelde göster'), zipEngel = el('p', { class: 'dp-muted', hidden: true, 'data-zip': 'engel' });
+    const zipPanel = el('button', { type: 'button', class: 'chip', hidden: !downloads, 'data-zip': 'panel' }, 'İndirmeleri panelde göster'), zipEngel = el('p', { class: 'dp-muted', hidden: true, id: `${kimlik}-engel`, 'data-zip': 'engel' });
+    const zipSifirla = el('button', { type: 'button', class: 'chip', hidden: true, 'data-zip': 'kayit-sifirla' }, 'Bu dosyanın indirme kaydını sıfırla');
     const zipEkler = el('input', { type: 'checkbox', checked: true, 'data-zip': 'ekler' });
     // Liste kısmiyken (UYAP sayfaları ya da grubu eksik) seçim ağacının altında not ve tam liste düğmesi görünür.
     const zipKismi = el('p', { class: 'dp-muted', hidden: true, 'data-zip': 'kismi' }), zipTamListe = el('button', { type: 'button', class: 'chip', hidden: true, 'data-zip': 'tam-liste' }, 'Tam listeyi al');
@@ -170,7 +171,7 @@
     const indirPanel = el('div', { class: 'dp-body ti', tabindex: '0' },
       el('h3', null, 'Evrakları indir'),
       el('p', { class: 'dp-muted' }, 'Evraklar özgün biçimleriyle ZIP’e konur. Büyük indirmeyi parçalara ayırarak durdurabilir ve kaldığı yerden devam edebilirsiniz. Tek ZIP, dosya penceresi kapansa da UYAP sekmesi açık kaldıkça sürer.'),
-      el('fieldset', { class: 'ti-alan ti-tur' }, el('legend', null, 'Hangi evraklar?'), zipAgac?.root, zipKismi, zipTamListe),
+      el('fieldset', { class: 'ti-alan ti-tur' }, el('legend', null, 'Hangi evraklar?'), zipAgac?.root, zipKismi, zipTamListe, zipSifirla),
       el('fieldset', { class: 'ti-alan' }, el('legend', null, 'Seçenekler'),
         el('label', { class: 'ti-secenek' }, zipEkler, el('span', null, 'Ekleri de indir',
           el('small', null, 'Kapalıysa hiçbir ek indirilmez ve ağaçta gösterilmez. Açıkken her evrakın ekleri altında listelenir; tek tek seçebilirsiniz.'))),
@@ -224,7 +225,9 @@
     let seciliDugum = null;   // seçili (.on) satır: secimiCiz yalnız onu ve yeni seçileni günceller, listeyiCiz yeniden kurar
     let tebligatRead = null, tebligatList = null, tebligatCache = null;
     let zipRun = null, zipState = null, zipUrl = null;
-    let bulkJob = null, bulkRead = null, bulkLoaded = false, bulkChoice = false, bulkIssue = '';
+    let bulkJob = null, bulkRead = null, bulkLoaded = false, bulkChoice = false, bulkIssue = '', bulkBozuk = false;
+    // İndirilenler kaydı (UHDStorage.inenOku) ve listedeki karşılığı; ikisinden biri değişince yeniden hesaplanır. Kayıt yoksa null.
+    let inenBozuk = false, inenKaydi = null, inenOnce = [], inenDurum = null;
     let bulkState = null, bulkOff = null, bulkFinished = '';
     let paketSession = null, paketRun = null, belgePdfRun = null;
     let paketMod = false, paketSecili = [], paketSira = 'eski', paketSonucUrl = null, paketOzgunAc = null;
@@ -268,7 +271,7 @@
       tum = ekleriYerlestir(ayniBilgiliGruplar(kaynak.list.map((e, i) => ({ ...oge(evrakKey(e) || '', e && e.dosyaGrubu, e), i })).filter(x => x.k))
         .sort((a, b) => onayTs(b) - onayTs(a) || a.i - b.i), onayTs)
         .map(x => x.ekIndis == null ? x : { k: `${x.ana.k}|ek|${x.ekIndis}`, dosya: x.ana.dosya, e: null, tur: x.ekTuru, onay: x.ana.onay, no: x.ana.no, gonderen: '', ana: x.ana, ekIndis: x.ekIndis,
-          ekId: x.ana.e?.ekEvrakListesi?.[x.ekIndis]?.evrakId, ...(x.ana.grupSira ? { grupSira: x.ana.grupSira, grupBoyu: x.ana.grupBoyu } : {}) });
+          ekId: x.ana.e?.ekEvrakListesi?.[x.ekIndis]?.evrakId, anaEkIzi: ekIzi(x.ana.e?.ekEvrakListesi), ...(x.ana.grupSira ? { grupSira: x.ana.grupSira, grupBoyu: x.ana.grupBoyu } : {}) });
       if (!kaynak.list.kilit && o.baglam && o.baglam.ad === 'yeni' && Array.isArray(o.baglam.liste) && o.baglam.liste.length) {
         // Aynı anahtarlı evraklardan ikincisi ve sonrakiler grupSira ile ayrılır; satır yoksa ilk eşleşen kullanılır.
         const eslesir = (x, k, d) => x.k === k && (!d || !x.dosya || x.dosya === d);
@@ -563,10 +566,43 @@
     // Plan kapsamı: ağaçta hiçbir şey çıkarılmadıysa 'tumu' (kısmi listede önce tam liste alınır), yoksa 'secili'.
     // Seçim Başlat anında dondurulur (keys): plan kaydı ya da tam liste beklenirken değişen ağaç hedefleri değiştirmez.
     const zipSelection = () => { const secim = zipAgac?.secim() || { mod: 'haric', keys: [] };
-      return { scope: secim.mod === 'haric' && !secim.keys.length ? 'tumu' : 'secili', mode: secim.mod, keys: new Set(secim.keys), includeAttachments: zipEkler.checked }; };
+      return { scope: secim.mod === 'haric' && !secim.inmemis && !secim.keys.length ? 'tumu' : 'secili', mode: secim.mod, keys: new Set(secim.keys),
+        inmemis: !!secim.inmemis, elle: new Map(secim.elle), includeAttachments: zipEkler.checked }; };
+    // Kısmi arşivin adı ve tarihli kök eki; dosyanın tamamı (ekleriyle) seçiliyse ikisi de boştur.
+    const zipKapsam = selection => selection.scope !== 'tumu' ? selection.inmemis ? 'İnmemişler' : 'Seçili evraklar' : !selection.includeAttachments && tum.some(x => x.ana || x.yetimEk) ? 'Eksiz evraklar' : '';
+    const klasorDuzeniKur = selection => zipKlasor.checked && zipTools.folderLayout ? zipTools.folderLayout(rec, setupAccountName(), Date.now(), zipKismiEk(selection)) : null;
+    const zipKismiEk = selection => zipKapsam(selection) ? zipTools.tarihEki?.() || '' : '';
+    const yarimPlan = () => bulkState ? bulkState.saved < bulkState.total : !!bulkJob && bulkJob.cursor < bulkJob.targets.length;
+    const listeKismi = () => !!(kaynak?.list.morePages || kaynak?.list.scopeUnknown);
+    function inenler() {
+      if (inenOnce[0] !== tum || inenOnce[1] !== inenKaydi) {
+        inenOnce = [tum, inenKaydi]; inenDurum = inenKaydi && kaynak ? bulkTools.inenDurumu(tum, inenKaydi) : null;
+        if (inenDurum && !listeKismi() && !inenDurum.inen.size && !inenDurum.onceAtlanan.size) inenDurum = null;   // kısmi listede inenler henüz görünmüyor olabilir
+      }
+      return inenDurum;
+    }
+    // bitti: bir indirme kayda geçti; seçim kayıttan yeniden kurulur. Okunamayan kayıt "bilinmiyor"dur: her evrak inmemiş sayılır.
+    async function inenOku(bitti = false) {
+      if (closed || !bulkTools?.inenDurumu || !globalThis.UHDStorage?.inenOku) return;
+      const kayit = await globalThis.UHDStorage.inenOku(rec.key).catch(() => null);
+      if (closed) return;
+      inenKaydi = kayit?.kimlikler.length || kayit?.atlanan.length ? kayit : null; inenBozuk = kayit?.bozuk === true;
+      if (bitti && inenler()) zipAgac?.yenile();
+      zipSync();
+    }
+    const SECIM_DEGISTI = 'Evrak listesi yenilendi; seçtiğiniz evraklardan biri artık listede olmayabilir ya da yerini aynı bilgili başka bir evrak almış olabilir. Ağaçtaki seçimi denetleyip yeniden başlatın.';
+    const secimDegisti = () => { if (zipAgac?.degisti()) throw new Error(SECIM_DEGISTI); };
+    function bosSecim(selection) {
+      if (!selection.inmemis) return tum.length ? 'Seçimde evrak yok.' : '';
+      const { kalan, gizliEk, supheli } = zipAgac.ozet();
+      if (kalan) return `Seçimde evrak yok; ${fmtNum(kalan)} inmemiş evrak ve ekin işareti kaldırılmış.`;
+      if (gizliEk) return `Listedeki evraklar daha önce indirildi; ${fmtNum(gizliEk)} ek indirilmedi. Ekler için “Ekleri de indir”i açın.`;
+      return zipAgac.hepsiInmis() ? 'Listedeki bütün evraklar daha önce indirildi. Yeniden indirmek için “Tümünü seç”e basın.'
+        : supheli ? 'Görünen listede inmemiş evrak yok; UYAP listenin tam olduğunu bildirmedi.' : 'İndirilebilecek inmemiş evrak yok.';
+    }
     // Çıkarma kipinde (haric) seçim tam listeye uygulanır: liste kısmiyse indirme başlarken tam liste alınır. Elle seçilenler
     // (dahil) görünen satırlardır; tam liste gerekmez.
-    const zipTamGerekli = (selection = zipSelection()) => !!(kaynak?.list.morePages || kaynak?.list.scopeUnknown) && selection.mode === 'haric';
+    const zipTamGerekli = (selection = zipSelection()) => listeKismi() && selection.mode === 'haric';
     // Aynı belge bir kez iner (1.19.43): listede ayrıca gelen evrak, başka evrakların ek listesinde de geçebilir (UYAP gibi kendi
     // satırında ve ek satırında görünür). Tür seçiminden SONRA, kimliği seçilmiş bir ana satırla aynı olan ek satırı atılır; ana
     // satır seçilmediyse aynı ekin yalnız ilk kopyası kalır. Kimlikler aynı listeden geldiği için dosya grubu içinde karşılaştırılır.
@@ -592,35 +628,39 @@
       return tekBelge([...pakette, ...gorunen.filter(x => paketAlinir(x) && !secili.has(paketAnahtar(x)))])
         .filter(x => !secili.has(paketAnahtar(x)) && !alinmis.has(belgeAnahtari(x)));
     }
+    const sonaKalan = new Set();   // bu ekranda UYAP'ın art arda yanıt vermediği evraklar
     function zipTargets(selection = zipSelection()) { return zipHedefleri(selection).hedefler; }
     // Plan [anahtar, dosya grubu, gruptaki sıra] üçlüsünü ve aynı UYAP kimliğini taşıyan ana satırı (listede iki kez geçen belge)
     // bir kez alır; ek satırı ikizleri de seçimdeyse ek özetini alır. dusen: bu yüzden düşen ve belgesi hedeflerde gelmeyen satırlar.
     function zipHedefleri(selection = zipSelection()) {
-      const gorulen = new Set(), dusenler = []; let seciliSatir = 0;
-      const hedefler = topluEkOzetleri(tekBelge(tum.filter(x => {
+      const gorulen = new Set(), dusenler = [], secim = { ...selection, mod: selection.mode }, durum = inenler(); let seciliSatir = 0;
+      const secilen = tum.filter(x => {
         const a = paketAnahtar(x), b = !x.ana && belgeAnahtari(x);
-        if ((!selection.includeAttachments && (x.ana || x.yetimEk)) || selection.keys.has(a) === (selection.mode === 'haric')) return false;
+        if ((!selection.includeAttachments && (x.ana || x.yetimEk)) || !globalThis.UHDIndirmeAgaci.secimde(secim, durum, x)) return false;
         seciliSatir++; if (gorulen.has(a) || (b && gorulen.has(b))) { dusenler.push(x); return false; }
         gorulen.add(a); if (b) gorulen.add(b); return true;
-      })));
+      });
+      // Önceki indirmede alınamayanlar sona kalır: yine alınamazlarsa ötekileri bekletmezler.
+      const sonda = x => Number(!!durum?.onceAtlanan.has(x) || sonaKalan.has(paketAnahtar(x))), tekil = topluEkOzetleri(tekBelge(durum || sonaKalan.size ? secilen.sort((a, b) => sonda(a) - sonda(b)) : secilen));
+      const hedefler = bulkTools?.kopyalariEkle ? bulkTools.kopyalariEkle(tekil, secilen, tum, durum?.inen) : tekil;
       const alinan = new Set(hedefler.map(belgeAnahtari).filter(Boolean)), dusen = dusenler.filter(x => !alinan.has(belgeAnahtari(x))).length;
       return { hedefler, dusen, yinelenen: seciliSatir - hedefler.length - dusen };
     }
-    function zipSecimNotu(selection, { hedefler, dusen, yinelenen }) {
+    function zipSecimNotu(selection) {
+      const { hedefler, dusen, yinelenen } = zipHedefleri(selection);
       const notlar = !zipTamGerekli(selection) && (yinelenen || dusen) ? [yinelenen && `${fmtNum(yinelenen)} yinelenen satır çıkarıldı.`,
         dusen && `${fmtNum(dusen)} satır ayırt edilemediği için plana alınamadı.`, `İndirme planında ${fmtNum(hedefler.length)} belge var.`] : [];
-      if (zipState || bulkJob || bulkState) notlar.push('Bu seçimler yeni indirme içindir. Tekrar deneme ve devam etme işlemleri önceki hedef listesini kullanır.');
+      if (zipState || yarimPlan()) notlar.push('Bu seçimler yeni indirme içindir. Tekrar deneme ve devam etme işlemleri önceki hedef listesini kullanır.');
       return notlar.filter(Boolean).join(' ');
     }
     function zipAgacCiz() {
-      const kismi = !!(kaynak?.list.morePages || kaynak?.list.scopeUnknown);
-      const selection = zipSelection(), plan = zipHedefleri(selection);
-      zipAgac?.guncelle({ satirlar: kaynak ? tum : null, klasorler: () => evrakKlasorleri(tum), ekler: zipEkler.checked, son20: son20(), yeni, kismi, not: zipSecimNotu(selection, plan) });
+      const kismi = listeKismi(), supheli = !!kaynak?.list.kapsamNedeni?.length;
+      zipAgac?.guncelle({ satirlar: kaynak ? tum : null, klasorler: () => evrakKlasorleri(tum), ekler: zipEkler.checked, son20: son20(), yeni, kismi, supheli, durum: inenler(), onSecim: !bulkRead && !yarimPlan(), not: () => zipSecimNotu(zipSelection()) });
       zipAgac?.kilitle(!!zipRun);
       zipKismi.hidden = zipTamListe.hidden = !kismi || !!kaynak?.list.kilit;
       zipKismi.textContent = kismi ? 'Evrak listesi kısmi. Hiçbir evrakı çıkarmadıysanız ya da yalnız çıkardıysanız indirme başlarken tam liste alınır; elle seçtikleriniz görünen listeden alınır.' : '';
       zipTamListe.disabled = mesgul('zip', 'banka', 'paket', 'bankaOkuma', 'tebligat', 'liste');
-      return plan.hedefler;
+      return zipTargets();
     }
     function zipSync() {
       if (closed) return;
@@ -628,12 +668,15 @@
       if (bulkTools && !bulkChoice) zipParts.checked = count > bulkTools.PART_ENTRIES;
       const needsFullList = zipTamGerekli();
       const busy = mesgul('zip', 'banka', 'paket', 'bankaOkuma', 'tebligat', 'liste', 'belgePdf');
-      const savedPlan = bulkState ? bulkState.saved < bulkState.total : !!bulkJob && bulkJob.cursor < bulkJob.targets.length;
-      zipIndir.disabled = busy || !!bulkRead || !zipTools || !!kaynak?.list.kilit || (!!kaynak && !count && !needsFullList) || (!!zipParts.checked && (!!bulkJob || !!bulkState));
+      const savedPlan = yarimPlan(), planVar = !!zipParts.checked && savedPlan;
+      zipIndir.disabled = busy || !!bulkRead || !zipTools || !!kaynak?.list.kilit || (!!kaynak && !count && !needsFullList) || planVar;
       const action = zipParts.checked ? 'Parçalı indir' : 'ZIP olarak indir';
       zipIndir.textContent = kaynak && !needsFullList && count ? `${action} (${[sayim.evrak && `${fmtNum(sayim.evrak)} evrak`, sayim.ek && `${fmtNum(sayim.ek)} ek`].filter(Boolean).join(' + ')})` : action;
-      zipEngel.hidden = !(zipEngel.textContent = zipParts.checked && (bulkJob || bulkState) && !zipRun && globalThis.UHDBulkPanel?.planEngeli ? globalThis.UHDBulkPanel.planEngeli({ bos: globalThis.UHDBulkPanel.bosPlan(bulkState, bulkJob), yarim: savedPlan }) : '');
-      zipIndir.title = zipParts.checked && (bulkJob || bulkState) ? 'Yeni bir indirme için Yeni indirme planı seçin; kalan evraklar için devam edin.' : listeBekliyor ? 'Evrak listesi UYAP’tan alınıyor.' : kaynak?.list.kilit ? 'UYAP evrak listesi kilitli.' : bankaOkuma ? 'Banka cevapları okunurken ZIP indirilemez.' : paketSession ? 'Duruşma paketi hazırlanırken ZIP indirilemez.' : '';
+      zipEngel.textContent = zipRun ? '' : planVar ? globalThis.UHDBulkPanel?.planEngeli?.(globalThis.UHDBulkPanel.bosPlan(bulkState, bulkJob)) || '' : zipAgac?.uyari() ? SECIM_DEGISTI : kaynak && !kaynak.list.kilit && !count && !needsFullList ? bosSecim(zipSelection()) : '';
+      zipEngel.hidden = !zipEngel.textContent;
+      if (zipEngel.hidden) zipIndir.removeAttribute('aria-describedby'); else zipIndir.setAttribute('aria-describedby', zipEngel.id);
+      zipSifirla.hidden = !inenKaydi && !inenBozuk; zipSifirla.disabled = busy || !!zipRun || !!bulkRead;
+      zipIndir.title = planVar ? 'Yeni bir indirme için Yeni indirme planı seçin; kalan evraklar için devam edin.' : listeBekliyor ? 'Evrak listesi UYAP’tan alınıyor.' : kaynak?.list.kilit ? 'UYAP evrak listesi kilitli.' : bankaOkuma ? 'Banka cevapları okunurken ZIP indirilemez.' : paketSession ? 'Duruşma paketi hazırlanırken ZIP indirilemez.' : '';
       paketAraclari.hidden = !paketMod;
       paketBar.hidden = !paketMod;
       paketYaz();
@@ -654,7 +697,7 @@
       bulkSkip.hidden = !bulkTakilan();
       if (atlaOdakta && bulkSkip.hidden) (bulkResume.hidden ? zipDurdur : bulkResume).focus();
       bulkSkip.disabled = busy || !!bulkRead;
-      bulkNew.hidden = !bulkJob && !bulkState;
+      bulkNew.hidden = !savedPlan && !bulkBozuk; bulkNew.textContent = bulkBozuk ? 'Bozuk planı sil' : 'Yeni indirme planı';
       bulkNew.disabled = busy || !!bulkRead || !!bulkState?.persistentPending || !!bulkJob?.pendingDownload;
       zipTekrar.disabled = busy;   // tıklama zipDownload'a varır: ZIP düğmesini durduran işler (PDF dönüşümü dahil) bunu da durdurur
       zipDurdur.hidden = !zipRun;
@@ -700,10 +743,11 @@
       const ilerleme = bulkState.status === 'complete' ? '' : ` ${fmtNum(bulkState.saved)}/${fmtNum(bulkState.total)} evrak işlendi${bulkState.inPart > 0 ? ` · ${fmtNum(bulkState.inPart)} evrak alındı, henüz diske yazılmadı` : ''}.`;
       zipMessage(`${result}${ilerleme}${bulkEk()}${bulkSayimMetni() ? ` ${bulkSayimMetni()}` : ''}`, bulkState.status === 'error');
       const signature = `${bulkState.id}|${bulkState.saved}|${bulkState.partCount}|${bulkState.status}`;
-      if (!active && signature !== bulkFinished) { bulkFinished = signature; bulkLoad(true); }
+      if (!active && signature !== bulkFinished) { bulkFinished = signature; bulkLoad(true, bulkState.status === 'complete', bulkState.status === 'error' ? bulkState.error : ''); }
       zipSync();
     }
-    async function bulkLoad(force = false) {
+    // baslatmaHatasi: yeni plan kurulamadı; kayıtlı (bitmiş ya da başka sekmenin) planı yeniden izlemek bu hatanın yerine geçmez.
+    async function bulkLoad(force = false, bitti = false, baslatmaHatasi = '') {
       if (!bulkTools || !globalThis.UHDStorage?.getBulkDownload || closed) return null;
       if (bulkRead) return bulkRead;
       if (bulkLoaded && !force) return bulkJob;
@@ -715,11 +759,13 @@
           bulkJob = plan;
           if (plan && downloads)
             downloads.track({ rec, fileKey: rec.key, job: plan, readDocument: createDownloadReader(rec, kaynak) });
-          bulkIssue = '';
+          if (baslatmaHatasi && bulkState?.status !== 'error') zipMessage(baslatmaHatasi, true);
+          bulkIssue = ''; bulkBozuk = false;
           bulkLoaded = true;
+          await inenOku(bitti);
           return plan;
         } catch (err) {
-          if (!closed) { bulkIssue = `İndirme kaydı okunamadı: ${err.message}`; bulkLoaded = false; }
+          if (!closed) { bulkIssue = `İndirme kaydı okunamadı: ${err.message}`; bulkLoaded = false; bulkBozuk = err.code === 'plan-bozuk'; }
           return null;
         } finally { bulkRead = null; if (!closed) zipSync(); }
       })();

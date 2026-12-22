@@ -12,13 +12,12 @@
   if (globalThis.UHDMasaustuSenkron) return;
   const BICIM = 'legaluga-senkron', SURUM = 1;
   const KLASOR = 'Legaluga-Senkron', DOSYA = `${KLASOR}/legaluga-senkron.json`, ARSIV = 'arsivler';
-  // Hesaba bağlı depo anahtarları: ayar ({ acik, giriste, at }), arşiv kaydı ({ v, dosyalar: { dosyaAnahtarı: [göreli yol] },
-  // bekleyen: { indirmeKimliği: { key, at } } }) ve son yazının özeti ({ at, dosya, durusma, arsiv, bayt, ozet, hata }).
+  // Hesaba bağlı depo anahtarları: ayar ({ acik, giriste, at }), arşiv kaydı ({ v, dosyalar: { dosyaAnahtarı: [göreli yol] } })
+  // ve son yazının özeti ({ at, dosya, durusma, arsiv, bayt, ozet, hata }).
   const AYAR = 'uhdSenkronAyar', KAYIT = 'uhdSenkronArsiv', DURUM = 'uhdSenkronDurum';
-  const AZAMI_BAYT = 6_000_000, AZAMI_SATIR = 5000, YOL_AZAMI = 180, KLASOR_ASGARI = 16, KLASOR_AZAMI = 100, DOSYA_BASI_ARSIV = 200;
-  const BEKLEYEN_OMUR = 24 * 60 * 60 * 1000, ANAHTAR_AZAMI = 200;
+  const AZAMI_BAYT = 6_000_000, AZAMI_SATIR = 5000, YOL_AZAMI = 180, KLASOR_ASGARI = 16, KLASOR_AZAMI = 100, DOSYA_BASI_ARSIV = 200, ANAHTAR_AZAMI = 200;
   const UYARI = 'Dosya künyeleri, duruşma tarihleri ve indirdiğiniz arşivler İndirilenler/Legaluga-Senkron klasörüne şifresiz kopyalanır.';
-  const BLOB = /^blob:https:\/\/avukat\.uyap\.gov\.tr\/[0-9a-f-]{36}$/i, UYAP = 'https://avukat.uyap.gov.tr/';
+  const UYAP = 'https://avukat.uyap.gov.tr/';
   const GUN = /^\d{4}-\d{2}-\d{2}$/, SAAT = /^(?:[01]\d|2[0-3]):[0-5]\d$/;
 
   const nesne = value => value !== null && typeof value === 'object' && !Array.isArray(value);
@@ -123,15 +122,14 @@
   }
 
   // Service worker: eşitleme klasörüne inen arşivlerin kaydı. storage: UHDStorage (aracı; mantıksal anahtar adlarıyla okur, yazar).
-  function arsivKaydi({ chrome, storage, simdi }) {
-    let kuyruk = Promise.resolve(), yuklenen = null;
-    const bekleyenler = new Map();
+  function arsivKaydi({ chrome, storage }) {
+    let kuyruk = Promise.resolve();
     const ogeAl = async id => (await chrome.downloads.search({ id }).catch(() => [])).find(oge => oge.id === id) || null;
     // Kayıt tek kuyrukta okunup yazılır.
     const guncelle = degistir => {
       const sonraki = kuyruk.then(async () => {
         const mevcut = (await storage.local.get(KAYIT))[KAYIT];
-        const kayit = { v: 1, dosyalar: { ...(nesne(mevcut?.dosyalar) ? mevcut.dosyalar : {}) }, bekleyen: { ...(nesne(mevcut?.bekleyen) ? mevcut.bekleyen : {}) } };
+        const kayit = { v: 1, dosyalar: { ...(nesne(mevcut?.dosyalar) ? mevcut.dosyalar : {}) } };
         degistir(kayit);
         await storage.local.set({ [KAYIT]: kayit });
       });
@@ -142,13 +140,6 @@
       const liste = Array.isArray(kayit.dosyalar[key]) ? kayit.dosyalar[key].filter(x => x !== yol) : [];
       kayit.dosyalar[key] = [...liste, yol].slice(-DOSYA_BASI_ARSIV);
     };
-    // Bekleyen arşiv indirmeleri worker yeniden başlayınca depodan yüklenir (ilk gerektiğinde, bir kez).
-    const yukle = () => yuklenen || (yuklenen = (async () => {
-      const kayit = (await storage.local.get(KAYIT))[KAYIT];
-      for (const [id, b] of Object.entries(nesne(kayit?.bekleyen) ? kayit.bekleyen : {})) {
-        if (/^\d+$/.test(id) && nesne(b) && anahtarMi(b.key) && !bekleyenler.has(Number(id))) bekleyenler.set(Number(id), { key: b.key, at: b.at });
-      }
-    })().catch(() => { yuklenen = null; }));
     // Bir arşiv diske indiğinde yolu dosyanın kaydına eklenir; depo yazısı eşitleme dosyasının yeniden yazılmasını tetikler.
     async function bitti(fileKey, tamYol) {
       const yol = goreliYol(tamYol);
@@ -156,54 +147,17 @@
       await guncelle(kayit => yolEkle(kayit, fileKey, yol));
       return true;
     }
-    // Tek ZIP'in indirmesi bittiyse ya da kesildiyse bekleyen kaydı kapanır; biten arşivin yolu kayda girer.
-    async function denetle(id) {
-      await yukle();
-      const bekleyen = bekleyenler.get(id);
-      if (!bekleyen) return;
-      const oge = await ogeAl(id);
-      if (oge?.state === 'in_progress' && simdi() - (bekleyen.at || 0) < BEKLEYEN_OMUR) return;
-      bekleyenler.delete(id);
-      const yol = oge?.state === 'complete' ? goreliYol(oge.filename) : null;
-      await guncelle(kayit => { delete kayit.bekleyen[id]; if (yol) yolEkle(kayit, bekleyen.key, yol); });
-    }
-    async function bekleyenEkle(id, key) {
-      await yukle();
-      const bekleyen = { key, at: simdi() };
-      bekleyenler.set(id, bekleyen);
-      await guncelle(kayit => { kayit.bekleyen[id] = bekleyen; });
-      void denetle(id).catch(() => {});
-    }
-    // Eşitleme dosyası yazılmadan önce: bu arada biten indirmeler kayda işlenir.
-    async function tazele() {
-      await yukle();
-      for (const id of [...bekleyenler.keys()]) await denetle(id).catch(() => {});
-      await kuyruk;
-    }
-    return { ogeAl, bitti, denetle, bekleyenEkle, tazele, bosta: () => kuyruk };
+    return { ogeAl, bitti, bosta: () => kuyruk };
   }
-  // Service worker: "Şimdi eşitle" ve tek ZIP iletileri.
-  function iletileriDinle({ chrome, acikMi, arsiv, esitle }) {
+  // Service worker: "Şimdi eşitle" iletisi. Arşivleri parçalı indirme alıcısı indirir; yolu parcaYolu'ndan alır, bitince arsivBitti'yi çağırır.
+  function iletileriDinle({ chrome, esitle }) {
     const etkin = sender => !sender.documentLifecycle || sender.documentLifecycle === 'active';
     const uyapSekmesi = sender => !!sender.tab && sender.frameId === 0 && String(sender.url || '').startsWith(UYAP);
     const eklentiSayfasi = sender => String(sender.url || '').startsWith(chrome.runtime.getURL(''));
-    // Tek ZIP: içerik betiği blob adresini gönderir, arşiv eşitleme klasörüne indirilir. Yanıt ok değilse içerik betiği
-    // arşivi eskisi gibi kendi indirir (eşitleme kapalı, klasör düzeni yok ya da Chrome yolu kabul etmedi).
-    async function zipIstegi(msg, sender) {
-      if (!uyapSekmesi(sender) || !etkin(sender) || !anahtarMi(msg.fileKey) || typeof msg.url !== 'string' || !BLOB.test(msg.url)) return { ok: false };
-      const yol = arsivYolu(msg.layout, msg.name);
-      if (!yol || !(await acikMi())) return { ok: false };
-      if (!String((await chrome.tabs.get(sender.tab.id)).url || '').startsWith(UYAP)) return { ok: false };
-      // Aynı adlı arşiv yeniden indirilince eskisinin yerini alır: klasörde aynı arşivin kopyaları birikmez.
-      const id = await chrome.downloads.download({ url: msg.url, filename: yol, saveAs: false, conflictAction: 'overwrite' });
-      await arsiv.bekleyenEkle(id, msg.fileKey);
-      return { ok: true };
-    }
     chrome.runtime.onMessage.addListener((msg, sender, reply) => {
-      if (msg?.type !== 'uhd-senkron-simdi' && msg?.type !== 'uhd-senkron-zip') return undefined;
+      if (msg?.type !== 'uhd-senkron-simdi') return undefined;
       if (sender.id !== chrome.runtime.id) { reply({ ok: false }); return undefined; }
-      const is = msg.type === 'uhd-senkron-zip' ? zipIstegi(msg, sender)
-        : etkin(sender) && (eklentiSayfasi(sender) || uyapSekmesi(sender)) ? esitle() : Promise.resolve({ ok: false });
+      const is = etkin(sender) && (eklentiSayfasi(sender) || uyapSekmesi(sender)) ? esitle() : Promise.resolve({ ok: false });
       is.then(reply, () => reply({ ok: false }));
       return true;
     });
@@ -286,7 +240,7 @@
   }
   // Service worker tarafı: eşitleme dosyasını yazar, tetikleyicileri ve iletileri dinler.
   function kur({ chrome, storage, bekle = 2000, sure = 30000, simdi = Date.now }) {
-    const arsiv = arsivKaydi({ chrome, storage, simdi }), izlenen = new Map();
+    const arsiv = arsivKaydi({ chrome, storage }), izlenen = new Map();
     let zamanlayici = null, yalnizDizin = true, kuyruk = Promise.resolve();
     const sirala = is => { const sonraki = kuyruk.then(() => is()); kuyruk = sonraki.catch(() => {}); return sonraki; };
     const acikMi = async () => (await storage.local.get(AYAR))[AYAR]?.acik === true;
@@ -309,7 +263,6 @@
     }
     async function yaz(zorla) {
       if (!(await acikMi())) return { ok: false, kapali: true };
-      await arsiv.tazele();
       const d = await storage.local.get(['uhdIndex', 'uhdDurusmalar', 'uhdProgress', 'uhdJob', AYAR, KAYIT, DURUM]);
       if (d[AYAR]?.acik !== true) return { ok: false, kapali: true };
       const liste = olustur({ index: d.uhdIndex, durusmalar: d.uhdDurusmalar, arsivler: d[KAYIT], now: simdi() });
@@ -340,9 +293,9 @@
       const durum = delta?.state?.current;
       if (!durum || durum === 'in_progress') return;
       const bitir = izlenen.get(delta.id);
-      if (bitir) bitir(durum); else void arsiv.denetle(delta.id).catch(() => {});
+      if (bitir) bitir(durum);
     });
-    iletileriDinle({ chrome, acikMi, arsiv, esitle: () => sirala(() => yaz(true)) });
+    iletileriDinle({ chrome, esitle: () => sirala(() => yaz(true)) });
     return {
       yaz: zorla => sirala(() => yaz(zorla === true)), arsivBitti: arsiv.bitti,
       // Parçalı indirme alıcısı için: eşitleme açıksa ve plan klasör düzenindeyse parçanın eşitleme klasöründeki yolu.
@@ -359,14 +312,6 @@
     };
   }
 
-  // İçerik betiği: tek ZIP'i eşitleme klasörüne indirmesi için service worker'a gönderir. true dönerse arşiv oraya iner.
-  async function zipGonder(fileKey, url, name, layout) {
-    try {
-      const yanit = await globalThis.chrome.runtime.sendMessage({ type: 'uhd-senkron-zip', fileKey, url, name,
-        layout: { mahkeme: layout?.mahkeme, esasNo: layout?.esasNo } });
-      return yanit?.ok === true;
-    } catch { return false; }
-  }
   function durumMetni(d, acik, fmtDate, fmtNum) {
     if (!acik) return 'Eşitleme kapalı.';
     if (nesne(d) && d.hata) return `Son eşitleme başarısız: ${d.hata}`;
@@ -458,7 +403,7 @@
   // Service worker'da kur() ile dolar; sayfalarda null kalır.
   let calisan = null;
   const api = Object.freeze({ KLASOR, DOSYA, AYAR, KAYIT, DURUM, AZAMI_BAYT, UYARI, olustur, sigdir, veriAdresi, goreliYol, arsivKlasoru, arsivYolu,
-    kur, zipGonder, ayarKutusu, girisIzleyici,
+    kur, ayarKutusu, girisIzleyici,
     parcaYolu: async (job, ad) => (calisan ? calisan.parcaYolu(job, ad) : null),
     arsivBitti: async (fileKey, tamYol) => (calisan ? calisan.arsivBitti(fileKey, tamYol) : false) });
   if (typeof document === 'undefined' && globalThis.chrome?.downloads?.onChanged && globalThis.UHDStorage)

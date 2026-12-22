@@ -171,9 +171,13 @@ Yalnız seçtiğiniz barkod ilgili resmî hizmete gönderilir. **Durdur** veya d
 
 ### Evrakları seçme ve ZIP oluşturma
 
-1. Dosya ekranında **Toplu indir → Hangi evraklar?** bölümünden dosya klasörlerini, evrak türü klasörlerini, tek tek evrakları ve ekleri işaretleyin. **Tümünü seç**, **Seçimi temizle**, **Son 20** ve **Yeni** hazır seçimlerini kullanabilirsiniz. **Ağaçta ara** yalnız görünen satırları süzer ve seçiminizi korur.
-2. **Ekleri de indir** açıkken ekler ana evrakın altında görünür ve ayrı ayrı işaretlenebilir. Bu seçenek kapalıyken yalnız ana evraklar indirilir. **Klasör düzeninde indir** seçeneği, evrakları ZIP içinde dosya ve tür klasörlerine yerleştirir.
+1. Dosya ekranında **Toplu indir → Hangi evraklar?** bölümünden dosya klasörlerini, evrak türü klasörlerini, tek tek evrakları ve ekleri işaretleyin. **Tümünü seç**, **Seçimi temizle**, **Son 20**, **İnmemişler** ve **Yeni** hazır seçimlerini kullanabilirsiniz. **Ağaçta ara** yalnız görünen satırları süzer ve seçiminizi korur.
+2. **Ekleri de indir** açıkken ekler ana evrakın altında görünür ve ayrı ayrı işaretlenebilir. Bu seçenek kapalıyken yalnız ana evraklar indirilir. **Klasör düzeninde indir** seçeneği, evrakları ZIP içinde dosya ve tür klasörlerine yerleştirir. Uzun mahkeme, avukat ve evrak adları, ZIP Windows'ta sorunsuz ayıklanabilsin diye kısaltılır; esas numarası ve tarih korunur.
 3. Seçili evrak ve ek sayısını kontrol edin. **ZIP olarak indir** veya **Parçalı indir** düğmesine basın. Başlattığınız indirme bu seçimi kullanır.
+
+**Yalnız yeni gelenleri indirme.** Bir dosyadan toplu indirme yaptıysanız ekran **İnmemişler** seçili açılır ve atlanan evrak sayısını yazar. Hepsini yeniden almak için **Tümünü seç** düğmesine basın. Bir evrak ancak Chrome ZIP’in diske kaydedildiğini bildirince inmiş sayılır. Önizlediğiniz ya da tek başına indirdiğiniz evraklar bu kayda girmez. Uzantı ZIP’i sonradan silip silmediğinizi bilemez. Ayırt edilemeyen evraklar inmemiş sayılır ve yeniden indirilir. **Bu dosyanın indirme kaydını sıfırla** yalnız o dosyanın kaydını siler.
+
+Dosyanın bir bölümünü indirdiğinizde ZIP adına tarih ve saat eklenir. Önceki arşivin üstüne yazılmaz.
 
 ![Toplu indir ekranında klasör ağacından evrak ve ek seçimi, örnek veriler](docs/images/07-evrak-turu-secimi.png)
 
@@ -189,9 +193,10 @@ Canlı ilerleme çubuğu dosya penceresinin üstünde görünür. Dosya penceres
 
 - **Parçalı indirme.** Sayfa yenilendiğinde geçerli UYAP oturumuyla kayıtlı plana yeniden bağlanılır. Sekme veya tarayıcı kapanırsa diske yazılmış parçalar korunur. **İndirmeler** ekranında iş **Yarım kaldı** olarak görünür. Açık bir UYAP sekmesinden **Kaldığı yerden devam et** düğmesine basın. Dosyanın yeniden açılması gerekirse karttaki **Dosyayı aç** düğmesini kullanın. Bir evrak tekrar tekrar alınamıyorsa sunulan **Bu evrakı atla ve sürdür** seçeneği o evrakın yerine ZIP’e bir not ekler.
 - **Tek ZIP.** Dosya penceresini kapattığınızda indirme aynı UYAP sekmesinde sürer ve tamamlandığında ZIP kaydedilir. Sekme kapanır veya sayfa yenilenirse bellekteki evraklar kaybolur. Bu durumda indirmeyi baştan başlatın.
-- **İndirme geçmişi.** **İndirmeler** ekranı süren, tamamlanan ve yarım kalan işleri UYAP sekmeleri arasında eşitler. **Son parçayı klasörde göster** ile kaydedilen son ZIP’i bulabilirsiniz. Geçmiş kartındaki **Kaldır** kaydı ve varsa planı siler. Cihazınıza inmiş ZIP’ler yerinde kalır.
+- **İndirme geçmişi.** **İndirmeler** ekranı süren, tamamlanan ve yarım kalan işleri UYAP sekmeleri arasında eşitler. **Son parçayı klasörde göster** ile kaydedilen son ZIP’i bulabilirsiniz. Geçmiş kartındaki **Kaldır** kartı ve varsa planı siler. **İnmemişler** seçiminin kullandığı indirme kaydı ve cihazınıza inmiş ZIP’ler yerinde kalır.
+- **Kaydedilemeyen ZIP.** Disk dolu ya da indirme iptal edilmişse neden ekranda yazılır. Aynı sekmede yeniden denediğinizde alınmış evraklar UYAP’tan bir daha istenmez.
 
-**Kaldığı yerden devam et** ilk seçimi ve ZIP düzenini kullanır. Evrak seçimini değiştirmek için **Yeni indirme planı** oluşturun. Mevcut planın ilerlemesi onayınızla sıfırlanır.
+**Kaldığı yerden devam et** ilk seçimi ve ZIP düzenini kullanır. Yarım kalan planda evrak seçimini değiştirmek için **Yeni indirme planı** oluşturun. Plan onayınızla silinir, inen evraklar indirme kaydında kalır. Tamamlanan plan yeni indirmeyi engellemez.
 
 ## Verileriniz ve şifreleme
 

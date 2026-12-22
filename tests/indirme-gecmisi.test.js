@@ -342,3 +342,50 @@ test('ilk okuma düşerse sekme yalnız süren işini yazar, başka sekmenin kay
   assert.equal(okuma, 2);
   sync.kapat();
 });
+
+test('veriler silinince önceden başlamış iş geçmişe geri yazılmaz; yeni iş ve yedekten dönen iş yazılır', async () => {
+  const kur = async depodaKalan => {
+    let deger = null, yerel = [], degisti, epochDegisti, yay; const yazilar = [];
+    const sync = G.esitle({ oturum: 'tab-a', oku: async () => deger, epochOku: async () => 'e1', kaydet: async (ogeler, epoch) => { yazilar.push([epoch, ...ogeler.map(x => x.status)]); },
+      dinle: (fn, e) => { degisti = fn; epochDegisti = e; }, yerelListe: () => yerel, yerelDinle: fn => { yay = fn; }, duraklat() {}, unut() {},
+      now: () => 1000, setTimeout: (fn, ms) => setTimeout(fn, Math.min(ms, 5)), clearTimeout, setInterval: () => 0, clearInterval() {} });
+    const goster = async (...liste) => { yerel = liste; yay(); await new Promise(r => setTimeout(r, 25)); };
+    await goster(ozet({ kind: 'zip', id: '' }));
+    assert.deepEqual(yazilar.splice(0), [['e1', 'running']]);
+    deger = depodaKalan ? kaydet(null, [G.ozetten(yerel[0], { oturum: 'tab-a', now: 1000 })], 1000) : null;
+    epochDegisti('e2'); degisti(deger);
+    await goster(ozet({ kind: 'zip', id: '', saved: 101 })); await goster(ozet({ kind: 'zip', id: '', status: 'paused', phase: 'idle' }));
+    return { yazilar, goster, sync };
+  };
+  const silinen = await kur(false); assert.deepEqual(silinen.yazilar, []);
+  await silinen.goster(ozet({ kind: 'zip', id: '', saved: 0 })); assert.deepEqual(silinen.yazilar, [['e2', 'running']], 'yeni iş yazılır'); silinen.sync.kapat();
+  const yedek = await kur(true); assert.deepEqual(yedek.yazilar.at(-1), ['e2', 'paused']); yedek.sync.kapat();
+});
+
+const surumluSekme = (o = {}) => {
+  let yerel = [], yay, depoda, degisti; const s = { deger: null, surum: 'e1', yazilar: [], reddedilen: 0 };
+  s.sync = G.esitle({ oturum: 'tab-a', oku: async () => { await o.bekle?.(); return s.deger; }, epochOku: async () => s.surum,
+    kaydet: async (ogeler, epoch) => { if (epoch !== s.surum) { s.reddedilen++; throw Object.assign(new Error('geç'), { code: 'gec-yazi' }); }
+      s.yazilar.push(...ogeler.map(x => x.status)); s.deger = kaydet(s.deger, ogeler, 1000); depoda(s.deger); },
+    dinle: (fn, e) => { depoda = fn; degisti = e; }, yerelListe: () => yerel, yerelDinle: fn => { yay = fn; }, duraklat() {}, unut() {},
+    now: () => 1000, setTimeout: (fn, ms) => setTimeout(fn, Math.min(ms, 5)), clearTimeout, setInterval: () => 0, clearInterval() {} });
+  s.goster = async (item, ms = 25) => { yerel = [ozet(item)]; yay(); await new Promise(r => setTimeout(r, ms)); };
+  s.yayin = surum => { s.surum = surum; degisti(surum); };
+  return s;
+};
+
+test('yedekten dönülürken biten işin son durumu yazılır; geçmiş kartı sürüyor kalmaz', async () => {
+  const kapi = { bekle: null }, s = surumluSekme({ bekle: () => kapi.bekle });
+  await s.goster({ kind: 'zip', id: '' });
+  let ac; kapi.bekle = new Promise(r => { ac = r; });
+  s.yayin('e2'); await s.goster({ kind: 'zip', id: '', status: 'paused', phase: 'idle' }); ac(); await new Promise(r => setTimeout(r, 25));
+  assert.deepEqual(s.yazilar, ['running', 'paused']); s.sync.kapat();
+});
+
+test('sürüm yayınını kaçıran sekme dönüşte sürümü yeniden okur; reddedilen yazı da sürümü tazeler', async () => {
+  const s = surumluSekme(); await s.goster({ id: 'eski', status: 'paused', phase: 'idle' });
+  s.surum = 'e2'; s.deger = null; await s.sync.surumYenile(); await s.goster({ id: 'yeni' });
+  assert.deepEqual([s.yazilar, s.reddedilen], [['paused', 'running'], 0]);
+  s.surum = 'e3'; await s.goster({ id: 'yeni', saved: 50 }, 60); assert.equal(s.reddedilen, 1);
+  await s.goster({ id: 'sonraki' }); assert.equal(s.yazilar.at(-1), 'running'); assert.equal(s.reddedilen, 1); s.sync.kapat();
+});
