@@ -199,8 +199,8 @@
       "source": "content.js",
       "order": 21,
       "path": "src/fragments/content/023-page-shell-full-CSS-docking-and-panel-controls.js.part",
-      "sha256": "8ca58a88c61c1de0752ee23b28a04e44576405d1dd5453aa453b6edfa8e322a9",
-      "bytes": 124562,
+      "sha256": "c5aeb6896ba5f01074a566be08ac4ee504193dfe6e3902dcfd1576bd78594ce9",
+      "bytes": 125186,
       "purpose": "page-shell-full-CSS-docking-and-panel-controls"
     },
     {

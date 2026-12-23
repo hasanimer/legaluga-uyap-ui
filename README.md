@@ -77,7 +77,7 @@ Dilekçeler cihazda hazırlanır. Ayarlar’a girdiğiniz isteğe bağlı baro v
 | **Notlar / Toplu indir** | Dosyaya ait notlar ve seçtiğiniz evrakların özgün biçimleriyle indirilmesi. |
 | **Duruşma paketi (deneme)** | Evrak sekmesindeki liste ve önizlemeyle belge seçimi, sıra düzenleme ve PDF paketi hazırlama. |
 
-Masaüstünde **Özet** ana pencereye sığacak şekilde düzenlenir; uzun hesap veya taraf listeleri kendi bölümlerinde kaydırılır. Taraflar Davacı, Davalı, Sanık, Müşteki gibi UYAP sıfatlarına göre ayrı gruplarda gösterilir; vekiller ilgili tarafın satırında kalır. Dar ekranda bölümler alt alta yerleşir. Tutarlar UYAP'tan geldiği gibi gösterilir; eklenti dosya borcu hesaplamaz.
+Masaüstünde **Özet** dosya bilgilerini, son hareketleri, tahsilatı ve tarafları iki sütunda gösterir; içerik uzarsa sekme aşağı doğru kaydırılır. Taraflar Davacı, Davalı, Sanık, Müşteki gibi UYAP sıfatlarına göre ayrı gruplarda gösterilir; vekiller ilgili tarafın satırında kalır. Dar ekranda bölümler alt alta yerleşir. Tutarlar UYAP'tan geldiği gibi gösterilir; eklenti dosya borcu hesaplamaz.
 
 ![Dosya özeti: dosya bilgileri, son hareketler ve sıfata göre gruplandırılmış taraflar — örnek veriler](docs/images/05-dosya-ozeti.png)
 
