@@ -528,15 +528,15 @@
   // çıkar ve UYAP'ın kendi uyarısı gibi görünür; ücret onayı ve veri silme gibi kararlar eklentinin kendi penceresinde
   // sorulur. Pencere kap'ın içine eklenir ve stilini kendisi taşır (uzantı sayfasında belgeye bağlar): panelin gölge
   // kökünde de dosya ekranında da aynı görünür. İlk odak Vazgeç'tedir (Enter yanlışlıkla onaylamaz); Esc, dışarı kapanma ve Vazgeç false döndürür.
-  const ONAY_CSS = `.uhd-onay{width:min(440px,90vw);box-sizing:border-box;border:1px solid var(--line2,var(--shell-line,#cfd6e4));border-radius:12px;padding:20px;background:var(--card,var(--shell-bg,#fff));color:var(--text,var(--shell-text,#1d2939));font:14px/1.5 "Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;text-align:left}
-.uhd-onay::backdrop{background:#0007}
-.uhd-onay h3{margin:0 0 10px;font-size:16px;line-height:1.35;font-weight:650}
-.uhd-onay p{margin:0;color:var(--text2,var(--shell-text,#344054));white-space:pre-line;overflow-wrap:anywhere}
-.uhd-onay .uhd-onay-dugmeler{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:8px;margin-top:18px}
-.uhd-onay button{min-height:36px;padding:6px 14px;border:1px solid var(--line2,var(--shell-line,#cfd6e4));border-radius:8px;background:transparent;color:inherit;font:inherit;cursor:pointer}
-.uhd-onay button.uhd-onay-evet{border-color:var(--navy,var(--shell-accent,#0f817e));background:var(--navy,var(--shell-accent,#0f817e));color:#fff;font-weight:650}
-.uhd-onay button.uhd-onay-evet.tehlikeli{border-color:#b42318;background:#b42318;color:#fff}
-.uhd-onay button:focus-visible{outline:2px solid var(--focus,var(--shell-focus,#0b6663));outline-offset:2px}`;
+  const ONAY_CSS = `.uhd-onay{width:min(460px,90vw);box-sizing:border-box;border:1px solid var(--line,var(--shell-line,#d6dfdc));border-radius:18px;padding:26px;background:var(--card,var(--shell-bg,#fff));color:var(--text,var(--shell-text,#102f42));font:15px/1.55 var(--yazi,"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif);text-align:left;box-shadow:0 24px 60px -20px #08233573}
+.uhd-onay::backdrop{background:#0823358c}
+.uhd-onay h3{margin:0 0 10px;font:500 22px/1.28 var(--serif,Georgia,"Times New Roman",serif);letter-spacing:-.015em}
+.uhd-onay p{margin:0;color:var(--text2,var(--shell-muted,#4c626d));white-space:pre-line;overflow-wrap:anywhere}
+.uhd-onay .uhd-onay-dugmeler{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:8px;margin-top:24px}
+.uhd-onay button{min-height:44px;padding:8px 18px;border:1px solid var(--line2,var(--shell-line,#b3c7c4));border-radius:10px;background:transparent;color:inherit;font:inherit;font-weight:600;cursor:pointer}
+.uhd-onay button.uhd-onay-evet{border-color:var(--navy,var(--shell-accent,#08746d));background:var(--navy,var(--shell-accent,#08746d));color:var(--navy-tx,var(--shell-accent-tx,#fff))}
+.uhd-onay button.uhd-onay-evet.tehlikeli{border-color:#a93a26;background:#a93a26;color:#fff}
+.uhd-onay button:focus-visible{outline:3px solid var(--focus,var(--shell-focus,#0b7972));outline-offset:2px}`;
   let onaySayaci = 0;
   function onayIste(kap, { baslik, ileti = '', onay = 'Devam et', vazgec = 'Vazgeç', tehlikeli = false } = {}) {
     return new Promise(resolve => {

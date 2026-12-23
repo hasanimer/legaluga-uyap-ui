@@ -1,0 +1,6 @@
+/* Popup ve Ayarlar'ın yazı tipleri: legaluga.com'daki alt kümelerin aynısı (Hanken Grotesk ve Source Serif 4, SIL OFL 1.1;
+   lisanslar fonts/ içinde). UYAP sayfalarında aynı dosyaları background.js verir, içerik betiği belleğe kurar. */
+@font-face { font-family: "Legaluga Sans"; font-weight: 400 800; font-display: swap; src: url(fonts/hanken-grotesk-latin.woff2) format("woff2"); unicode-range: U+20-7E, U+A0-FF, U+131, U+2010-2026, U+202F, U+2039-203A, U+20AC, U+2190-2193, U+2212; }
+@font-face { font-family: "Legaluga Sans"; font-weight: 400 800; font-display: swap; src: url(fonts/hanken-grotesk-tr.woff2) format("woff2"); unicode-range: U+11E-11F, U+130, U+15E-15F, U+20BA; }
+@font-face { font-family: "Legaluga Serif"; font-weight: 450 600; font-display: swap; src: url(fonts/legaluga-serif-latin.woff2) format("woff2"); unicode-range: U+20-7E, U+A0-FF, U+131, U+2010-2026; }
+@font-face { font-family: "Legaluga Serif"; font-weight: 450 600; font-display: swap; src: url(fonts/legaluga-serif-tr.woff2) format("woff2"); unicode-range: U+11E-11F, U+130, U+15E-15F, U+20BA; }

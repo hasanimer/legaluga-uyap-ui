@@ -42,6 +42,7 @@
         b.setAttribute('aria-selected', String(on));
         b.tabIndex = on ? 0 : -1;
         b.classList.toggle('on', on);
+        if (on) b.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
       }
       for (const [key, p] of Object.entries(paneller)) p.hidden = p === evrakPanel ? k !== 'evrak' && k !== 'paket' : key !== k;
       if (k === 'evrak' || k === 'paket') evrakSekmesi(k);

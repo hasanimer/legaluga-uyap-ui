@@ -217,7 +217,7 @@ Teknik hata kayıtları cihazda kalır: izin verilen teknik bilgiler yalnız tar
 | [publication/](publication/) | Motor arayüz sözleşmeleri, parça sırası ve hash bilgileri, açık dosya envanteri. |
 | [docs/](docs/) | Kullanım görselleri ve geliştirici rehberi. |
 | [demo/](demo/), [tests/](tests/), [scripts/](scripts/) | Sentetik demo, açık kapsam testleri ve doğrulama/bakım araçları. |
-| [src/extension/vendor/](src/extension/vendor/), [src/extension/icons/](src/extension/icons/) | Lisansları korunmuş üçüncü taraf bileşenler, fontlar ve eklenti simgeleri. |
+| [src/extension/vendor/](src/extension/vendor/), [src/extension/fonts/](src/extension/fonts/), [src/extension/icons/](src/extension/icons/) | Lisansları korunmuş üçüncü taraf bileşenler, fontlar ve eklenti simgeleri. |
 
 UYAP tarama ve belge adaptörleri, banka/tebligat ayrıştırıcıları ve kalıcı indirme motoru özel depodadır. Açık depo **tek başına kurulabilir tam UYAP eklentisi değildir**; [src/extension/manifest.json](src/extension/manifest.json) tam paketin izinlerini incelenebilir tutar, eksik özel motoru sağlamaz.
 

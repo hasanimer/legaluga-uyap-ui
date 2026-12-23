@@ -26,52 +26,53 @@
     const text = String(status || '').toLocaleLowerCase('tr-TR').replace(/ı/gu, 'i');
     return /teslim\s+edildi|tebli[gğ]\s+edildi/u.test(text) && !/g[öo]nderici|iade|mazbata/u.test(text);
   };
+  // UYAP durum rozetinin rengi: teslim yeşil, iade uyarı; tanınmayan durum yorumlanmaz, nötr kalır.
+  const durumSinifi = state => delivered(state) ? ' teslim'
+    : String(state || '').toLocaleLowerCase('tr-TR').replace(/ı/gu, 'i').includes('iade') ? ' donen' : '';
   // Sayfa kabuğunun gölge kökünde çizilir; renkler kabuğun tema simgelerinden (--shell-*) gelir.
   const CSS = `
-      .te-notice-form{width:100%;min-width:0;display:grid;gap:8px;container:tebligat-notice/inline-size}.te-notice-form>*{min-width:0}.te-notice-header h4{margin:0 0 4px;font-size:15px}.te-notice-header p{margin:0}
-      .te-notice-toolbar{position:sticky;top:-12px;z-index:2;display:flex;gap:8px 14px;align-items:center;flex-wrap:wrap;padding:8px 0;
-        background:var(--shell-bg);border-bottom:1px solid var(--shell-line)}
+      .te-notice-form{width:100%;min-width:0;display:grid;gap:12px;container:tebligat-notice/inline-size}.te-notice-form>*{min-width:0}.te-notice-header h4{margin:0 0 4px}.te-notice-header p{margin:0;max-width:72ch}
+      .te-notice-toolbar{position:sticky;top:-12px;z-index:2;display:flex;gap:8px 16px;align-items:center;flex-wrap:wrap;padding:10px 0;
+        background:var(--shell-zemin);border-bottom:1px solid var(--shell-line2)}
       .te-notice-selectall{display:flex;gap:6px;align-items:center;white-space:nowrap;cursor:pointer;font-weight:600}
-      .te-filters{display:flex;gap:4px;flex-wrap:wrap;min-width:0;max-width:100%}.te-filters:empty{display:none}
-      .te-filters .chip[aria-pressed="true"]{border-color:var(--shell-accent);color:var(--shell-accent);font-weight:600}
-      .te-query-toolbar{display:flex;gap:6px 14px;align-items:center;flex-wrap:wrap}.te-query-toolbar[hidden]{display:none}
-      .te-query-selection{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto;min-width:0;max-width:100%}.te-query-selection .chip{font-size:12px}
+      .te-filters{display:flex;align-items:center;gap:4px;flex-wrap:wrap;min-width:0;max-width:100%}.te-filters:empty{display:none}.te-filters[data-ad]::before{content:attr(data-ad);margin-right:4px;color:var(--shell-muted);font-size:13px}
+      .te-filters .chip[aria-pressed="true"]{border-color:var(--shell-accent);background:var(--shell-secili);color:var(--shell-accent)}
+      .te-query-toolbar{display:flex;gap:8px 16px;align-items:center;flex-wrap:wrap}.te-query-toolbar[hidden]{display:none}
+      .te-query-selection{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto;min-width:0;max-width:100%}
       .te-summary{margin:0}.te-notice-actions{display:flex;gap:8px;margin-left:auto;align-items:center}
       .te-status{margin:0}.te-status:empty{display:none}.te-status.err{color:var(--shell-error)}
-      .te-notice-list{display:grid;gap:6px;min-width:0}
-      .te-row{min-width:0;border:1px solid var(--shell-line);border-left:3px solid var(--shell-line);border-radius:10px;padding:8px 12px;background:var(--shell-bg)}
-      .te-row.busy{border-left-color:var(--shell-accent)}.te-row.attn{border-left-color:var(--shell-warn)}
-      .te-row.done{border-left-color:var(--shell-success)}.te-row.err{border-left-color:var(--shell-error)}
-      .te-row-head{display:flex;gap:6px 12px;align-items:center;flex-wrap:wrap}
-      .te-row-head>input{flex:none;width:16px;height:16px;margin:0;cursor:pointer}
-      .te-row-main{flex:1 1 280px;min-width:0;display:grid;gap:2px;cursor:pointer}
-      .te-row-title{font-weight:600;overflow-wrap:anywhere;line-height:1.35}.te-row-meta{color:var(--shell-muted);font-size:12px;overflow-wrap:anywhere}
+      .te-notice-list{display:grid;min-width:0;border:1px solid var(--shell-line);border-radius:14px;background:var(--shell-bg);overflow:hidden}.te-notice-list:empty{display:none}
+      .te-row{min-width:0;padding:12px 16px;background:var(--shell-bg)}.te-row+.te-row{border-top:1px solid var(--shell-line)}
+      .te-row-head{display:flex;gap:6px 14px;align-items:center;flex-wrap:wrap}
+      .te-row-head>input{flex:none;width:18px;height:18px;margin:0;accent-color:var(--shell-accent);cursor:pointer}
+      .te-row-main{flex:1 1 280px;min-width:0;display:grid;gap:3px;cursor:pointer}
+      .te-row-title{font-size:14px;font-weight:650;overflow-wrap:anywhere;line-height:1.35}.te-row-meta{color:var(--shell-muted);font-size:13px;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
       .te-badges{display:flex;gap:4px;flex-wrap:wrap;min-width:0;max-width:100%}
-      .te-badge{font-size:11px;line-height:1.2;padding:3px 8px;border-radius:999px;border:1px solid var(--shell-line);color:var(--shell-muted);white-space:nowrap}
-      .te-badge.ptt,.te-badge.uets{color:var(--shell-text)}.te-badge.uyap{color:var(--shell-success);border-color:currentColor;max-width:100%;white-space:normal;overflow-wrap:anywhere}
-      .te-state{font-size:12px;font-weight:600;min-width:0;max-width:min(100%,32ch);white-space:normal;overflow-wrap:anywhere;text-align:right}
+      .te-badge{font-size:12px;font-weight:600;line-height:1.3;padding:3px 8px;border-radius:6px;background:var(--shell-soft);color:var(--shell-text);white-space:nowrap}
+      .te-badge.uyap{max-width:100%;white-space:normal;overflow-wrap:anywhere}.te-badge.teslim{background:var(--shell-success-bg);color:var(--shell-success)}.te-badge.donen{background:var(--shell-warn-bg);color:var(--shell-warn-text)}
+      .te-state{font-size:13px;font-weight:600;min-width:0;max-width:min(100%,32ch);white-space:normal;overflow-wrap:anywhere;text-align:right}
       .te-state.idle{color:var(--shell-muted);font-weight:400}.te-state.busy{color:var(--shell-accent)}
       .te-state.attn{color:var(--shell-warn-text)}.te-state.done{color:var(--shell-success)}.te-state.err{color:var(--shell-error)}
       .te-state.busy::before{content:"";display:inline-block;width:7px;height:7px;margin-right:6px;border-radius:50%;background:currentColor;animation:te-pulse 1s ease-in-out infinite}
       @keyframes te-pulse{50%{opacity:.25}}@media(prefers-reduced-motion:reduce){.te-state.busy::before{animation:none}}
       @media(forced-colors:active){.te-filters .chip[aria-pressed="true"],.te-manual-chips .chip[aria-pressed="true"]{background:Highlight!important;border-color:Highlight!important;color:HighlightText!important}}
-      .te-row-go{flex:none}.te-notice-form .chip:is(:disabled,[aria-disabled="true"]){opacity:.45;cursor:default}.te-row-subject{margin:4px 0 0 28px!important}
+      .te-row-go{flex:none}.te-notice-form .chip:is(:disabled,[aria-disabled="true"]){opacity:.45;cursor:default}.te-row-subject{margin:4px 0 0 32px!important}
       .te-row-cmds{display:flex;gap:6px;flex-wrap:wrap;min-width:0;max-width:100%;align-items:center}.te-notice-form .chip{box-sizing:border-box;min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere;text-align:center}
-      .te-row-body{display:grid;gap:6px;margin:8px 0 2px 28px;min-width:0;overflow-wrap:anywhere}.te-row-body:empty{display:none}
+      .te-row-body{display:grid;gap:6px;margin:10px 0 2px 32px;min-width:0;overflow-wrap:anywhere}.te-row-body:empty{display:none}
       .te-row-body p{margin:0}.te-msg.warn{color:var(--shell-warn-text)}.te-msg.err{color:var(--shell-error)}
-      .te-result{display:flex;gap:4px 12px;align-items:baseline;flex-wrap:wrap}.te-result strong{font-size:13px}
+      .te-result{display:flex;gap:4px 12px;align-items:baseline;flex-wrap:wrap}.te-result strong{font-size:14px}
       .te-facts{display:flex;flex-wrap:wrap;gap:2px 18px;margin:0}.te-facts div{display:flex;flex-wrap:wrap;gap:6px;min-width:0;max-width:100%}.te-facts dt{color:var(--shell-muted)}.te-facts dd{margin:0;min-width:0}
-      .te-events summary{cursor:pointer;color:var(--shell-accent);font-size:12px;width:max-content}
-      .te-tablewrap{max-height:240px;overflow:auto;margin-top:6px}.te-table{width:100%;font-size:12px;border-collapse:collapse}
+      .te-events summary{cursor:pointer;color:var(--shell-accent);font-size:13px;font-weight:600;width:max-content}
+      .te-tablewrap{max-height:240px;overflow:auto;margin-top:6px}.te-table{width:100%;font-size:13px;border-collapse:collapse;font-variant-numeric:tabular-nums}
       .te-table th,.te-table td{text-align:left;padding:5px 8px;vertical-align:top;border-bottom:1px solid var(--shell-line)}
-      .te-table th{color:var(--shell-muted);font-weight:600}.te-date{white-space:nowrap}.te-source{color:var(--shell-muted);font-size:11px}
-      .te-manual{display:grid;gap:6px;padding:8px 10px;border:1px dashed var(--shell-warn);border-radius:8px}.te-manual p{margin:0}
+      .te-table th{color:var(--shell-muted);font-weight:600}.te-date{white-space:nowrap}.te-source{color:var(--shell-muted);font-size:12px}
+      .te-manual{display:grid;gap:8px;padding:12px 14px;border-radius:10px;background:var(--shell-soft)}.te-manual p{margin:0}
       .te-manual-chips,.te-manual-row,.te-row-actions{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
-      .te-manual-chips .chip[aria-pressed="true"]{border-color:var(--shell-accent);color:var(--shell-accent);font-weight:600}
-      .te-manual-row input{box-sizing:border-box;width:17ch;min-width:0;max-width:100%;font:inherit;padding:5px 8px;border:1px solid var(--shell-line);border-radius:6px;background:transparent;color:inherit}
+      .te-manual-chips .chip[aria-pressed="true"]{border-color:var(--shell-accent);background:var(--shell-secili);color:var(--shell-accent)}
+      .te-manual-row input{box-sizing:border-box;width:17ch;min-width:0;max-width:100%;min-height:40px;font:inherit;padding:6px 11px;border:1px solid var(--shell-alan);border-radius:10px;background:var(--shell-bg);color:inherit}
       .te-empty{margin:12px 0}
       @media(max-width:720px){.te-state{min-width:0;text-align:left}.te-row-body,.te-row-subject{margin-left:0!important}.te-notice-actions,.te-query-selection{margin-left:0}}
-      @container tebligat-notice (max-width:520px){.te-state{text-align:left}.te-row-body,.te-row-subject{margin-left:0!important}.te-notice-actions,.te-query-selection{margin-left:0}.te-row-main{flex-basis:calc(100% - 28px)}}
+      @container tebligat-notice (max-width:520px){.te-state{text-align:left}.te-row-body,.te-row-subject{margin-left:0!important}.te-notice-actions,.te-query-selection{margin-left:0}.te-row-main{flex-basis:calc(100% - 34px)}}
     `;
   function mount(container, { query, readDocument, readSubjectDocument, readUetsDocument, readPttDocument, openPttPage, getDocuments, loadDocuments, openDocument, signal }) {
     const model = globalThis.UHDTebligatBarcode;
@@ -94,8 +95,8 @@
     const stop = el('button', attr('stop', { type: 'button', class: 'chip', hidden: true, 'data-focus': 'is' }), 'Durdur');
     const status = el('p', attr('status', { role: 'status', 'aria-live': 'polite', class: 'dp-muted te-status' }));
     const summary = el('span', attr('summary', { class: 'dp-muted te-summary' }));
-    const filters = el('div', attr('filters', { class: 'te-filters', role: 'group', 'aria-label': 'Tebligat türüne göre süz' }));
-    const queryFilters = el('div', attr('query-filters', { class: 'te-filters', role: 'group', 'aria-label': 'Sorgu durumuna göre süz' }));
+    const filters = el('div', attr('filters', { class: 'te-filters', role: 'group', 'aria-label': 'Tebligat türüne göre süz', 'data-ad': 'Tür' }));
+    const queryFilters = el('div', attr('query-filters', { class: 'te-filters', role: 'group', 'aria-label': 'Sorgu durumuna göre süz', 'data-ad': 'Sorgu' }));
     const pickUnqueried = el('button', attr('pick-unqueried', { type: 'button', class: 'chip', 'data-focus': 'secim|unqueried' }), 'Sorgulanmamışları seç');
     const pickCheck = el('button', attr('pick-check', { type: 'button', class: 'chip', 'data-focus': 'secim|check' }), 'Kontrol gerekenleri seç');
     const clearSelection = el('button', attr('clear-selection', { type: 'button', class: 'chip', 'data-focus': 'secim|clear' }), 'Seçimi temizle');
@@ -314,7 +315,7 @@
         : [...item.label.split(' · ').slice(1), info.party ? title : '']).filter(Boolean);
       const subject = value.subject || (info.party ? '' : model.extractSubject(item.aciklama || '', { metadata: true }));
       const badges = [el('span', { class: `te-badge ${service}` }, BADGES[service] || 'Hizmet zarftan okunacak')];
-      if (info.state) badges.push(el('span', { class: 'te-badge uyap', title: 'UYAP’taki tebligat durumu' }, sentence(info.state)));
+      if (info.state) badges.push(el('span', { class: `te-badge uyap${durumSinifi(info.state)}`, title: 'UYAP’taki tebligat durumu' }, sentence(info.state)));
       const [kind, label] = stateOf(value);
       const goText = value.result || value.error || value.manual ? 'Yeniden sorgula' : 'Sorgula';
       const go = el('button', { type: 'button', class: 'chip te-row-go', 'data-tebligat-row-query': item.key, 'aria-disabled': current ? 'true' : null,

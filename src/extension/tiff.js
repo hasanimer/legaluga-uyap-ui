@@ -801,11 +801,11 @@
 
   const CSS = `
 .viewer .tiff{display:flex;flex-direction:column;align-items:center;gap:4px;padding:16px 8px 24px;width:max-content;min-width:100%;box-sizing:border-box}
-.viewer .tiff-sayfa{position:relative;flex:none;display:flex;align-items:center;justify-content:center;background:#fff;box-shadow:0 1px 4px rgba(16,24,40,.25);color:#667085;font:12px/1.4 "Segoe UI",system-ui,sans-serif;text-align:center;overflow:hidden}
+.viewer .tiff-sayfa{position:relative;flex:none;display:flex;align-items:center;justify-content:center;background:#fff;box-shadow:0 1px 4px rgba(16,24,40,.25);color:#546974;font:13px/1.4 var(--yazi,"Segoe UI",system-ui,sans-serif);text-align:center;overflow:hidden}
 .viewer .tiff-sayfa canvas{position:absolute;inset:0;width:100%;height:100%;background:#fff}
 .viewer .tiff-sayfa.hata{background:var(--shell-bg);color:var(--shell-text);border:1px dashed var(--shell-muted);box-shadow:none;padding:12px;box-sizing:border-box}
-.viewer .tiff-etiket{color:var(--shell-muted);font-size:11px;margin-bottom:12px}
-.viewer .tiff-not{max-width:600px;padding:10px 12px;border-radius:8px;background:var(--shell-warn-bg);color:var(--shell-warn-text);font:12px/1.45 "Segoe UI",system-ui,sans-serif}
+.viewer .tiff-etiket{color:var(--shell-muted);font-size:12px;margin-bottom:12px}
+.viewer .tiff-not{max-width:600px;padding:12px 14px;border-radius:10px;background:var(--shell-warn-bg);color:var(--shell-warn-text);font:13px/1.5 var(--yazi,"Segoe UI",system-ui,sans-serif)}
 `;
 
   globalThis.UHD.tiff = { ac, ciz, sayfaBitmap, sayfaCoz, rgba8, allocationEstimate, yonDonusumu, TiffHatasi, SINIR, CSS, ILETI };
