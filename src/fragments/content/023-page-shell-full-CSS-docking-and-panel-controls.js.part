@@ -252,8 +252,8 @@
 .viewer .dp-status{display:inline-block;padding:1px 8px;border-radius:6px;background:var(--shell-soft);font-size:12.5px;font-weight:600}
 .viewer .dp-status.open{background:var(--shell-success-bg);color:var(--shell-success)}
 .viewer .dp-status.closed{color:var(--shell-muted)}
-.viewer .dp-summary-source{color:var(--shell-muted);font-size:12.5px;line-height:1.5;margin:0}
-.viewer .dp-summary-source .dp-vergi-aktar{margin:6px 0 0 8px;vertical-align:middle}
+.viewer .dp-summary-source{display:flex;flex-wrap:wrap;gap:10px 8px;color:var(--shell-muted);font-size:12.5px;line-height:1.5;margin:0}
+.viewer .dp-summary-source>span{flex:1 1 100%}
 .viewer .dp-summary-count{display:inline-block;margin-left:8px;padding:0 7px;border-radius:6px;background:var(--shell-soft);color:var(--shell-muted);font:600 12.5px/1.7 var(--yazi);letter-spacing:0;vertical-align:2px}
 .viewer .dp-summary-parties .dp-tablewrap{max-height:none}
 .viewer .dp-overview-finance{min-width:0;display:grid;grid-template-columns:minmax(0,1fr);gap:12px}

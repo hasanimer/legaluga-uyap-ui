@@ -124,7 +124,7 @@
     },
     {
       "path": "publication/FRAGMENTS.json",
-      "sha256": "8bd62be09b98577291c85c311bcf3a09e5c991cab70d7a4675a90f175963ecba"
+      "sha256": "6bc1ea85fe62196bfacb8dc43dce328f1a53a96e61791e93a6e9fbf6563bc95e"
     },
     {
       "path": "publication/PUBLIC-FILES.json",
@@ -380,7 +380,7 @@
     },
     {
       "path": "src/extension/ui.js",
-      "sha256": "1b29bedcf2677987a73e1c3ff702b56f178719458f0da903574abe0431622773"
+      "sha256": "caf59391ee96ea72b23bb9ac6c79df0351efb2edef6a658ee91ebed8c7db8066"
     },
     {
       "path": "src/extension/vault-crypto.js",
@@ -632,7 +632,7 @@
     },
     {
       "path": "src/fragments/content/023-page-shell-full-CSS-docking-and-panel-controls.js.part",
-      "sha256": "3c83fe6e239ac53234b379a10b85829fbeef748d2ad4bc2cffd28dbe2349784e"
+      "sha256": "8ca58a88c61c1de0752ee23b28a04e44576405d1dd5453aa453b6edfa8e322a9"
     },
     {
       "path": "src/fragments/content/025-document-source-and-attachment-identity-validators.js.part",
@@ -652,7 +652,7 @@
     },
     {
       "path": "src/fragments/content/037-overview-safahat-notes-and-safe-document-rendering.js.part",
-      "sha256": "b590e2e8266c323c36143f7c6dec2055b0e5e739d83ef4774f437e124f5640b6"
+      "sha256": "c4bdff2f08f2af6e727060766a8a7a1027bcfa01168479e20b2516b6f3646b6d"
     },
     {
       "path": "src/fragments/content/039-full-viewer-HTML-render-and-action-controls.js.part",
