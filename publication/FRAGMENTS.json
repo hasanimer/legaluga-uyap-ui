@@ -7,8 +7,8 @@
       "source": "common.js",
       "order": 1,
       "path": "src/fragments/common/001-turler-ve-arama.js.part",
-      "sha256": "461c4d32f4208d9f39b0c13f704448d680ca22449e2c16888fd864322ea5e2ce",
-      "bytes": 18608,
+      "sha256": "cd509c4c47d233d867e4536068172be0e58f60cda48fc3c5e9717f60cda066ee",
+      "bytes": 18631,
       "purpose": "Generic UI/search/list/date helpers and auditable local-data/permission boundaries"
     },
     {
@@ -63,8 +63,8 @@
       "source": "common.js",
       "order": 15,
       "path": "src/fragments/common/015-evrak-kategorileri-ve-ihrac.js.part",
-      "sha256": "f03fcaeca0864ae679e84242d43e8d5c70826bd1784261b431299b0e719dace8",
-      "bytes": 44353,
+      "sha256": "3bb90ef13ef5dc7e51559e66464dd0dce6dee8f70a49a99efb674e55afd8edb8",
+      "bytes": 44487,
       "purpose": "Generic UI/search/list/date helpers and auditable local-data/permission boundaries"
     },
     {
@@ -111,8 +111,8 @@
       "source": "background.js",
       "order": 10,
       "path": "src/fragments/background/019-panel-ve-vergi-iletileri.js.part",
-      "sha256": "7d7795a2ae2466d2ed15b4354903d1d1ab7a967d405e5e375c53026793755d9e",
-      "bytes": 14862,
+      "sha256": "329a7c25e5e931b082c737f5a524c4b89edc6c06efc8675b6949e1a575e05ed0",
+      "bytes": 15712,
       "purpose": "Panel-ready, popup focus-tab, page-zoom and shortcut messages with sender authorization; panel toggle, popup fallback and one-time Vergi Takibi handoff"
     },
     {
@@ -199,8 +199,8 @@
       "source": "content.js",
       "order": 21,
       "path": "src/fragments/content/023-page-shell-full-CSS-docking-and-panel-controls.js.part",
-      "sha256": "dc0c1d7ffc05b6bbf35e1cc01c7748401675729f967f84209002771b26ed56fe",
-      "bytes": 121926,
+      "sha256": "c5aeb6896ba5f01074a566be08ac4ee504193dfe6e3902dcfd1576bd78594ce9",
+      "bytes": 125186,
       "purpose": "page-shell-full-CSS-docking-and-panel-controls"
     },
     {
@@ -239,8 +239,8 @@
       "source": "content.js",
       "order": 31,
       "path": "src/fragments/content/037-overview-safahat-notes-and-safe-document-rendering.js.part",
-      "sha256": "b590e2e8266c323c36143f7c6dec2055b0e5e739d83ef4774f437e124f5640b6",
-      "bytes": 17637,
+      "sha256": "c4bdff2f08f2af6e727060766a8a7a1027bcfa01168479e20b2516b6f3646b6d",
+      "bytes": 17655,
       "purpose": "overview-safahat-notes-and-safe-document-rendering"
     },
     {
@@ -359,8 +359,8 @@
       "source": "content.js",
       "order": 62,
       "path": "src/fragments/content/118-viewer-list-loading-retry-and-error-controls.js.part",
-      "sha256": "529e3200c89b5a267ca772215bebaea0ec4f4c0a44c65c13c4e5e1aab01bab0d",
-      "bytes": 14719,
+      "sha256": "99b4f1b13462863bdcfc60be60ba6a4cd17b9a23455258d85988a28e07e167b8",
+      "bytes": 14796,
       "purpose": "viewer-list-loading-retry-and-error-controls"
     },
     {

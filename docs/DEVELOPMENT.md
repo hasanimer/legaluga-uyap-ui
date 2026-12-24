@@ -15,6 +15,7 @@ legaluga-uyap-ui/
 │   │   ├── vault-crypto.js / storage.js
 │   │   ├── indirme-panel.js / tebligat-ui.js
 │   │   ├── durusma-paketi-* / udf.js / tiff.js
+│   │   ├── yazi-tipleri.css / fonts/
 │   │   └── vendor/ / icons/
 │   └── fragments/             Sıralı açık kaynak parçaları
 ├── publication/               Yayın sınırları ve envanter
@@ -29,6 +30,17 @@ legaluga-uyap-ui/
 `src/fragments/` içindeki `.part` dosyaları bağımsız JavaScript modülleri değildir; yine de her parça tek başına ya da fonksiyon gövdesi olarak derlenir ve satır sonuyla biter. Bugünkü istisnalar [tests/parca-sinirlari.js](../tests/parca-sinirlari.js) içindedir ve yalnız kısalır. [FRAGMENTS.json](../publication/FRAGMENTS.json) açık parçaların sırasını, kaynağını ve SHA256 değerini listeler. Özel derlemede açık ve özel parçalar araya karakter eklenmeden birleştirilir.
 
 [contracts.json](../publication/contracts.json) arayüz ve motor arasındaki bağlantıları tanımlar. [PUBLIC-FILES.json](../publication/PUBLIC-FILES.json) yayımlanmasına izin verilen tüm dosyaları listeler. Envanter dışındaki dosyalar, tam motor dosyaları, gerçek ağ kayıtları ve anahtar dosyaları doğrulamadan geçmez. Envanter kendi hash'ini içermez.
+
+## Arayüz dili
+
+Eklenti, legaluga.com ve mcp.legaluga.com ile aynı tasarım dilini konuşur; değerlerin kaynağı legaluga.com deposundaki `DESIGN.md`'dir. Burada iki simge kümesi vardır ve ikisi aynı renkleri taşır:
+
+- `ui.js` içindeki `.uhd` ve `.uhd[data-theme=dark]`: panel, popup, Ayarlar ve ilk kurulum.
+- `023-page-shell…` parçasındaki `:host` ve `:host([data-theme=dark])` (`--shell-*`): dosya ekranı, yan sekme, bildirimler ve onların içine çizilen indirme, tebligat ve atıf modülleri.
+
+Yeni kural yazarken rengi, yazı tipini (`--yazi`, `--serif`) ve gölgeyi bu simgelerden alın; vurgu renkleri `BRAND` üzerinden değişir. Başlıklar, dosya numaraları ve tutarlar serif, geri kalan her şey grotesk yazılır. Durum renkle birlikte yazıyla da söylenir; kartlara renkli kenar şeridi konmaz. Evrak sayfasının kendisi (UDF kâğıdı, HTML ve PDF önizlemesi) arayüz stilinden etkilenmez.
+
+Yazı tipleri `src/extension/fonts/` altındadır: Hanken Grotesk ve Source Serif 4'ün legaluga.com'daki alt kümeleri (SIL OFL 1.1, lisans metinleri aynı klasörde; değiştirilmiş serif “Legaluga Serif” adıyla durur). Popup ve Ayarlar onları `yazi-tipleri.css` ile yükler. UYAP sayfasında arka plan betiği (`uhd-yazi-tipleri` iletisi) dosyaları paketten okuyup verir, içerik betiği `FontFace` ile belleğe kurar: gölge kökündeki `@font-face` kuralları uygulanmaz, adresten yükleme de sayfanın `font-src` kuralına takılabilir. Yazı tipi gelmezse arayüz sistem yazı tipiyle çizilir.
 
 ## Demo ve doğrulama
 
