@@ -2,6 +2,11 @@
 
 Legaluga UYAP Asistanı sürüm notları; en yeni sürüm üsttedir. Mağazada yayımlanan sürüm ayrıca kontrol edilmelidir; buradaki yeni özelliklerin tamamı mağaza sürümünde henüz bulunmayabilir.
 
+## 1.19.89
+
+- **Durdur ve Sürdür:** güncelleme sürerken **Durdur**'a bastığınızda UYAP o anda uyarı ya da hata verse de iş baştan başlamaz; **Sürdür** kaldığı yerden devam eder. UYAP oturumu yenilendiyse dosya listesi yeniden alınır.
+- **Durdur'dan sonra kapanan sayfa:** **Durdur**'a bastıktan sonra UYAP sayfasını yeniler ya da kapatırsanız güncelleme kendiliğinden başlamaz, **Sürdür**'e basmanızı bekler. UYAP'ı yeniden açtığınızda düğmenin görünmesi 20 saniyeyi bulabilir.
+
 ## 1.19.88
 
 - **Güncelle'nin aynı uyarıda kalması:** UYAP bir dosyanın sorgusunu iki kez geri çevirirse **Sürdür** artık o dosyayı atlar ve ötekilerle devam eder. Önceden her **Sürdür** aynı dosyaya dönüyor ve güncelleme yeniden duruyordu. Her uyarıdan sonra kilidi yine siz açarsınız. Atlanan dosya sayısı özette yazar; sonraki güncelleme o dosyaları yeniden sorar. İstek sıklığı uyarısında dosya atlanmaz; bir süre bekleyip yeniden deneyin.
