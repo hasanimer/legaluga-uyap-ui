@@ -2,6 +2,19 @@
 
 Legaluga UYAP Asistanı sürüm notları; en yeni sürüm üsttedir. Mağazada yayımlanan sürüm ayrıca kontrol edilmelidir; buradaki yeni özelliklerin tamamı mağaza sürümünde henüz bulunmayabilir.
 
+## 1.19.89
+
+- **Durdur ve Sürdür:** güncelleme sürerken **Durdur**'a bastığınızda UYAP o anda uyarı ya da hata verse de iş baştan başlamaz; **Sürdür** kaldığı yerden devam eder. UYAP oturumu yenilendiyse dosya listesi yeniden alınır.
+- **Durdur'dan sonra kapanan sayfa:** **Durdur**'a bastıktan sonra UYAP sayfasını yeniler ya da kapatırsanız güncelleme kendiliğinden başlamaz, **Sürdür**'e basmanızı bekler. UYAP'ı yeniden açtığınızda düğmenin görünmesi 20 saniyeyi bulabilir.
+
+## 1.19.88
+
+- **Güncelle'nin aynı uyarıda kalması:** UYAP bir dosyanın sorgusunu iki kez geri çevirirse **Sürdür** artık o dosyayı atlar ve ötekilerle devam eder. Önceden her **Sürdür** aynı dosyaya dönüyor ve güncelleme yeniden duruyordu. Her uyarıdan sonra kilidi yine siz açarsınız. Atlanan dosya sayısı özette yazar; sonraki güncelleme o dosyaları yeniden sorar. İstek sıklığı uyarısında dosya atlanmaz; bir süre bekleyip yeniden deneyin.
+- **Duraklama nedeni:** güncelleme UYAP koruması yüzünden durduğunda ekranda UYAP'ın verdiği asıl neden ve kilidin nereden açılacağı yazar.
+- **Ücretli sorgular:** ücretli banka, araç, taşınmaz ve icra dosyası sorgusunun sonucu, istek UYAP'a gittikten sonra ekran kapansa da kaydedilir. Bu aşamada **Durdur** gizlenir. Dosyayı yeniden açtığınızda önceki sorgunun sonucu beklenir. Sonuç gelmezse ücretin alınmış olabileceği yazar; yeniden sorgulamadan önce UYAP ekranından kontrol edin.
+- **Yan ya da ters taranmış TIFF:** taranmış belgede atıf araması sayfayı artık görüntüleyicideki yönüyle okur. Uzun belgede süre dolarsa okunan sayfalardaki atıflar, okumanın yarım kaldığını söyleyen notla listelenir.
+- **Karar künyeleri:** yerel mahkemenin esas ve karar numarası artık metinde anılan Yargıtay, Danıştay ya da bölge adliye mahkemesine yazılmaz.
+
 ## 1.19.87
 
 - **İnmemişler:** bu sürümden itibaren toplu indirdiğiniz evraklar hatırlanır; aynı dosyada **Toplu indir** ekranı yalnız henüz inmemiş evraklar seçili açılır ve atlanan evrak sayısını yazar. **Tümünü seç** bütün evrakları geri getirir. Evrak, ancak ZIP diske kaydedilince inmiş sayılır; ayırt edilemeyen evrak yeniden indirilir. Önceki sürümlerden yalnız kayıtlı parçalı indirmeler tanınır.

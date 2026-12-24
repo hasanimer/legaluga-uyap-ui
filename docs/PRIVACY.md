@@ -1,6 +1,6 @@
 # Legaluga UYAP Asistanı gizlilik politikası
 
-Son güncelleme: **22 Aralık 2026** · **1.19.87** sürümü için hazırlanmıştır. Özellikler kurulu sürüme göre farklı olabilir.
+Son güncelleme: **24 Aralık 2026** · **1.19.89** sürümü için hazırlanmıştır. Özellikler kurulu sürüme göre farklı olabilir.
 
 ## Kısaca
 
