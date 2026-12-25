@@ -2,6 +2,14 @@
 
 Legaluga UYAP Asistanı sürüm notları; en yeni sürüm üsttedir. Mağazada yayımlanan sürüm ayrıca kontrol edilmelidir; buradaki yeni özelliklerin tamamı mağaza sürümünde henüz bulunmayabilir.
 
+## 1.19.90
+
+- **Güncelle'nin aynı uyarıda kalması:** UYAP bir sorguyu geri çevirirse **Sürdür** önce öteki dosyaları alır, geri çevrilen sorguyu sonda bir kez daha dener, yine olmazsa onu atlayıp güncellemeyi bitirir. Önceki düzeltme yalnız erişim sınırlandırma uyarısını ve dosya bilgilerini kapsıyordu. Artık istek sıklığı, otomatik etkinlik ve doğrulama uyarılarında, dosya listesi, savcılık ve duruşma adımlarında da güncelleme takılıp kalmaz. Her uyarıdan sonra kilidi yine siz açarsınız.
+- **UYAP hiç yanıt vermiyorsa:** art arda birkaç sorgu geri çevrilirse kalan sorgular sonraki güncellemeye bırakılır. En az 15 dakika bekleyip **Sürdür**'e basarsanız yeniden sorulur. Uyarı metni **Sürdür**'e basınca ne olacağını yazar.
+- **Atlanan dosyalar:** alınamayan dosyaların sayısı güncelleme bitince yazar, eski bilgileri silinmez. UYAP'ın ısrarla geri çevirdiği dosya 7 gün yeniden sorulmaz; Ayarlar'daki **Baştan tara** onu yine sorar.
+- **Durumu değişen dosyalar:** kapanan ya da yeniden açılan bir dosyanın yeni listesi alınamazsa dosya listenizden ve evrak geçmişinizden silinmez. Sonraki güncelleme durumunu düzeltir.
+- **Uyarı kodu:** güncelleme UYAP koruması yüzünden durduğunda ekranda ve destek bilgilerinde nedeni gösteren bir kod yazar (örneğin `KORUMA-429`). Sorun bildirirken bu kodu ekleyin.
+
 ## 1.19.89
 
 - **Durdur ve Sürdür:** güncelleme sürerken **Durdur**'a bastığınızda UYAP o anda uyarı ya da hata verse de iş baştan başlamaz; **Sürdür** kaldığı yerden devam eder. UYAP oturumu yenilendiyse dosya listesi yeniden alınır.
