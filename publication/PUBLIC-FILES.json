@@ -124,7 +124,7 @@
     },
     {
       "path": "publication/FRAGMENTS.json",
-      "sha256": "f71d27a9c380707c587446c2b9d39f743ec6c9475eb30d2b5be737fc8e18f936"
+      "sha256": "f7527947ea3ee2225f7632738022e1c1031293efaa70ca48a1bafc5efb4ddd22"
     },
     {
       "path": "publication/PUBLIC-FILES.json",
@@ -632,7 +632,7 @@
     },
     {
       "path": "src/fragments/content/023-page-shell-full-CSS-docking-and-panel-controls.js.part",
-      "sha256": "ed3ffae1d53c9b6465794d8126a60072c65f61b2f5ae5399a764bb14bde4a62b"
+      "sha256": "1c030d88c691d1032364e4a91942fe66c70ec35a64b6705a9d58835e946c5df4"
     },
     {
       "path": "src/fragments/content/025-document-source-and-attachment-identity-validators.js.part",
