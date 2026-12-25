@@ -46,7 +46,7 @@
               known ? fmtTL(tahsilat.toplamKalan) : 'UYAP’tan alınamadı')),
           money('toplamTahsilat', 'Toplam Tahsilat'), money('toplamreddiyat', 'Toplam Reddiyat'),
           el('div', { class: 'dp-summary-notice' }, 'UYAP’ın Tahsilat ve Reddiyat Bilgileri ekranındaki Kalan tutarıdır. Borç bakiyesi veya iade edilebilir tutar olarak hesaplanmaz.'))),
-      el('div', { class: 'dp-summary-source' }, `UYAP’tan alındı: ${globalThis.UHD.fmtDate(fetchedAt)}. Güncel tutar için Tutarları yenile’yi kullanın.`,
+      el('div', { class: 'dp-summary-source' }, el('span', null, `UYAP’tan alındı: ${globalThis.UHD.fmtDate(fetchedAt)}. Güncel tutar için Tutarları yenile’yi kullanın.`),
         vergiAktarDugmesi(rec, { tahsilat }, fetchedAt)));
   }
 

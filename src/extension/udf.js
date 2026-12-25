@@ -1328,7 +1328,7 @@
 .viewer .udf-ust,.viewer .udf-alt{color:#667085;font-size:.8em}
 .viewer .udf-ust{border-bottom:1px dashed #d0d5dd;margin-bottom:6pt;padding-bottom:2pt}
 .viewer .udf-alt{border-top:1px dashed #d0d5dd;margin-top:6pt;padding-top:2pt}
-.viewer .udf-not{max-width:600px;padding:10px 12px;border-radius:8px;background:var(--shell-warn-bg);color:var(--shell-warn-text);font:12px/1.45 "Segoe UI",system-ui,sans-serif}
+.viewer .udf-not{max-width:600px;padding:12px 14px;border-radius:10px;background:var(--shell-warn-bg);color:var(--shell-warn-text);font:13px/1.5 var(--yazi,"Segoe UI",system-ui,sans-serif)}
 `;
 
   globalThis.UHD.udf = { oku, ciz, UdfHatasi, SINIR, CSS, ILETI };

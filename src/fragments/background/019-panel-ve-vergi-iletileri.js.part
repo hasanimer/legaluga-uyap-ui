@@ -24,8 +24,24 @@ chrome.runtime.onMessage.addListener((msg, sender, reply) => {
       .then(list => reply({ shortcut: (list.find(c => c.name === '_execute_action') || {}).shortcut || '' }))
       .catch(() => reply({ shortcut: '' }));
     return true;
+  } else if (msg.type === 'uhd-yazi-tipleri') {
+    if (!uyapUstCerceve(sender)) return;
+    yaziTipleriniOku().then(yazilar => reply({ yazilar }), () => reply({ yazilar: [] }));
+    return true;
   }
 });
+
+// Arayüzün yazı tipleri içerik betiğine bayt olarak verilir: gölge kökündeki @font-face kuralları uygulanmaz, adresten yükleme de
+// sayfanın font-src kuralına takılabilir. Baytlar yalnız paketten okunur.
+const YAZI_TIPLERI = ['hanken-grotesk-latin', 'hanken-grotesk-tr', 'legaluga-serif-latin', 'legaluga-serif-tr'];
+function yaziTipleriniOku() {
+  return Promise.all(YAZI_TIPLERI.map(async ad => {
+    const yanit = await fetch(chrome.runtime.getURL(`fonts/${ad}.woff2`));
+    let metin = '';
+    for (const b of new Uint8Array(await yanit.arrayBuffer())) metin += String.fromCharCode(b);
+    return { ad, veri: btoa(metin) };
+  }));
+}
 
 chrome.tabs.onZoomChange.addListener(({ tabId, newZoomFactor }) => {
   chrome.tabs.sendMessage(tabId, { type: 'uhd-page-zoom', zoom: newZoomFactor }, { frameId: 0 }).catch(() => {});
