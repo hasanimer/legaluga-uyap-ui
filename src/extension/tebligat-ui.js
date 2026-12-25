@@ -32,8 +32,9 @@
   // Sayfa kabuğunun gölge kökünde çizilir; renkler kabuğun tema simgelerinden (--shell-*) gelir.
   const CSS = `
       .te-notice-form{width:100%;min-width:0;display:grid;gap:12px;container:tebligat-notice/inline-size}.te-notice-form>*{min-width:0}.te-notice-header h4{margin:0 0 4px}.te-notice-header p{margin:0;max-width:72ch}
-      .te-notice-toolbar{position:sticky;top:-12px;z-index:2;display:flex;gap:8px 16px;align-items:center;flex-wrap:wrap;padding:10px 0;
+      .te-notice-toolbar{position:sticky;top:-24px;z-index:2;display:flex;gap:8px 16px;align-items:center;flex-wrap:wrap;padding:10px 0;
         background:var(--shell-zemin);border-bottom:1px solid var(--shell-line2)}
+      @container ekran (max-width:760px){.te-notice-toolbar{position:static}}
       .te-notice-selectall{display:flex;gap:6px;align-items:center;white-space:nowrap;cursor:pointer;font-weight:600}
       .te-filters{display:flex;align-items:center;gap:4px;flex-wrap:wrap;min-width:0;max-width:100%}.te-filters:empty{display:none}.te-filters[data-ad]::before{content:attr(data-ad);margin-right:4px;color:var(--shell-muted);font-size:13px}
       .te-filters .chip[aria-pressed="true"]{border-color:var(--shell-accent);background:var(--shell-secili);color:var(--shell-accent)}
@@ -70,7 +71,7 @@
       .te-manual-chips,.te-manual-row,.te-row-actions{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
       .te-manual-chips .chip[aria-pressed="true"]{border-color:var(--shell-accent);background:var(--shell-secili);color:var(--shell-accent)}
       .te-manual-row input{box-sizing:border-box;width:17ch;min-width:0;max-width:100%;min-height:40px;font:inherit;padding:6px 11px;border:1px solid var(--shell-alan);border-radius:10px;background:var(--shell-bg);color:inherit}
-      .te-empty{margin:12px 0}
+      .te-empty{margin:0;padding:14px 16px}
       @media(max-width:720px){.te-state{min-width:0;text-align:left}.te-row-body,.te-row-subject{margin-left:0!important}.te-notice-actions,.te-query-selection{margin-left:0}}
       @container tebligat-notice (max-width:520px){.te-state{text-align:left}.te-row-body,.te-row-subject{margin-left:0!important}.te-notice-actions,.te-query-selection{margin-left:0}.te-row-main{flex-basis:calc(100% - 34px)}}
     `;

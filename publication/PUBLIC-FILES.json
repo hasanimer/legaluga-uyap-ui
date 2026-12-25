@@ -32,7 +32,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "eaaa989697f42f2a4182a69f9821840ad8ec850e2c2dfdffc22509e101872485"
+      "sha256": "ae2667d06da260885834c21f3ff21fb8ecdfd7df1fe573fbeff07e4d10adc672"
     },
     {
       "path": "LICENSE",
@@ -40,7 +40,7 @@
     },
     {
       "path": "README.md",
-      "sha256": "a1f88f9ddc14f7ea4ed0c0df63f6d4971df7c74dec5a4ec7fbbc2918a79aa9a0"
+      "sha256": "5a9471f84a7daa7cd2a79bc5928a55aeb05d206530df06ca040ba45e3c211725"
     },
     {
       "path": "SECURITY.md",
@@ -68,7 +68,7 @@
     },
     {
       "path": "docs/PRIVACY.md",
-      "sha256": "aa6bb35d43f6dc28572d5ed53080b0e213c3eecdae3a5d3f3d8c0613d41035ef"
+      "sha256": "260315d49dec1540c1a465b405fdbde57eefe2b7e98157e49fa5a46f30888017"
     },
     {
       "path": "docs/images/01-uyap-baglantisi.png",
@@ -116,15 +116,15 @@
     },
     {
       "path": "docs/images/10-kaydedilen-safahat.png",
-      "sha256": "efd5d6f8862c26e53c18ae08801a7eab02f4f071f0a14c382b154a39e766b847"
+      "sha256": "ee63336018f62ade62a0ea88949f52f670c7172c31df75af07ddbf385599da29"
     },
     {
       "path": "package.json",
-      "sha256": "fef5425b78d3381c8dc92c2cb2c8799abc339f41c66eb611db35c2a645e64401"
+      "sha256": "2ea413bc0262da8f13a980c01ce918b78a45a91e116756df125b1ac27570a468"
     },
     {
       "path": "publication/FRAGMENTS.json",
-      "sha256": "a9c9c12c213944031ca6453bee514b311e0fc236288a7beef06a047d564d312b"
+      "sha256": "f71d27a9c380707c587446c2b9d39f743ec6c9475eb30d2b5be737fc8e18f936"
     },
     {
       "path": "publication/PUBLIC-FILES.json",
@@ -304,7 +304,7 @@
     },
     {
       "path": "src/extension/manifest.json",
-      "sha256": "04245f995fed4dd44fef87ff984e7a61cdcd3e51f545704441f725f39a64398d"
+      "sha256": "69b3d6526c1a8c1ef4852ece88948ea2c8b6d5f4dd04275b79e358dfdf1618a3"
     },
     {
       "path": "src/extension/mazeret-dilekcesi.js",
@@ -360,7 +360,7 @@
     },
     {
       "path": "src/extension/tebligat-ui.js",
-      "sha256": "60bccad05d78c647877c4f3c9c8a096848fbee0bc14ae3ff2fca1c0fafed21e7"
+      "sha256": "ef955b5516ad367d18b596681979fd8f80b4ba1509008674fe8a729890c01979"
     },
     {
       "path": "src/extension/telemetry.js",
@@ -380,7 +380,7 @@
     },
     {
       "path": "src/extension/ui.js",
-      "sha256": "caf59391ee96ea72b23bb9ac6c79df0351efb2edef6a658ee91ebed8c7db8066"
+      "sha256": "6e052c894d65a02cfc35e0972e68d88e3a632808ed094b6a80b43d5dd94dc5b2"
     },
     {
       "path": "src/extension/vault-crypto.js",
@@ -632,7 +632,7 @@
     },
     {
       "path": "src/fragments/content/023-page-shell-full-CSS-docking-and-panel-controls.js.part",
-      "sha256": "c5aeb6896ba5f01074a566be08ac4ee504193dfe6e3902dcfd1576bd78594ce9"
+      "sha256": "ed3ffae1d53c9b6465794d8126a60072c65f61b2f5ae5399a764bb14bde4a62b"
     },
     {
       "path": "src/fragments/content/025-document-source-and-attachment-identity-validators.js.part",
@@ -656,7 +656,7 @@
     },
     {
       "path": "src/fragments/content/039-full-viewer-HTML-render-and-action-controls.js.part",
-      "sha256": "bb4c89e8804e34498772226095b325345634a8dba543ee06b9989df848de78fe"
+      "sha256": "08f99c0edeb40e8814a513d36513311c78b39a88e99af6abaa10dc0752d2ba3e"
     },
     {
       "path": "src/fragments/content/041-full-viewer-HTML-render-and-action-controls.js.part",

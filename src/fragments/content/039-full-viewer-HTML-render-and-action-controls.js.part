@@ -37,7 +37,7 @@
     const sablonlar = nativeDocument || !globalThis.UHD.dilekceSablonu ? [] : [['indir', 'ek-sablon', 'Dilekçe şablonu (UDF)', 'Mahkeme, esas numarası ve tarafları yazılı boş dilekçeyi UDF olarak indirir. Legaluga dilekçeyi göndermez.'], ['editordeAc', 'ek-editor', 'Dilekçeyi UYAP editöründe aç', 'Mahkeme, esas numarası ve tarafları yazılı boş dilekçeyi UYAP Doküman Editörü’nde yeni sekmede açar. İlk kullanımda Chrome site izni sorar.']]
       .map(([is, sinif, yazi, title]) => { const b = el('button', { type: 'button', class: sinif, title }, yazi); b.addEventListener('click', () => sablonYap(is)); return b; });
     const box = el('div', { class: 'box ekran', role: 'dialog', 'aria-modal': String(!beside), 'aria-label': `Dosya ekranı ${dosyaBasligi}`, tabindex: '-1' },
-      el('div', { class: 'bar' }, el('b', { title: dosyaBasligi }, dosyaBasligi), siraBar, ...sablonlar, close), sekmeBar, govde);
+      el('div', { class: 'bar' }, el('b', { title: dosyaBasligi }, el('span', { class: 'ek-ad' }, nativeDocument ? dosyaBasligi : cleanBirim(rec.birimAdi)), !nativeDocument && rec.dosyaNo ? [' ', el('span', { class: 'ek-no' }, rec.dosyaNo)] : null), siraBar, ...sablonlar, close), sekmeBar, govde);
     const ekranIndirme = !nativeDocument && typeof downloadView !== 'undefined' && downloadView && globalThis.UHDBulkPanel?.ekranBari ? globalThis.UHDBulkPanel.ekranBari(box, { manager: downloadView, fileKey: rec.key, before: govde,
       aktifSekme: () => aktif, openTab: () => sekmeAc('indir'), openDownloads: () => { if (!zipRun || zipRun.managed) done(); showPanel(); ui?.showDownloads?.(); } }) : null;
     const viewer = el('div', { lang: 'tr', class: 'viewer' }, box);

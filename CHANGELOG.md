@@ -2,6 +2,14 @@
 
 Legaluga UYAP Asistanı sürüm notları; en yeni sürüm üsttedir. Mağazada yayımlanan sürüm ayrıca kontrol edilmelidir; buradaki yeni özelliklerin tamamı mağaza sürümünde henüz bulunmayabilir.
 
+## 1.19.91
+
+- **Yeni görünüm:** panel, araç çubuğu penceresi, Ayarlar ve dosya ekranı Legaluga sitelerinin renk, yazı tipi ve pencere düzenine geçti. Yazılar daha büyük ve daha belirgindir. Yazı tipleri paketin içindedir, internete istek gitmez.
+- **Koyu tema:** okunmayan düğmeler, beyaz kalan onay kutuları ve soluk örnek yazılar koyu temada düzeltildi.
+- **Güncelle'nin durma nedeni:** güncelleme durduğunda uyarının tamamı ve kilidin nereden açılacağı panelin altında okunur. Önceden dar panelde yazının sonu ve `KORUMA-…` kodu görünmüyordu.
+- **Dosya ekranı:** dosya numarası uzun mahkeme adlarında da başlıkta görünür. Safahat listesi ekranın tamamını kullanır.
+- **Ayarlar:** geniş ekranda solda bölüm listesi durur; bölüme tıklayınca oraya gidersiniz.
+
 ## 1.19.90
 
 - **Güncelle'nin aynı uyarıda kalması:** UYAP bir sorguyu geri çevirirse **Sürdür** önce öteki dosyaları alır, geri çevrilen sorguyu sonda bir kez daha dener, yine olmazsa onu atlayıp güncellemeyi bitirir. Önceki düzeltme yalnız erişim sınırlandırma uyarısını ve dosya bilgilerini kapsıyordu. Artık istek sıklığı, otomatik etkinlik ve doğrulama uyarılarında, dosya listesi, savcılık ve duruşma adımlarında da güncelleme takılıp kalmaz. Her uyarıdan sonra kilidi yine siz açarsınız.
