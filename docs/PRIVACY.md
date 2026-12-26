@@ -1,6 +1,6 @@
 # Legaluga UYAP Asistanı gizlilik politikası
 
-Son güncelleme: **25 Aralık 2026** · **1.19.91** sürümü için hazırlanmıştır. Özellikler kurulu sürüme göre farklı olabilir.
+Son güncelleme: **26 Aralık 2026** · **1.19.92** sürümü için hazırlanmıştır. Özellikler kurulu sürüme göre farklı olabilir.
 
 ## Kısaca
 
@@ -110,6 +110,8 @@ Parola korumalı yedekte PBKDF2-SHA-256 ile 600.000 yineleme ve AES-256-GCM kull
 
 Ayarlar’daki **Legaluga Masaüstü ile eşitle** seçeneği varsayılan olarak kapalıdır. Açarsanız dosya künyeleri (dosya no, birim, tür, durum, açılış tarihi), duruşma tarihleri ve indirdiğiniz arşivler bu bilgisayarın `İndirilenler/Legaluga-Senkron` klasörüne **şifresiz** kopyalanır. Taraf, müvekkil ve vekil adları, kimlik numaraları ve oturum bilgisi bu dosyaya yazılmaz. Dosyalar bilgisayarınızdan çıkmaz. Seçeneği kapatmak yeni yazıyı durdurur, klasördeki dosyaları silmez. Onları siz silersiniz.
 
+Aynı bölümdeki **Masaüstüne bağla** ayrı ve isteğe bağlı bir adımdır. Uygulamanın gösterdiği 6 haneli kodu yazarsanız eklenti, bu bilgisayarda çalışan Legaluga Masaüstü ile doğrudan `127.0.0.1` adresinden konuşur; bu bağlantı internete çıkmaz. Aynı dosya künyeleri, duruşma tarihleri ve arşivlerin klasördeki adları uygulamaya gönderilir, uygulamanın kendi UYAP taramasında bulduğu duruşmalar geri alınır. Taraf, müvekkil ve vekil adları yine gönderilmez. İki tarafın aynı UYAP hesabında olduğunu anlamak için avukat adı yerine, yalnız bağlı iki uygulamanın bildiği gizli bir değerle üretilen kısa bir iz karşılaştırılır; hesaplar farklıysa ya da doğrulanamazsa duruşmalar birleştirilmez. Bağlantı anahtarı bu Chrome profilinde şifreli saklanır ve yedeğe girmez. Uygulama kapalıyken liste yukarıdaki klasöre yazılır. **Bağlantıyı kaldır** anahtarı ve masaüstünden alınan duruşmaları eklentiden siler; eşitlemeyi kapatmak açık hesabın masaüstünden alınan duruşmalarını siler.
+
 ## Teknik hata kayıtları
 
 **1.19.77 ve sonraki sürümlerde hata kayıtları cihazınızda kalır.** Uzantı teknik hatanın işlem adını, türünü, varsa izinli hata kodunu, HTTP durumunu ve uzantı dosyasındaki konumunu yalnız tarayıcı konsoluna yazar. Bu kayıtlar ağ üzerinden gönderilmez. Ham hata mesajı, kişi veya dosya bilgileri, UYAP yanıtı, belge, barkod, sayfa adresi, çerez ve oturum bilgileri bu kayıtlara girmez. 1.19.84 ve önceki sürümlerin öteki tanı satırlarında hata metni, UYAP'ın hata iletisi ve evrak türü aynı konsolda görünebilir; sonraki sürümlerde bu satırlar da süzülür. Hiçbiri ağ üzerinden gönderilmez.
@@ -128,6 +130,7 @@ Ayarlar’daki **Legaluga Masaüstü ile eşitle** seçeneği varsayılan olarak
 - `www.ptt.gov.tr` — Kullanıcının seçtiği tebligatın resmî sorgusu.
 - `karararama.danistay.gov.tr` — Kullanıcının açtığı künye bağlantısında resmî Danıştay arama formunu hazırlama. Otomatik arama göndermez.
 - `udf.adalet.gov.tr` (isteğe bağlı) — Yalnız **Dilekçeyi UYAP editöründe aç** seçildiğinde sorulur; hazırlanan dilekçeyi UYAP Doküman Editörü'nde açma.
+- `127.0.0.1` (isteğe bağlı) — Yalnız **Masaüstüne bağla** ile kod yazıldığında sorulur; bu bilgisayarda çalışan Legaluga Masaüstü ile dosya ve duruşma listesini eşitleme. Başka bir bilgisayara ya da siteye erişim vermez.
 - `legaluga.com` ile dış mesajlaşma — Kullanıcı **Vergi Takibi’ne gönder** seçtiğinde, seçili dosyaya ait geçici aktarımı yalnız Vergi Takibi sayfasının tarayıcı içinde alabilmesi.
 
 Uzantının JavaScript kodu paket içindedir. Uzantıda çalıştırılmak üzere uzak kod indirilmez. Gömülen resmî PTT sayfası kendi site kodunu çalıştırır. Diğer sitelerin içeriğine genel erişim yoktur. Kullanıcının karar arama bağlantısıyla açtığı Legaluga sayfası normal bir web sekmesidir. Eklenti bu site için içerik veya ağ erişim izni istemez.
@@ -151,6 +154,8 @@ Legaluga UYAP Asistanı is an independent Chrome extension developed by Hasan İ
 Case details, party names, notes, favorites, labels, financial summaries and download plans are stored locally. The client directory is derived from party and attorney names. List privacy masks names, notes and the search input in the results interface. Case numbers, courts, labels, reminder dates, separate screens and exports remain visible.
 
 Depending on the feature, the extension contacts UYAP or PTT for official records or tracking, and downloads Legaluga citation indexes by source, chamber and year. User actions can open the official UETS page, or a citation in Legaluga or the Council of State search page. A selected case summary with party names and amounts can be transferred locally to the Legaluga tax page. Only after confirmation, Google Calendar opens a one-hour draft with the generic title “Duruşma”, date, times and time zone. The extension does not include case numbers, courts or parties in the link. Network services can see your IP address.
+
+Optional sync with the Legaluga Masaüstü desktop app is off by default. It writes case identifiers, hearing dates and downloaded archives unencrypted to a local folder. If you also pair the two with a 6-digit code, they exchange case and hearing lists directly over `127.0.0.1` on the same computer. Party, client and attorney names are not sent.
 
 Local records use AES-256-GCM with a key stored in your Chrome profile. Password-protected backups cover the active account. Other exports may be unencrypted. Deleting all local data clears all accounts in this profile, but does not delete official records, downloaded files, backups or past reports.
 

@@ -7,6 +7,8 @@
 // Dosyaya yalnız aşağıdaki beyaz listedeki alanlar girer: taraf, müvekkil ve vekil adı, kimlik numarası, hesap ve oturum bilgisi
 // yazılmaz (duruşma takvimi çıktısıyla aynı ilke). Dosyayı yalnız service worker yazar (chrome.downloads yalnız oradadır);
 // içerik betiği ve ayarlar sayfası ileti gönderir. Kapatmak yeni yazıyı durdurur, klasördeki dosyaları silmez.
+// Kullanıcı ayrıca masaüstündeki 6 haneli kodla bağlanırsa (masaustuKanali) aynı liste dosya yerine doğrudan bu bilgisayardaki
+// uygulamaya gider ve masaüstünün kendi taramasında gördüğü duruşmalar geri alınır; uygulama kapalıyken dosyaya dönülür.
 (() => {
   'use strict';
   if (globalThis.UHDMasaustuSenkron) return;
@@ -109,6 +111,96 @@
       kisaltildi: { dosya: veri.dosyalar.length - dosyalar.length, durusma: veri.durusmalar.length - durusmalar.length } };
     return { json: JSON.stringify(kisa), veri: kisa };
   }
+
+  // Legaluga Masaüstü ile doğrudan bağlantı. Uygulama yalnız bu bilgisayardan erişilen adreste dinler. Bağlantı anahtarı
+  // ({ at, belirtec, tuz }) hesaptan bağımsızdır ve service worker'dan çıkmaz (storage.js BAG). Masaüstünden gelen duruşmalar
+  // hesaba bağlı ayrı anahtarda durur: { at, gun, eksik, list }; uhdDurusmalar'a karışmaz, yedeğe ve masaüstüne geri dönmez.
+  const KOPRU = 'http://127.0.0.1:47822', KOPRU_IZNI = 'http://127.0.0.1/*', GELEN = 'uhdMasaustuDurusma';
+  const YOKLAMA_ARASI = 5 * 60000, SAAT_SAPMASI = 5 * 60000, HEX64 = /^[0-9a-f]{64}$/;
+  const hex = baytlar => [...new Uint8Array(baytlar)].map(x => x.toString(16).padStart(2, '0')).join('');
+  async function imza(tuz, ileti) {
+    const ham = Uint8Array.from(tuz.match(/../g), x => parseInt(x, 16));
+    const anahtar = await crypto.subtle.importKey('raw', ham, { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+    return hex(await crypto.subtle.sign('HMAC', anahtar, new TextEncoder().encode(ileti)));
+  }
+  // Hesap izi: iki tarafın aynı avukatın hesabında olduğunu ad göndermeden karşılaştırır. Tuzu yalnız bağlı iki uygulama bilir.
+  // Adı bilinmeyen ya da tek sözcüklü hesabın izi yoktur; iz yoksa masaüstü hiçbir kaydı birleştirmez.
+  async function hesapIzi(tuz, ad) {
+    const sozcukler = globalThis.UHD.nameKey(ad || '').split(' ').filter(Boolean).sort();
+    return sozcukler.length < 2 ? '' : (await imza(tuz, 'hesap|' + sozcukler.join(' '))).slice(0, 32);
+  }
+  // Masaüstünün gönderdiği duruşmalar da aynı beyaz listeden geçer. Tarama anı yoksa ya da gelecekteyse hiçbiri alınmaz.
+  function gelenDurusmalar(veri, now) {
+    const at = Date.parse(veri?.durusmaGuncellendi);
+    if (!(at > 0) || at > now + SAAT_SAPMASI || !Array.isArray(veri.durusmalar)) return null;
+    const list = veri.durusmalar.filter(d => nesne(d) && GUN.test(String(d.tarih || ''))).slice(0, AZAMI_SATIR).map(d => {
+      const guncellendi = Date.parse(d.guncellendi);
+      return { ...durusmaKaydi(d), ...(guncellendi > 0 ? { guncellendi } : {}) };
+    });
+    return { at, gun: Number.isInteger(veri.durusmaGun) && veri.durusmaGun > 0 && veri.durusmaGun <= 366 ? veri.durusmaGun : 60, eksik: veri.eksik === true, list };
+  }
+  const sayi = value => (Number.isInteger(value) && value >= 0 ? value : 0);
+  function masaustuKanali({ chrome, depo, getir, simdi }) {
+    // Uygulama kapalıysa ya da yanıt okunamıyorsa null. Yönlendirme izlenmez, çerez gönderilmez.
+    async function iste(yol, govde, { belirtec = '', sure = 5000 } = {}) {
+      const kes = new AbortController(), zaman = setTimeout(() => kes.abort(), sure);
+      try {
+        const yanit = await getir(KOPRU + yol, { method: 'POST', credentials: 'omit', cache: 'no-store', redirect: 'error', signal: kes.signal,
+          headers: { 'Content-Type': 'application/json', ...(belirtec ? { Authorization: `Bearer ${belirtec}` } : {}) }, body: JSON.stringify(govde) });
+        const veri = await yanit.json();
+        return nesne(veri) ? veri : null;
+      } catch { return null; } finally { clearTimeout(zaman); }
+    }
+    async function bag() {
+      const b = await depo.bag().catch(() => null);
+      return nesne(b) && HEX64.test(b.belirtec) && HEX64.test(b.tuz) ? b : null;
+    }
+    async function kimlik(b) {
+      const { hesap, ad } = await depo.hesap();
+      return { hesap, iz: await hesapIzi(b.tuz, ad) };
+    }
+    const izinli = async () => (await chrome.permissions?.contains?.({ origins: [KOPRU_IZNI] }).catch(() => true)) !== false;
+    // Gönderilememe nedeni: kapali (yanıt yok), kopuk (masaüstü bu eklentiyi tanımıyor), izin (Chrome izni kaldırılmış), hata.
+    const neden = yanit => (!yanit ? 'kapali' : ['eslesme', 'koken'].includes(yanit.kod) ? 'kopuk' : 'hata');
+    // Karşıdaki, bağlantı anahtarını bildiğini kanıtlamadan ne belirteç ne liste gönderilir.
+    async function dogrula(b) {
+      if (!(await izinli())) return 'izin';
+      const soru = hex(crypto.getRandomValues(new Uint8Array(32))), yanit = await iste('/merhaba', { soru });
+      if (yanit?.ok !== true) return neden(yanit);
+      return yanit.yanit === await imza(b.tuz, 'merhaba|' + soru) ? '' : 'kopuk';
+    }
+    async function gonder(b, veri) {
+      const engel = await dogrula(b);
+      if (engel) return { neden: engel, hesap: '', masaustu: null, gelen: null };
+      const yanit = await iste('/esitle', { surum: SURUM, veri }, { belirtec: b.belirtec, sure: 20000 });
+      if (yanit?.ok !== true) return { neden: neden(yanit), hesap: '', masaustu: null, gelen: null };
+      const m = nesne(yanit.masaustu) ? yanit.masaustu : {};
+      return { neden: '', hesap: ['ayni', 'farkli', 'yok'].includes(yanit.hesap) ? yanit.hesap : 'bilinmiyor',
+        masaustu: { dosya: sayi(m.dosya), durusma: sayi(m.durusma), yalnizMasaustu: sayi(m.yalnizMasaustu), yalnizEklenti: sayi(m.yalnizEklenti) },
+        gelen: yanit.hesap === 'ayni' ? gelenDurusmalar(yanit.veri, simdi()) : null };
+    }
+    async function esles(kod) {
+      const yanit = await iste('/eslestir', { kod });
+      if (yanit?.ok !== true || !HEX64.test(yanit.belirtec) || !HEX64.test(yanit.tuz)) return KOD_HATASI[yanit ? yanit.kod : 'kapali'] || KOD_HATASI.surum;
+      await depo.bagYaz({ at: simdi(), belirtec: yanit.belirtec, tuz: yanit.tuz });
+      return '';
+    }
+    async function ayril() {
+      const b = await bag();
+      if (b && !(await dogrula(b))) await iste('/ayril', {}, { belirtec: b.belirtec });
+      await depo.bagYaz(null);
+    }
+    return { bag, kimlik, gonder, esles, ayril };
+  }
+  const KOD_HATASI = {
+    kapali: 'Legaluga Masaüstü’ne ulaşılamadı. Uygulamayı açın, yeni kod alıp yeniden deneyin.',
+    'kod-yok': 'Kodun süresi dolmuş ya da kod kullanılmış. Masaüstünden yeni kod alın.',
+    kod: 'Kod yanlış. Masaüstündeki 6 haneli kodu denetleyin.',
+    sinir: 'Çok sık denendi. Bir dakika sonra yeniden deneyin.',
+    izin: 'Chrome izni verilmediği için masaüstüne bağlanılamadı.',
+    surum: 'Bağlantı kurulamadı. Legaluga Masaüstü’nü güncelleyip yeniden deneyin.'
+  };
+
   // Service worker'da URL.createObjectURL yoktur; dosya data: adresiyle indirilir.
   function veriAdresi(json) {
     const kaynak = new TextEncoder().encode(json), parcalar = [];
@@ -149,15 +241,16 @@
     }
     return { ogeAl, bitti, bosta: () => kuyruk };
   }
-  // Service worker: "Şimdi eşitle" iletisi. Arşivleri parçalı indirme alıcısı indirir; yolu parcaYolu'ndan alır, bitince arsivBitti'yi çağırır.
-  function iletileriDinle({ chrome, esitle }) {
+  // Service worker: "Şimdi eşitle" ve masaüstü bağlantısı iletileri. isler: ileti türü → iş. Arşivleri parçalı indirme alıcısı indirir; yolu parcaYolu'ndan alır, bitince arsivBitti'yi çağırır.
+  function iletileriDinle({ chrome, isler }) {
     const etkin = sender => !sender.documentLifecycle || sender.documentLifecycle === 'active';
     const uyapSekmesi = sender => !!sender.tab && sender.frameId === 0 && String(sender.url || '').startsWith(UYAP);
     const eklentiSayfasi = sender => String(sender.url || '').startsWith(chrome.runtime.getURL(''));
     chrome.runtime.onMessage.addListener((msg, sender, reply) => {
-      if (msg?.type !== 'uhd-senkron-simdi') return undefined;
+      const isi = typeof msg?.type === 'string' && Object.hasOwn(isler, msg.type) ? isler[msg.type] : null;
+      if (!isi) return undefined;
       if (sender.id !== chrome.runtime.id) { reply({ ok: false }); return undefined; }
-      const is = etkin(sender) && (eklentiSayfasi(sender) || uyapSekmesi(sender)) ? esitle() : Promise.resolve({ ok: false });
+      const is = etkin(sender) && (eklentiSayfasi(sender) || uyapSekmesi(sender)) ? isi(msg) : Promise.resolve({ ok: false });
       is.then(reply, () => reply({ ok: false }));
       return true;
     });
@@ -238,20 +331,22 @@
       else if (Object.hasOwn(changes, 'uhdIndexRev')) tetikle(true);
     });
   }
-  // Service worker tarafı: eşitleme dosyasını yazar, tetikleyicileri ve iletileri dinler.
-  function kur({ chrome, storage, bekle = 2000, sure = 30000, simdi = Date.now }) {
-    const arsiv = arsivKaydi({ chrome, storage }), izlenen = new Map();
-    let zamanlayici = null, yalnizDizin = true, kuyruk = Promise.resolve();
-    const sirala = is => { const sonraki = kuyruk.then(() => is()); kuyruk = sonraki.catch(() => {}); return sonraki; };
-    const acikMi = async () => (await storage.local.get(AYAR))[AYAR]?.acik === true;
+  // Eşitleme dosyasını İndirilenler'e yazan iş; hata metnini (başarılıysa boş) döndürür.
+  function dosyaYazici({ chrome, arsiv, sure }) {
+    const izlenen = new Map();
+    chrome.downloads.onChanged.addListener(delta => {
+      const durum = delta?.state?.current;
+      if (!durum || durum === 'in_progress') return;
+      const bitir = izlenen.get(delta.id);
+      if (bitir) bitir(durum);
+    });
     const indirmeSonu = id => new Promise(resolve => {
       const bitir = durum => { if (izlenen.delete(id)) { clearTimeout(zaman); resolve(durum); } };
       const zaman = setTimeout(() => bitir('zaman'), sure);
       izlenen.set(id, bitir);
       void arsiv.ogeAl(id).then(oge => { if (oge && oge.state !== 'in_progress') bitir(oge.state); });
     });
-    // Dosyayı İndirilenler'e yazar; hata metnini (başarılıysa boş) döndürür.
-    async function indir(json) {
+    return async function indir(json) {
       try {
         const id = await chrome.downloads.download({ url: veriAdresi(json), filename: DOSYA, saveAs: false, conflictAction: 'overwrite' });
         const son = await indirmeSonu(id), oge = await arsiv.ogeAl(id);
@@ -260,20 +355,74 @@
         if (son !== 'complete') return YAZILAMADI;
         return String(oge?.filename || '').replace(/\\/g, '/').normalize('NFC').endsWith('/' + DOSYA) ? '' : AD_HATASI;
       } catch { return YAZILAMADI; }
+    };
+  }
+  // Masaüstü bağlantısının işleri: bağla, ayır ve düzenli yoklama. yaz ve tetikle kur()'un eşitleme işleridir.
+  function baglantiIsleri({ chrome, storage, kanal, simdi, sirala, yaz, tetikle }) {
+    // Masaüstüne bağlan: Chrome'un izin penceresi kullanıcının tıklamasına bağlıdır, ondan önce hiçbir şey beklenmez.
+    async function bagla(kod) {
+      if (!kanal || !/^\d{6}$/.test(String(kod))) return { ok: false, hata: KOD_HATASI.kod };
+      const izin = await chrome.permissions.request({ origins: [KOPRU_IZNI] }).catch(() => false);
+      if (!izin) return { ok: false, hata: KOD_HATASI.izin };
+      return sirala(async () => {
+        const hata = await kanal.esles(String(kod));
+        return hata ? { ok: false, hata } : { ok: true, durum: (await yaz(true)).durum };
+      });
     }
+    async function ayril() {
+      await kanal?.ayril();
+      const d = (await storage.local.get(DURUM))[DURUM];
+      // Özet boşaltılır: liste artık yalnız dosyayla gideceği için bir kez dosyaya yazılır.
+      if (nesne(d)) await storage.local.set({ [DURUM]: { at: d.at, dosya: d.dosya, durusma: d.durusma, arsiv: d.arsiv, bayt: d.bayt, ozet: '', hata: d.hata } });
+      tetikle(false);
+      return { ok: true };
+    }
+    // Panel açılınca ve UYAP sekmesine dönülünce: yalnız bağlıyken, en çok 5 dakikada bir.
+    let sonYoklama = 0;
+    async function yoklamaYap() {
+      if (simdi() - sonYoklama < YOKLAMA_ARASI || !(await kanal?.bag())) return { ok: false };
+      sonYoklama = simdi();
+      return yaz(false);
+    }
+    return { bagla, ayril, yoklamaYap };
+  }
+  // Service worker tarafı: eşitleme dosyasını yazar, tetikleyicileri ve iletileri dinler.
+  function kur({ chrome, storage, bekle = 2000, sure = 30000, simdi = Date.now, getir = (adres, secenek) => globalThis.fetch(adres, secenek) }) {
+    const arsiv = arsivKaydi({ chrome, storage }), indir = dosyaYazici({ chrome, arsiv, sure });
+    const kanal = storage.masaustu ? masaustuKanali({ chrome, depo: storage.masaustu, getir, simdi }) : null;
+    let zamanlayici = null, yalnizDizin = true, kuyruk = Promise.resolve();
+    const sirala = is => { const sonraki = kuyruk.then(() => is()); kuyruk = sonraki.catch(() => {}); return sonraki; };
+    const acikMi = async () => (await storage.local.get(AYAR))[AYAR]?.acik === true;
     async function yaz(zorla) {
       if (!(await acikMi())) return { ok: false, kapali: true };
-      const d = await storage.local.get(['uhdIndex', 'uhdDurusmalar', 'uhdProgress', 'uhdJob', AYAR, KAYIT, DURUM]);
+      const b = await kanal?.bag() || null, kim = b && await kanal.kimlik(b);
+      const d = await storage.local.get(['uhdIndex', 'uhdDurusmalar', 'uhdProgress', 'uhdJob', AYAR, KAYIT, DURUM, GELEN]);
       if (d[AYAR]?.acik !== true) return { ok: false, kapali: true };
+      // Liste okunurken hesap değiştiyse başka hesabın iziyle gönderilmez; hesap duyurusu yeni yazıyı zaten tetikler.
+      if (b && (await kanal.kimlik(b)).hesap !== kim.hesap) return { ok: false };
       const liste = olustur({ index: d.uhdIndex, durusmalar: d.uhdDurusmalar, arsivler: d[KAYIT], now: simdi() });
-      const { json, veri } = sigdir({ ...liste, giriste: d[AYAR].giriste === true, tarama: taramaDurumu(d.uhdJob, d.uhdProgress) });
-      const ozet = await ozetle(veri), onceki = d[DURUM];
-      if (!zorla && nesne(onceki) && !onceki.hata && onceki.ozet === ozet) return { ok: true, ayni: true, durum: onceki };
-      const hata = await indir(json);
-      const durum = { at: simdi(), dosya: veri.dosyalar.length, durusma: veri.durusmalar.length,
-        arsiv: veri.dosyalar.reduce((n, x) => n + x.arsivler.length, 0), bayt: bayt(json), ozet: hata ? '' : ozet, hata };
-      await storage.local.set({ [DURUM]: durum });
-      return { ok: !hata, durum };
+      const { json, veri } = sigdir({ ...liste, giriste: d[AYAR].giriste === true, tarama: taramaDurumu(d.uhdJob, d.uhdProgress),
+        ...(kim?.iz ? { hesap: kim.iz } : {}) });
+      const ozet = await ozetle(veri), durum = { at: simdi(), dosya: veri.dosyalar.length, durusma: veri.durusmalar.length,
+        arsiv: veri.dosyalar.reduce((n, x) => n + x.arsivler.length, 0), bayt: bayt(json), ozet, hata: '' };
+      // Bağlıyken içerik değişmese de gönderilir: yanıt masaüstünün yeni duruşmalarını getirir. Ulaşılamazsa dosyaya yazılır.
+      const yanit = b ? await kanal.gonder(b, veri) : null;
+      if (yanit && !yanit.neden) return kanalSonucu(durum, yanit, kim.hesap, d[GELEN]);
+      return dosyayaYaz(json, durum, { zorla, onceki: d[DURUM], baglanti: yanit?.neden || '' });
+    }
+    async function kanalSonucu(durum, { hesap, masaustu, gelen }, sahip, eldeki) {
+      const son = { ...durum, yol: 'kopru', hesap, masaustu };
+      await storage.masaustu.yaz({ [DURUM]: son, ...(gelen && JSON.stringify(gelen) !== JSON.stringify(eldeki) ? { [GELEN]: gelen } : {}) }, sahip);
+      return { ok: true, durum: son };
+    }
+    async function dosyayaYaz(json, durum, { zorla, onceki, baglanti }) {
+      if (!zorla && nesne(onceki) && !onceki.hata && onceki.ozet === durum.ozet) {
+        if (baglanti && onceki.baglanti !== baglanti) await storage.local.set({ [DURUM]: { ...onceki, baglanti } });
+        return { ok: true, ayni: true, durum: onceki };
+      }
+      const hata = await indir(json), son = { ...durum, ozet: hata ? '' : durum.ozet, hata, ...(baglanti ? { baglanti } : {}) };
+      await storage.local.set({ [DURUM]: son });
+      return { ok: !hata, durum: son };
     }
     // Art arda gelen değişiklikler tek yazıda toplanır. Yalnız dizin değiştiyse ve tarama sürüyorsa yazılmaz: tarama ara
     // kayıtları dosyayı defalarca yazdırmasın, bitişi zaten tetikler.
@@ -289,13 +438,14 @@
       }, bekle);
     }
     durumDinle(chrome, storage, tetikle);
-    chrome.downloads.onChanged.addListener(delta => {
-      const durum = delta?.state?.current;
-      if (!durum || durum === 'in_progress') return;
-      const bitir = izlenen.get(delta.id);
-      if (bitir) bitir(durum);
+    const baglanti = baglantiIsleri({ chrome, storage, kanal, simdi, sirala, yaz, tetikle });
+    // Eşitleme kapatılınca masaüstünden alınan duruşmalar da listeden kalkar.
+    chrome.storage.onChanged.addListener((changes, area) => {
+      if (area === 'local' && changes?.[AYAR]?.newValue?.acik === false) sirala(() => storage.local.remove(GELEN)).catch(() => {});
     });
-    iletileriDinle({ chrome, esitle: () => sirala(() => yaz(true)) });
+    iletileriDinle({ chrome, isler: { 'uhd-senkron-simdi': () => sirala(() => yaz(true)), 'uhd-senkron-yokla': () => sirala(baglanti.yoklamaYap),
+      'uhd-masaustu-durum': async () => ({ ok: true, bagli: !!(await kanal?.bag()) }),
+      'uhd-masaustu-bagla': msg => baglanti.bagla(msg.kod), 'uhd-masaustu-ayril': () => sirala(baglanti.ayril) } });
     return {
       yaz: zorla => sirala(() => yaz(zorla === true)), arsivBitti: arsiv.bitti,
       // Parçalı indirme alıcısı için: eşitleme açıksa ve plan klasör düzenindeyse parçanın eşitleme klasöründeki yolu.
@@ -317,6 +467,80 @@
     if (nesne(d) && d.hata) return `Son eşitleme başarısız: ${d.hata}`;
     if (!nesne(d) || !Number.isFinite(d.at)) return 'Henüz eşitlenmedi.';
     return `Son eşitleme: ${fmtDate(d.at)} · ${fmtNum(d.dosya || 0)} dosya, ${fmtNum(d.durusma || 0)} duruşma, ${fmtNum(d.arsiv || 0)} arşiv`;
+  }
+
+  // Bağlantı satırı: neden eşitlenmediği ya da birleştirilmediği açıkça yazılır.
+  const BAGLANTI_METNI = {
+    kopuk: 'Masaüstü bu bağlantıyı tanımıyor. Yeniden bağlayın.',
+    izin: 'Chrome’daki bağlantı izni kaldırılmış. Yeniden bağlayın.',
+    kapali: 'Bağlı, ancak Legaluga Masaüstü’ne ulaşılamıyor. Uygulama açılana kadar değişiklikler eşitleme klasörüne yazılır.',
+    hata: 'Bağlı, ancak son liste masaüstüne gönderilemedi; eşitleme klasörüne yazıldı.',
+    farkli: 'Bağlı. Masaüstü başka bir UYAP hesabıyla taranmış; duruşmalar birleştirilmedi.',
+    bilinmiyor: 'Bağlı. Hesapların aynı olduğu doğrulanamadı; duruşmalar birleştirilmedi. İki tarafta da UYAP’a girip yeniden eşitleyin.',
+    yok: 'Bağlı. Masaüstünde henüz UYAP taraması yok.'
+  };
+  function baglantiMetni(d, fmtNum) {
+    const neden = d?.baglanti || (d?.yol === 'kopru' ? d.hesap : '');
+    if (Object.hasOwn(BAGLANTI_METNI, neden)) return BAGLANTI_METNI[neden];
+    if (neden !== 'ayni') return 'Bağlı. İlk eşitleme bekleniyor.';
+    const m = nesne(d.masaustu) ? d.masaustu : {};
+    return [`Bağlı. Masaüstünde ${fmtNum(m.dosya || 0)} dosya, ${fmtNum(m.durusma || 0)} duruşma var.`,
+      m.yalnizMasaustu ? `${fmtNum(m.yalnizMasaustu)} dosya yalnız masaüstünde.` : '', m.yalnizEklenti ? `${fmtNum(m.yalnizEklenti)} dosya yalnız eklentide.` : ''].filter(Boolean).join(' ');
+  }
+  const ileti = async msg => { try { return await globalThis.chrome.runtime.sendMessage(msg); } catch { return null; } };
+  // Ayar kutusunun "Masaüstüne bağla" bölümü. etkinlestir: eşitleme kapalıysa onay alıp açar; yenile: kutunun durumunu tazeler.
+  function baglantiBolumu({ el, setNotice, fmtNum, etkinlestir, yenile }) {
+    const tus = (ad, metni, ek = {}) => el('button', { class: 'btn sm', type: 'button', 'data-senkron': ad, ...ek }, metni);
+    const yazi = el('div', { class: 'hint', 'data-senkron': 'baglanti', role: 'status' });
+    const ac = tus('bagla', 'Masaüstüne bağla'), ayir = tus('ayir', 'Bağlantıyı kaldır', { hidden: true });
+    const kod = el('input', { type: 'text', inputmode: 'numeric', autocomplete: 'off', maxlength: '7', size: '9', placeholder: '000000',
+      'aria-label': 'Masaüstündeki 6 haneli kod', 'data-senkron': 'kod' });
+    const gonder = tus('kod-gonder', 'Bağla'), satir = el('div', { class: 'row', hidden: true }, kod, gonder);
+    const kilitle = bekle => { ac.disabled = ayir.disabled = kod.disabled = gonder.disabled = bekle; };
+    async function tazele(d) {
+      const bagli = (await ileti({ type: 'uhd-masaustu-durum' }))?.bagli === true, bozuk = ['kopuk', 'izin'].includes(d?.baglanti);
+      satir.hidden = true;
+      ayir.hidden = !bagli;
+      ac.hidden = bagli && !bozuk;
+      ac.textContent = bagli ? 'Yeniden bağla' : 'Masaüstüne bağla';
+      yazi.textContent = bagli ? baglantiMetni(d, fmtNum)
+        : 'Bağlarsanız dosya ve duruşma listeleri iki yönde kendiliğinden eşitlenir; masaüstünde bulunan yeni duruşmalar burada da görünür. Bağlantı yalnız bu bilgisayar içindedir.';
+    }
+    const yurut = async is => { kilitle(true); try { await is(); } catch { setNotice('Masaüstü bağlantısı değiştirilemedi. Yeniden deneyin.', 'err'); } finally { kilitle(false); } };
+    ac.addEventListener('click', () => yurut(async () => {
+      if (!(await etkinlestir())) return;
+      satir.hidden = false; ac.hidden = true; kod.disabled = false; kod.value = '';
+      yazi.textContent = 'Legaluga Masaüstü’nde Chrome Eklentisi → Eklentiyi bağla’ya basın, çıkan 6 haneli kodu buraya yazın. Chrome izin sorarsa onaylayın.';
+      kod.focus();
+    }));
+    async function bagla() {
+      const deger = String(kod.value || '').replace(/\s/g, '');
+      if (!/^\d{6}$/.test(deger)) { setNotice('Masaüstündeki 6 haneli kodu yazın.', 'warn'); return; }
+      const istek = ileti({ type: 'uhd-masaustu-bagla', kod: deger });
+      await yurut(async () => {
+        const yanit = await istek;
+        if (!yanit?.ok) { setNotice(yanit?.hata || KOD_HATASI.surum, 'err'); return; }
+        await yenile();
+        setNotice('Legaluga Masaüstü bağlandı.');
+      });
+    }
+    gonder.addEventListener('click', bagla);
+    kod.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); void bagla(); } });
+    ayir.addEventListener('click', () => yurut(async () => {
+      const yanit = await ileti({ type: 'uhd-masaustu-ayril' });
+      await yenile();
+      if (yanit?.ok) setNotice('Masaüstü bağlantısı kaldırıldı. Eşitleme açık kaldıkça liste yalnız klasöre yazılır.');
+      else setNotice('Masaüstü bağlantısı kaldırılamadı. Yeniden deneyin.', 'err');
+    }));
+    return { kutu: el('div', null, yazi, el('div', { class: 'row' }, ac, ayir), satir), tazele };
+  }
+  // Panel açılınca ve UYAP sekmesine dönülünce masaüstünün yeni duruşmalarını ister; eşitleme kapalıysa ileti gönderilmez.
+  let sonYokla = 0;
+  async function yokla() {
+    if (Date.now() - sonYokla < YOKLAMA_ARASI) return;
+    sonYokla = Date.now();
+    const ayar = /** @type {{acik?: boolean}} */ ((await globalThis.chrome.storage.local.get([AYAR]))[AYAR]);
+    if (ayar?.acik === true) await ileti({ type: 'uhd-senkron-yokla' });
   }
 
   // Ayarlar ekranındaki kutu. el, onayIste, setNotice, fmtDate, fmtNum arayüzün kendi yardımcılarıdır.
@@ -341,21 +565,30 @@
       giriste.checked = kutu.checked && v?.[AYAR]?.giriste === true;
       beklet(false);
       durum.textContent = durumMetni(v?.[DURUM], kutu.checked, fmtDate, fmtNum);
+      await baglanti.tazele(v?.[DURUM]);
     };
+    const onayAl = () => onayIste(root, { baslik: 'Legaluga Masaüstü ile eşitlensin mi?',
+      ileti: `${UYARI} Taraf ve müvekkil adları yazılmaz. Bu klasöre erişebilen herkes dosyaları okuyabilir.`, onay: 'Eşitlemeyi aç' });
+    const baglanti = baglantiBolumu({ el, setNotice, fmtNum, yenile: () => tazele(), etkinlestir: async () => {
+      if (kutu.checked) return true;
+      if (!(await onayAl())) return false;
+      await depo.set({ [AYAR]: { acik: true, giriste: false, at: Date.now() } });
+      await tazele();
+      return true;
+    } });
     const esitle = async () => {
       beklet(true);
       let yanit = null;
       try { yanit = await globalThis.chrome.runtime.sendMessage({ type: 'uhd-senkron-simdi' }); } catch { /* aşağıda bildirilir */ }
       await tazele().catch(() => beklet(false));
-      if (yanit?.ok) setNotice('Eşitleme dosyası İndirilenler/Legaluga-Senkron klasörüne yazıldı.');
+      if (yanit?.ok) setNotice(yanit.durum?.yol === 'kopru' ? 'Legaluga Masaüstü ile eşitlendi.' : 'Eşitleme dosyası İndirilenler/Legaluga-Senkron klasörüne yazıldı.');
       else setNotice(yanit?.durum?.hata || 'Eşitleme yapılamadı. Chrome’un indirme iznini ve İndirilenler klasörünü denetleyip yeniden deneyin.', 'err');
     };
     kutu.addEventListener('change', async () => {
       const acik = kutu.checked;
       beklet(true);
       try {
-        if (acik && !(await onayIste(root, { baslik: 'Legaluga Masaüstü ile eşitlensin mi?',
-          ileti: `${UYARI} Taraf ve müvekkil adları yazılmaz. Bu klasöre erişebilen herkes dosyaları okuyabilir.`, onay: 'Eşitlemeyi aç' }))) {
+        if (acik && !(await onayAl())) {
           kutu.checked = false; return;
         }
         await depo.set({ [AYAR]: { acik, giriste: false, at: Date.now() } });
@@ -389,6 +622,9 @@
     });
     dugme.addEventListener('click', esitle);
     tazele().catch(() => setNotice('Eşitleme ayarı okunamadı. Ayarları yeniden açın.', 'err'));
+    return kutuDuzeni({ el, kutu, giriste, dugme, durum, baglanti: baglanti.kutu });
+  }
+  function kutuDuzeni({ el, kutu, giriste, dugme, durum, baglanti }) {
     return el('div', { class: 'box', 'data-senkron': 'kutu' },
       el('label', { class: 'check' }, kutu, el('div', null, el('div', null, 'Legaluga Masaüstü ile eşitle'),
         el('div', { class: 'hint' }, `${UYARI} Açıkken arşivler klasör düzeninde indirilir ve bu klasöre kaydedilir. Kapatınca yeni yazı durur; klasördeki dosyalar silinmez.`))),
@@ -397,13 +633,14 @@
           + 'Son güncellemeden bu yana 15 dakika geçmediyse tarama atlanır. Dosya listesi bu bilgisayara şifresiz kaydedilir. Evrak içerikleri kendiliğinden indirilmez.'))),
       el('div', { class: 'row' }, dugme),
       durum,
+      baglanti,
       el('div', { class: 'hint' }, 'Chrome’da “İndirmeden önce her dosyanın nereye kaydedileceğini sor” seçeneği açıksa eşitleme her yazımda pencere açabilir; bu seçenek kapalıyken kullanın.'));
   }
 
   // Service worker'da kur() ile dolar; sayfalarda null kalır.
   let calisan = null;
   const api = Object.freeze({ KLASOR, DOSYA, AYAR, KAYIT, DURUM, AZAMI_BAYT, UYARI, olustur, sigdir, veriAdresi, goreliYol, arsivKlasoru, arsivYolu,
-    kur, ayarKutusu, girisIzleyici,
+    kur, ayarKutusu, girisIzleyici, hesapIzi, imza, gelenDurusmalar, yokla,
     parcaYolu: async (job, ad) => (calisan ? calisan.parcaYolu(job, ad) : null),
     arsivBitti: async (fileKey, tamYol) => (calisan ? calisan.arsivBitti(fileKey, tamYol) : false) });
   if (typeof document === 'undefined' && globalThis.chrome?.downloads?.onChanged && globalThis.UHDStorage)

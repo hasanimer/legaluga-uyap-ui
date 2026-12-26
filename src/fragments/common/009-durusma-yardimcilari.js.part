@@ -17,6 +17,44 @@
   // Duruşmanın saati ("09:45"). UYAP saati girilmemiş duruşmayı 00:00 verir; o ve bozuk saat '' döner, ekranda saat diye yazılmaz.
   const durusmaSaati = d => (d && /^\d{2}:\d{2}$/.test(d.saat || '') && d.saat !== '00:00' ? d.saat : '');
 
+  // Legaluga Masaüstü'nün kendi UYAP taramasında gördüğü duruşmalar (uhdMasaustuDurusma: { at, gun, eksik, list }) eklentinin
+  // listesiyle yalnız gösterimde birleşir; uhdDurusmalar değişmez, yedeğe ve masaüstüne geri dönmez. Eklentinin taraması daha
+  // yeniyse masaüstününki kullanılmaz. Masaüstünün yeni ve eksiksiz taramasında görünmeyen duruşma gizlenmez, "dogrulanmadi" işaretlenir.
+  function durusmaBirlestir(kendi, masaustu) {
+    const at = kendi?.at || 0;
+    if (!Array.isArray(masaustu?.list) || !(masaustu.at > at)) return kendi || null;
+    const eski = (Array.isArray(kendi?.list) ? kendi.list : []).filter(Boolean), esler = durusmaEsleri(eski, masaustu.list);
+    const gorulme = d => Math.min(d.guncellendi || masaustu.at, masaustu.at);
+    const tam = masaustu.eksik !== true, sure = masaustu.gun || 60, gun = ms => new Date(ms + 3 * 3600000).toISOString().slice(0, 10);
+    const ilk = gun(masaustu.at), son = gun(masaustu.at + (sure - 1) * 86400000), kullanilan = new Set(esler.values());
+    const list = eski.map(d => {
+      const m = esler.get(d);
+      if (!m) return tam && d.tarih > ilk && d.tarih <= son ? { ...d, dogrulanmadi: true } : d;
+      return gorulme(m) > at ? { ...d, tarih: m.tarih, saat: m.saat, islem: m.islem, sonuc: m.sonuc } : d;
+    });
+    for (const { guncellendi, ...m } of masaustu.list.filter(d => !kullanilan.has(d)))
+      list.push({ ...m, taraflar: [], masaustu: true, ...(gorulme({ guncellendi }) > at ? {} : { dogrulanmadi: true }) });
+    return { ...kendi, at: tam || !at ? masaustu.at : at, gun: tam || !at ? sure : kendi.gun, list, masaustuAt: masaustu.at };
+  }
+  // Her duruşma en çok bir kez eşlenir: önce UYAP kimliği, sonra eklentinin kısa yedek kimliği (masaüstünün yedek kimliği sonuna
+  // işlem adını ekler), en son aynı dosya, gün, saat ve işlem. Dönüş: eklentinin kaydı → masaüstünün kaydı.
+  function durusmaEsleri(eski, yeni) {
+    const esler = new Map(), kullanilan = new Set(), kimlik = d => String(d.id || '');
+    const yer = d => (d.key ? [d.key, d.tarih, durusmaSaati(d), norm(d.islem || 'Duruşma')].join('|') : '');
+    for (const [eskiAd, yeniAd] of [[kimlik, kimlik], [kimlik, d => kimlik(d).slice(0, Math.max(0, kimlik(d).lastIndexOf('|')))], [yer, yer]]) {
+      const dizin = new Map();
+      for (const m of yeni) {
+        const ad = kullanilan.has(m) ? '' : yeniAd(m);
+        if (ad) dizin.set(ad, [...(dizin.get(ad) || []), m]);
+      }
+      for (const d of eski) {
+        const m = esler.has(d) ? null : dizin.get(eskiAd(d))?.shift();
+        if (m) { esler.set(d, m); kullanilan.add(m); }
+      }
+    }
+    return esler;
+  }
+
   // Duruşmalarım aralıkları (bugün dahil gün sayısı): bugün, 7 gün, 30 gün. Tanınmayan aralık ("all") listeyi olduğu gibi verir.
   const DURUSMA_ARALIK_GUN = { today: 1, week: 7, month: 30 };
   function durusmaAraligi(list, aralik, today = todayIso()) {

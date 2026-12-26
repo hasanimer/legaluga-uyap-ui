@@ -39,8 +39,8 @@
       "source": "common.js",
       "order": 9,
       "path": "src/fragments/common/009-durusma-yardimcilari.js.part",
-      "sha256": "7e7162421f9cc97ce5e8a68fbf0cc27e98a983c4d810b3edeafea42b9cc751dd",
-      "bytes": 6790,
+      "sha256": "9c892923528837d4b742efd1945853dd4987e9bce3345f6954ebca44b1807ee1",
+      "bytes": 9476,
       "purpose": "Generic UI/search/list/date helpers and auditable local-data/permission boundaries"
     },
     {
@@ -63,8 +63,8 @@
       "source": "common.js",
       "order": 15,
       "path": "src/fragments/common/015-evrak-kategorileri-ve-ihrac.js.part",
-      "sha256": "3bb90ef13ef5dc7e51559e66464dd0dce6dee8f70a49a99efb674e55afd8edb8",
-      "bytes": 44487,
+      "sha256": "5ec522e7d6ec740e9d88224ebe994faa3816e8ac66dde4a6fefc160bbf16220b",
+      "bytes": 44505,
       "purpose": "Generic UI/search/list/date helpers and auditable local-data/permission boundaries"
     },
     {
@@ -119,8 +119,8 @@
       "source": "content.js",
       "order": 1,
       "path": "src/fragments/content/001-bootstrap-shared-request-safety.js.part",
-      "sha256": "efd6bb37c65b4298b97fa5ed5ac0bebbc558e393659bee54dd6a84071d066855",
-      "bytes": 1477,
+      "sha256": "590eabc93c21d077bbfdb311a1fc2072787c6b47eab5f53ae6a1752bd4df8031",
+      "bytes": 1495,
       "purpose": "bootstrap-shared-request-safety"
     },
     {
@@ -231,8 +231,8 @@
       "source": "content.js",
       "order": 29,
       "path": "src/fragments/content/033-overview-safahat-notes-and-safe-document-rendering.js.part",
-      "sha256": "52afa95b4d030ce05cf826752fb24fc3c0a3d08922559c525bf8135eba467a7e",
-      "bytes": 7052,
+      "sha256": "1ad3f2fcf9fe2d0f29949e6517cce06a72f1598693314a3aed59f4067527a142",
+      "bytes": 7118,
       "purpose": "overview-safahat-notes-and-safe-document-rendering"
     },
     {

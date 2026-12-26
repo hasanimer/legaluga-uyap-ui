@@ -152,7 +152,8 @@ const CSP_IZINLERI = {
   'script-src': ["'self'", "'wasm-unsafe-eval'"],
   'object-src': ["'self'"],
   'style-src': ["'self'"],
-  'connect-src': ["'self'", 'data:', 'https://legaluga.com', 'https://www.ptt.gov.tr'],
+  // 127.0.0.1:47822: aynı bilgisayardaki Legaluga Masaüstü (isteğe bağlı eşitleme).
+  'connect-src': ["'self'", 'data:', 'https://legaluga.com', 'https://www.ptt.gov.tr', 'http://127.0.0.1:47822'],
   'frame-src': ['https://www.ptt.gov.tr'],
   'base-uri': ["'none'"],
   'form-action': ["'none'"]
