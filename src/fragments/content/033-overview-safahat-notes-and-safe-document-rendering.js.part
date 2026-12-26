@@ -58,8 +58,8 @@
           : taraflar.length ? el('div', { class: 'dp-party-groups' }, [...tarafGruplari].map(tarafGrubu))
             : el('div', { class: 'dp-muted' }, 'Kaydedilmiş taraf bilgisi yok. Ayarlar → Güncelleme’den taraf bilgilerini yenileyebilirsiniz.')));
     if (durusmaYeri) void (async () => {
-      const { uhdDurusmalar } = (await globalThis.chrome?.storage?.local?.get?.('uhdDurusmalar')) || {};
-      const list = dosyaDurusmalari(uhdDurusmalar && uhdDurusmalar.list, rec.key);
+      const { uhdDurusmalar, uhdMasaustuDurusma } = (await globalThis.chrome?.storage?.local?.get?.(['uhdDurusmalar', 'uhdMasaustuDurusma'])) || {};
+      const list = dosyaDurusmalari(durusmaBirlestir(uhdDurusmalar, uhdMasaustuDurusma)?.list, rec.key);
       if (!list.length) return;
       durusmaYeri.replaceChildren(el('div', { class: 'dp-summary-row', title: list.map(x => durusmaOzeti(x)).join('\n') },
         el('span', { class: 'dp-k' }, 'Sonraki duruşma: '),

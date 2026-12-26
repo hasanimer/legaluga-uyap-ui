@@ -51,13 +51,16 @@
   // dışarıdan okunmaz ve yazılmaz. Kayıt yokken (hesap henüz tanınmadı) eski düz adlar kullanılır.
   const HESAP_ANAHTARLARI = new Set(['uhdIndex', 'uhdEvrakIzi', 'uhdJob', 'uhdProgress', 'uhdDurusmalar', 'uhdEvrakGoruldu', 'uhdGizli',
     'uhdNotes', 'uhdRecent', 'uhdSafahat', 'uhdBalances', 'uhdBankChecks', 'uhdMalvarligi', 'uhdSureler', 'uhdBulkDownloadIndex', 'uhdPending', 'uhdIndirmeler', 'uhdZipBekleyen',
-    'uhdSenkronAyar', 'uhdSenkronArsiv', 'uhdSenkronDurum']);
+    'uhdSenkronAyar', 'uhdSenkronArsiv', 'uhdSenkronDurum', 'uhdMasaustuDurusma']);
   // Sekmelere yayınlanmaz: evrak izini yalnız tarama, malvarlığı sonuçlarını yalnız açılan dosya ekranı, kaydı süren tek ZIP'leri
   // yalnız service worker okur.
   const YAYINSIZ = ['uhdEvrakIzi', 'uhdMalvarligi', 'uhdZipBekleyen'];
   const HESAP_TERCIHLERI = ['myName', 'baro', 'baroSicil', 'kurulumVekilBekliyor', 'dosyaIsaretleri'];
   const HESAP = 'uhdHesap', YUVA = /^uhdH([0-9a-f]{16})_(uhd[A-Za-z0-9_]+)$/;
-  const icAd = name => name === HESAP || YUVA.test(name);
+  // Legaluga Masaüstü bağlantısının anahtarı ({ at, belirtec, tuz }): hesaptan bağımsızdır, yalnız service worker içindeki eşitleme
+  // modülü okur (masaustuIslemi). Sayfalar ve içerik betikleri okuyamaz, yazamaz; yayınlanmaz, yedeğe girmez.
+  const BAG = 'uhdMasaustuBag';
+  const icAd = name => name === HESAP || name === BAG || YUVA.test(name);
   const fire = (changes, area = 'local', revision = 0) => {
     const keep = area === 'local' && pendingGets > 0;
     if (area === 'local') for (const key of Object.keys(changes)) {
@@ -83,7 +86,7 @@
     const YUVA_TERCIHI = Symbol('yuva-tercihi');
     // Depo adının mantıksal karşılığı; öteki hesabın yuvası, hesap kaydı ve yuvalıyken kalmış eski düz ad için null.
     const mantiksal = name => {
-      if (name === HESAP) return null;
+      if (name === HESAP || name === BAG) return null;
       const m = YUVA.exec(name);
       if (m) return m[1] === yuva() && (HESAP_ANAHTARLARI.has(m[2]) || m[2] === 'uhdPrefs') ? (m[2] === 'uhdPrefs' ? YUVA_TERCIHI : m[2]) : null;
       return yuva() && HESAP_ANAHTARLARI.has(name) ? null : name;
@@ -522,6 +525,25 @@
       await broadcast(await hesapDegerleri());
       return { ok: true, hesap: id, degisti: true, yeni };
     }
+    // Legaluga Masaüstü bağlantısı: anahtarın okunması, yazılması (null siler) ve etkin hesabın adı. Ad yalnız geri çevrilemeyen
+    // hesap izine çevrilir (masaustu-senkron.js hesapIzi); ayarlardan tahmin edilen hesabın adı kesin olmadığı için boş döner.
+    const YALNIZ_ICERI = new Set(['masaustuBag', 'masaustuBagYaz', 'masaustuHesap']);
+    async function masaustuIslemi(operation, args) {
+      if (operation === 'masaustuHesap') {
+        const kayit = hesap?.hesaplar?.[yuva()];
+        return { hesap: yuva(), ad: kayit && !kayit.tahmini ? kayit.ad : '' };
+      }
+      if (operation === 'masaustuBagYaz') {
+        // Bağlantı kalkınca masaüstünden gelen duruşmalar bütün hesapların yuvasından silinir.
+        const kalkan = args ? [] : [BAG, ...Object.keys(await native.get(null)).filter(ad => (YUVA.exec(ad)?.[2] || ad) === 'uhdMasaustuDurusma')];
+        await write(args ? { [BAG]: args } : {}, kalkan, new Set([BAG, ...kalkan]), null, true);
+        if (!args) await broadcast({ uhdMasaustuDurusma: {} });
+        return true;
+      }
+      const zarf = (await native.get(BAG))[BAG];
+      const acik = zarf === undefined ? null : await UHDVaultCrypto.open(keyRecord.key, keyRecord.id, BAG, zarf);
+      return acik?.exists ? acik.value : null;
+    }
     // Kurulum seçimlerinden ilk tarama işi; kuyruklanamıyorsa nedeni.
     function kurulumIsi(saved) {
       if (globalThis.UHD.kurulumGerekli(saved.uhdPrefs, saved.uhdIndex)) return { error: 'Önce kurulum seçimlerini kaydedin.' };
@@ -555,6 +577,7 @@
         throw Object.assign(new Error('Bu sekmedeki UYAP hesabı artık etkin değil. Sayfayı yenileyin.'), { code: 'hesap-uyusmuyor' });
       if (['get', 'set', 'remove'].includes(operation) && keysOf(args)?.some(icAd)) throw new Error('Depolama anahtarı geçersiz.');
       if (operation === 'hesapDegistir') return { data: await hesapDegistir(args), revision };
+      if (YALNIZ_ICERI.has(operation)) return { data: await masaustuIslemi(operation, args), revision };
       if (operation === 'get') return read(args);
       if (operation === 'set') return write(args);
       if (operation === 'remove') { const keys = keysOf(args); checkKeys(keys); return write({}, keys || []); }
@@ -933,6 +956,7 @@
     const trusted = sender => sender.id === chrome.runtime.id && (String(sender.url || '').startsWith(chrome.runtime.getURL('')) || (sender.frameId === 0 && String(sender.url || '').startsWith('https://avukat.uyap.gov.tr/')));
     chrome.runtime.onMessage.addListener((message, sender, reply) => {
       if (message?.type !== 'uhd-storage' || !trusted(sender)) return;
+      if (YALNIZ_ICERI.has(message.operation)) { reply({ ok: false, code: 'yalniz-iceri', error: 'Depolama işlemi desteklenmiyor.' }); return; }
       // Kod, istemcinin geçici açılış hatasını yeniden denemesine ve kalıcı hatanın raporda türüyle görünmesine yarar.
       // Geçmiş özetinin sahibi olan sekme, iletinin gönderildiği sekmedir; sekme kapanınca iş hemen "Yarım kaldı" olur.
       // Aynı sekmede açılan yeni sayfa (yenileme) o sekmenin eski oturumunun işlerini bırakır (indirmeSekmeAcildi).
@@ -950,7 +974,7 @@
       if (area !== 'local') { fire(changes, area); return; }
       const value = changes[REV]?.newValue;
       if (ownRevisions.has(value)) return;
-      const names = Object.keys(changes).filter(validKey);
+      const names = Object.keys(changes).filter(name => validKey(name) && name !== BAG);
       if (!names.length) return;
       // Eski sürümün açık uzantı sayfası düz metin yazarsa aynı kuyrukta şifrele; raw event yayma.
       void transact(async () => {
@@ -1113,5 +1137,8 @@
       return sonuc;
     },
     bagliHesap: () => bagliHesap,
-    hesapEtkin: () => hesapGecerli };
+    hesapEtkin: () => hesapGecerli,
+    // Legaluga Masaüstü bağlantısı yalnız service worker'da vardır. yaz: değerler, okundukları hesap (hesap) hâlâ etkinse yazılır.
+    masaustu: broker ? { bag: async () => (await broker('masaustuBag')).data, bagYaz: async bag => { await broker('masaustuBagYaz', bag); },
+      hesap: async () => (await broker('masaustuHesap')).data, yaz: async (values, hesap) => { await broker('set', values, hesap); } } : null };
 })();
