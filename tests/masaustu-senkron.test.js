@@ -285,7 +285,7 @@ function sayfa(t, { yerel = {}, yanit = { ok: true }, onay = true } = {}) {
   globalThis.chrome = {
     storage: { local: { get: async anahtarlar => Object.fromEntries(anahtarlar.filter(k => k in depo).map(k => [k, kopya(depo[k])])),
       set: async degerler => { Object.assign(depo, kopya(degerler)); } } },
-    runtime: { sendMessage: async msg => { iletiler.push(kopya(msg)); if (yanit instanceof Error) throw yanit; return yanit; } }
+    runtime: { sendMessage: async msg => { if (msg.type === 'uhd-masaustu-durum') return { ok: true, bagli: false }; iletiler.push(kopya(msg)); if (yanit instanceof Error) throw yanit; return yanit; } }
   };
   t.after(() => { delete globalThis.chrome; });
   const document = {}, { Node, all } = domTaklidi();

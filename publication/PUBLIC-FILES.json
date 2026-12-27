@@ -32,7 +32,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "ae2667d06da260885834c21f3ff21fb8ecdfd7df1fe573fbeff07e4d10adc672"
+      "sha256": "423ca389fda8789880ace90bbd8488de27602eafd3cafdb4724c6e667169699b"
     },
     {
       "path": "LICENSE",
@@ -40,7 +40,7 @@
     },
     {
       "path": "README.md",
-      "sha256": "5a9471f84a7daa7cd2a79bc5928a55aeb05d206530df06ca040ba45e3c211725"
+      "sha256": "e7a13ace895eeeaa576496b638c21d2209bc3e7f0e243c965371ace65e78ed55"
     },
     {
       "path": "SECURITY.md",
@@ -68,7 +68,7 @@
     },
     {
       "path": "docs/PRIVACY.md",
-      "sha256": "260315d49dec1540c1a465b405fdbde57eefe2b7e98157e49fa5a46f30888017"
+      "sha256": "0b7cc1318681d50d5cdc385671fe6a3701cfaf8dad9b1748becf65518d4b34ac"
     },
     {
       "path": "docs/images/01-uyap-baglantisi.png",
@@ -120,11 +120,11 @@
     },
     {
       "path": "package.json",
-      "sha256": "2ea413bc0262da8f13a980c01ce918b78a45a91e116756df125b1ac27570a468"
+      "sha256": "adf960d79b126144afa02ac1195030926cb5f54180671030f45be233dbcbe2c7"
     },
     {
       "path": "publication/FRAGMENTS.json",
-      "sha256": "f7527947ea3ee2225f7632738022e1c1031293efaa70ca48a1bafc5efb4ddd22"
+      "sha256": "a2cc7638e5e1aae6dc172e3183bcd4a398e709b723e0e88cdca43afd74822565"
     },
     {
       "path": "publication/PUBLIC-FILES.json",
@@ -276,15 +276,19 @@
     },
     {
       "path": "src/extension/masaustu-senkron.js",
-      "sha256": "f15609da7665b88ee48ebd161a317f0139d92b08e0e196555fc810c3156110e8"
+      "sha256": "eff42278b9c50eadae8c0a17c13034ce7e8141ccff4bf43c5b51303f34010abb"
     },
     {
       "path": "tests/malvarligi-sorgu.test.js",
       "sha256": "fadeed26fa1f7a80730676aed0dc94552e789aea41a03153c0608cb04411790b"
     },
     {
+      "path": "tests/masaustu-bag.test.js",
+      "sha256": "81d8971c6ea674dddbe6b6fdd617d11df02196be5cf4459cca57a4061f16d408"
+    },
+    {
       "path": "tests/masaustu-senkron.test.js",
-      "sha256": "e3dd7a41ded66c51238b9136188a23c3ca3750ea408909a565907de928385e54"
+      "sha256": "a51d2e00217ff7a42c44b063ebdcd378289d63d0b3685ab1740fb2622e25793f"
     },
     {
       "path": "src/extension/indirme-agaci.js",
@@ -304,7 +308,7 @@
     },
     {
       "path": "src/extension/manifest.json",
-      "sha256": "69b3d6526c1a8c1ef4852ece88948ea2c8b6d5f4dd04275b79e358dfdf1618a3"
+      "sha256": "284dd2cf4d3b9959630a9f1fd2c1ea130547696592837fe60b8ccc8405ce6853"
     },
     {
       "path": "src/extension/mazeret-dilekcesi.js",
@@ -352,7 +356,7 @@
     },
     {
       "path": "src/extension/storage.js",
-      "sha256": "8cc052d4507d8192e74dd0608b3e347c3b932cc57ee158c409fb324605ce7347"
+      "sha256": "d54945e8f6189ac855befd8ab2ed079aedb8660adf145cd02ccf68c51c3027b9"
     },
     {
       "path": "src/extension/tabs.js",
@@ -380,7 +384,7 @@
     },
     {
       "path": "src/extension/ui.js",
-      "sha256": "6e052c894d65a02cfc35e0972e68d88e3a632808ed094b6a80b43d5dd94dc5b2"
+      "sha256": "b544c288c270275229a3ca1ee70f458276e6a7df8751323c6d90ef0eadf57142"
     },
     {
       "path": "src/extension/vault-crypto.js",
@@ -576,7 +580,7 @@
     },
     {
       "path": "src/fragments/common/009-durusma-yardimcilari.js.part",
-      "sha256": "7e7162421f9cc97ce5e8a68fbf0cc27e98a983c4d810b3edeafea42b9cc751dd"
+      "sha256": "9c892923528837d4b742efd1945853dd4987e9bce3345f6954ebca44b1807ee1"
     },
     {
       "path": "src/fragments/common/011-durusma-ics-ve-gorulmeyen.js.part",
@@ -588,11 +592,11 @@
     },
     {
       "path": "src/fragments/common/015-evrak-kategorileri-ve-ihrac.js.part",
-      "sha256": "3bb90ef13ef5dc7e51559e66464dd0dce6dee8f70a49a99efb674e55afd8edb8"
+      "sha256": "5ec522e7d6ec740e9d88224ebe994faa3816e8ac66dde4a6fefc160bbf16220b"
     },
     {
       "path": "src/fragments/content/001-bootstrap-shared-request-safety.js.part",
-      "sha256": "efd6bb37c65b4298b97fa5ed5ac0bebbc558e393659bee54dd6a84071d066855"
+      "sha256": "590eabc93c21d077bbfdb311a1fc2072787c6b47eab5f53ae6a1752bd4df8031"
     },
     {
       "path": "src/fragments/content/003-bootstrap-shared-request-safety.js.part",
@@ -648,7 +652,7 @@
     },
     {
       "path": "src/fragments/content/033-overview-safahat-notes-and-safe-document-rendering.js.part",
-      "sha256": "52afa95b4d030ce05cf826752fb24fc3c0a3d08922559c525bf8135eba467a7e"
+      "sha256": "1ad3f2fcf9fe2d0f29949e6517cce06a72f1598693314a3aed59f4067527a142"
     },
     {
       "path": "src/fragments/content/037-overview-safahat-notes-and-safe-document-rendering.js.part",
@@ -736,7 +740,7 @@
     },
     {
       "path": "tests/atif-ocr-worker.test.js",
-      "sha256": "ad5f551932a0c7647a07699760658034aef20e2d4503c1b8b6be6df30fba2349"
+      "sha256": "96f838b7d8b999f95ffaaebb9fdc7c67a18c5268290dd3cba1058dbb22870a8d"
     },
     {
       "path": "tests/crypto-invariants.test.js",
@@ -777,6 +781,10 @@
     {
       "path": "tests/satir-sonu.test.js",
       "sha256": "82b19f99bb7a14a4a7d925dc24c4378cdbd9792c0be914c823f95ad34692a7ed"
+    },
+    {
+      "path": "tests/senkron-sozlesme.json",
+      "sha256": "356fe93576fe1c6722afe250d85cf7c000e0a14a02852ebd075b0fd0fd522469"
     },
     {
       "path": "tests/udf-markdown.test.js",

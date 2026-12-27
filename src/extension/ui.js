@@ -2,7 +2,7 @@
 // Arama arayüzü: hem eklenti popup'ında hem UYAP sayfasındaki yan panelde aynı kod kullanılır.
 (() => {
   if (globalThis.UHD.mountUI) return;
-  const { onayIste, search, passFilter, fileNoQuery, fmtTrDate, fmtNum, fmtDate, norm, detectMyName, myKeys, isClient, nameKey, BRAND, csvCell, csvDosyaNo, unseenEvrak, trDateTs, lastEvrak, personFiles, trTitle, cleanDurum, cleanBirim, kunyeOf, evrakTakipAcik, evrakIziniGom, CBS, ILLER, ilAdi, BACKUP_APP, BACKUP_FORMAT, BACKUP_KEYS, checkBackup, todayIso, daysLeft, upcomingDurusmalar, durusmaSaati, durusmaAraligi, durusmaGunleri, durusmaAra, durusmaOzeti, durusmaCakismalari, CAKISMA_DK, durusmaIcs, taramaCanli, TARAF_V, SON_ACILAN_MAX } = globalThis.UHD;
+  const { onayIste, search, passFilter, fileNoQuery, fmtTrDate, fmtNum, fmtDate, norm, detectMyName, myKeys, isClient, nameKey, BRAND, csvCell, csvDosyaNo, unseenEvrak, trDateTs, lastEvrak, personFiles, trTitle, cleanDurum, cleanBirim, kunyeOf, evrakTakipAcik, evrakIziniGom, CBS, ILLER, ilAdi, BACKUP_APP, BACKUP_FORMAT, BACKUP_KEYS, checkBackup, todayIso, daysLeft, upcomingDurusmalar, durusmaSaati, durusmaBirlestir, durusmaAraligi, durusmaGunleri, durusmaAra, durusmaOzeti, durusmaCakismalari, CAKISMA_DK, durusmaIcs, taramaCanli, TARAF_V, SON_ACILAN_MAX } = globalThis.UHD;
   const LIMIT = 60;
   // Duruşmalarım aralık düğmeleri. “30 gün” yalnız taranan süre 30 günü aşıyorsa, “Çakışan” yalnız çakışma varsa çıkar.
   const DURUSMA_ARALIKLARI = [['today', 'Bugün'], ['week', '7 gün'], ['month', '30 gün'], ['all', 'Tümü'], ['cakisma', 'Çakışan']];
@@ -831,7 +831,8 @@
     // İzlenen kurulum taraması bildirimi taramanın başladığını gösterdi mi: bitince kendiliğinden kapanır.
     let setupScanBasladi = false;
     const dismissedNotices = new Set();
-    let durusmaMeta = null;    // uhdDurusmalar: { at, gun, list }
+    let kendiDurusma = null, masaustuDurusma = null;   // uhdDurusmalar ve uhdMasaustuDurusma: { at, gun, list }
+    let durusmaMeta = null;    // ikisinin birleşimi (common.js durusmaBirlestir)
     let durusmaByKey = new Map(); // kayıt key → yaklaşan duruşmalar (sıralı)
     let cakismalar = new Map();   // duruşma kimliği → çakıştığı duruşmalar (common.js durusmaCakismalari)
     let yeniMap = new Map();   // kayıt key → en yeni görülmemiş evrakın onay zamanı
@@ -1919,6 +1920,7 @@
     }
 
     function computeDurusma() {
+      durusmaMeta = durusmaBirlestir(kendiDurusma, masaustuDurusma);
       durusmaByKey = new Map();
       const yaklasan = upcomingDurusmalar(durusmaMeta && durusmaMeta.list);
       for (const d of yaklasan) {
@@ -2074,13 +2076,15 @@
       ics.addEventListener('click', () => exportIcs(rows));
       const at = durusmaMeta && durusmaMeta.at;
       const eski = !!at && Date.now() - at > DURUSMA_ESKI_MS;
-      const kaynak = at ? el('span', { class: 'kaynak' + (eski ? ' eski' : '') }, ` · UYAP’tan ${fmtAgo(at)} alındı` + (eski ? '; güncel olmayabilir' : '')) : null;
+      const yol = durusmaMeta?.masaustuAt === at ? 'Legaluga Masaüstü ile UYAP’tan' : 'UYAP’tan';
+      const kaynak = at ? el('span', { class: 'kaynak' + (eski ? ' eski' : '') }, ` · ${yol} ${fmtAgo(at)} alındı` + (eski ? '; güncel olmayabilir' : '')) : null;
       return el('div', { class: 'durhead' },
         durusmaAraliklari(aranan),
         el('div', { class: 'durozet' },
           el('div', { class: 'say' }, el('b', null, `${fmtNum(rows.length)} duruşma`), toks.length && !masked() ? ` (“${input.value.trim()}” içeren)` : '', kaynak),
           rows.length ? ics : null),
-        el('div', { class: 'teyit' }, 'Saatleri UYAP’ta teyit edin; liste yalnız Güncelle’de yenilenir.'));
+        el('div', { class: 'teyit' }, durusmaMeta?.masaustuAt ? 'Saatleri UYAP’ta teyit edin; liste Güncelle’de ve masaüstü eşitlemesinde yenilenir.'
+          : 'Saatleri UYAP’ta teyit edin; liste yalnız Güncelle’de yenilenir.'));
     }
 
     // Gün başlığı: “Bugün · 16.12.2026 Çarşamba”; sağda kalan gün ve o gün birden çok duruşma varsa sayısı.
@@ -2109,6 +2113,10 @@
       return el('div', { class: 'durcak' }, el('div', { class: 'cakline' }, el('b', null, 'Çakışıyor: '), cak.map(cakismaYazi).join(' · ')), mazeretDugmesi(d, r));
     }
     const cakismaEtiketi = d => (cakismalar.has(d.id) ? el('span', { class: 'pill cak' }, 'Çakışma') : null);
+    // Yalnız masaüstünün gördüğü duruşma ve son taramalardan birinde görünmeyen duruşma belirtilir; hiçbiri gizlenmez.
+    const kaynakEtiketi = d => [
+      d.masaustu ? el('span', { class: 'pill tur', title: 'Bu duruşmayı Legaluga Masaüstü’nün UYAP taraması buldu.' }, 'Masaüstünden') : null,
+      d.dogrulanmadi ? el('span', { class: 'pill teyit', title: 'Bu duruşma son taramada görünmedi; ertelenmiş ya da kaldırılmış olabilir. UYAP’ta teyit edin.' }, 'Doğrulayın') : null];
 
     // Dizindeki dosyanın duruşması: dosya kartının bütün araçları (yıldız, etiket, not, seçenekler, açma düğmeleri) korunur.
     function durusmaKarti(d, r, i, toks, keys) {
@@ -2117,7 +2125,7 @@
       let row;
       const menuWrap = kartMenusu(r, i, () => row, d.id);
       const etiketler = [st.cls ? el('span', { class: 'pill st ' + st.cls, title: st.label }, st.label) : null, turEtiket(r),
-        yeniMap.has(r.key) ? el('span', { class: 'pill new' }, 'Yeni evrak') : null, teyitRozeti(r)];
+        yeniMap.has(r.key) ? el('span', { class: 'pill new' }, 'Yeni evrak') : null, teyitRozeti(r), kaynakEtiketi(d)];
       row = el('article', { class: 'item dur' + (st.cls ? ' ' + st.cls : '') + (i === sel ? ' sel' : ''), 'data-key': r.key, 'data-idx': String(i),
         'aria-current': i === sel ? 'true' : null, 'aria-label': `${saat || 'Saat belirtilmemiş'} ${cleanBirim(r.birimAdi)} ${r.dosyaNo}` },
         durusmaSaatSutunu(d),
@@ -2144,7 +2152,7 @@
         durusmaSaatSutunu(d),
         el('div', { class: 'durgovde' },
           el('div', { class: 'ititle' }, el('span', { class: 'birim' }, highlight(cleanBirim(d.birimAdi), toks)), cakismaEtiketi(d)),
-          durusmaKunyesi(d, toks, d.dosyaTur ? ` · ${d.dosyaTur}` : null),
+          durusmaKunyesi(d, toks, [d.dosyaTur ? ` · ${d.dosyaTur}` : null, kaynakEtiketi(d)]),
           durusmaCakismasi(d, null),
           masked() || !taraflar ? null : el('div', { class: 'parties' }, taraflar),
           el('div', { class: 'durnot' }, 'Bu dosya listenizde henüz yok; açmak için Güncelle’ye basın.')));
@@ -3605,7 +3613,7 @@
       const surum = dizinDegerSurum;
       const initialPrefsRevision = prefsRevision;
       const initialTurFilterRevision = turFilterRevision;
-      const kucuk = ['uhdProgress', 'uhdNotes', 'uhdRecent', 'uhdPrefs', 'uhdEvrakGoruldu', 'uhdJob', 'uhdDurusmalar', 'uhdGizli', 'uhdTurFilter'];
+      const kucuk = ['uhdProgress', 'uhdNotes', 'uhdRecent', 'uhdPrefs', 'uhdEvrakGoruldu', 'uhdJob', 'uhdDurusmalar', 'uhdMasaustuDurusma', 'uhdGizli', 'uhdTurFilter'];
       let dizinOkundu = !gorunmuyor();
       const okuma = chrome.storage.local.get(dizinOkundu ? ['uhdIndex', ...kucuk] : kucuk)
         .then(v => (dizinOkundu || !globalThis.UHD.kurulumGerekli(v.uhdPrefs, null) ? v
@@ -3622,7 +3630,8 @@
         if (quick) ozetTur = v.uhdTurFilter?.pinned === false || !Array.isArray(v.uhdTurFilter?.tur) ? [] : v.uhdTurFilter.tur;
         else if (!pendingTurWrites && turFilterRevision === initialTurFilterRevision) turFilterAl(v.uhdTurFilter, tazeleme);
         applyTheme(); syncPrivacy();
-        durusmaMeta = v.uhdDurusmalar || null;
+        kendiDurusma = v.uhdDurusmalar || null;
+        masaustuDurusma = v.uhdMasaustuDurusma || null;
         gizli = v.uhdGizli || {};
         computeDurusma();
         goruldu = v.uhdEvrakGoruldu || {};
@@ -3646,6 +3655,10 @@
       });
     }
     loadInitial();
+    // Masaüstünün son taramasındaki duruşmalar (yalnız eşitleme açık ve masaüstü bağlıyken; masaustu-senkron.js yokla).
+    const masaustuYokla = () => { if (!document.hidden) globalThis.UHDMasaustuSenkron?.yokla?.().catch(() => {}); };
+    masaustuYokla();
+    document.addEventListener('visibilitychange', masaustuYokla);
     // Geri/ileri önbellekteki sayfa (UYAP sekmesi) depo yayınlarını almaz; dönünce görüldü, gizli, son açılan, not ve
     // tercih kopyaları eskiyle yazılmasın diye yeniden okunur.
     window.addEventListener('pageshow', e => { if (e.persisted && loaded) loadInitial(); });
@@ -3665,8 +3678,9 @@
       if (ch.uhdEvrakGoruldu) goruldu = ch.uhdEvrakGoruldu.newValue || {};
       if (ch.uhdJob) pendingJob = ch.uhdJob.newValue || null;
       if (ch.uhdGizli) { gizli = ch.uhdGizli.newValue || {}; filtre = redraw = true; }
-      if (ch.uhdDurusmalar) durusmaMeta = ch.uhdDurusmalar.newValue || null;
-      if (ch.uhdDurusmalar || ch.uhdPrefs) { computeDurusma(); filtre = redraw = true; }
+      if (ch.uhdDurusmalar) kendiDurusma = ch.uhdDurusmalar.newValue || null;
+      if (ch.uhdMasaustuDurusma) masaustuDurusma = ch.uhdMasaustuDurusma.newValue || null;
+      if (ch.uhdDurusmalar || ch.uhdMasaustuDurusma || ch.uhdPrefs) { computeDurusma(); filtre = redraw = true; }
       // Görünmeyen panelde dizin okunmaz, bayat işaretlenir; sürüm duyurusunu görünür panel okuyup sonra çizer.
       const dizin = (!!ch.uhdIndex || !!ch.uhdIndexRev) && dizinDegisti(ch.uhdIndex);
       if (!dizin && ch.uhdEvrakGoruldu) computeYeni();
@@ -3684,7 +3698,7 @@
       if (dizin || ch.uhdProgress || ch.uhdJob) renderStatus();
       if (ch.uhdProgress || ch.uhdJob) syncSetupScanNotice();
       if ((ch.uhdProgress || ch.uhdJob) && syncCbsScan) syncCbsScan();
-      if (dizin || ch.uhdProgress || ch.uhdEvrakGoruldu || ch.uhdDurusmalar || ch.uhdPrefs || ch.uhdNotes || ch.uhdGizli) autoNotice();
+      if (dizin || ch.uhdProgress || ch.uhdEvrakGoruldu || ch.uhdDurusmalar || ch.uhdMasaustuDurusma || ch.uhdPrefs || ch.uhdNotes || ch.uhdGizli) autoNotice();
     });
     setInterval(renderStatus, 5000);
 

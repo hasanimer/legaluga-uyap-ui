@@ -1,0 +1,15 @@
+{
+  "aciklama": "Eklenti ve masaüstü eşitlemesinin ortak örnekleri. Bu dosya iki depoda birebir aynıdır; bütün adlar uydurmadır.",
+  "surum": 1,
+  "tuz": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+  "hesapIzleri": [
+    { "ad": "ÖRNEK ÇINAR ŞIĞIN", "iz": "b2abc31fc69ef6c21eabd8e55ff825e4" },
+    { "ad": "Av. Örnek Çınar Şığın", "iz": "b2abc31fc69ef6c21eabd8e55ff825e4" },
+    { "ad": "ŞIĞIN  ÖRNEK ÇINAR", "iz": "b2abc31fc69ef6c21eabd8e55ff825e4" },
+    { "ad": "DENEME IŞIK İNCE", "iz": "17b2f2672a27b346d2c9c948cf2cd96e" },
+    { "ad": "Âlî Örnek", "iz": "ad0f5da134ab67b580a755f1abc01fff" },
+    { "ad": "TEKAD", "iz": "" },
+    { "ad": "", "iz": "" }
+  ],
+  "merhaba": { "soru": "00112233445566778899aabbccddeeff", "yanit": "5ed57ef28effceaeed8bfd5f83632481ca250016edb6284f2586d20a1ece7e3e" }
+}

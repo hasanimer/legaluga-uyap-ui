@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Legaluga UYAP Asistanı",
   "short_name": "Legaluga UYAP",
-  "version": "1.19.91",
+  "version": "1.19.92",
   "description": "UYAP Avukat Portalı’nda dosya arayın, evrakları önizleyin ve indirin, duruşma ve tebligatları takip edin.",
   "homepage_url": "https://legaluga.com",
   "icons": {
@@ -25,7 +25,8 @@
     "https://karararama.danistay.gov.tr/*"
   ],
   "optional_host_permissions": [
-    "https://udf.adalet.gov.tr/*"
+    "https://udf.adalet.gov.tr/*",
+    "http://127.0.0.1/*"
   ],
   "options_ui": {
     "page": "options.html",
@@ -160,6 +161,6 @@
     ]
   },
   "content_security_policy": {
-    "extension_pages": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; object-src 'self'; style-src 'self'; connect-src 'self' data: https://legaluga.com https://www.ptt.gov.tr; frame-src https://www.ptt.gov.tr; base-uri 'none'; form-action 'none'"
+    "extension_pages": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; object-src 'self'; style-src 'self'; connect-src 'self' data: https://legaluga.com https://www.ptt.gov.tr http://127.0.0.1:47822; frame-src https://www.ptt.gov.tr; base-uri 'none'; form-action 'none'"
   }
 }

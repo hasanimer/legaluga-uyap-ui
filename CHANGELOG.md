@@ -2,6 +2,13 @@
 
 Legaluga UYAP Asistanı sürüm notları; en yeni sürüm üsttedir. Mağazada yayımlanan sürüm ayrıca kontrol edilmelidir; buradaki yeni özelliklerin tamamı mağaza sürümünde henüz bulunmayabilir.
 
+## 1.19.92
+
+- **Legaluga Masaüstü ile iki yönlü eşitleme:** eklenti ve Legaluga Masaüstü artık dosya ve duruşma listelerini doğrudan birbirine aktarır. Ayarlar'daki Legaluga Masaüstü bölümünde **Masaüstüne bağla**'ya basın ve uygulamanın gösterdiği 6 haneli kodu yazın. Kod bir kez istenir. Legaluga Masaüstü'nün 4.0.3 ya da daha yeni sürümü gerekir.
+- **Masaüstünden gelen duruşmalar:** Legaluga Masaüstü'nün bulduğu yeni ve tarihi değişen duruşmalar eklentide de görünür. Yalnız masaüstünde bulunan dosyaların sayısı Ayarlar'da yazar, bu dosyalar eklentinin listesine eklenmez.
+- **Farklı hesaplar karışmaz:** iki tarafta farklı UYAP hesabı açıksa duruşmalar birleştirilmez. Taraf, müvekkil ve vekil adları aktarılmaz.
+- **Yeni izin:** bağlanırken Chrome yalnız bu bilgisayardaki uygulamaya erişim izni ister. Bağlantı internete çıkmaz. Bağlanmazsanız izin sorulmaz ve eşitleme önceki gibi klasör üzerinden, tek yönlü sürer.
+
 ## 1.19.91
 
 - **Yeni görünüm:** panel, araç çubuğu penceresi, Ayarlar ve dosya ekranı Legaluga sitelerinin renk, yazı tipi ve pencere düzenine geçti. Yazılar daha büyük ve daha belirgindir. Yazı tipleri paketin içindedir, internete istek gitmez.
