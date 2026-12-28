@@ -374,11 +374,11 @@
       kucult.addEventListener('click', () => adim(-1));
       buyut.addEventListener('click', () => adim(1));
       s.yuzde.addEventListener('click', () => { yakinlik.mod = 'sigdir'; olcekUygula(s); });
-      const notlar = [];
-      if (tur === 'udf' && oz.kesildi) notlar.push(oz.kesildi === 'sure' ? 'Belgenin hazırlanması uzun sürdü; ilk bölüm gösteriliyor. Tamamı için indirin ya da UYAP’ta açın.'
-        : 'Belge çok uzun ya da karmaşık; ilk bölüm gösteriliyor. Tamamı için indirin ya da UYAP’ta açın.');
-      if (tur === 'tiff' && oz.toplam > oz.sayfa) notlar.push(`Evrak ${oz.toplam} sayfa; ilk ${oz.sayfa} sayfa gösteriliyor. Tamamı için evrakı indirin.`);
-      else if (tur === 'tiff' && oz.kesik) notlar.push('Dosyanın sonu eksik ya da bozuk; okunabilen sayfalar gösteriliyor.');
+      const notlar = oz.eksik ? [`${oz.eksik} sayfanın verisi eksik${oz.eksikSayfa ? ` (sayfa ${oz.eksikSayfa})` : ''}; bir bölümü boş görünebilir. Dosyayı indirip denetleyin.`] : [];
+      if (oz.kesildi) notlar.push(`${oz.kesildi === 'sure' ? 'Belgenin hazırlanması uzun sürdü' : 'Belge çok uzun ya da karmaşık'}; ilk bölüm gösteriliyor. Tamamı için indirin ya da UYAP’ta açın.`);
+      else if (oz.sayac?.kapsanmayan) notlar.push('Belgenin bir bölümü gösterilemedi; aslını UYAP’ta ya da UYAP Editör’de açıp denetleyin.');
+      if (oz.toplam > oz.sayfa) notlar.push(`Evrak ${oz.toplam} sayfa; ilk ${oz.sayfa} sayfa gösteriliyor. Tamamı için evrakı indirin.`);
+      else if (oz.kesik) notlar.push('Dosyanın sonu eksik ya da bozuk; okunabilen sayfalar gösteriliyor.');
       if (oz.imza) notlar.push('Belgede e-imza var; imza burada doğrulanmaz.');
       if (oz.sablon) notlar.push('Bu evrak UYAP şablonundan üretilmiş; alanlar görüntüleyicide yerleştirildi. Resmî görünüm için UYAP’ta açın.');
       return [

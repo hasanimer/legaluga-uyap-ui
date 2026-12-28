@@ -115,12 +115,13 @@
     if (!state || state.status !== 'running' || state.yarim || pausing(state) || stopping(state)) return taban;
     return taban + (goruldu > 0 ? Math.max(0, simdi - goruldu) : 0);
   };
+  // Parçalı indirmede işlenen hedef notla geçilenleri de sayar; diske kaydedilen (inen) yalnız inen belgelerdir.
   const alinanlar = state => {
     const total = number(state.total), saved = Math.min(number(state.saved), total);
     const zip = isZip(state), fetched = zip ? saved : Math.min(total, saved + number(state.inPart));
     const percent = total ? Math.floor(100 * fetched / total) : 0;
     const width = total ? Math.min(100, Math.max(0, Math.round(1000 * fetched / total) / 10)) : 0;
-    return { total, saved, zip, fetched, percent, width };
+    return { total, inen: saved - Math.min(number(state.skipped), saved), zip, fetched, percent, width };
   };
   // Süren iş varken 1 saniyede bir süre ve mola geri sayımını yeniler; iş yokken zamanlayıcı tutmaz.
   function canliSaat(fn, { setI = globalThis.setInterval, clearI = globalThis.clearInterval } = {}) {
@@ -324,18 +325,15 @@
     function drawRow(row) {
       const state = row.state;
       if (!state) return;
-      const total = number(state.total), saved = Math.min(number(state.saved), total);
       // Yüzde alınan evrakla ilerler: ilk parça diske yazılana kadar indirme donmuş görünmesin.
-      const zip = isZip(state), fetched = zip ? saved : Math.min(total, saved + number(state.inPart));
-      const percent = total ? Math.floor(100 * fetched / total) : 0;
+      const { total, inen, zip, fetched, percent } = alinanlar(state);
       const label = literal(state.rec?.dosyaNo, 100) || 'Dosya';
       row.card.setAttribute('data-status', state.status);
       row.title.textContent = label;
       row.court.textContent = literal(state.rec?.birimAdi, 220);
       zamanCiz(row, now());
-      // Parçalı indirmede işlenen hedef notla geçilenleri de sayar; diske kaydedilen sayı yalnız inen belgelerdir.
       const text = zip ? `${fmt(fetched)} / ${fmt(total)} evrak alındı`
-        : `${fmt(fetched)} / ${fmt(total)} evrak işlendi · ${fmt(saved - Math.min(number(state.skipped), saved))} diske kaydedildi`;
+        : `${fmt(fetched)} / ${fmt(total)} evrak işlendi · ${fmt(inen)} diske kaydedildi`;
       row.saved.textContent = text;
       row.percent.textContent = `%${percent}`;
       row.progress.setAttribute('value', percent);
@@ -516,12 +514,12 @@
     btn.setAttribute('aria-label', `${dosya}: ${zip ? 'ZIP indirmesini durdur' : 'indirmeyi duraklat'}`);
   }
   function barCiz(dom, { state, aktifSayisi, ayniDosya, strip, simdi, seenAt, pausingKey, hasPause, showTab, hasPanel }) {
-    const { total, saved, zip, fetched, percent, width } = alinanlar(state);
+    const { total, inen, zip, fetched, percent, width } = alinanlar(state);
     const mola = kalanSn(state, simdi), duruyor = pausing(state) || stopping(state) || pausingKey === rowKey(state);
     const belirsiz = total === 0 && state.status === 'running';
     const dosya = literal(state.rec?.dosyaNo, 100) || 'Dosya';
     const asama = mola ? `Mola · ${fmt(mola)} sn` : phaseText(state, simdi);
-    const ozet = `${fmt(fetched)} / ${fmt(total)} evrak alındı${zip ? '' : ` · ${fmt(saved)} kaydedildi`}`;
+    const ozet = `${fmt(fetched)} / ${fmt(total)} evrak ${zip ? 'alındı' : `işlendi · ${fmt(inen)} kaydedildi`}`;
     dom.root.setAttribute('data-status', state.status);
     dom.root.setAttribute('data-mola', String(mola > 0));
     dom.root.setAttribute('data-hareket', String(state.status === 'running' && !duruyor));

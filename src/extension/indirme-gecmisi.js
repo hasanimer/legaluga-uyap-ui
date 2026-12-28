@@ -76,7 +76,8 @@
     return out;
   }
   // Canlı sahip: nabzı taze, sekmesi kapanmamış etkin iş. Nabzı kesilen etkin iş sahipsizdir (sekme çöktü, kapandı ya da donuk).
-  const canli = (item, now) => (aktif(item) || bekler(item)) && !!item.sahip && !item.sahip.kapandi && now - item.sahip.nabiz <= SAHIPSIZ_MS;
+  // Çok ilerideki nabız da öyledir: bilgisayar saati ileriyken yazılmıştır; süren iş nabzını düzelen saatle yeniler.
+  const canli = (item, now) => (aktif(item) || bekler(item)) && !!item.sahip && !item.sahip.kapandi && Math.abs(now - item.sahip.nabiz) <= SAHIPSIZ_MS;
   const sahipsiz = (item, now) => aktif(item) && !canli(item, now);
   // Fazla kayıt yalnız en eski bitmiş kayıtlardan düşer (AZAMI güvenlik sınırıdır; süren ve yarım iş düşmez).
   function sinirla(ogeler, now) {

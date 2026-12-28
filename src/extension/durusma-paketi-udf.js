@@ -52,6 +52,11 @@
   // Yalnız yüzde glif yoksa uygulanan, anlamı koruyan eşlemeler; sayılı uyarıyla bildirilir.
   const ESDEGER = Object.freeze({ '\u20ba': 'TL', '\u2011': '\u2010', '\u2713': '\u221a', '\u2714': '\u221a',
     '\u2717': 'X', '\u2718': 'X', '\u2610': '[\u00a0]', '\u2611': '[\u221a]', '\u2612': '[X]' });
+  // Karakterin bu yüzde çizilebilen eşdeğeri, yoksa null. Paketin çerçeve metni de (durusma-paketi-pdf.js) bunu kullanır.
+  const esdegeri = (ch, has) => {
+    const karsilik = Object.hasOwn(ESDEGER, ch) ? ESDEGER[ch] : null;
+    return karsilik && Array.from(karsilik).every(has) ? karsilik : null;
+  };
   const kodNoktasi = ch => `U+${ch.codePointAt(0).toString(16).toUpperCase().padStart(4, '0')}`;
   // UDF metni çizileceği yüze göre normalleştirilir. Eşlemesi olmayan glifsiz karakter "?" yazılmaz, reddedilir.
   function normalizeText(text, glyph, n) {
@@ -61,10 +66,8 @@
       if (GORUNMEZ.test(ch)) { n.silinen++; continue; }
       // Sekme glif değildir; çizici onu durağa giden boşluk olarak yerleştirir.
       if (ch === '\n' || ch === '\t' || has(ch)) { out += ch; continue; }
-      const esdeger = Object.hasOwn(ESDEGER, ch) ? ESDEGER[ch] : null;
-      if (esdeger && Array.from(esdeger).every(has)) {
-        out += esdeger; n.esdeger.set(ch, (n.esdeger.get(ch) || 0) + 1); continue;
-      }
+      const esdeger = esdegeri(ch, has);
+      if (esdeger) { out += esdeger; n.esdeger.set(ch, (n.esdeger.get(ch) || 0) + 1); continue; }
       // Yüzde glifi olmayan boşluk türüne göre düşer: satır kırılabilen boşluk ' ', bölünmez boşluk NBSP olur;
       // yalnız düzeni etkiler.
       if (/\p{White_Space}/u.test(ch)) {
@@ -74,6 +77,16 @@
       reject('udf-glyph', `UDF karakteri fontta yok: ${kodNoktasi(ch)}`);
     }
     return out;
+  }
+  // Metin evrakında (esnek) eşdeğeri de olmayan karakter "?" olur ve sayılır.
+  function esnekMetin(text, glyph, n) {
+    const has = ch => glyph.hasGlyphForCodePoint(ch.codePointAt(0));
+    return Array.from(text, ch => {
+      if (ch === '\n' || has(ch)) return ch;
+      const esdeger = esdegeri(ch, has);
+      if (esdeger) n.esdeger.set(ch, (n.esdeger.get(ch) || 0) + 1); else n.yerine++;
+      return esdeger || '?';
+    }).join('');
   }
   const styleOf = (piece, block, model) => ({ ...(model.taban || {}), ...(block.stil || {}), ...(piece?.stil || {}) });
   // Paragrafın karşılaştırılan metni: sekme boşluk sayılır, resim nesne yer tutucusudur (boşluk gibi karşılaştırma dışı).
@@ -331,8 +344,8 @@
     }
     return images;
   }
-  // esnek: HTML/XML/düz metinden kurulan model (durusma-paketi-metin.js); fontta olmayan karakter "?" yazılır.
-  // UDF'de yalnız anlamı koruyan eşlemeler uygulanır, kalan glifsiz karakter reddedilir. Satıra sığmayan sözcük
+  // esnek: HTML/XML/düz metinden kurulan model (durusma-paketi-metin.js). İki yolda da fontta olmayan karaktere anlamı
+  // koruyan eşlemeler uygulanır; kalan glifsiz karakter esnek yolda "?" yazılır, UDF'de reddedilir. Satıra sığmayan sözcük
   // iki yolda da harf harf bölünür; UDF'de sayılı uyarı verilir. uyarilar içindekilere yazılır.
   async function convert({ model, diagnostics, signal, limits = /** @type {{ pages?: number, maxImagePixels?: number }} */ ({}), fonts, esnek = false, uyarilar = null }) {
     validate(model, diagnostics); check(signal);
@@ -353,8 +366,8 @@
     const faces = {};
     for (const key of used) faces[key] = { pdf: await pdf.embedFont(raw(fonts[key]), { subset: true }), glyph: KIT.create(raw(fonts[key])) };
     const images = await embedImages(pdf, model, limits, signal);
-    let yerine = 0, bolunen = 0, sekme = 0, sekmeHizasi = 0, listeler = 0, tablolar = 0;
-    const karakter = { silinen: 0, bosluk: 0, esdeger: new Map() };
+    let bolunen = 0, sekme = 0, sekmeHizasi = 0, listeler = 0, tablolar = 0;
+    const karakter = { silinen: 0, bosluk: 0, yerine: 0, esdeger: new Map() };
     // Genişlik (yüz, punto, metin) için saftır; her sözcük kırma ve çizimde tekrar ölçüldüğünden belge başına önbelleklenir.
     const widths = new Map();
     const measure = (key, text, size) => {
@@ -376,9 +389,7 @@
       return { ...block, parcalar: parcalar.map(piece => {
         if (piece.t === 'sekme' || piece.t === 'resim') return piece;
         const glyph = faces[fontKey(styleOf(piece, block, model))].glyph;
-        const yazi = esnek ? Array.from(piece.yazi, ch => (ch === '\n' || glyph.hasGlyphForCodePoint(ch.codePointAt(0)) ? ch : (yerine++, '?'))).join('')
-          : normalizeText(piece.yazi, glyph, karakter);
-        return { ...piece, yazi };
+        return { ...piece, yazi: (esnek ? esnekMetin : normalizeText)(piece.yazi, glyph, karakter) };
       }) };
     };
     const sections = model.bolumler.map(section => section.map(hazirla));
@@ -713,10 +724,12 @@
     const esdegerler = [...karakter.esdeger.keys()].map(ch => `${kodNoktasi(ch)} → ${ESDEGER[ch].replace('\u00a0', ' ')}`).join(', ');
     const aileler = [...yerineAile.values()];
     const aileCumlesi = aileler.length ? `${liste([...aileler.slice(0, 3), ...(aileler.length > 3 ? [`${aileler.length - 3} yazı tipi daha yerine benzeri`] : [])])} kullanıldı; satır ve sayfa kırılmaları özgünden farklı olabilir.` : '';
-    const warnings = esnek ? [...(uyarilar || []), yerine ? `${yerine} karakter yazı tipinde bulunmadığı için “?” olarak yazıldı` : null].filter(Boolean)
+    const esdegerUyarisi = esdeger ? [`Yazı tipinde bulunmayan ${esdeger} karakter eşdeğeriyle yazıldı: ${esdegerler}.`] : [];
+    const warnings = esnek ? [...(uyarilar || []), ...esdegerUyarisi,
+      ...(karakter.yerine ? [`${karakter.yerine} karakter yazı tipinde bulunmadığı için “?” olarak yazıldı`] : [])]
       : ['Sayfa düzeni UYAP Editör çıktısından küçük farklar gösterebilir.',
         ...(aileCumlesi ? [aileCumlesi[0].toLocaleUpperCase('tr') + aileCumlesi.slice(1)] : []),
-        ...(esdeger ? [`Yazı tipinde bulunmayan ${esdeger} karakter eşdeğeriyle yazıldı: ${esdegerler}.`] : []),
+        ...esdegerUyarisi,
         ...(bolunen ? [`Satıra sığmayan ${bolunen} uzun sözcük bölünerek yazıldı.`] : []),
         ...(sekme ? ['Sekme konumları yaklaşık; UYAP Editör görünümünden farklı olabilir.'] : []),
         ...(sekmeHizasi ? [`Sola hizalı olmayan ya da dolgulu durağa denk gelen ${sekmeHizasi} sekme, sola hizalı durak gibi yerleştirildi.`] : []),
@@ -735,5 +748,5 @@
       karakter: { silinen: karakter.silinen, esdeger, bosluk: karakter.bosluk } },
       sourcePages: pdf.getPageCount(), warnings };
   }
-  globalThis.DurusmaPaketiUDF = Object.freeze({ convert, UdfExportError, lineMetrics, assertTextIntegrity, fontDosyalari, VARSAYILAN_SEKME_PT });
+  globalThis.DurusmaPaketiUDF = Object.freeze({ convert, UdfExportError, lineMetrics, assertTextIntegrity, fontDosyalari, esdegeri, VARSAYILAN_SEKME_PT });
 })();

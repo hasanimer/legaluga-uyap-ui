@@ -90,10 +90,10 @@
   const YP = `(?:yargitay ${KAP}|yarg\\. ?|y\\. ?)`;
   const DP = `(?:danistay ${KAP}|dan\\. ?|d\\. ?)`;
   const kis = harfler => harfler.split('').join('\\.? ?') + `\\.?${S}${KEK}`;   // HGK, H.G.K., H. G. K.
-  // Numaradan önce gelebilen karar tarihi ve esas etiketi: "12.03.2021 tarihli ve 2021/3 …", "Esas No: 2021/3 …".
+  // Numaradan önce gelebilen karar tarihi ve esas/karar etiketi: "12.03.2021 tarihli ve 2021/3 …", "Esas No: 2021/3 …", "K. 2021/4 …".
   const TARIH_ON = '\\d{1,2}[./]\\d{1,2}[./]\\d{4}(?: (?:gun|tarihli|tarih))? ?,? ?(?:ve )?';
-  const ESAS_ON = '(?:(?:esas(?: (?:no(?:su)?|numarasi|sayisi))?|e\\.?(?: ?no)?)\\.? ?:? ?)?(?:19|20)\\d{2} ?/';
-  const NUMARA_ON = `(?:${TARIH_ON})?${ESAS_ON}`;
+  const NO_ON = '(?:(?:(?:esas|karar)(?: (?:no(?:su)?|numarasi|sayisi))?|[ek]\\.?(?: ?no)?)\\.? ?:? ?)?(?:19|20)\\d{2} ?/';
+  const NUMARA_ON = `(?:${TARIH_ON})?${NO_ON}`;
   // Sıra önemlidir: aynı yerde başlayan seçeneklerden ilk eşleşen alınır.
   const ANMA = [
     ['ibk', `${YP}?(?:ictiha(?:di|tlari|t) birlestirme (?:buyuk |hukuk |ceza )?genel kurulu${EK}|y?${kis('ibbgk')}|y?${kis('ibgk')}|y?${kis('ibk')})`],
@@ -114,13 +114,13 @@
     // Adı anılmadan çekimli yazılan mahkeme ("mahkemece", "yerel mahkemenin", "Mahkemenizin") de yalnız numaranın hemen
     // önündeyken böyledir; "Dairesi'nin, mahkemece verilen karara ilişkin … E." atfında numara dairenindir.
     ['engel', `[a-z]*(?:(?:mahkemesi|mahkemeleri|mudurlugu|savciligi|hakimligi|noterligi|icra dairesi|hakem heyeti|baskanligi'?n[ae])${EK}|` +
-      `mahkeme(?:ce|nin|niz|miz)${EK}(?= ?(?:(?:esas(?: (?:no(?:su)?|numarasi|sayisi))?|e\\.?(?: ?no)?)\\.? ?:? ?)?(?:19|20)\\d{2} ?/))`],
+      `mahkeme(?:ce|nin|niz|miz)${EK}(?= ?${NO_ON}))`],
     // Denetlenen alt derece kararı: "yerel mahkeme kararı (2021/100 E. …)", "istinaf dairesinin 12.03.2021 tarihli ve 2021/3 E. …".
     // Engel değildir: yalnız hemen ardındaki numara alt derecenindir (altDereceNumarasi), sonrakiler yine dairenindir.
     ['alt', `(?:istinaf daire(?:si|sinin|since)|(?:yerel mahkeme|ilk derece(?: mahkeme)?) kararinin)(?= ?\\(? ?${NUMARA_ON})|` +
       `(?:yerel mahkeme|ilk derece(?: mahkeme)?|istinaf(?: dairesi)?) karar${EK}(?= ?[(:] ?${NUMARA_ON})|` +
       // Yalın "mahkeme 2021/100 E." ve araya karar tarihi giren "Mahkememizin 12.03.2021 tarihli ve 2021/100 E." (mahkemeninMi).
-      `ilk derece(?= ?\\(? ?${NUMARA_ON})|(?:(?:yuksek|yuce|ust|yerel|ilk derece) )?mahkeme(?:(?= ?\\(? ?${NUMARA_ON})|(?:ce|nin|niz|miz)${EK}(?= ?\\(? ?${TARIH_ON}${ESAS_ON}))`]
+      `ilk derece(?= ?\\(? ?${NUMARA_ON})|(?:(?:yuksek|yuce|ust|yerel|ilk derece) )?mahkeme(?:(?= ?\\(? ?${NUMARA_ON})|(?:ce|nin|niz|miz)${EK}(?= ?\\(? ?${TARIH_ON}${NO_ON}))`]
   ];
   // Yönelme eki ("Dairesine", "Daire'ye", "Kuruluna", "HGK'ya", "BAŞKANLIĞI'NA") dilekçenin gönderildiği yeri gösterir;
   // ardındaki "ESAS NO … KARAR NO …" alt mahkemenin dosyasıdır, künye değildir. AYM'ye "yapılan başvuru" bundan ayrıktır;
@@ -129,15 +129,29 @@
   // Bağlaç yalnız hemen ardından numara gelirse atıftır: "Dairesine ait olduğundan", "ait görülmekle" görevi anlatır.
   const ATIF_BAGLACI = new RegExp(`^ (?:ait|gore|nazaran|atfen|binaen|dayanarak) ${NUMARA_ON}`);
   const ANMA_RE = new RegExp(`(?<![a-z0-9])(?:${ANMA.map(([, kaynak]) => `(${kaynak})`).join('|')})`, 'g');
-  const NUM = '((?:19|20)\\d{2} ?/ ?(?:\\d{1,2}-)?\\d{1,7})(?!\\.?[0-9])';   // "2010/ 21.01.2010" sıra numarası değildir
+  // "2010/ 21.01.2010" sıra numarası değildir. Genel Kurul esasında daire öneki bulunur: "2013/7-591", "2017/(19)11-944".
+  const NUM = '((?:19|20)\\d{2} ?/ ?(?:(?:\\(\\d{1,2}\\) ?)?\\d{1,2}-)?\\d{1,7})(?!\\.?[0-9])';
   const E_ON = '(?:esas(?: (?:no(?:su)?|numarasi|sayisi))?|e\\.?(?: ?no)?)\\.? ?:? ?';
   const K_ON = '(?:karar(?: (?:no(?:su)?|numarasi|sayisi))?|k\\.?(?: ?no)?)\\.? ?:? ?';
   const E_SON = ` ?(?:esas|e)${S}\\.?`, K_SON = ` ?(?:karar|k)${S}\\.?`;
   const ARA = ' ?(?:[,;/-] ?)?(?:(?:ve|ile) )?';   // "E./K.", "E. - K.", "E. ve K."
-  // Tam E./K. çifti önce denenir. 1-2: etiket sonda · 3-4: etiket önde · 5-6: AYM başvurusu · 7-8: yalnız esas.
+  // Karar numarası esastan önce de yazılabilir ("Karar No: 2019/2 Esas No: 2017/1", "2019/2 K., 2017/1 E."). Ters çift, ardında eşsiz
+  // bir karar numarası kalmıyorsa geçerlidir: "karar 2017/1 E. 2019/2 K.", "K. 2016/9, E. 2017/1 K. 2019/2" olağan sıradadır. Ardışık
+  // ters çiftlerde en çok dört çift ileri bakılır; süre doğrusal kalır. "K.T.", "Karar Tarihi" karar numarasının etiketi değildir.
+  const YALIN_NUM = NUM.replace('(', '(?:');
+  const tersCift = (karar, esas, artan) => {
+    const devam = `${ARA}${karar(YALIN_NUM)}${ARA}${esas(YALIN_NUM)}`;
+    return `${karar(NUM)}${ARA}${esas(NUM)}(?=(?:${devam}){4}|(?:${devam}){0,3}(?!${artan}))`;
+  };
+  const TERS_ON = tersCift(no => K_ON + no, no => `${E_ON}${no}(?!-[0-9])`, `${ARA}${K_ON}${YALIN_NUM}| ?(?:karar|k|esas|e)${S}(?!\\.? ?tarih|\\.?t${S})`);
+  const TERS_SON = tersCift(no => no + K_SON, no => no + E_SON, `\\.?${ARA}${YALIN_NUM}${K_SON}`);
+  // Önünde karar etiketi bulunan numara ("K. 2019/2 E. 2017/bozuk") esas değildir; "… 2024/1 K. 2023/8427 E." önceki numaranın etiketidir.
+  const KARAR_ETIKETSIZ = '(?<!(?<![a-z0-9]|[0-9] )(?:karar (?:no(?:su)?|numarasi|sayisi)|k\\.?(?: ?no)?)\\.? ?:? ?)';
+  // Tam E./K. çifti önce denenir. 1-2: etiket sonda · 3-4: etiket önde · 5-6: AYM başvurusu · 7-8: yalnız esas ·
+  // 9-10 ve 11-12: ters çift (önce karar, sonra esas).
   const GRUP_RE = new RegExp(`(?<![a-z0-9])(?:${NUM}${E_SON}${ARA}${NUM}${K_SON}|${E_ON}${NUM}${ARA}${K_ON}${NUM}|` +
     `(?:b\\.? ?no|basvuru (?:no|numarasi))\\.? ?:? ?${NUM}|${NUM} (?:basvuru numarali|numarali basvuru|sayili basvuru)|` +
-    `${NUM}${E_SON}|${E_ON}${NUM}(?![a-z0-9/-]))`, 'g');
+    `(?=[12])${KARAR_ETIKETSIZ}${NUM}${E_SON}|${E_ON}${NUM}(?![a-z0-9/-])|${TERS_ON}|${TERS_SON})`, 'g');
   // Bozuk veya sınırda kesilmiş karar numarası, tek esaslı bir atfa indirgenmez. Bakış sınırlıdır; başka atfın K.'sine uzanmaz.
   const EKSIK_KARAR = new RegExp(`^${ARA}(?:${K_ON}(?![a-z])|[0-9]{4} ?/ ?[^,;()\\n]{1,30}${K_SON})`);
   // "E. sayılı dosyası", "esas sırasına kayıtlı" görülen dosyayı anlatır; karar atfı değildir.
@@ -250,7 +264,7 @@
     return { anmalar, altlar };
   }
 
-  const numara = s => s.replace(/ /g, '').replace(/\/0+(?=\d)/, '/').replace(/-0+(?=\d)/, '-');
+  const numara = s => s.replace(/ /g, '').replace(/([/()-])0+(?=\d)/g, '$1');
   function tarihOku(g, a, y) {
     const gun = Number(g), ay = Number(a), yil = Number(y);
     const d = new Date(Date.UTC(yil, ay - 1, gun));
@@ -358,8 +372,8 @@
       if (!bireysel && altDereceNumarasi(duz, alt, a, gb, gs)) { onceki = { anma: a, s: gs }; tuketilen = gs; continue; }
       const alan = { mahkeme: a.mahkeme, daire: a.daire, il: a.il };
       if (a.mahkeme === 'AYM') alan.daire = bireysel ? 'Bireysel başvuru' : 'Norm denetimi';
-      alan.esasNo = numara(bireysel || g[1] || g[3] || tekEsas);
-      alan.kararNo = bireysel || tekEsas ? null : numara(g[2] || g[4]);
+      alan.esasNo = numara(bireysel || tekEsas || g[1] || g[3] || g[10] || g[12]);
+      alan.kararNo = bireysel || tekEsas ? null : numara(g[2] || g[4] || g[9] || g[11]);
       const { tarih, once } = kararTarihi(duz, Math.max(bas, tuketilen), gb, gs, alan.kararNo);
       const bitis = tarih && !once ? tarih.s : gs;
       if (tarih?.iso) alan.tarih = tarih.iso;
@@ -453,7 +467,8 @@
     if (!k || !MAHKEMELER.has(k.mahkeme) || typeof k.daire !== 'string' || typeof k.esasNo !== 'string') return null;
     const o = { mahkeme: k.mahkeme, daire: k.daire };
     if (k.mahkeme === 'BAM' && typeof k.il === 'string') o.il = k.il;
-    o.esasNo = k.esasNo;
+    // Ayraçlı önceki daire ("2017/(19)11-944") yalnız yazımda kalır: alıcılar "2017/11-944" biçimini tanır, resmî kayıt da ayraçsızdır.
+    o.esasNo = k.esasNo.replace(/\(\d{1,2}\)/, '');
     o.kararNo = typeof k.kararNo === 'string' ? k.kararNo : null;
     if (ISO.test(k.tarih || '')) o.tarih = k.tarih;
     if (k.hatali === 'olmayan_daire' || k.hatali === 'gecersiz_tarih') o.hatali = k.hatali;

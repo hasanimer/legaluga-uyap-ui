@@ -89,6 +89,10 @@ test('kapanan sekmenin süren işi "Yarım kaldı" olur; canlı başka sekmenin 
   const d2 = kaydet(null, [G.ozetten(ozet(), { oturum: 'tab-a', now: 1000 })], 1000);
   assert.equal(G.birlestir([], d2, { oturum: 'tab-b', now: 1000 + G.SAHIPSIZ_MS - 1 })[0].uzak, true);
   assert.equal(G.birlestir([], d2, { oturum: 'tab-b', now: 1000 + G.SAHIPSIZ_MS + 1 })[0].yarim, true);
+  // Saat ileriyken yazılan nabız, saat düzelince çöken sekmenin işini saatlerce "başka sekmede sürüyor" göstermez; saniyelik fark canlıdır.
+  const ileri = 1000 + 3 * 3600000, d3 = kaydet(null, [G.ozetten(ozet(), { oturum: 'tab-a', now: ileri })], ileri);
+  assert.equal(G.birlestir([], d3, { oturum: 'tab-b', now: ileri - 5000 })[0].uzak, true);
+  assert.equal(G.birlestir([], d3, { oturum: 'tab-b', now: 1000 })[0].yarim, true);
   // Sahipsiz tek ZIP sürdürülemez: hata olarak kalır.
   const z = kaydet(null, [G.ozetten({ ...ozet(), kind: 'zip' }, { oturum: 'tab-a', now: 1000 })], 1000);
   assert.equal(G.birlestir([], z, { oturum: 'tab-b', now: 1000 + G.SAHIPSIZ_MS + 1 })[0].status, 'error');

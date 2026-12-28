@@ -25,11 +25,33 @@
     const digest = await crypto.subtle.digest('SHA-256', bytesOf(value));
     return Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2, '0')).join('');
   }
-  function covered(fontkitFont, value, id) {
+  // Yalnız paketin sabit başlıkları için: dağıtılan yazı tipi Türkçe harfleri taşımalıdır.
+  function covered(fontkitFont, value) {
     for (const ch of str(value)) {
       if (!fontkitFont.hasGlyphForCodePoint(ch.codePointAt(0)))
-        fail('font-glyph', `Türkçe paket fontu U+${ch.codePointAt(0).toString(16).toUpperCase()} karakterini içermiyor`, id);
+        fail('font-glyph', `Türkçe paket fontu U+${ch.codePointAt(0).toString(16).toUpperCase()} karakterini içermiyor`);
     }
+  }
+  // Evrakın adı, tarihi ve notları içindekilere ve eksik evrak raporuna çizilebilir karakterlerle yazılır: yazı tipinde
+  // olmayan karakter UDF çizicisindeki eşdeğeriyle (₺ → TL), eşdeğeri yoksa "?" yazılır; denetim karakteri ve sekme boşluk
+  // olur, görünmez biçim karakteri atılır. Kayıttaki ad değişmez.
+  const GORUNMEZ = /[\ufe00-\ufe0f\u200b-\u200d\u2060\ufeff\u00ad]/gu;
+  function cerceveMetni(fontkitFont, value) {
+    const has = ch => fontkitFont.hasGlyphForCodePoint(ch.codePointAt(0));
+    return Array.from(str(value).replace(GORUNMEZ, '').replace(/[\s\p{Cc}]/gu, ' '),
+      ch => has(ch) ? ch : globalThis.DurusmaPaketiUDF.esdegeri(ch, has) || '?').join('');
+  }
+  // Evraka ait hatalar toplanır: sorunlu evrakların hepsi aynı turda kimliğiyle bildirilir, işçi onları atlayıp paketi yeniden kurar.
+  async function evrakIsi(issues, item, is) {
+    try { await is(); } catch (error) {
+      if (error?.code === 'cancelled') throw error;
+      const bilinen = error instanceof PackageError;
+      issues.push({ id: item.id, code: bilinen ? error.code : 'pdf-structure',
+        message: bilinen ? error.message : `${item.title || item.id}: PDF yapısı çözülemedi` });
+    }
+  }
+  function sorunBildir(issues, code = issues[0]?.code) {
+    if (issues.length) throw Object.assign(new PackageError(code, `${issues.length} evrak hazırlanamadı`), { issues });
   }
 
   function object(doc, dict, key) {
@@ -214,18 +236,18 @@
       if (line) lines.push(line);
       return lines;
   }
-  function measureRows(font, entries) {
-    const rows = [];
-    for (const entry of entries) {
-      const lines = wrapLines(font, `${entry.title || entry.id} — ${entry.date || 'Tarih belirtilmemiş'}`, 430, 11);
-      const detail = [str(entry.sourceFormat).toUpperCase(), entry.relationship,
-        entry.dateSource === 'parent' ? 'Tarih ana evraktan alındı' : ''].filter(Boolean).join(' · ');
-      lines.push(...wrapLines(font, detail, 430, 11));
-      for (const warning of entry.warnings) lines.push(...wrapLines(font, `Uyarı: ${warning}`, 430, 11));
-      if (lines.length * 15 + 8 > 645)
-        fail('toc-layout', `${entry.title || entry.id}: içindekiler kaydı bir sayfaya sığmıyor`, entry.id);
-      rows.push({ entry, lines, height: Math.max(26, lines.length * 15 + 8) });
-    }
+  // satirla: metni çizilebilir karakterlere indirip verilen genişliğe böler (build kurar).
+  function measureRow(satirla, entry) {
+    const lines = satirla(`${entry.title || entry.id} — ${entry.date || 'Tarih belirtilmemiş'}`, 430, 11);
+    const detail = [str(entry.sourceFormat).toUpperCase(), entry.relationship,
+      entry.dateSource === 'parent' ? 'Tarih ana evraktan alındı' : ''].filter(Boolean).join(' · ');
+    lines.push(...satirla(detail, 430, 11));
+    for (const warning of entry.warnings) lines.push(...satirla(`Uyarı: ${warning}`, 430, 11));
+    if (lines.length * 15 + 8 > 645)
+      fail('toc-layout', `${entry.title || entry.id}: içindekiler kaydı bir sayfaya sığmıyor`, entry.id);
+    return { entry, lines, height: Math.max(26, lines.length * 15 + 8) };
+  }
+  function layoutToc(rows) {
     const pages = [[]]; let y = 700;
     for (const row of rows) {
       if (y - row.height < 55) { pages.push([]); y = 700; }
@@ -233,17 +255,37 @@
     }
     return pages;
   }
-  function measureReport(font, excluded) {
+  // Uzun kayıt kısaltılır: atlanan evrakın adı ya da nedeni raporu, dolayısıyla paketi düşürmez.
+  const RAPOR_SATIR = 40;
+  function measureReport(satirla, excluded) {
     if (!excluded.length) return [];
     const pages = [[]]; let y = 740;
     for (const entry of excluded) {
-      const lines = wrapLines(font, `${entry.title || entry.id}: ${entry.reason || 'Neden belirtilmedi'}`, 500, 10);
+      const lines = satirla(`${entry.title || entry.id}: ${entry.reason || 'Neden belirtilmedi'}`.slice(0, 6000), 500, 10);
+      if (lines.length > RAPOR_SATIR) lines.splice(RAPOR_SATIR - 1, lines.length, '…');
       const height = lines.length * 14 + 10;
-      if (height > 680) fail('report-layout', 'Eksik paket raporu kaydı bir sayfaya sığmıyor', entry.id);
       if (y - height < 55) { pages.push([]); y = 740; }
       pages.at(-1).push({ lines, y }); y -= height;
     }
     return pages;
+  }
+  // Sayfa sınırına içindekiler ve eksik evrak raporu dahildir. Evraklar paket sırasıyla yerleşir; sayfası ya da kaynak boyutu
+  // sığmayan atlanır ve sonrakilerin yerini tüketmez. Atlananlar raporu uzatırsa rapora bir sayfa daha ayrılıp baştan
+  // yerleştirilir (rapor en çok kayıt sayısı kadar sayfadır, döngü biter).
+  function sinirdanTasanlar(docs, excluded, satirla, { pages, bytes }) {
+    for (let rapor = measureReport(satirla, excluded).length; ; rapor++) {
+      const rows = [], tasan = []; let pageCount = 0, toplam = 0;
+      for (const { item, entry, row } of docs) {
+        const boyut = size(item.bytes), sorun = { id: item.id, title: item.title };
+        if (toplam + boyut > bytes)
+          tasan.push({ ...sorun, code: 'source-limit', message: 'Paketin toplam kaynak boyutu sınırı aşıldı; bu evrak sığmadı' });
+        else if (pageCount + entry.pageCount + layoutToc([...rows, row]).length + rapor > pages)
+          tasan.push({ ...sorun, code: 'page-limit',
+            message: `Paket, içindekiler ve rapor dahil en çok ${pages} sayfa olabilir; bu evrak (${entry.pageCount} sayfa) sığmadı` });
+        else { rows.push(row); pageCount += entry.pageCount; toplam += boyut; }
+      }
+      if (measureReport(satirla, [...excluded, ...tasan.map(x => ({ ...x, reason: x.message }))]).length <= rapor) return tasan;
+    }
   }
   // Vurgu yalnız çerçeve (H /O): Acrobat'ın varsayılan ters çevirmesi tıklanan satırı siyaha boyuyordu.
   function addGoTo(doc, page, rect, targetPage) {
@@ -267,6 +309,13 @@
     } finally { await task.destroy(); }
   }
 
+  // Paketin kaydına (içindekiler ve belge bilgisi) giren evrak satırı; sayfa numaraları yerleştirmeden sonra yazılır.
+  async function kayitKur(it, pageCount) {
+    return { id: it.id, title: it.title, date: it.date || null, dateSource: it.dateSource || null,
+      relationship: it.relationship || null, sourceFormat: it.sourceFormat || it.format,
+      sha256: it.originalSha256 || await sha256(it.bytes), warnings: it.warnings || [],
+      sourcePages: it.sourcePages || pageCount, pageCount, startPage: 0, endPage: 0 };
+  }
   async function build({ items, orderedIds, excluded = [], fontRegular, fontBold, signal,
     limits = {}, onProgress = /** @type {(ilerleme: { phase: string, itemId?: string, message: string }) => void} */ (() => {}),
     pdfjs = globalThis.DurusmaPaketiPDFJS }) {
@@ -286,93 +335,76 @@
       fail('selection', 'Paket seçimi veya evrak sayısı sınırı geçersiz');
     const ordered = orderedIds.map(id => byId.get(id));
     if (ordered.some(v => !v)) fail('selection', 'Seçilen evrak baytları eksik');
-    const inputSize = ordered.reduce((n, it) => n + size(it.bytes), 0);
-    if (inputSize > cap.sourceBytes) fail('source-limit', 'Kaynak boyutu sınırı aşıldı');
-    if (inputSize * 4 + size(fontRegular) + size(fontBold) > cap.maxWorkingBytes)
-      fail('memory-limit', 'Paket çalışma belleği tahmini sınırı aşıyor; daha küçük bir paket seçin');
+    // Kaynak boyutu hem kendi sınırına hem çalışma belleği tahminine (kaynağın dört katı ve yazı tipleri) sığmalıdır.
+    const byteCap = Math.min(cap.sourceBytes, (cap.maxWorkingBytes - size(fontRegular) - size(fontBold)) / 4);
     for (const it of ordered) {
       if (str(it.title).length > 2000 || str(it.date).length > 100 || str(it.relationship).length > 500)
         fail('metadata-limit', 'Evrak adı veya açıklaması çok uzun', it.id);
-      covered(glyphRegular, `${it.title || it.id} — ${it.date || 'Tarih belirtilmemiş'}`, it.id);
-      covered(glyphRegular, str(it.relationship), it.id);
       if (!Array.isArray(it.warnings || []) || (it.warnings || []).length > 300 ||
           (it.warnings || []).some(w => typeof w !== 'string' || w.length > 2000))
         fail('metadata-limit', 'Evrak dönüşüm uyarıları geçersiz', it.id);
-      for (const warning of it.warnings || []) covered(glyphRegular, warning, it.id);
     }
-    for (const ex of excluded) {
-      if (str(ex.title).length > 2000 || str(ex.reason).length > 4000)
-        fail('report-layout', 'Eksik paket raporu kaydı çok uzun', ex.id);
-      covered(glyphRegular, `${ex.title || ex.id}: ${ex.reason || 'Neden belirtilmedi'}`, ex.id);
-    }
-    const docs = [], sourceTexts = [], issues = []; let inspectedPages = 0;
+    const out = await PDFDocument.create(); out.registerFontkit(KIT);
+    const regular = await out.embedFont(bytesOf(fontRegular), { subset: true });
+    const bold = await out.embedFont(bytesOf(fontBold), { subset: true });
+    const satirla = (value, width, fontSize) => wrapLines(regular, cerceveMetni(glyphRegular, value), width, fontSize);
+    const docs = [], issues = []; let inspectedPages = 0, sourceBytes = 0;
     for (const it of ordered) {
       signalCheck(signal);
-      try {
+      await evrakIsi(issues, it, async () => {
         if (str(it.format).toLowerCase() !== 'pdf') fail('format', `${it.title || it.id}: PDF dönüştürücüsü bekleniyor`, it.id);
+        // Tek başına boyut sınırını aşan evrak açılmaz; yerleştirmede sınır nedeniyle bildirilir.
+        if (size(it.bytes) > byteCap) { docs.push({ item: it }); return; }
         let doc;
         try { doc = await PDFDocument.load(bytesOf(it.bytes), { throwOnInvalidObject: true, updateMetadata: false }); }
         catch { fail('pdf-load', `${it.title || it.id}: PDF açılamadı veya şifreli`, it.id); }
         inspectFeatures(doc, it.id);
         const pages = doc.getPages();
-        // Sayfalar yalnız evrak kabul edilince sayılır: reddedilen evrak sonrakilerin sınırını tüketmez.
-        if (inspectedPages + pages.length > cap.pages) fail('page-limit', 'Kaynak sayfa sayısı sınırı aşıldı', it.id);
-        // İç bağlantının hedef sayfası burada doğrulanır; birleştirme aşamasındaki hata evrakı değil paketi düşürür.
+        // İç bağlantının hedef sayfası burada doğrulanır; sorun birleştirmeden önce, ucuza bulunur.
         for (const a of pages.flatMap(page => annotations(doc, page, it.id)))
           if (a.subtype === '/Link') sourceTarget(doc, a.target, it.id);
-        const texts = await extractedTexts(pdfjs, it.bytes);
-        if (texts.length !== pages.length) fail('pdf-text', 'PDF metin denetimi sayfa sayısı uyuşmuyor', it.id);
-        inspectedPages += pages.length;
-        docs.push({ item: it, doc, pages }); sourceTexts.push(texts);
+        const entry = await kayitKur(it, pages.length);
+        const row = measureRow(satirla, entry);
+        // Toplamı sınırı aşan seçim aşağıda zaten bildirilip yeniden kurulur: sınırdan sonraki evrakların metni boşuna okunmaz,
+        // açılmış hâli bellekte tutulmaz; yerleştirme için sayfa sayısı ve içindekiler satırı yeter.
+        const sigar = inspectedPages + pages.length <= cap.pages && sourceBytes + size(it.bytes) <= byteCap;
+        const texts = sigar ? await extractedTexts(pdfjs, it.bytes) : null;
+        if (texts && texts.length !== pages.length) fail('pdf-text', 'PDF metin denetimi sayfa sayısı uyuşmuyor', it.id);
+        // Boyut ve sayfa yalnız evrak kabul edilince sayılır: reddedilen evrak sonrakilerin sınırını tüketmez.
+        sourceBytes += size(it.bytes); inspectedPages += pages.length;
+        docs.push(sigar ? { item: it, doc, pages, texts, entry, row } : { item: it, entry, row });
         onProgress({ phase: 'inspect', itemId: it.id,
           message: `${docs.length}/${ordered.length} evrak kontrol edildi · ${it.title || 'Evrak'}` });
-      } catch (error) {
-        if (error?.code === 'cancelled') throw error;
-        issues.push({ id: it.id, code: error?.code || 'pdf-structure',
-          message: error?.code ? error.message : `${it.title || it.id}: PDF yapısı çözülemedi` });
-      }
-    }
-    if (issues.length) {
-      const error = /** @type {PackageError & { issues?: object[] }} */ (new PackageError('preflight', `${issues.length} evrak hazırlanamadı`));
-      error.issues = issues; throw error;
-    }
-    const sourceCount = docs.reduce((n, d) => n + d.pages.length, 0);
-    if (!sourceCount || sourceCount > cap.pages) fail('page-limit', 'Paket sayfa sınırı aşıldı');
-    const out = await PDFDocument.create(); out.registerFontkit(KIT);
-    const regular = await out.embedFont(bytesOf(fontRegular), { subset: true });
-    const bold = await out.embedFont(bytesOf(fontBold), { subset: true });
-    let entries = await Promise.all(docs.map(async d => ({ id: d.item.id, title: d.item.title,
-      date: d.item.date || null, dateSource: d.item.dateSource || null,
-      relationship: d.item.relationship || null,
-      sourceFormat: d.item.sourceFormat || d.item.format,
-      sha256: d.item.originalSha256 || await sha256(d.item.bytes),
-      warnings: d.item.warnings || [], sourcePages: d.item.sourcePages || d.pages.length,
-      pageCount: d.pages.length, startPage: 0, endPage: 0 })));
-    const tocLayout = measureRows(regular, entries);
-    const reportLayout = measureReport(regular, excluded);
-    const reportCount = reportLayout.length;
-    let nextPage = tocLayout.length + reportCount + 1;
-    entries = entries.map(e => ({ ...e, startPage: nextPage, endPage: (nextPage += e.pageCount) - 1 }));
-    const tocPages = tocLayout.map(() => out.addPage(PAGE));
-    const reportPages = Array.from({ length: reportCount }, () => out.addPage(PAGE));
-    const copied = [];
-    for (const d of docs) {
-      signalCheck(signal);
-      const pages = await out.copyPages(d.doc, d.pages.map((_, i) => i));
-      for (const page of pages) out.addPage(page);
-      relink(d.doc, out, d.pages, pages, d.item.id);
-      pages.forEach(page => {
-        const crop = effectiveCrop(page, d.item.id), angle = rotation(page, d.item.id), unit = pageUnit(out, page, d.item.id);
-        clampAnnotations(out, page, crop, d.item.id);
-        clipOriginal(page, crop);
-        extendBox(page, crop, angle, unit);
-        copied.push({ page, crop, angle, unit, id: d.item.id });
       });
-      onProgress({ phase: 'copy', itemId: d.item.id,
-        message: `Sayfalar birleştiriliyor · ${d.item.title || 'Evrak'}` });
     }
-    const total = out.getPageCount();
-    if (total > cap.pages) fail('page-limit', 'İçindekiler dahil sayfa sınırı aşıldı');
+    sorunBildir(issues, 'preflight');
+    sorunBildir(sinirdanTasanlar(docs, excluded, satirla, { pages: cap.pages, bytes: byteCap }), 'preflight');
+    const entries = docs.map(d => d.entry);
+    const tocLayout = layoutToc(docs.map(d => d.row));
+    const reportLayout = measureReport(satirla, excluded);
+    let nextPage = tocLayout.length + reportLayout.length + 1;
+    for (const e of entries) { e.startPage = nextPage; e.endPage = (nextPage += e.pageCount) - 1; }
+    const total = nextPage - 1;
+    const tocPages = tocLayout.map(() => out.addPage(PAGE));
+    const reportPages = reportLayout.map(() => out.addPage(PAGE));
+    for (const { item, doc, pages, entry } of docs) {
+      signalCheck(signal);
+      await evrakIsi(issues, item, async () => {
+        const copied = await out.copyPages(doc, pages.map((_, i) => i));
+        for (const page of copied) out.addPage(page);
+        relink(doc, out, pages, copied, item.id);
+        copied.forEach((page, i) => {
+          const crop = effectiveCrop(page, item.id), angle = rotation(page, item.id), unit = pageUnit(out, page, item.id);
+          clampAnnotations(out, page, crop, item.id);
+          clipOriginal(page, crop);
+          extendBox(page, crop, angle, unit);
+          footer(page, regular, entry.startPage + i, total, crop, angle, unit, item.id);
+        });
+      });
+      onProgress({ phase: 'copy', itemId: item.id,
+        message: `Sayfalar birleştiriliyor · ${item.title || 'Evrak'}` });
+    }
+    sorunBildir(issues);
     tocLayout.forEach((rows, pi) => {
       const pg = tocPages[pi];
       pg.drawText(`Duruşma Paketi — İçindekiler ${pi + 1}`, { x: 44, y: 790, size: 19, font: bold });
@@ -381,7 +413,7 @@
       pg.drawText('Paket numaraları bu PDF içindir; kaynak evrakın sayfa numaraları farklı olabilir.',
         { x: 44, y: 750, size: 10, font: regular });
       rows.forEach(row => {
-        const entry = entries.find(e => e.id === row.entry.id);
+        const { entry } = row;
         row.lines.forEach((line, li) => pg.drawText(line, { x: 48, y: row.y - li * 15, size: 11, font: regular }));
         pg.drawText(`${entry.startPage}–${entry.endPage}`, { x: 485, y: row.y, size: 11, font: regular });
         // Bağlantı alanı yalnız bu kaydın satırlarını kaplar (ilk satırın üstünden son satırın altına); bir sonraki
@@ -398,29 +430,28 @@
       reportLayout[pi].forEach(row => row.lines.forEach((line, i) =>
         pg.drawText(line, { x: 46, y: row.y - i * 14, size: 10, font: regular })));
     });
-    out.getPages().forEach((page, i) => {
-      const source = copied[i - tocPages.length - reportPages.length];
-      const crop = source?.crop || page.getCropBox();
-      const angle = source?.angle || 0, unit = source?.unit || 1;
-      if (!source) { clipOriginal(page, crop); extendBox(page, crop, 0, 1); }
-      footer(page, regular, i + 1, total, crop, angle, unit, source?.id);
+    [...tocPages, ...reportPages].forEach((page, i) => {
+      const crop = page.getCropBox();
+      clipOriginal(page, crop); extendBox(page, crop, 0, 1);
+      footer(page, regular, i + 1, total, crop, 0, 1);
     });
     signalCheck(signal);
     const output = await out.save();
     if (output.byteLength > cap.outputBytes) fail('output-limit', 'Paket dosyası boyut sınırı aşıldı');
     const text = await extractedTexts(pdfjs, output);
-    let index = tocPages.length + reportPages.length;
-    for (let di = 0; di < docs.length; di++) {
-      for (let pi = 0; pi < docs[di].pages.length; pi++, index++) {
-        const actual = [...text[index]];
-        const footerIndex = actual.lastIndexOf(`Paket sayfası ${index + 1} / ${total}`);
-        if (footerIndex < 0) fail('footer-text', 'Paket sayfa numarası metin katmanında yok', docs[di].item.id);
-        actual.splice(footerIndex, 1);
-        const expected = sourceTexts[di][pi];
-        if (JSON.stringify(actual) !== JSON.stringify(expected))
-          fail('crop-text-exposure', `${docs[di].item.title || docs[di].item.id}: kaynak metin görünümü değişti`, docs[di].item.id);
-      }
+    for (const { item, texts, entry } of docs) {
+      await evrakIsi(issues, item, async () => {
+        texts.forEach((expected, i) => {
+          const no = entry.startPage + i, actual = [...text[no - 1]];
+          const footerIndex = actual.lastIndexOf(`Paket sayfası ${no} / ${total}`);
+          if (footerIndex < 0) fail('footer-text', 'Paket sayfa numarası metin katmanında yok', item.id);
+          actual.splice(footerIndex, 1);
+          if (JSON.stringify(actual) !== JSON.stringify(expected))
+            fail('crop-text-exposure', `${item.title || item.id}: kaynak metin görünümü değişti`, item.id);
+        });
+      });
     }
+    sorunBildir(issues);
     return { bytes: output, pageCount: total, entries, incomplete: excluded.length > 0 };
   }
   globalThis.DurusmaPaketiPDF = Object.freeze({ build, PackageError });

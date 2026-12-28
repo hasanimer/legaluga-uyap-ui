@@ -651,7 +651,7 @@
       const notlar = !zipTamGerekli(selection) && (yinelenen || dusen) ? [yinelenen && `${fmtNum(yinelenen)} yinelenen satır çıkarıldı.`,
         dusen && `${fmtNum(dusen)} satır ayırt edilemediği için plana alınamadı.`, `İndirme planında ${fmtNum(hedefler.length)} belge var.`] : [];
       if (zipState || yarimPlan()) notlar.push('Bu seçimler yeni indirme içindir. Tekrar deneme ve devam etme işlemleri önceki hedef listesini kullanır.');
-      return notlar.filter(Boolean).join(' ');
+      return [selection.inmemis && bulkTools?.parcaOnerisi(hedefler, inenler(), bulkChoice ? zipParts.checked : undefined).not, ...notlar].filter(Boolean).join(' ');
     }
     function zipAgacCiz() {
       const kismi = listeKismi(), supheli = !!kaynak?.list.kapsamNedeni?.length;
@@ -665,7 +665,7 @@
     function zipSync() {
       if (closed) return;
       const hedefler = zipAgacCiz(), count = hedefler.length, sayim = evrakSayim(hedefler);
-      if (bulkTools && !bulkChoice) zipParts.checked = count > bulkTools.PART_ENTRIES;
+      if (bulkTools && !bulkChoice) zipParts.checked = bulkTools.parcaOnerisi(hedefler, inenler()).parcali;
       const needsFullList = zipTamGerekli();
       const busy = mesgul('zip', 'banka', 'paket', 'bankaOkuma', 'tebligat', 'liste', 'belgePdf');
       const savedPlan = yarimPlan(), planVar = !!zipParts.checked && savedPlan;

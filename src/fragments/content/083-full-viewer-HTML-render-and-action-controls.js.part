@@ -20,14 +20,13 @@
         select.addEventListener('change', () => { bankSelected = select.value; bankNotice = ''; malCard?.bildir(''); bankDraw(); });
         stop.addEventListener('click', () => bankRun?.ac.abort());
         // Malvarlığı kaydı okunamazsa banka kaydı yine açılır; kart bunu kendi bölümünde söyler.
-        const kayitOku = async () => { const bekleme = bankAPI.paidResult(rec.key, () => closed, ileti => { bankRun = { ac: new AbortController(), paid: true }; bankNotice = ileti; bankDraw(); zipSync(); }), uyari = bekleme && await bekleme; if (bekleme) { bankRun = null; zipSync(); } const [banka, mal] = await Promise.all([chrome.storage.local.get('uhdBankChecks'), globalThis.UHDStorage.malvarligiOku(rec.key).catch(() => null)]); return { ...banka, mal, uyari }; };
-        bankKayitKilidi().then(kilit => kilit ? { kilit } : kayitOku()).then(({ kilit, uhdBankChecks, mal, uyari }) => {
+        const kayitOku = async () => { const bekleme = bankAPI.paidResult(rec.key, () => closed, ileti => { bankRun = { ac: new AbortController(), paid: true }; bankNotice = ileti; bankDraw(); zipSync(); }), uyari = bekleme && await bekleme; if (bekleme) { bankRun = null; zipSync(); } const [banka, mal] = await Promise.all([globalThis.UHDStorage.bankaOku(rec.key), globalThis.UHDStorage.malvarligiOku(rec.key).catch(() => null)]); return { banka, mal, uyari }; };
+        bankKayitKilidi().then(kilit => kilit ? { kilit } : kayitOku()).then(({ kilit, banka, mal, uyari }) => {
           if (closed) return; if (kilit) { bankNotice = kilit; bankDraw(); return; }
           malCard?.yukle(mal);
           if (!bankRun && typeof uyari === 'string') bankNotice = uyari;
           bankOto = !uyari && !bankRun && !bankBorrowers.length;   // yalnız borçlu listesi; banka ve malvarlığı sorgusu tıklama ister
-          const saved = uhdBankChecks && bankChecks.sanitizeStore(uhdBankChecks).files[rec.key]?.subjects || {};
-          for (const [key, snapshot] of Object.entries(saved)) if (!bankSubjects[key] || bankSubjects[key].at < snapshot.at) bankSubjects[key] = snapshot;
+          for (const [key, snapshot] of Object.entries(banka)) if (!bankSubjects[key] || bankSubjects[key].at < snapshot.at) bankSubjects[key] = snapshot;
           if (!bankBorrowers.length) {
             select.replaceChildren(el('option', { value: '' }, 'Borçlu seçin'), ...Object.values(bankSubjects).map(s => el('option', { value: s.debtorKey }, s.debtorLabel)));
             const keys = Object.keys(bankSubjects); bankSelected = keys.length === 1 ? keys[0] : ''; select.value = bankSelected;

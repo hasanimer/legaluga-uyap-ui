@@ -673,7 +673,7 @@ test('yuzenBar canlı ilerleme, mola geri sayımı, duraklatma ve görünürlük
   assert.equal(h.part('percent').textContent, '%30');
   assert.equal(h.part('fill').attrs.style, 'width:30%');
   assert.equal(h.part('queue').textContent, '+1 sırada');
-  assert.match(h.part('meta').textContent, /15 \/ 50 evrak alındı · 10 kaydedildi · Bu parça: 2 MiB · 1 dk 5 sn/);
+  assert.match(h.part('meta').textContent, /15 \/ 50 evrak işlendi · 10 kaydedildi · Bu parça: 2 MiB · 1 dk 5 sn/);
   assert.equal(h.part('current').textContent, 'Evrak: Bilirkişi Raporu');
   assert.equal(h.timers.size, 1);
 
@@ -686,6 +686,14 @@ test('yuzenBar canlı ilerleme, mola geri sayımı, duraklatma ve görünürlük
   assert.equal(h.part('phase').textContent, 'Mola · 30 sn');
   h.tick(5000);
   assert.equal(h.part('phase').textContent, 'Mola · 25 sn');
+
+  // “İNDİRİLEMEDİ” notuyla geçilen evrak işlenmiştir ama kaydedilmemiştir; İndirmeler kartı da aynı sayıyı gösterir.
+  h.update([job({ status: 'running', phase: 'fetching', saved: 100, skipped: 20, total: 400, elapsedMs: 0 })]);
+  assert.match(h.part('meta').textContent, /^100 \/ 400 evrak işlendi · 80 kaydedildi/);
+  assert.match(h.part('progress').attrs['aria-valuetext'], /100 \/ 400 evrak işlendi · 80 kaydedildi/);
+  h.update([job({ kind: 'zip', key: 'zip:file-a', status: 'running', phase: 'fetching', saved: 3, total: 12, elapsedMs: 0 })]);
+  assert.match(h.part('meta').textContent, /^3 \/ 12 evrak alındı(?! · \d+ kaydedildi)/, 'tek ZIP diske bitince yazılır');
+  h.update([job({ status: 'running', phase: 'fetching', saved: 10, inPart: 5, total: 50, elapsedMs: 68000 })]);
 
   // Panel ya da dosya penceresi açılınca gizlenir ve zamanlayıcı durur.
   acik = false;

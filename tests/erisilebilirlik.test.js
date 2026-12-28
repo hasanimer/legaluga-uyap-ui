@@ -199,6 +199,21 @@ test('Cam ve Yılbaşı temalarında metin/zemin çiftleri, zemin degradesi ve �
   assert.deepEqual(dusuk, []);
 });
 
+// Vurgu müvekkil adının (--accent-text) ve vekil adının (--muted) içinde de çizilir. Kendi rengini yazmazsa bu renkleri miras
+// alır ve yeşil zeminde okunmaz; miras alan kural bu yüzden kartın bütün metin renkleriyle ölçülür.
+test('arama eşleşmesinin vurgusu her temada WCAG AA kontrastını karşılar', () => {
+  const mark = PANEL.filter(r => !r.kosul && r.secici === '.uhd mark').map(r => bildirimler(r.govde))[0], dusuk = [];
+  for (const [ad, simgeler] of Object.entries({ ...TEMALAR, ...EK_TEMA_SIMGELERI })) {
+    const kendi = renk((ad.startsWith('koyu') && koyuDeger('.uhd mark', 'color')) || mark.get('color'), simgeler);
+    const metinler = kendi ? [['vurgu', kendi]] : ['text', 'muted', 'accent-text'].map(m => [m, renk(`var(--${m})`, simgeler)]);
+    for (const [m, metin] of metinler) {
+      const oran = kontrast(metin, renk(mark.get('background'), simgeler));
+      if (!(oran >= 4.5)) dusuk.push(`${ad} ${m}: ${oran.toFixed(2)}:1`);
+    }
+  }
+  assert.deepEqual(dusuk, []);
+});
+
 // Sayfa kabuğunun tema simgeleri: :host açık, :host([data-theme=dark]) koyu temayı yazar.
 function kabukSimgeleri(secici) {
   const blok = SAYFA.filter(r => !r.kosul && r.secici === secici);

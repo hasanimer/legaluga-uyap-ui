@@ -1,7 +1,7 @@
 'use strict';
 /* global module */
 // Legaluga Masaüstü eşitlemesi (isteğe bağlı, varsayılan kapalı). Eklenti verisi şifreli depoda durduğu için masaüstü
-// uygulaması onu okuyamaz; kullanıcı açarsa dosya künyeleri, duruşma tarihleri ve eşitleme klasörüne inen arşivlerin yolları
+// uygulaması onu okuyamaz; kullanıcı açarsa dosya künyeleri, duruşma bilgileri ve eşitleme klasörüne inen arşivlerin yolları
 // İndirilenler/Legaluga-Senkron/legaluga-senkron.json dosyasına ŞİFRESİZ yazılır, klasör düzenindeki arşivler de aynı klasörün
 // arsivler/ alt klasörüne iner. Yeni izin gerekmez (yalnız "downloads").
 // Dosyaya yalnız aşağıdaki beyaz listedeki alanlar girer: taraf, müvekkil ve vekil adı, kimlik numarası, hesap ve oturum bilgisi
@@ -18,7 +18,7 @@
   // ve son yazının özeti ({ at, dosya, durusma, arsiv, bayt, ozet, hata }).
   const AYAR = 'uhdSenkronAyar', KAYIT = 'uhdSenkronArsiv', DURUM = 'uhdSenkronDurum';
   const AZAMI_BAYT = 6_000_000, AZAMI_SATIR = 5000, YOL_AZAMI = 180, KLASOR_ASGARI = 16, KLASOR_AZAMI = 100, DOSYA_BASI_ARSIV = 200, ANAHTAR_AZAMI = 200;
-  const UYARI = 'Dosya künyeleri, duruşma tarihleri ve indirdiğiniz arşivler İndirilenler/Legaluga-Senkron klasörüne şifresiz kopyalanır.';
+  const UYARI = 'Dosya künyeleri, duruşmaların tarihi, saati, işlemi ve sonucu ile indirdiğiniz arşivler İndirilenler/Legaluga-Senkron klasörüne şifresiz kopyalanır.';
   const UYAP = 'https://avukat.uyap.gov.tr/';
   const GUN = /^\d{4}-\d{2}-\d{2}$/, SAAT = /^(?:[01]\d|2[0-3]):[0-5]\d$/;
 
@@ -549,7 +549,7 @@
     const kutu = el('input', { type: 'checkbox', 'data-senkron': 'acik' });
     const giriste = el('input', { type: 'checkbox', 'data-senkron': 'giriste' });
     const dugme = el('button', { class: 'btn sm', type: 'button', 'data-senkron': 'simdi',
-      title: 'Dosya künyelerini ve duruşma tarihlerini eşitleme klasörüne şimdi yeniden yazar.' }, 'Şimdi eşitle');
+      title: 'Dosya künyelerini ve duruşma bilgilerini eşitleme klasörüne şimdi yeniden yazar.' }, 'Şimdi eşitle');
     const durum = el('div', { class: 'hint', 'data-senkron': 'durum', role: 'status' });
     let ayarAni;
     const beklet = bekle => {
