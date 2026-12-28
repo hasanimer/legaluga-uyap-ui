@@ -2,6 +2,13 @@
 
 Legaluga UYAP Asistanı sürüm notları; en yeni sürüm üsttedir. Mağazada yayımlanan sürüm ayrıca kontrol edilmelidir; buradaki yeni özelliklerin tamamı mağaza sürümünde henüz bulunmayabilir.
 
+## 1.19.93
+
+- **Eksik gelen dosya listesi:** UYAP 500'den fazla dosyalı bir listenin sayfasını eksik gönderirse güncelleme artık kalan sayfaları da ister. Önceden listeyi bitmiş sayıyordu ve gelmeyen dosyaların eski kayıtları silinebiliyordu. Liste yine eksik biterse eski kayıtlarınız korunur ve güncelleme özetinde uyarı yazar. Savcılık dosyalarında da böyledir.
+- **UYAP'ın bildirdiği sayı tutmazsa:** daha kısa bir listede UYAP bildirdiğinden az kayıt gönderirse güncelleme özeti bunu yazar (örneğin 20 yerine 18). Bu yalnız bilgi notudur, güncelleme tamamlanmış sayılır.
+- **Yeni evrak'ta Güncelle:** dosya listesi eksik gelirse bulunamayan dosyaya "açık dosya listesinde yok" denmez, yeni evrakına bakılamadığı yazar.
+- **Toplu İcra Dosyası Özeti:** 500'den fazla dosyalı bir icra dairesinin listesi eksik gelirse UYAP'ın bildirdiği ve gönderdiği dosya sayısı ekranda yazar.
+
 ## 1.19.92
 
 - **Legaluga Masaüstü ile iki yönlü eşitleme:** eklenti ve Legaluga Masaüstü artık dosya ve duruşma listelerini doğrudan birbirine aktarır. Ayarlar'daki Legaluga Masaüstü bölümünde **Masaüstüne bağla**'ya basın ve uygulamanın gösterdiği 6 haneli kodu yazın. Kod bir kez istenir. Legaluga Masaüstü'nün 4.0.3 ya da daha yeni sürümü gerekir.
