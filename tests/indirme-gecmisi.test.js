@@ -406,3 +406,18 @@ test('sürüm yayınını kaçıran sekme dönüşte sürümü yeniden okur; red
   s.surum = 'e3'; await s.goster({ id: 'yeni', saved: 50 }, 60); assert.equal(s.reddedilen, 1);
   await s.goster({ id: 'sonraki' }); assert.equal(s.yazilar.at(-1), 'running'); assert.equal(s.reddedilen, 1); s.sync.kapat();
 });
+
+test('korumanın durdurduğu iş geçmişte işaretli kalır; sayfa yenilenince yerel planın yerine görünür, süren ve biten işte bulunmaz', () => {
+  const durmus = G.ozetten(ozet({ status: 'paused', phase: 'idle', inPart: 0, koruma: 900 }), { oturum: 'tab-a', now: 1000 });
+  assert.equal(durmus.koruma, 900);
+  for (const koruma of [0, -1, 'x', null, undefined]) assert.equal('koruma' in G.ozetten(ozet({ status: 'paused', phase: 'idle', koruma }), { now: 1000 }), false);
+  assert.equal('koruma' in G.ozetten(ozet({ koruma: 900 }), { now: 1000 }), false, 'süren iş');
+  assert.equal('koruma' in G.ozetten(ozet({ status: 'complete', phase: 'idle', koruma: 900 }), { now: 1000 }), false, 'biten iş');
+  const d = kaydet(null, [durmus], 1000), yerel = ozet({ status: 'paused', phase: 'idle', inPart: 0, updatedAt: 3000 });
+  const tek = local => G.birlestir(local, d, { oturum: 'tab-b', now: 3000 })[0];
+  assert.equal(tek([]).koruma, 900);
+  assert.equal(tek([yerel]).koruma, 900, 'yalnız planı izleyen yeni sayfa nedeni siler');
+  assert.equal(tek([{ ...yerel, id: 'plan-b' }]).koruma, undefined, 'başka planın nedeni taşınmaz');
+  assert.equal(tek([ozet({ updatedAt: 3000 })]).koruma, undefined, 'sürdürülen iş');
+  assert.equal(tek([{ ...yerel, status: 'complete' }]).koruma, undefined);
+});
