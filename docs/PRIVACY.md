@@ -1,6 +1,6 @@
 # Legaluga UYAP Asistanı gizlilik politikası
 
-Son güncelleme: **28 Aralık 2026** · **1.19.93** sürümü için hazırlanmıştır. Özellikler kurulu sürüme göre farklı olabilir.
+Son güncelleme: **29 Aralık 2026** · **1.19.93** sürümü için hazırlanmıştır. Özellikler kurulu sürüme göre farklı olabilir.
 
 ## Kısaca
 
@@ -27,6 +27,8 @@ Notlar, hatırlatma tarihleri, filtreler, görüldü işaretleri, gizlenen dosya
 **Gizlilik modu.** Açık sekmede, desteklenen UYAP ve uzantı ekranlarındaki ad, dosya ve evrak bilgilerini görsel olarak örter. Sayfa yenilenince kapanır. Kayıtları silmez veya değiştirmez, dışa aktarılan dosyaları maskelemez ve erişim denetimi yerine geçmez.
 
 **Bildirimler ve Günüm.** UYAP ana sayfasındaki duyuruların başlığı ve düz metin özeti, okunma, arşiv ve hatırlatma bilgisi her UYAP hesabı için ayrı, son 30 kayıtla sınırlı olarak şifreli yerel depoda tutulur. Gizleme tercihi, duyurunun içeriğinden üretilen özet değeriyle saklanır. Günüm kartı ve değişiklik özeti cihazınızdaki güncelleme kayıtlarından hazırlanır; kartın gösterildiği gün ve otomatik açılma tercihiniz saklanır. Bildirim geçmişi, gizleme ve Günüm tercihleri yedeğe girmez ve dışarı gönderilmez.
+
+**UYAP kapalıyken günlük hatırlatma.** Varsayılan olarak kapalıdır. Açarsanız Chrome açıkken her UYAP hesabı için günde en çok bir bilgisayar bildirimi gösterilir. Bildirimde yalnız sayılar (günü gelen not, yarınki ve cuma günleri pazartesinin duruşmaları), sayılan günün tarihi ve duruşma listesinin yaşı bulunur; ad, dosya numarası, mahkeme ve not metni bulunmaz. Hesaplama cihazınızda, son girilen UYAP hesabının kayıtlarıyla yapılır; hiçbir yere istek gönderilmez. Bildirim UYAP oturumu kapalıyken de görünür ve işletim sisteminin bildirim merkezinde kalabilir. Seçiminiz, son gösterilen gün ve bildirimin açacağı görünüm her hesap için ayrı ve şifreli saklanır, yedeğe girmez.
 
 **Sorun bildir.** Uzantı sürümü, işlem durumu ve adımı, tanımlı destek kodu ve süre, siz düğmeye bastığınızda panoya kopyalanır. Ad, dosya numarası ve serbest hata metni eklenmez. Uzantı bu metni kendiliğinden göndermez.
 
@@ -126,6 +128,8 @@ Aynı bölümdeki **Masaüstüne bağla** ayrı ve isteğe bağlı bir adımdır
 - `scripting` — İzinli UYAP/PTT sekmelerinde paketlenmiş içerik betiklerini çalıştırma ve isteğinizle hazırlanan dilekçeyi UYAP Doküman Editörü sekmesinde açma.
 - `offscreen` — Kullanıcının başlattığı resmî PTT sorgusunu geçici görünmeyen belgede yürütme.
 - `declarativeNetRequestWithHostAccess` — Yalnız geçici PTT sorgu çerçevesinin yüklenmesi için gerekli yanıt başlıklarını sorgu boyunca düzenleme.
+- `alarms` — Yalnız **UYAP kapalıyken günlük hatırlatma** açıkken saatte bir yerel denetim. Ağ isteği göndermez.
+- `notifications` (isteğe bağlı) — Yalnız **UYAP kapalıyken günlük hatırlatma** açılırken sorulur; günlük bildirimi ve açılıştaki deneme bildirimini gösterme. Seçenek kapatılınca bildirim durur; verilen Chrome izni eklentide kalır.
 - `avukat.uyap.gov.tr` — Yetkili resmî oturumla dosya ve evrak işlemleri.
 - `www.ptt.gov.tr` — Kullanıcının seçtiği tebligatın resmî sorgusu.
 - `karararama.danistay.gov.tr` — Kullanıcının açtığı künye bağlantısında resmî Danıştay arama formunu hazırlama. Otomatik arama göndermez.
@@ -151,7 +155,7 @@ Gizlilik, düzeltme ve silme talepleri için Av. Hasan İmer Akın’a [info@leg
 
 Legaluga UYAP Asistanı is an independent Chrome extension developed by Hasan İmer Akın. It uses your authorized UYAP session to organize cases, documents, hearings and reminders. Documents and OCR are processed on your device. The extension does not upload documents to the developer or to an AI service.
 
-Case details, party names, notes, favorites, labels, financial summaries and download plans are stored locally. The extension keeps at most 1,000 files and 16 MiB of case history (safahat), and at most 10,000 files and 8 MiB of remaining balances; the oldest entries are removed when space runs out. Bank query results are kept for up to 5,000 cases and are never removed to make room; when storage for vehicle, real estate and enforcement case results is full, the oldest are removed only after you are told how many and confirm the query. The client directory is derived from party and attorney names. List privacy masks names, notes and the search input in the results interface. Case numbers, courts, labels, reminder dates, separate screens and exports remain visible.
+Case details, party names, notes, favorites, labels, financial summaries and download plans are stored locally. The extension keeps at most 1,000 files and 16 MiB of case history (safahat), and at most 10,000 files and 8 MiB of remaining balances; the oldest entries are removed when space runs out. Bank query results are kept for up to 5,000 cases and are never removed to make room; when storage for vehicle, real estate and enforcement case results is full, the oldest are removed only after you are told how many and confirm the query. The client directory is derived from party and attorney names. List privacy masks names, notes and the search input in the results interface. Case numbers, courts, labels, reminder dates, separate screens and exports remain visible. An optional daily reminder, off by default, shows only counts, the dates they refer to and the age of the hearing list; it makes no network request.
 
 Depending on the feature, the extension contacts UYAP or PTT for official records or tracking, and downloads Legaluga citation indexes by source, chamber and year. User actions can open the official UETS page, or a citation in Legaluga or the Council of State search page. A selected case summary with party names and amounts can be transferred locally to the Legaluga tax page. Only after confirmation, Google Calendar opens a one-hour draft that includes the court, case number, hearing date, start and end times and time zone. If UYAP lists them, the case type, status, permitted judge and e-hearing information are also included. Party names are added only if you tick the box for them. The address of the UYAP page is not sent. Network services can see your IP address.
 

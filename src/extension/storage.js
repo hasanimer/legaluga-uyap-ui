@@ -51,7 +51,8 @@
   // dışarıdan okunmaz ve yazılmaz. Kayıt yokken (hesap henüz tanınmadı) eski düz adlar kullanılır.
   const HESAP_ANAHTARLARI = new Set(['uhdIndex', 'uhdEvrakIzi', 'uhdJob', 'uhdProgress', 'uhdDurusmalar', 'uhdEvrakGoruldu', 'uhdGizli',
     'uhdNotes', 'uhdRecent', 'uhdSafahat', 'uhdBalances', 'uhdBankChecks', 'uhdMalvarligi', 'uhdSureler', 'uhdBulkDownloadIndex', 'uhdPending', 'uhdIndirmeler', 'uhdZipBekleyen',
-    'uhdSenkronAyar', 'uhdSenkronArsiv', 'uhdSenkronDurum', 'uhdMasaustuDurusma']);
+    'uhdSenkronAyar', 'uhdSenkronArsiv', 'uhdSenkronDurum', 'uhdMasaustuDurusma',
+    'uhdHatirlatmaAyar', 'uhdHatirlatmaDurum']);
   // Sekmelere yayınlanmaz: evrak izini yalnız tarama, banka ve malvarlığı sonuçlarını yalnız açılan dosya ekranı (yalnız kendi
   // dosyasınınkini), kaydı süren tek ZIP'leri yalnız service worker okur.
   const YAYINSIZ = ['uhdEvrakIzi', 'uhdBankChecks', 'uhdMalvarligi', 'uhdZipBekleyen'];

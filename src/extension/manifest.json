@@ -17,7 +17,11 @@
     "downloads",
     "scripting",
     "offscreen",
-    "declarativeNetRequestWithHostAccess"
+    "declarativeNetRequestWithHostAccess",
+    "alarms"
+  ],
+  "optional_permissions": [
+    "notifications"
   ],
   "host_permissions": [
     "https://avukat.uyap.gov.tr/*",
