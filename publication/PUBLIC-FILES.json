@@ -40,7 +40,7 @@
     },
     {
       "path": "README.md",
-      "sha256": "3ed7fade298fc51ddbd13be0d285afc11e3f48ab668b3d00fc2a35b1f3962990"
+      "sha256": "d2bd5acb91fcb027aada11b0aba22ea02bb999b83c46be31b331c2686e0d57f8"
     },
     {
       "path": "SECURITY.md",
@@ -300,7 +300,7 @@
     },
     {
       "path": "src/extension/indirme-panel.js",
-      "sha256": "1984f4038150b1b521eaab847fc6c7e7ecd70795e856f186407bcc6a6843bff5"
+      "sha256": "2d38f91c6632c525edfcb7c027d5e209e6eb7f9233032f1cc5ced286a91aaf17"
     },
     {
       "path": "src/extension/kunye-ayikla.js",
@@ -320,7 +320,7 @@
     },
     {
       "path": "src/extension/onboarding.js",
-      "sha256": "c257c2e9446d0ea1de3f388a09009b158b5c2df448b8537bec5688819226ca5f"
+      "sha256": "71237f2678124d2c41969a464b35d68e71ae9e6a74f03adb572170afd39fdb32"
     },
     {
       "path": "src/extension/options.css",
@@ -768,11 +768,11 @@
     },
     {
       "path": "tests/indirme-panel.test.js",
-      "sha256": "d0689d64caf1b74264b5fcf293fe4c4a90543a0b551a701f9daeba502d6cde12"
+      "sha256": "9fa7ff2b6a0ba463b618071736de504f31ed003cb9d6fc011df5eb40b07062c2"
     },
     {
       "path": "tests/onboarding-ui.test.js",
-      "sha256": "151ebe2abd2a6f252d2d5b0bfb73784beb398937589cbd05685f78e282addf50"
+      "sha256": "403464f58482fbdd5cd789bb7a5b214801fa5525740aa7139af86e6e3f385eb1"
     },
     {
       "path": "tests/panel-kilidi.test.js",

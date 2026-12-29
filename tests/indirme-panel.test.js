@@ -537,8 +537,8 @@ test('Toplu indir sekmesinde indirme temposu seçilir; sayı alanları yalnız �
     assert.equal(h.bul(node => node.tag === 'legend')[0].textContent, 'İndirme temposu');
     assert.equal(secim.attrs['aria-label'], 'İndirme temposu');
     assert.equal(secim.attrs['data-pref'], 'indirmeTempo');
-    assert.deepEqual(plain(secim.kids.map(option => [option.attrs.value, option.textContent])), [['temkinli', 'Temkinli (varsayılan)'], ['otomatik', 'Otomatik'], ['hizli', 'Hızlı'], ['ozel', 'Özel']]);
-    assert.equal(secim.value, 'temkinli');
+    assert.deepEqual(plain(secim.kids.map(option => [option.attrs.value, option.textContent])), [['temkinli', 'Temkinli'], ['otomatik', 'Otomatik (varsayılan)'], ['hizli', 'Hızlı'], ['ozel', 'Özel']]);
+    assert.equal(secim.value, 'otomatik');
     assert.equal(kutu.hidden, true);
     assert.deepEqual(plain(girisler.map(giris => giris.attrs['data-pref'])), ALANLAR);
     assert.equal(girisler.every(giris => h.bul(node => node === giris).length && giris.attrs.type === 'number' && giris.attrs['aria-label']), true);
@@ -549,7 +549,7 @@ test('Toplu indir sekmesinde indirme temposu seçilir; sayı alanları yalnız �
     assert.match(h.kok.textContent, /bütün dosyalardaki toplu indirmeler için geçerlidir/);
     assert.match(h.kok.textContent, /Kısa aralık indirmeyi hızlandırır ama UYAP’ın otomatik etkinlik korumasına takılma olasılığını artırır/);
     assert.equal(h.bul(node => node.attrs['data-pref'] === 'hizliIndirme').length, 0);
-    assert.deepEqual(h.sorular.at(-1), { type: 'uhd-indirme-tempo', prefs: { indirmeTempo: 'temkinli', ...Object.fromEntries(ALANLAR.map(alan => [alan, null])) } });
+    assert.deepEqual(h.sorular.at(-1), { type: 'uhd-indirme-tempo', prefs: { indirmeTempo: 'otomatik', ...Object.fromEntries(ALANLAR.map(alan => [alan, null])) } });
 
     await secim.choose('ozel'); await flush();
     assert.equal(kutu.hidden, false);
@@ -586,13 +586,22 @@ test('Toplu indir sekmesinde indirme temposu seçilir; sayı alanları yalnız �
   }
 });
 
-test('tempo denetimi chrome erişimi olmadan da çizilir: Temkinli gösterir, tahmin boş kalır', async () => {
+test('tempo denetimi kayıtlı seçimi varsayılanla değiştirmez: kapatılmış eski işaret ve bilinmeyen değer Temkinli’dir', async () => {
+  for (const [prefs, kip] of [[{}, 'otomatik'], [{ hizliIndirme: true }, 'hizli'], [{ hizliIndirme: false }, 'temkinli'], [{ indirmeTempo: 'temkinli' }, 'temkinli'], [{ indirmeTempo: 'turbo' }, 'temkinli']]) {
+    const h = tempoHarness(prefs);
+    await flush();
+    assert.equal(h.bul(node => node.tag === 'select')[0].value, kip, JSON.stringify(prefs));
+    assert.equal(h.sorular.at(-1).prefs.indirmeTempo, kip);
+  }
+});
+
+test('tempo denetimi chrome erişimi olmadan da çizilir: Otomatik gösterir, tahmin boş kalır', async () => {
   const context = vm.createContext({});
   const { Node, all } = domTaklidi();
   vm.runInContext(source, context);
   const kok = context.UHDBulkPanel.tempoAyari({ el: (tag, attrs, ...kids) => { const node = new Node(tag, attrs, {}); node.append(...kids); return node; } });
   await flush();
-  assert.equal(all(kok).find(node => node.tag === 'select').value, 'temkinli');
+  assert.equal(all(kok).find(node => node.tag === 'select').value, 'otomatik');
   assert.equal(all(kok).find(node => node.attrs['data-tempo'] === 'tahmin').textContent, '');
 });
 
