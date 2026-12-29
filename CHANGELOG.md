@@ -2,6 +2,10 @@
 
 Legaluga UYAP Asistanı sürüm notları; en yeni sürüm üsttedir. Mağazada yayımlanan sürüm ayrıca kontrol edilmelidir; buradaki yeni özelliklerin tamamı mağaza sürümünde henüz bulunmayabilir.
 
+## 1.19.95
+
+- **İndirme temposu:** toplu indirmede varsayılan tempo artık **Otomatik**; bu ayara hiç dokunmadıysanız güncellemeyle birlikte **Temkinli**'den Otomatik'e geçersiniz. Otomatik, evraklar arasındaki beklemeyi UYAP'ın yanıt hızına göre uzatır ya da kısaltır: 100 evrakta toplam bekleme yaklaşık 7–18 dakika yerine 3–6 dakikadır, UYAP yavaşladığında uzar. Tempoyu daha önce siz seçtiyseniz seçiminiz değişmez. **Toplu indir → İndirme temposu** bölümünden istediğiniz zaman değiştirebilirsiniz; eski bir yedeği geri yüklerseniz tempoyu oradan denetleyin.
+
 ## 1.19.94
 
 - **UYAP kapalıyken günlük hatırlatma:** Ayarlar → Bildirimler'den açarsanız, yarın duruşmanız ya da günü gelen notunuz olduğunda UYAP sekmesi kapalıyken de günde en çok bir bilgisayar bildirimi görürsünüz. Varsayılan olarak kapalıdır. Chrome açık olmalıdır; bildirim izni yalnız seçeneği açarken sorulur. Sayılar son güncellemedeki kayıtlardan gelir; cuma günleri pazartesinin duruşmaları da sayılır. Bildirimde ad, dosya numarası ve not metni yazmaz, UYAP'a istek gönderilmez. Bildirim gelmemesi duruşma olmadığı anlamına gelmez; ortak bilgisayarda açmayın.
