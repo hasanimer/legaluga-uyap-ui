@@ -4,6 +4,7 @@ Legaluga UYAP Asistanı sürüm notları; en yeni sürüm üsttedir. Mağazada y
 
 ## 1.19.95
 
+- **Akıllı güncelleme** açık dosyaları her seferinde kontrol eder ve değişiklik yoksa bazı kapalı listeleri 24 saate kadar yeniden kullanır. Yeni ve değişen dosyaların kontrolleri öne alınır. Yalnız kapalı listede görünen değişiklikleri hemen almak için **Ayarlar → Güncelleme → Baştan tara** seçeneğini kullanın. Aynı bölümde bu özelliği kapatabilirsiniz. Savcılık taraması değişmez.
 - **İndirme temposu:** toplu indirmede varsayılan tempo artık **Otomatik**; bu ayara hiç dokunmadıysanız güncellemeyle birlikte **Temkinli**'den Otomatik'e geçersiniz. Otomatik, evraklar arasındaki beklemeyi UYAP'ın yanıt hızına göre uzatır ya da kısaltır: 100 evrakta toplam bekleme yaklaşık 7–18 dakika yerine 3–6 dakikadır, UYAP yavaşladığında uzar. Tempoyu daha önce siz seçtiyseniz seçiminiz değişmez. **Toplu indir → İndirme temposu** bölümünden istediğiniz zaman değiştirebilirsiniz; eski bir yedeği geri yüklerseniz tempoyu oradan denetleyin.
 
 ## 1.19.94

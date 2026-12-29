@@ -688,7 +688,7 @@
         const progress = typeof args === 'object' && args?.owner ? (await read('uhdProgress', false)).data.uhdProgress : null;
         if (!job?.setupPending || job.stop || job.id !== id || (args?.owner && progress?.owner !== args.owner) || globalThis.UHD.kurulumGerekli(saved.uhdPrefs, saved.uhdIndex))
           return { data: null, revision };
-        const next = { ...job, paused: null };
+        const next = { ...job, ilkTarama: true, paused: null };
         delete next.setupPending;
         await write({ uhdJob: next });
         return { data: next, revision };

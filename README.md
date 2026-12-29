@@ -44,6 +44,7 @@ Seçimleri daha sonra **Ayarlar** içinden değiştirebilir veya **Kurulum seçi
 UYAP sekmesinde Legaluga simgesi veya **Alt+Shift+D** paneli açar. Panel yeni kurulumda sabittir; önceki sabitleme tercihiniz korunur. Sayfa yakınlaştırılırken panel ekran boyutunu korur. Paneli sabitleyebilir, genişliğini değiştirebilir ve açık/koyu temayı seçebilirsiniz. Başka bir sitedeyken simge hızlı arama penceresini açar; dosya açma işlemi UYAP sekmesinde yürür.
 
 - **Güncelle:** Seçili kapsamın dosya listesini mevcut UYAP oturumunuzla yerel indekse alın.
+- **Akıllı güncelleme** varsayılan olarak açıktır. Açık ve kapalı dosyaları birlikte tararken açık liste her seferinde alınır. Açık dosyalar değişmemişse uygun birimlerin kapalı listeleri son tam taramadan itibaren 24 saate kadar yeniden kullanılır. Yalnız kapalı listede görünen değişiklikler bu sürenin ardından yapacağınız ilk güncellemeye kalabilir. **Ayarlar → Güncelleme** bölümünden **Baştan tara** ile hemen yenileyebilir veya Akıllı güncellemeyi kapatabilirsiniz. Savcılık, duruşma ve açık dosyalardaki yeni evrak kontrolleri sürer.
 - **Ara:** Ad, dosya numarası, mahkeme veya kendi notunuzu yazın. Türkçe karakter varyantları normalleştirilir; `2031/123` gibi dosya numaralarıyla da arayabilirsiniz.
 - **Daralt:** Yargı türü, dosya durumu, müvekkil ve yeni evrak filtrelerini kullanın; sonuçları uygunluğa, açılış tarihine veya dosya numarasına göre sıralayın.
 - **Aç:** **UYAP’tan aç** dosya ekranını, **Legaluga ile aç** doğrudan evrakları açar. Kişi adına tıklayarak aynı adın geçtiği dosyaları görebilirsiniz.

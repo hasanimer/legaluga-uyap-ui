@@ -32,7 +32,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "cc3febf4b00a1cc0eb0db4262722258d623dcc785c45e078d547673702ea2c16"
+      "sha256": "48b0e9f60f52130545db02a8edc6911b45f4dea78617aff61da39a881f96084f"
     },
     {
       "path": "LICENSE",
@@ -40,7 +40,7 @@
     },
     {
       "path": "README.md",
-      "sha256": "f6a1feb44e1220c2b206ae5ea296c54580848c15606527604949d069abb718c2"
+      "sha256": "7cd362fcf714ae3140852ea6dba957c92e386ba9560141b8ea0b4133b0296adb"
     },
     {
       "path": "SECURITY.md",
@@ -360,7 +360,7 @@
     },
     {
       "path": "src/extension/storage.js",
-      "sha256": "cf2aed17c88a1a70d59b28c03fb91b030104d72a542ece35f14fc52259c8b400"
+      "sha256": "1a56e8a8ed7f42ca5be43d45af4190a6cc568ae2f0e2fc719c55ffa35373fd86"
     },
     {
       "path": "src/extension/tabs.js",
@@ -388,7 +388,7 @@
     },
     {
       "path": "src/extension/ui.js",
-      "sha256": "cc9358cb59c8f831234be96f73a66610c50ee67c442b329355725b27c6440e33"
+      "sha256": "0845389ecc57eef51df6ebfe7cf28d4c16d19bb089e0228b69d4b06ae2193e3c"
     },
     {
       "path": "src/extension/vault-crypto.js",
