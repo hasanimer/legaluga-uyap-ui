@@ -1,7 +1,7 @@
 'use strict';
 // Ayarlar sayfası (chrome://extensions → Ayrıntılar → Uzantı seçenekleri ya da popup'taki Ayarlar). Popup'tan ayrı bir
 // sekmede açılır: "Yedekten yükle" dosya seçimi popup kapanınca kaybolmaz.
-const { mountUI, requestUpdate, requestCbs, stopUpdateAll } = UHD;
+const { mountUI, requestUpdate, requestCbs, stopUpdateAll, onayIzle } = UHD;
 
 const ui = mountUI(document.getElementById('app'), {
   mode: 'options',
@@ -12,5 +12,6 @@ const ui = mountUI(document.getElementById('app'), {
   onUpdate: (full, evrak) => requestUpdate(ui, full, () => ui.setNotice('UYAP’ta açık sekme yok. UYAP’a giriş yapıp paneldeki Güncelle’ye basın.', 'err'), evrak),
   onCbsDirectory: ilKodu => requestCbs({ type: 'uhd-cbs-directory', ilKodu }),
   onCbsScan: scope => requestCbs({ type: 'uhd-cbs-scan', scope }),
-  onStop: stopUpdateAll
+  onStop: stopUpdateAll,
+  onayBekler: onayIzle(() => ui.refreshStatus())
 });

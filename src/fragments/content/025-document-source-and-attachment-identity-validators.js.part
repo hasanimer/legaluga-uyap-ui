@@ -20,7 +20,7 @@
   const grupHatasi = hedef => { const g = grupBilgisi(hedef.ana || hedef);
     return kimlikHatasi(`Aynı bilgileri taşıyan ${g.boyu} evraktan ${g.sira}. sıradaki${hedef.ana ? 'nin eki' : ''}; grubun öbür evrakları başka bir liste yanıtından alındığı için sırası doğrulanamadı.`); };
 
-  // İndirme okuyucusunun kendi liste kopyası: adaylar korunur; aynı anahtar tek evraka indirgenmez.
+  // İndirme okuyucusunun kendi liste kopyası: adaylar korunur; aynı anahtar tek evraka indirgenmez. ham: kopyalanan liste yanıtı.
   function evrakIndeksi(list) {
     const rows = list.map(row => row && typeof row === 'object' ? { ...row,
       ...(Array.isArray(row.ekEvrakListesi) ? { ekEvrakListesi: row.ekEvrakListesi.map(item => item && typeof item === 'object' ? { ...item } : item) } : {}) } : row);
@@ -29,7 +29,7 @@
       const key = evrakKey(row), candidates = byKey.get(key) || [];
       candidates.push(row); byKey.set(key, candidates);
     });
-    return { list: rows, count: rows.length, byKey };
+    return { list: rows, ham: list, count: rows.length, byKey };
   }
 
   // Görünen ek adı: görünmeyen biçim karakterleri atılır, denetim karakterleri ve boşluklar tek boşluğa iner (toplu indirme
@@ -47,6 +47,18 @@
     return { kimlik, adTekil: ilkAynilar.length === 1 && (kimlik == null || kimlik === '' || String(ilkAynilar[0].evrakId) === String(kimlik)),
       kimliksiz: !!ilkEk && typeof ilkEk === 'object' && (ilkEk.evrakId == null || ilkEk.evrakId === '') };
   }
+
+  // Yalnız sırasıyla ayrılan (adsız ya da aynı adlı) ek: toplu indirme aynı evrakınkileri olabildiğince tek liste yanıtından alır. Liste
+  // yenilendiyse ek önce öbür ekin alındığı yanıttan (sabit) istenir, çünkü yeni yanıtta sıraları değişmiş olabilir. Oturum değiştiyse ya
+  // da o yanıttan verilmiyorsa ekEskiYanittan null döner, ek güncel listeden alınır; kesin hata olduğu gibi bildirilir.
+  const ekGrupAnahtari = hedef => hedef.ekIndis != null && !grupBilgisi(hedef.ana) && !ekIlkBilgisi(hedef).adTekil ? JSON.stringify([hedef.ana.k, hedef.ana.dosya || '']) : null;
+  async function ekEskiYanittan(sabit, guncel, al, kesin) {
+    if (!sabit || sabit.s.ham === guncel || sabit.revizyon !== oturumRevizyonu()) return null;
+    try { return await al(sabit.s, sabit.dosyaId); } catch (err) { if (kesin(err)) throw err; return null; }
+  }
+  // Alınan belgeye hangi liste yanıtındaki (yanit) hangi kimlikle alındığını ekler; planda: seçimin kurulduğu listedeki kimlik.
+  const cozumlu = (doc, hedef, e, index) => { const ilk = hedef.ekIndis != null ? ekIlkBilgisi(hedef).kimlik : hedef.e?.evrakId;
+    return { ...doc, cozum: { yanit: index.ham, kimlik: String(e.evrakId ?? ''), planda: ilk != null && ilk !== '' && String(ilk) === String(e.evrakId) } }; };
 
   // Yalnız ana evrakın ekEvrakListesi'nde olan ek (1.19.4): ana evrak anahtarıyla bulunur, ek sırasıyla alınır. UYAP'ın ek
   // düğümü gibi görüntüleme adresine ekin kendi evrakId'si ve ana evrakın dosya kimliği verilir. grupla: toplu indirme ana evrakı
@@ -66,6 +78,9 @@
     const anaKimligiYenilendi = ilkAna?.evrakId != null && ilkAna.evrakId !== '' && ana.evrakId != null && ana.evrakId !== '' &&
       String(ilkAna.evrakId) !== String(ana.evrakId) && evrakKey(ilkAna) === evrakKey(ana) &&
       String(ilkAna.dosyaGrubu || '') === String(ana.dosyaGrubu || '');
+    // Aynı bilgili evraklar yeni yanıtta yer değiştirmiş olabilir: ek listesi hedefin evrakındakiyle aynı değilse aynı adlı ek alınmaz.
+    const grup = grupla && grupBilgisi(hedef.ana), izi = hedef.anaEkKarma ? `${hedef.anaEkSayisi}:${hedef.anaEkKarma}` : hedef.anaEkIzi;
+    if (!ek && kimlikVar && kimlikEksik && anaKimligiYenilendi && grup && izi && ekIzi(liste) !== izi) throw kimlikHatasi(`Aynı bilgileri taşıyan ${grup.boyu} evraktan ${grup.sira}. sıradakinin ek listesi değişmiş; ekin hangi evraka ait olduğu doğrulanamadı; Güncelle’ye basıp tekrar deneyin.`, true);
     if (!ek && kimlikEksik && anaKimligiYenilendi && adTekil) {
       const beklenenAd = ekAdi(hedef.tur);
       const yeniAynilar = liste.filter(k => ekAdi(k && k.ekTuru) === beklenenAd);

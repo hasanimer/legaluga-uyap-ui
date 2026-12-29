@@ -381,8 +381,8 @@ const KUNYE_SINIRI = new RegExp([
   '\\n(?:Y?[HC]\\.?G\\.?K|[HC]DBK|DİBK|VDDK|(?:BAM|AYM)(?!\\p{L}))',
   '\\n(?:ADANA|ANKARA|ANTALYA|BURSA|DEN[İI]ZL[İI]|D[İI]YARBAKIR|ERZURUM|GAZ[İI]ANTEP|KAYSER[İI]|KONYA|SAKARYA|SAMSUN|TEK[İI]RDAĞ|TRABZON|VAN) (?:BAM|BÖLGE)',
   '\\p{L}\\n(?:[İi]DAR[İI]|[İi]ÇT[İI]HA|[İi]ST[İI]NAF|[İi]LK DERECE|(?:[İi]STANBUL|[İi]ZM[İI]R) (?:BAM|BÖLGE)|İ\\.?D\\.?D\\.?K)',
-  // Yazıyla numaralı daire; bitişik yazılan "Onikinci" ve "Yirmiüçüncü" tek sözcüktür.
-  '(?<!(?<!\\p{L})(?:ON|Y[İI]RM[İI]))\\n(?:(?:ON|Y[İI]RM[İI]) ?)?(?:B[İI]R|[İi]K|ÜÇ|DÖRD|BEŞ|ALT|YED|SEK[İI]Z|DOKUZ|ON|Y[İI]RM)[İIıUÜ]?NC[İIıUÜ] (?:HUKUK|CEZA|DA[İI]RE)',
+  // Yazıyla numaralı daire; bitişik yazılan "Onikinci", "Yirmiüçüncü" ve "Otuzikinci" tek sözcüktür.
+  '(?<!(?<!\\p{L})(?:ON|Y[İI]RM[İI]|OTUZ|KIRK|ELL[İI]))\\n(?:(?:ON|Y[İI]RM[İI]|OTUZ|KIRK|ELL[İI]) ?)?(?:B[İI]R|[İi]K|ÜÇ|DÖRD|BEŞ|ALT|YED|SEK[İI]Z|DOKUZ|ON|Y[İI]RM)[İIıUÜ]?NC[İIıUÜ] (?:HUKUK|CEZA|DA[İI]RE)',
   // "YİBK" ve "DİBK" kendi başına kısaltmadır.
   '(?:\\p{L}{2}|(?!Y|D\\nİ\\.?B\\.?K)\\p{L})\\nİ\\.?B\\.?(?:B\\.?)?(?:G\\.?)?K'
 ].join('|'), 'iu');

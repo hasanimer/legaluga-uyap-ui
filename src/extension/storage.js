@@ -461,12 +461,15 @@
       delete yeni.sifir;   // plan siliniyor; sıfırlanan bölümü kayda girmedi
       return { [inenKey]: yeni };
     }
+    // Dosyanın duran planı; bozuk plandan belge sayılmaz.
+    async function planOku(bulk, key) {
+      const saved = (await read([key, key + '_plan'], false)).data;
+      try { return saved[key] ? bulk.check({ ...saved[key + '_plan'], ...saved[key] }) : null; } catch { return null; }
+    }
     // Bir dosyanın kaydını okur ya da sıfırlar. Sıfırlama plana dokunmaz: planda o ana dek inen bölüm sayılmaz olur (sifir).
     async function inenIslemi(operation, args) {
       const bulk = globalThis.UHDBulkDownload, fileKey = bulk.fileKey(args?.fileKey), key = await topluAnahtar(fileKey), inenKey = key + '_inen';
-      const { kayit, bozuk } = await inenKaydi(bulk, inenKey, fileKey), saved = (await read([key, key + '_plan'], false)).data;
-      let job = null;
-      try { job = saved[key] ? bulk.check({ ...saved[key + '_plan'], ...saved[key] }) : null; } catch { /* bozuk plandan belge sayılmaz */ }
+      const { kayit, bozuk } = await inenKaydi(bulk, inenKey, fileKey), job = await planOku(bulk, key);
       if (operation === 'inenSifirla') {
         // Ham yazı: çözülemeyen zarf okunmadan değiştirilir (kayıt adı hesaba özgü tuzla türetildiği için depo adıdır).
         if (kayit || bozuk || job?.cursor) await write(job?.cursor ? { [inenKey]: { ...bulk.inenEkle(null, {}, fileKey), sifir: { id: job.id, cursor: job.cursor } } } : {},
@@ -489,8 +492,8 @@
         await epochDenetle(args);
         // İletiyi worker iletir; sekmenin bağlı olduğu hesap (hesap) etkin değilse belgeler başka hesabın kaydına girmez.
         if (args.hesap != null && yuva() && args.hesap !== yuva()) throw Object.assign(new Error('Bu sekmedeki UYAP hesabı artık etkin değil.'), { code: 'hesap-uyusmuyor' });
-        const token = crypto.randomUUID(), fileKey = bulk.fileKey(args.fileKey), { kimlikler } = bulk.inenEkle(null, { inen: args.inen }, fileKey);
-        await yaz([...ogeler, { token, fileKey, name: bulk.filename(args.name), at: Date.now(), downloadId: null, kimlikler }].slice(-ZIP_BEKLEYEN_MAX));
+        const token = crypto.randomUUID(), fileKey = bulk.fileKey(args.fileKey), { kimlikler, esDenetimi } = bulk.inenEkle(null, { inen: args.inen }, fileKey);
+        await yaz([...ogeler, { token, fileKey, name: bulk.filename(args.name), at: Date.now(), downloadId: null, kimlikler, esDenetimi }].slice(-ZIP_BEKLEYEN_MAX));
         return token;
       }
       const oge = ogeler.find(x => x.token === args?.token);
@@ -500,8 +503,8 @@
         await yaz(ogeler.map(x => x === oge ? { ...x, downloadId: args.downloadId } : x));
         return true;
       }
-      const inenKey = await topluAnahtar(oge.fileKey) + '_inen', { kayit, yazilamaz } = await inenKaydi(bulk, inenKey, oge.fileKey);
-      const tamam = args.state === 'complete', ek = tamam && !yazilamaz ? { [inenKey]: bulk.inenEkle(kayit, { inen: oge.kimlikler }, oge.fileKey) } : {};
+      const key = await topluAnahtar(oge.fileKey), inenKey = key + '_inen', { kayit, yazilamaz } = await inenKaydi(bulk, inenKey, oge.fileKey);
+      const tamam = args.state === 'complete', ek = tamam && !yazilamaz ? { [inenKey]: bulk.inenZip(kayit, await planOku(bulk, key).catch(() => null), bulk.kanitlar(oge.kimlikler, oge), oge.fileKey) } : {};
       await yaz(ogeler.filter(x => x !== oge), ek);
       return !(tamam && yazilamaz);
     }
@@ -603,7 +606,7 @@
         throw Object.assign(new Error('Bu sekmedeki UYAP hesabı artık etkin değil. Sayfayı yenileyin.'), { code: 'hesap-uyusmuyor' });
       if (['get', 'set', 'remove'].includes(operation) && keysOf(args)?.some(icAd)) throw new Error('Depolama anahtarı geçersiz.');
       if (operation === 'hesapDegistir') return { data: await hesapDegistir(args), revision };
-      if (operation === 'hesapSayisi') return { data: Object.keys(hesap?.hesaplar || {}).length, revision };
+      if (operation === 'hesapSayisi') return { data: Object.keys(hesap?.hesaplar || {}).length, aktif: yuva(), revision };
       if (YALNIZ_ICERI.has(operation)) return { data: await masaustuIslemi(operation, args), revision };
       if (operation === 'get') return read(args);
       if (operation === 'set') return write(args);
@@ -1043,8 +1046,15 @@
   // açılışı beklenir. Yazılar yinelenmez (çift yan etki olmasın); kalıcı hata ve süre dolan deneme kodlu hatayla düşer.
   const OKUMALAR = new Set(['indirmeListesi', 'get', 'indexMeta', 'findRecord', 'getSafahat', 'getBalance', 'bankaOku', 'bankaYeri', 'malvarligiOku', 'malvarligiYeri', 'getBulkDownload', 'listBulkDownloads', 'inenOku', 'status', 'hesapSayisi']);
   const GECICI = new Set(['depo-gecici', 'depo-yanitsiz']), TEKRAR_MS = [1000, 5000];
-  // Sekmenin doğruladığı UYAP hesabı (hesapDegistir sonucu); istekle gönderilir, aracı başka hesaba yazmayı reddeder.
+  // Sekmenin bağlı olduğu UYAP hesabı: üst çubuktaki adla doğrulanan (hesapDegistir) ya da adı okunamayan sekme hesapları sorarken
+  // etkin olan hesap (hesapSayisi; '' hesap kaydı yoktu). İstekle gönderilir, aracı başka hesaba yazmayı reddeder.
   let bagliHesap = null, hesapGecerli = true;
+  // Etkin hesap duyurusu: sekmenin bağlı olduğu hesap artık etkin değilse hesapEtkin() düşer, sekme yeniden doğrular. Bütün veriler
+  // silindiyse (aktif null) bağ da kalkar; hesapsız depodaki veri ise ilk tanınan hesabın olur, ona bağlı sekme yazmayı sürdürür.
+  function hesapDuyurusu(aktif) {
+    if (bagliHesap != null && (aktif || '') !== bagliHesap) hesapGecerli = false;
+    if (aktif ? bagliHesap === '' : bagliHesap) bagliHesap = aktif;
+  }
   async function request(operation, args) {
     checkMessage({ operation, args });
     if (broker) return broker(operation, args);
@@ -1102,12 +1112,7 @@
     rawListen((changes, area) => { if (area !== 'local') fire(changes, area); });
     chrome.runtime.onMessage.addListener((message, sender) => {
       if (message?.type === 'uhd-storage-changed' && sender.id === chrome.runtime.id && !sender.tab && Number.isSafeInteger(message.revision)) {
-        // Etkin hesap duyurusu: sekmenin bağlı olduğu hesap artık etkin değilse hesapEtkin() düşer, sekme yeniden doğrular.
-        if (message.changes && Object.hasOwn(message.changes, 'uhdHesapDuyuru')) {
-          const aktif = message.changes.uhdHesapDuyuru?.newValue ?? null;
-          if (bagliHesap && aktif !== bagliHesap) hesapGecerli = false;
-          if (!aktif) bagliHesap = null;   // bütün veriler silindi: yeni hesap kaydına yeniden bağlanılır
-        }
+        if (message.changes && Object.hasOwn(message.changes, 'uhdHesapDuyuru')) hesapDuyurusu(message.changes.uhdHesapDuyuru?.newValue ?? null);
         const changes = {};
         // Sürüm duyurusu, duyurduğu anahtarın filigranıyla süzülür: okunmuş sürümden eski duyuru dinleyiciye gitmez.
         for (const [key, change] of Object.entries(message.changes || {})) {
@@ -1179,13 +1184,18 @@
     indexMeta: async () => (await request('indexMeta')).data,
     findRecord: async key => (await request('findRecord', { key })).data,
     status: async () => (await request('status')).data,
-    hesapSayisi: async () => (await request('hesapSayisi')).data,
+    // Yalnız adı okunamayan sekme sorar: ad gelene dek o an etkin olan hesaba bağlanır, hesap başka pencerede değişince hesapEtkin() düşer.
+    hesapSayisi: async () => {
+      const { data, aktif } = await request('hesapSayisi');
+      bagliHesap = aktif || ''; hesapGecerli = true;
+      return data;
+    },
     hesapDegistir: async (ad, girisAt) => {
       const sonuc = (await request('hesapDegistir', { ad, girisAt })).data;
       if (sonuc?.ok && typeof sonuc.hesap === 'string') { bagliHesap = sonuc.hesap; hesapGecerli = true; }
       return sonuc;
     },
-    bagliHesap: () => bagliHesap,
+    bagliHesap: () => bagliHesap || null,
     hesapEtkin: () => hesapGecerli,
     // Legaluga Masaüstü bağlantısı yalnız service worker'da vardır. yaz: değerler, okundukları hesap (hesap) hâlâ etkinse yazılır.
     masaustu: broker ? { bag: async () => (await broker('masaustuBag')).data, bagYaz: async bag => { await broker('masaustuBagYaz', bag); },

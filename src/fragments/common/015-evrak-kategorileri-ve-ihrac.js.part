@@ -111,12 +111,25 @@
   // gruptakiler, yoksa anahtarı taşıyan hepsi; evrakBul kuralı) birden çoksa satıra adaylar arasındaki liste sırası (grupSira,
   // 1'den) ve aday sayısı (grupBoyu) yazılır; anahtar (k) değişmez. Tek adaylı satır olduğu gibi döner. Dosya grubu boş satırın
   // adayları başka gruptakileri de içeriyorsa (Son 20 yedeği aynı kaydı grupsuz yeniden verir) grup yazılmaz: belirsizlik kalır.
+  // Grubun ek listeleri birbirinden farklıysa (adlar aynı, yalnız sıra farklı olsa da) satıra evrakın kendi ek adları ile grubun bütün ek
+  // listelerinin özeti de (grupIzi) yazılır; özet evrakların da eklerin de sırasına bakmaz. İkisinin sırası birlikte değişince bir evrak
+  // ötekinin eski ek listesini taşıyabilir: indirilenler kaydı ekleri özetle tanır, aynı ek adlarını taşıyan evrakların eklerini eş sayar.
   function ayniBilgiliGruplar(satirlar) {
-    const rows = Array.isArray(satirlar) ? satirlar : [], adaylar = new Map();
+    const rows = Array.isArray(satirlar) ? satirlar : [], adaylar = new Map(), izler = new Map();
+    const ozet = adlar => ekKarmasi(adlar.map(ekTuru => ({ ekTuru })));
+    const grupIzi = (x, ayni) => {
+      const g = JSON.stringify([x.k, x.dosya || '']);
+      if (!izler.has(g)) {
+        const listeler = ayni.map(y => y.e?.ekEvrakListesi || []), farkli = new Set(listeler.map(l => ekIzi(l))).size > 1;
+        const kumeler = farkli ? listeler.map(l => ozet(l.map(k => ekAdi(k?.ekTuru)).sort())) : [], hepsi = farkli && ozet([...kumeler].sort());
+        izler.set(g, new Map(kumeler.map((kume, i) => [ayni[i], { grupIzi: ozet([kume, hepsi]) }])));
+      }
+      return izler.get(g).get(x);
+    };
     for (const x of rows) if (x && x.k) { if (!adaylar.has(x.k)) adaylar.set(x.k, []); adaylar.get(x.k).push(x); }
     return rows.map(x => {
       const ayni = x && x.k ? adaylar.get(x.k).filter(y => !x.dosya || y.dosya === x.dosya) : [];
-      return ayni.length > 1 && ayni.every(y => y.dosya === x.dosya) ? { ...x, grupSira: ayni.indexOf(x) + 1, grupBoyu: ayni.length } : x;
+      return ayni.length > 1 && ayni.every(y => y.dosya === x.dosya) ? { ...x, grupSira: ayni.indexOf(x) + 1, grupBoyu: ayni.length, ...grupIzi(x, ayni) } : x;
     });
   }
 
@@ -157,7 +170,8 @@
   }
   // Toplu indirmede (ekBul toplu; tek evrak ve tebligat vermez) kimlikleri yenilenmiş ek: hedef ek özetini taşıyorsa ve yenilenen
   // ana evrakın ek sayısı ile sıralı ek adı özeti aynıysa ek sırasıyla alınır; özeti olmayan eski plan hedefi için null (katı kural).
-  // Sınır: özet aynı adlı iki ekin yer değiştirmesini göremez; ikizlerin hepsi planda olduğundan yabancı ya da seçilmemiş ek inmez.
+  // Sınır: özet aynı adlı iki ekin yer değiştirmesini göremez. İkizlerin hepsi planda olduğundan yabancı ya da seçilmemiş ek inmez, ama
+  // öteki ikizi başka liste yanıtından alındıysa aynı ek iki kez inebilir; o grup indirilenler kaydına girmez (karisiklar).
   const topluEkSirasi = (hedef, liste) => hedef && Array.isArray(liste) && hedef.anaEkSayisi === liste.length && typeof hedef.anaEkKarma === 'string' &&
     hedef.anaEkKarma === ekKarmasi(liste) ? liste[hedef.ekIndis] ?? null : null;
 

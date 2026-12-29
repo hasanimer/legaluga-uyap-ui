@@ -68,7 +68,7 @@
     },
     {
       "path": "docs/PRIVACY.md",
-      "sha256": "d37de006aea8c1c9fffae6eb2fe205d2bf0ec6ac8334ef2b8d977e3ec05ae4a7"
+      "sha256": "3d21acff5078415bb24aae02fd2e9cf3ff461f1e95e88db5c0068c581960ba85"
     },
     {
       "path": "docs/images/01-uyap-baglantisi.png",
@@ -124,7 +124,7 @@
     },
     {
       "path": "publication/FRAGMENTS.json",
-      "sha256": "583cf896059803a564be5f23870a8eed7abd177ed3fd1f2331aa85e0981e074e"
+      "sha256": "53bf7a250e35da683a365842bcd1f89a712cd89a912873a9cf4e82a42c365152"
     },
     {
       "path": "publication/PUBLIC-FILES.json",
@@ -212,7 +212,7 @@
     },
     {
       "path": "src/extension/durusma-paketi-worker.js",
-      "sha256": "b4048164d4d98a977763db602044922d8a71d475c067bb3e9cdb8229796ae206"
+      "sha256": "ec3b16c36f91cc81b77ba41c0bf8ce2e88e0af6d971473e72e6e7e7e32de35f1"
     },
     {
       "path": "src/extension/durusma-paketi-zip.js",
@@ -252,7 +252,7 @@
     },
     {
       "path": "src/extension/hesap-kimligi.js",
-      "sha256": "439ae74325035c181bbfe46b96a5ee6dd9cf5fe4b8b4b8ca1dcc5abb56e3681f"
+      "sha256": "ff234b8717dfeeb0ac4438ebfd3844998d5844a676a2ed39ea20c059810d9e92"
     },
     {
       "path": "src/extension/icons/icon-128.png",
@@ -272,7 +272,7 @@
     },
     {
       "path": "src/extension/indirme-gecmisi.js",
-      "sha256": "aee9ec15cf0ef915f426e0bd0984430a75e34cf0bb6927c08aadcf5cca1286ed"
+      "sha256": "bb7b5234076c9a469a5f671129893deebc29fc944c3a02a0446ce7eb48e9b4f0"
     },
     {
       "path": "src/extension/masaustu-senkron.js",
@@ -296,11 +296,11 @@
     },
     {
       "path": "src/extension/indirme-panel.js",
-      "sha256": "b9c052e96c6079d3cd35657fe3d5317d2fb724588238fe5a70973b4e1c50e9f1"
+      "sha256": "1984f4038150b1b521eaab847fc6c7e7ecd70795e856f186407bcc6a6843bff5"
     },
     {
       "path": "src/extension/kunye-ayikla.js",
-      "sha256": "739442e137486ee7bd91eabd882be37b7e072307286ff9f550a4ea132a02fda2"
+      "sha256": "1e871ad05573f83b3080b5b1b9ce40e020dd636eb82397a33421818999abc62c"
     },
     {
       "path": "src/extension/malvarligi-sorgu.js",
@@ -328,7 +328,7 @@
     },
     {
       "path": "src/extension/options.js",
-      "sha256": "c12f327deb34b714919ce2d58b5927e4657319fe99a75ae9e48605bb783ce066"
+      "sha256": "2020c705d614e66ebcd3a6f0f40537991be267e6386c70baf0ab87bebd17f112"
     },
     {
       "path": "src/extension/panel-kilidi.js",
@@ -348,7 +348,7 @@
     },
     {
       "path": "src/extension/popup.js",
-      "sha256": "fd1a2c1770b66f65576ce65aba9c5f54a01fa1bebd4a289d5f38c40088e997b8"
+      "sha256": "47a6a4586560873df93608f8993fab129648311016b23f4f0aa2a9deb05c7b73"
     },
     {
       "path": "src/extension/ptt-offscreen.html",
@@ -356,11 +356,11 @@
     },
     {
       "path": "src/extension/storage.js",
-      "sha256": "690dd6233fcc6ac60cf70f794d35ceb3bd677f561919e261b8309bd055325492"
+      "sha256": "9fa090731245db7204722f726ac1a5d6b3ea43ecd36ef7d69283b9d740bdc241"
     },
     {
       "path": "src/extension/tabs.js",
-      "sha256": "209ac181a2cb3a6112ef87366a720e154779456d65093af86255eda1832428e6"
+      "sha256": "aec016aa09357288582eb0fcffdf8ec24ff2d651d2e96713002f5dee56aa04f8"
     },
     {
       "path": "src/extension/tebligat-ui.js",
@@ -384,7 +384,7 @@
     },
     {
       "path": "src/extension/ui.js",
-      "sha256": "683c65bfac4cbf629606b27f3a5ec0b33c0695d22e30e5e1a9a18c6141f22aee"
+      "sha256": "c710051056990ef4989d408c67524622af67a74b8306eef565fdec883f1f85d1"
     },
     {
       "path": "src/extension/vault-crypto.js",
@@ -592,7 +592,7 @@
     },
     {
       "path": "src/fragments/common/015-evrak-kategorileri-ve-ihrac.js.part",
-      "sha256": "43e0a162957aa71776fa8945b8d3d9baf07ce1cb957bba5e26eabde22e3ae15f"
+      "sha256": "126d0173501daa6b1df38f7e6401222d15d3899ae1add2a0bbdd25345ca14505"
     },
     {
       "path": "src/fragments/content/001-bootstrap-shared-request-safety.js.part",
@@ -636,11 +636,11 @@
     },
     {
       "path": "src/fragments/content/023-page-shell-full-CSS-docking-and-panel-controls.js.part",
-      "sha256": "1c030d88c691d1032364e4a91942fe66c70ec35a64b6705a9d58835e946c5df4"
+      "sha256": "c29b09d5a594f820aa9733254a74775f23ca566f779fb377346117024e3e06dd"
     },
     {
       "path": "src/fragments/content/025-document-source-and-attachment-identity-validators.js.part",
-      "sha256": "e39b8c8d8750f279e3144b3ad6bc39494233859cbf41d5751a53eefa0700cab4"
+      "sha256": "861b9d9faf5c7ff2989c74dfba528047f6deaabf46974b8134abaee52c3f484b"
     },
     {
       "path": "src/fragments/content/027-document-view-command-abort-guards.js.part",
@@ -660,7 +660,7 @@
     },
     {
       "path": "src/fragments/content/039-full-viewer-HTML-render-and-action-controls.js.part",
-      "sha256": "47274dbfab57eb0a9af53322a2f832e48d53f1623604c4e2795473a3225c9a3b"
+      "sha256": "82c0ed78de10dc0bf7cf2c6df5771d0cb5a59f78c29db4f8c75560432b99f092"
     },
     {
       "path": "src/fragments/content/041-full-viewer-HTML-render-and-action-controls.js.part",
@@ -720,7 +720,7 @@
     },
     {
       "path": "src/fragments/content/121-toast-announcement-and-runtime-action-UI.js.part",
-      "sha256": "8e608d60ffb4e7a8c28d4433fbb1a06862a46a98bb243bc82be7b1e391b85bd5"
+      "sha256": "7d9af605c90edc40d400297ef4ef3a8391accf9cc9202daf25f66aa3c0b1cfa4"
     },
     {
       "path": "src/fragments/content/123-panel-command-action-boundary.js.part",
@@ -760,11 +760,11 @@
     },
     {
       "path": "tests/indirme-gecmisi.test.js",
-      "sha256": "2b38cbd544bfa9206bd34338b03c89f25d3abdd7b7e7de5b9a648e6728f11f1f"
+      "sha256": "305a84db312cc715ddee907ed4b419610f2540fc769a09c7896ad303325b535b"
     },
     {
       "path": "tests/indirme-panel.test.js",
-      "sha256": "5b863c07c72918c53ac269d9c0411581ca6da71aa9b31ecdf88dd0df5bdd9276"
+      "sha256": "d0689d64caf1b74264b5fcf293fe4c4a90543a0b551a701f9daeba502d6cde12"
     },
     {
       "path": "tests/onboarding-ui.test.js",
@@ -808,7 +808,7 @@
     },
     {
       "path": "tests/hesap-kimligi.test.js",
-      "sha256": "dad82cfff256adf1f261fad66c54a0207f0c4e34e9c77d23dd77bb3baf949eb0"
+      "sha256": "393a5fdba8c36aba94d7e1909d8103625de4e09ef41bab27d47f3fb256e78276"
     },
     {
       "path": "tests/indirme-agaci.test.js",

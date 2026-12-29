@@ -67,6 +67,9 @@
     const v = number(n), birler = ['', 'i', 'si', 'ü', 'ü', 'i', 'sı', 'si', 'i', 'u'], onlar = ['', 'u', 'si', 'u', 'ı', 'si', 'ı', 'i', 'i', 'ı'];
     return `${fmt(v)}’${v === 0 ? 'ı' : v % 10 ? birler[v % 10] : v % 100 ? onlar[Math.floor(v / 10) % 10] : v % 1000 ? 'ü' : v % 1e6 ? 'i' : v % 1e9 ? 'u' : 'ı'}`;
   };
+  // Liste indirme sürerken yenilendiği için hepsinin indiği doğrulanamayan, kayda girmeyen belgeler (tek ZIP iletisi ve parçalı sayım).
+  // Biten planın sayımı ekranda durur: cümle, belgeler sonraki bir ZIP'te indikten sonra da doğru kalmalıdır.
+  const karisikMetni = n => number(n) ? `Evrak listesi indirme sırasında yenilendi; birbirinden ayırt edilemeyen ${fmt(n)} belgenin hepsinin indiği doğrulanamadı. Bu belgeler bu indirmede inmiş sayılmadı; hepsi aynı ZIP’te inene dek “İnmemişler” seçiminde kalır.` : '';
   // Parçalı indirmenin sayımı. saved planın ilerlemesidir ve "İNDİRİLEMEDİ" notuyla geçilen hedefleri de sayar: inen belge
   // saved - skipped'tır. Notla geçilenler (kaçı ek) ve aynı bilgileri taşıdığı için plana ayrı alınamayanlar (dusen) ayrı söylenir;
   // sıfır olan kısım yazılmaz. inen false: inen sayı yazılmaz (ilerleme satırı onu zaten gösteriyor).
@@ -76,14 +79,15 @@
     if (inenYaz && inen) cumleler.push(`${fmt(inen)} evrak indi.`);
     if (skipped) cumleler.push(`${fmt(skipped)} evrak indirilemedi${ek ? ` (${iyelik(ek)} ek)` : ''}; ZIP içinde yerine “İNDİRİLEMEDİ” notu var.`);
     if (dusen) cumleler.push(`${fmt(dusen)} evrak aynı bilgileri taşıdığı için ayrı ayrı alınamadı.`);
+    if (number(state?.karisik)) cumleler.push(karisikMetni(state.karisik));
     return cumleler.join(' ');
   }
   // Dosya ekranının Toplu indir kartı ve iletisi. Motor özeti yoksa saklanan plandan sayılır: notlar parça kayıtlarından, düşen
   // sayı planın dusen alanından (alanı olmayan eski planda 0). Tamamlanınca inen sayı da yazılır; sürerken ilerleme sayısı zaten
   // gösterildiğinden yalnız inemeyen evrak varsa.
   function kartSayimi(state, job) {
-    const notlar = state ? [] : (Array.isArray(job?.parts) ? job.parts : []).flatMap(part => Array.isArray(part?.skipped) ? part.skipped : []);
-    const sayim = state || { saved: job?.cursor, skipped: notlar.length, skippedEk: notlar.filter(i => job?.targets?.[i]?.ana != null).length, dusen: job?.dusen };
+    const topla = alan => state ? [] : (Array.isArray(job?.parts) ? job.parts : []).flatMap(part => Array.isArray(part?.[alan]) ? part[alan] : []), notlar = topla('skipped');
+    const sayim = state || { saved: job?.cursor, skipped: notlar.length, skippedEk: notlar.filter(i => job?.targets?.[i]?.ana != null).length, dusen: job?.dusen, karisik: topla('karisik').length };
     const tamam = (state ? state.status : job?.status) === 'complete';
     return sayimMetni(sayim, { inen: tamam || number(sayim.skipped) > 0 || number(sayim.dusen) > 0 });
   }
@@ -723,7 +727,7 @@
       el('p', { class: 'dp-muted', 'data-tempo': 'aciklama' }, 'Evraklar arasındaki bekleme ve molalar. Bu seçim kaydedilir ve bütün dosyalardaki toplu indirmeler için geçerlidir. Temkinli tempo varsayılandır. Otomatik, UYAP’ın yanıt hızına göre aralığı ve molayı kendiliğinden ayarlar. Kısa aralık indirmeyi hızlandırır ama UYAP’ın otomatik etkinlik korumasına takılma olasılığını artırır; koruma devreye girerse bütün otomatik işlemler yine durur, kendiliğinden devam etmez ve kilidi Ayarlar’daki “Otomatik işlemleri yeniden aç” düğmesiyle elle açmanız gerekir.'),
       ozelKutu, tahmin, hata, el('style', null, TEMPO_CSS));
   }
-  const api = { CSS, BAR_CSS, mount, yuzenBar, ekranBari, planEngeli, bosPlan, sayimMetni, kartSayimi, adUyarisi, tempoAyari, tempoTahmini };
+  const api = { CSS, BAR_CSS, mount, yuzenBar, ekranBari, planEngeli, bosPlan, sayimMetni, karisikMetni, kartSayimi, adUyarisi, tempoAyari, tempoTahmini };
   globalThis.UHDBulkPanel = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })();

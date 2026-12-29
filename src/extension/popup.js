@@ -1,7 +1,7 @@
 'use strict';
 // Araç çubuğu popup'ı: UYAP dışındayken hızlı bakış (ara, dosyayı UYAP'ta aç; duruşma ve yeni evrak özeti). UYAP
 // sekmesinde simge popup yerine sayfadaki paneli açar (background.js); popup orada yalnız panel yanıt vermezse görünür.
-const { ORIGIN, openPath, mountUI, uyapTab, focusTab, unresponsive, requestUpdate, stopUpdateAll } = UHD;
+const { ORIGIN, openPath, mountUI, uyapTab, focusTab, unresponsive, requestUpdate, stopUpdateAll, onayIzle } = UHD;
 
 // UYAP sekmesi yoksa: UYAP açılır; oturum açıksa istenen dosya ya da görünüm kendiliğinden açılır; giriş gerekiyorsa
 // istek bırakılır, girişten sonra kullanıcı yeniden açar.
@@ -67,7 +67,8 @@ const ui = mountUI(document.getElementById('app'), {
   onSetupOpenUyap: () => chrome.runtime.sendMessage({ type: 'uhd-setup-open' }),
   onSetupScan: () => chrome.runtime.sendMessage({ type: 'uhd-setup-scan' }),
   onUpdate: (full, evrak) => requestUpdate(ui, full, () => noTab(), evrak),
-  onStop: stopUpdateAll
+  onStop: stopUpdateAll,
+  onayBekler: onayIzle(() => ui.refreshStatus())
 });
 
 // Arama metni müvekkil adı içerebileceği için saklanmaz; önceki sürümden kalan kaydı da sil.

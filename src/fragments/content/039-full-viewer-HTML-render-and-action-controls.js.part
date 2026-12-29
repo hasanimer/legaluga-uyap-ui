@@ -577,7 +577,7 @@
     function inenler() {
       if (inenOnce[0] !== tum || inenOnce[1] !== inenKaydi) {
         inenOnce = [tum, inenKaydi]; inenDurum = inenKaydi && kaynak ? bulkTools.inenDurumu(tum, inenKaydi) : null;
-        if (inenDurum && !listeKismi() && !inenDurum.inen.size && !inenDurum.onceAtlanan.size) inenDurum = null;   // kısmi listede inenler henüz görünmüyor olabilir
+        if (inenDurum && !listeKismi() && !inenDurum.inen.size && !inenDurum.onceAtlanan.size && !inenDurum.bolunen.size) inenDurum = null;   // kısmi listede inenler henüz görünmüyor olabilir
       }
       return inenDurum;
     }
@@ -640,8 +640,8 @@
         seciliSatir++; if (gorulen.has(a) || (b && gorulen.has(b))) { dusenler.push(x); return false; }
         gorulen.add(a); if (b) gorulen.add(b); return true;
       });
-      // Önceki indirmede alınamayanlar sona kalır: yine alınamazlarsa ötekileri bekletmezler.
-      const sonda = x => Number(!!durum?.onceAtlanan.has(x) || sonaKalan.has(paketAnahtar(x))), tekil = topluEkOzetleri(tekBelge(durum || sonaKalan.size ? secilen.sort((a, b) => sonda(a) - sonda(b)) : secilen));
+      // Hiç inmemişler başa, önceki indirmede alınamayanlar sona alınır: boyut sınırı ya da yine alınamayan evrak ötekileri bekletmez.
+      const sonda = x => durum?.onceAtlanan.has(x) || sonaKalan.has(paketAnahtar(x)) ? 2 : Number(!!durum?.bolunen?.has(x)), tekil = topluEkOzetleri(tekBelge(durum || sonaKalan.size ? secilen.sort((a, b) => sonda(a) - sonda(b)) : secilen));
       const hedefler = bulkTools?.kopyalariEkle ? bulkTools.kopyalariEkle(tekil, secilen, tum, durum?.inen) : tekil;
       const alinan = new Set(hedefler.map(belgeAnahtari).filter(Boolean)), dusen = dusenler.filter(x => !alinan.has(belgeAnahtari(x))).length;
       return { hedefler, dusen, yinelenen: seciliSatir - hedefler.length - dusen };

@@ -63,8 +63,8 @@
       "source": "common.js",
       "order": 15,
       "path": "src/fragments/common/015-evrak-kategorileri-ve-ihrac.js.part",
-      "sha256": "43e0a162957aa71776fa8945b8d3d9baf07ce1cb957bba5e26eabde22e3ae15f",
-      "bytes": 44577,
+      "sha256": "126d0173501daa6b1df38f7e6401222d15d3899ae1add2a0bbdd25345ca14505",
+      "bytes": 45814,
       "purpose": "Generic UI/search/list/date helpers and auditable local-data/permission boundaries"
     },
     {
@@ -199,16 +199,16 @@
       "source": "content.js",
       "order": 21,
       "path": "src/fragments/content/023-page-shell-full-CSS-docking-and-panel-controls.js.part",
-      "sha256": "1c030d88c691d1032364e4a91942fe66c70ec35a64b6705a9d58835e946c5df4",
-      "bytes": 126080,
+      "sha256": "c29b09d5a594f820aa9733254a74775f23ca566f779fb377346117024e3e06dd",
+      "bytes": 126268,
       "purpose": "page-shell-full-CSS-docking-and-panel-controls"
     },
     {
       "source": "content.js",
       "order": 23,
       "path": "src/fragments/content/025-document-source-and-attachment-identity-validators.js.part",
-      "sha256": "e39b8c8d8750f279e3144b3ad6bc39494233859cbf41d5751a53eefa0700cab4",
-      "bytes": 7473,
+      "sha256": "861b9d9faf5c7ff2989c74dfba528047f6deaabf46974b8134abaee52c3f484b",
+      "bytes": 9428,
       "purpose": "document-source-and-attachment-identity-validators"
     },
     {
@@ -247,8 +247,8 @@
       "source": "content.js",
       "order": 33,
       "path": "src/fragments/content/039-full-viewer-HTML-render-and-action-controls.js.part",
-      "sha256": "47274dbfab57eb0a9af53322a2f832e48d53f1623604c4e2795473a3225c9a3b",
-      "bytes": 69000,
+      "sha256": "82c0ed78de10dc0bf7cf2c6df5771d0cb5a59f78c29db4f8c75560432b99f092",
+      "bytes": 69104,
       "purpose": "full-viewer-HTML-render-and-action-controls"
     },
     {
@@ -367,8 +367,8 @@
       "source": "content.js",
       "order": 64,
       "path": "src/fragments/content/121-toast-announcement-and-runtime-action-UI.js.part",
-      "sha256": "8e608d60ffb4e7a8c28d4433fbb1a06862a46a98bb243bc82be7b1e391b85bd5",
-      "bytes": 19044,
+      "sha256": "7d9af605c90edc40d400297ef4ef3a8391accf9cc9202daf25f66aa3c0b1cfa4",
+      "bytes": 19184,
       "purpose": "toast-announcement-and-runtime-action-UI"
     },
     {

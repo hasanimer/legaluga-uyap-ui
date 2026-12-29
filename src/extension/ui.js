@@ -2914,6 +2914,12 @@
         : evrakGuncelle() ? 'Yalnız kayıtlı açık dosyalarınızda yeni evrak arar. Dosya listesi ve duruşmalar için Dosyalar görünümündeki Güncelle’yi kullanın.'
           : 'Dosya listesini, yeni dosyaların taraflarını ve duruşmaları UYAP’tan yeniler.';
     }
+    // UYAP'taki ad okunamadı, sekme kullanıcının onayını bekliyor (hesap-kimligi.js): yarıda kalan iş kendiliğinden sürmez. Yalnız
+    // “Sürdür” ile devam eden işin (durduruldu, doğrulama, hata) kendi metni kalır. Popup ve Ayarlar sayfası bunu onayIzle (tabs.js) ile öğrenir.
+    function onayMetni() {
+      if (!opts.onayBekler?.() || !guncellemeYarida() || ['kullanici', 'dogrulama', 'hata'].includes(pendingJob.paused)) return '';
+      return pendingJob.setupPending ? 'İlk tarama onayınızı bekliyor.' : 'Güncelleme onayınızı bekliyor.';
+    }
     function renderStatus() {
       if (document.hidden || (opts.isVisible && !opts.isVisible())) return;
       const run = running();
@@ -2935,7 +2941,7 @@
         statusUpdateState = updateState;
       }
       guncelleBasligi();
-      const err = !run && !!(progress && progress.error);
+      const onay = onayMetni(), err = !run && !onay && !!(progress && progress.error);
       statusText.classList.toggle('err', err);
       status.hidden = !run || !progress.total;
       bar.hidden = status.hidden;
@@ -2954,7 +2960,7 @@
         const son = meta.tamamAt || meta.updatedAt;
         const last = son ? `Son güncelleme: ${fmtAgo(son)} (${fmtDate(son)})` : dizinBayat ? '' : 'Henüz güncelleme yapılmadı.';
         const recentText = progress && progress.text && progress.endedAt && (paused || err || Date.now() - progress.endedAt < 3600000);
-        statusText.textContent = pendingJob?.setupPending ? progress?.text || 'İlk tarama UYAP bağlantısını bekliyor.' : recentText ? `${progress.text} · ${fmtAgo(progress.endedAt)}` : last;
+        statusText.textContent = onay || (pendingJob?.setupPending ? progress?.text || 'İlk tarama UYAP bağlantısını bekliyor.' : recentText ? `${progress.text} · ${fmtAgo(progress.endedAt)}` : last);
       }
       statusText.title = statusText.textContent;
     }
@@ -3471,7 +3477,7 @@
           el('div', { class: 'hint' }, 'Bir dosyanın evrakına ilk kez bakılırken onay tarihi bu süre içindeki evraklar “yeni” gösterilir; daha eskileri ve tarihi okunamayanlar başlangıç sayılır. Evrakına daha önce bakılmış dosyalar etkilenmez. Kapalıyken ilk taramada yeni evrak gösterilmez.'),
           check('safahatTakipOptIn', false, 'Son işlemi (safahat) kartta göster', 'Son elle çekilen ve kaydedilen safahattan en yeni işlemi kartta gösterir. Tarama safahat sorgusu yapmaz. Safahat sekmesindeki düğmeyle güncellenir.'),
           prefSelect('otoGuncelle', 'kapali', 'Otomatik güncelleme', [['kapali', 'Kapalı'], ['6s', '6 saatte bir'], ['gunluk', 'Günde bir']]),
-          el('div', { class: 'hint' }, 'Otomatik güncelleme yalnız UYAP sekmesi açıkken, son güncellemenin üzerinden bu süre geçtiyse başlar.'),
+          el('div', { class: 'hint' }, 'Otomatik güncelleme yalnız UYAP sekmesi açıkken, son güncellemenin üzerinden bu süre geçtiyse başlar. Bu bilgisayarda kayıtlı hesap varken UYAP’taki adınız okunamazsa önce onayınız sorulur.'),
           el('div', { class: 'row' }, btnFull, el('span', { class: 'hint' }, '“Güncelle” yalnız yeni dosyaların taraflarını alır; “Baştan tara” seçili kapsamdakileri yeniden alır.')),
           el('div', { class: 'row' }, btnSetup)),
 

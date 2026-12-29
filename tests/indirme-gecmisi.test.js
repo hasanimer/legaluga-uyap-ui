@@ -61,6 +61,11 @@ test('geçmiş notla geçilen ekleri ve plana alınamayan evrak sayısını ayr�
   const eski = G.uygula(null, { tur: 'plan', job: plan() }, 3000).ogeler['file-a'];
   assert.equal(eski.skipped, 1); assert.equal(eski.skippedEk, 0); assert.equal(eski.dusen, 0);
   assert.equal(G.ozetten(ozet(), { oturum: 'tab-a', now: 1000 }).dusen, 0);
+  // Hepsinin indiği doğrulanamayan eşler de plandan ve özetten sayılır, eski özet sayıyı geri almaz.
+  assert.equal(eski.karisik, 0);
+  d = G.uygula(null, { tur: 'plan', job: plan({ targets, parts: [{ downloadId: 8, filename: 'b.zip', completedAt: 1990, karisik: [1, 2] }] }) }, 3000); assert.equal(d.ogeler['file-a'].karisik, 2);
+  d = kaydet(d, [G.ozetten(ozet({ saved: 150 }), { oturum: 'tab-a', now: 3001 })], 3001); assert.equal(d.ogeler['file-a'].karisik, 2);
+  assert.equal(G.ozetten(ozet({ karisik: 3 }), { oturum: 'tab-a', now: 1000 }).karisik, 3);
 });
 
 test('service worker parça kaydı sekme kapalıyken de ilerlemeyi ve tamamlanmayı yazar; plan silinince kayıt düşer', () => {
@@ -318,6 +323,14 @@ test('duraklatma isteği sahip, plan ya da durum değişince düşer; sonraki de
   assert.equal(devralan.ogeler['file-a'].istek, null);
   // Sekme kapanınca da düşer.
   assert.equal(G.uygula(d, { tur: 'sekmeKapandi', sekme: 5 }, 1300).ogeler['file-a'].istek, null);
+});
+
+test('onay bekleyen indirmenin bekleme metni, sahibi kapanınca silinir: kart “Yarım kaldı” der', () => {
+  const bekleyen = ozet({ status: 'paused', phase: 'idle', inPart: 0, retryAt: 400000, error: 'UYAP oturumu kapanmış. İndirme onayınızı bekliyor; sürdürmek için “Kaldığı yerden devam et”e basın.' });
+  const d = kaydet(null, [G.ozetten(bekleyen, { oturum: 'tab-a', now: 1000 })], 1000, 5);
+  assert.match(G.birlestir([], d, { oturum: 'tab-b', now: 2000 })[0].error, /onayınızı bekliyor/);
+  const [s] = G.birlestir([], G.uygula(d, { tur: 'sekmeKapandi', sekme: 5 }, 3000), { oturum: 'tab-b', now: 3001 });
+  assert.deepEqual([s.yarim, s.error], [true, 'UYAP oturumu kapanmış.']);
 });
 
 test('kendiliğinden devam bekleyen iş: sahibi canlıyken söz görünür; sekme kapanınca ya da nabız kesilince "Yarım kaldı" olur ve söz silinir', () => {

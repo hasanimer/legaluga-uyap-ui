@@ -6,7 +6,7 @@
       reconcile: fileKey => chrome.runtime.sendMessage({ type: 'uhd-download-reconcile', fileKey }),
       locks: globalThis.navigator?.locks, documentExtension,
       continuation: { remember: rememberDownload, forget: forgetDownload },
-      canResume: () => contextAvailable() && inSession(),
+      canResume: id => contextAvailable() && inSession() && (typeof indirmeHazir !== 'function' || indirmeHazir(id) || (!!hesapIzi?.onayBekler() && 'onay')),   // yeni girişte giren başkası olabilir
       beforeFetch: async signal => {
         uyapBulk(signal);
         if (captchaOpen()) {
@@ -1433,7 +1433,7 @@ ${(globalThis.UHD.udf && globalThis.UHD.udf.CSS) || ''}${(globalThis.UHD.tiff &&
       downloads: downloadView,
       openDownload,
       showDownloadPart,
-      isVisible: () => !!panel && !panel.hidden, kilitli: () => !!panelKilidi?.kilitli(),
+      isVisible: () => !!panel && !panel.hidden, kilitli: () => !!panelKilidi?.kilitli(), onayBekler: () => !!hesapIzi?.onayBekler(),
       onOpen: (r, o) => (o?.newTab ? openFileNewTab(r) : openFile(r)),
       onOpenEvrak: (r, k, group, baglam) => openEvrak(r, k, group, baglam),
       onDosyaPanel: (r, tab, baglam) => openDosyaPanel(r, tab, baglam),
