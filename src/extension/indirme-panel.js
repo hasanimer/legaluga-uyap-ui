@@ -621,7 +621,7 @@
 .ti-tempo label input{width:110px}
 .ti-tempo [role=alert]{color:var(--shell-error,#a93a26)}
 `;
-  const TEMPO_KIPLER = [['temkinli', 'Temkinli (varsayılan)'], ['otomatik', 'Otomatik'], ['hizli', 'Hızlı'], ['ozel', 'Özel']];
+  const TEMPO_KIPLER = [['temkinli', 'Temkinli'], ['otomatik', 'Otomatik (varsayılan)'], ['hizli', 'Hızlı'], ['ozel', 'Özel']];
   // [tercih, etiket, üst sınır, tam sayı alanında sıfırdan sonraki en küçük değer]
   const TEMPO_ALANLAR = /** @type {[string, string, number, number?][]} */ ([['indirmeAraMin', 'Evrak arası bekleme, en az (sn)', 60], ['indirmeAraMax', 'Evrak arası bekleme, en çok (sn)', 60],
     ['indirmeMolaHer', 'Kaç evrakta bir mola (0 = mola yok)', 1000, 5],
@@ -644,10 +644,11 @@
   function tempoAyari(/** @type {{ el?: any, chrome?: any, depo?: any }} */ { el, chrome: api = globalThis.chrome, depo = globalThis.UHDStorage } = {}) {
     let prefs = {}, soru = 0;
     const pref = key => prefs[key];
-    // Kayıtlı kip: yeni tercih yoksa eski “Hızlı evrak indirme” işareti okunur; bilinmeyen değer temkinlidir.
+    // Kayıtlı kip: yeni tercih yoksa eski “Hızlı evrak indirme” işareti okunur (kapatılmışsa temkinli); ikisi de yoksa Otomatik.
+    // Bilinmeyen değer temkinlidir. Service worker da aynı sırayı uygular.
     const kip = () => {
-      const v = pref('indirmeTempo');
-      if (v == null) return pref('hizliIndirme') === true ? 'hizli' : 'temkinli';
+      const v = pref('indirmeTempo'), eski = pref('hizliIndirme');
+      if (v == null) return eski == null ? 'otomatik' : eski === true ? 'hizli' : 'temkinli';
       return TEMPO_KIPLER.some(([kod]) => kod === v) ? v : 'temkinli';
     };
     const yazi = v => (typeof v === 'number' && Number.isFinite(v) ? String(v) : '');
@@ -724,7 +725,7 @@
     }
     Promise.resolve(api?.storage?.local?.get?.('uhdPrefs')).then(v => { prefs = v?.uhdPrefs || {}; }).catch(() => {}).then(ciz);
     return el('fieldset', { class: 'ti-alan ti-tempo', 'data-zip': 'tempo' }, el('legend', null, 'İndirme temposu'), secim,
-      el('p', { class: 'dp-muted', 'data-tempo': 'aciklama' }, 'Evraklar arasındaki bekleme ve molalar. Bu seçim kaydedilir ve bütün dosyalardaki toplu indirmeler için geçerlidir. Temkinli tempo varsayılandır. Otomatik, UYAP’ın yanıt hızına göre aralığı ve molayı kendiliğinden ayarlar. Kısa aralık indirmeyi hızlandırır ama UYAP’ın otomatik etkinlik korumasına takılma olasılığını artırır; koruma devreye girerse bütün otomatik işlemler yine durur, kendiliğinden devam etmez ve kilidi Ayarlar’daki “Otomatik işlemleri yeniden aç” düğmesiyle elle açmanız gerekir.'),
+      el('p', { class: 'dp-muted', 'data-tempo': 'aciklama' }, 'Evraklar arasındaki bekleme ve molalar. Bu seçim kaydedilir ve bütün dosyalardaki toplu indirmeler için geçerlidir. Otomatik tempo varsayılandır; UYAP’ın yanıt hızına göre aralığı ve molayı kendiliğinden ayarlar. Temkinli tempo daha uzun bekler ve daha sık mola verir. Kısa aralık indirmeyi hızlandırır ama UYAP’ın otomatik etkinlik korumasına takılma olasılığını artırır; koruma devreye girerse bütün otomatik işlemler yine durur, kendiliğinden devam etmez ve kilidi Ayarlar’daki “Otomatik işlemleri yeniden aç” düğmesiyle elle açmanız gerekir.'),
       ozelKutu, tahmin, hata, el('style', null, TEMPO_CSS));
   }
   const api = { CSS, BAR_CSS, mount, yuzenBar, ekranBari, planEngeli, bosPlan, sayimMetni, karisikMetni, kartSayimi, adUyarisi, tempoAyari, tempoTahmini };
