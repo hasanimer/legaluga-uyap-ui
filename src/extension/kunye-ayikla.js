@@ -138,6 +138,8 @@
   const GRUP_RE = new RegExp(`(?<![a-z0-9])(?:${NUM}${E_SON}${ARA}${NUM}${K_SON}|${E_ON}${NUM}${ARA}${K_ON}${NUM}|` +
     `(?:b\\.? ?no|basvuru (?:no|numarasi))\\.? ?:? ?${NUM}|${NUM} (?:basvuru numarali|numarali basvuru|sayili basvuru)|` +
     `${NUM}${E_SON}|${E_ON}${NUM}(?![a-z0-9/-]))`, 'g');
+  // Hukuk Genel Kurulu esasında dosyanın önceki dairesi ayraçla yazılabilir: "2017/(19)11-944".
+  const AYRACLI_GRUP_RE = new RegExp(GRUP_RE.source.replaceAll('\\d{1,2}-', '(?:\\(\\d{1,2}\\) ?)?\\d{1,2}-'), 'g');
   // Bozuk veya sınırda kesilmiş karar numarası, tek esaslı bir atfa indirgenmez. Bakış sınırlıdır; başka atfın K.'sine uzanmaz.
   const EKSIK_KARAR = new RegExp(`^${ARA}(?:${K_ON}(?![a-z])|[0-9]{4} ?/ ?[^,;()\\n]{1,30}${K_SON})`);
   // "E. sayılı dosyası", "esas sırasına kayıtlı" görülen dosyayı anlatır; karar atfı değildir.
@@ -250,7 +252,9 @@
     return { anmalar, altlar };
   }
 
-  const numara = s => s.replace(/ /g, '').replace(/\/0+(?=\d)/, '/').replace(/-0+(?=\d)/, '-');
+  const numara = s => s.replace(/ /g, '').replace(/([/()-])0+(?=\d)/g, '$1');
+  // Aynı karar "2017/(19)11-944" diye de "2017/11-944" diye de anılır; resmî kayıt ayraçsızdır. Ayraç yalnız yazımda kalır.
+  const ayracsiz = esasNo => esasNo.replace(/\(\d{1,2}\)/, '');
   function tarihOku(g, a, y) {
     const gun = Number(g), ay = Number(a), yil = Number(y);
     const d = new Date(Date.UTC(yil, ay - 1, gun));
@@ -282,7 +286,7 @@
     if (alan.tarih) k.tarih = alan.tarih;
     if (alan.hatali) k.hatali = alan.hatali;
     k.bas = bas; k.son = son; k.ham = ham;
-    k.anahtar = [k.mahkeme, k.daire, k.il || '', k.esasNo, k.kararNo || ''].join('|');
+    k.anahtar = [k.mahkeme, k.daire, k.il || '', ayracsiz(k.esasNo), k.kararNo || ''].join('|');
     if (alan.sayi !== undefined) k.sayi = alan.sayi;
     return k;
   }
@@ -335,12 +339,11 @@
     return { tarih: yabanci(son) && (on || SIRADAKI_RE.test(duz.slice(son.s, son.s + 60))) ? null : son, once: false };
   }
 
-  function tara(metin, sonuc) {
-    const { duz, konum } = hazirla(metin);
-    const { anmalar, altlar } = anmalariBul(duz, konum, metin);
+  function tara(metin, duz, konum, anmalar, altlar, kalip = GRUP_RE) {
+    const kayitlar = [];
     let ai = -1, di = -1, sonAlt = -1, onceki = null, tuketilen = 0;
-    GRUP_RE.lastIndex = 0;
-    for (let g; (g = GRUP_RE.exec(duz));) {
+    kalip.lastIndex = 0;
+    for (let g; (g = kalip.exec(duz));) {
       const gb = g.index, gs = gb + g[0].length;
       while (ai + 1 < anmalar.length && anmalar[ai + 1].s <= gb) ai++;
       while (di + 1 < altlar.length && altlar[di + 1].s <= gb) di++;
@@ -367,11 +370,56 @@
       else if (tarih && !tarih.iso) alan.hatali = 'gecersiz_tarih';
       // Zincirdeki ikinci künye ("… K. ve 2011/5 E., 2011/9 K.") yalnız kendi numarasını (ve tarihini) işaretler.
       const nb = zincir ? (once ? tarih.b : gb) : a.b;
-      const kb = konum[nb], ks = konum[bitis - 1] + 1;
-      sonuc.push(kunyeKur(alan, kb, ks, metin.slice(kb, ks)));
+      kayitlar.push({ ai, alan, nb, gb, gs, s: bitis, tarih });
       onceki = { anma: a, s: bitis };
       tuketilen = bitis;
     }
+    return kayitlar;
+  }
+
+  // ---- Hukuk Genel Kurulunun ayraçlı esas numarası: "2017/(19)11-944 E., 2021/123 K.". Yayımlanan okuma (GRUP_RE) böyle numarayı tanımaz; metin
+  // bir kez de onu tanıyan kalıpla taranır ve yalnız ayraçlı çiftler eklenir. Yayımlanan künyelerin mahkemesi, numaraları ve tarihi hiç
+  // değişmez; yalnız ayraçlı künyeyi de içine alan yeri kendi numarasına (ve tarihine) daralır. Ayraçlı künyeye tarih yazılmaz: komşusunun olabilir.
+  // Yazım yalnız Hukuk Genel Kurulunundur: adı sonda yazılan kararın numarası, önce anılan başka kurula bağlanmaz ("CGK ve … sayılı HGK kararı").
+  // Bir anmanın ayraçlı çiftleri, numaraların sırası şaşmadan okunabiliyorsa eklenir (siraSaglam); kuşkuda hiçbiri eklenmez.
+  const AYRACLI = /\/ ?\(\d{1,2}\) ?\d{1,2}-\d/, YIL = /(?:19|20)\d{2} ?\//;
+  const ayracliMi = no => !!no && no.includes('(');
+  // okunan: anmanın son ayraçlı çiftine dek ikinci okumadaki künyeleri, eskiler: aynı anmanın yayımlanan künyeleri.
+  function siraSaglam(duz, a, okunan, eskiler) {
+    let bas = a.s, ei = 0;
+    for (const { alan, gb, gs } of okunan) {
+      // Kararsız esas çiftleri kaydırabilir ("E, K E, K E" ile "E K, E K, E" aynı yazılır); karar davadan önce verilemez.
+      if (!alan.kararNo || ayracliMi(alan.kararNo) || alan.kararNo.slice(0, 4) < alan.esasNo.slice(0, 4)) return false;
+      if (YIL.test(duz.slice(bas, gb))) return false;   // arada okunmayan numara var
+      // Yayımlanan okuma aynı numaraları başka çift olarak aldıysa sıra belirsizdir.
+      if (eskiler[ei]?.gb < gs && eskiler[ei++].gb !== gb) return false;
+      bas = gs;
+    }
+    return true;
+  }
+  function ayraclilariEkle(duz, anmalar, kayitlar, ikinci) {
+    const sonuc = [];
+    let ki = 0;
+    for (let i = 0, j; i < ikinci.length; i = j) {
+      const { ai } = ikinci[i], a = anmalar[ai];
+      let son = i;
+      for (j = i; ikinci[j]?.ai === ai; j++) if (ayracliMi(ikinci[j].alan.esasNo)) son = j + 1;
+      if (son === i || a.daire !== 'Hukuk Genel Kurulu') continue;
+      while (kayitlar[ki]?.ai < ai) sonuc.push(kayitlar[ki++]);
+      const okunan = ikinci.slice(i, son), bas = ki;
+      while (kayitlar[ki]?.ai === ai) ki++;
+      const eskiler = kayitlar.slice(bas, ki);
+      if (!siraSaglam(duz, a, okunan, eskiler)) { for (const k of eskiler) sonuc.push(k); continue; }
+      let s = a.b, ei = 0;
+      const eski = k => { sonuc.push(k.nb < s ? { ...k, nb: k.tarih?.b >= s && k.tarih.b < k.gb ? k.tarih.b : k.gb } : k); s = k.s; };
+      for (const { alan: { mahkeme, daire, esasNo, kararNo }, gb, gs } of okunan) {
+        if (!ayracliMi(esasNo)) { if (eskiler[ei]?.gb === gb) eski(eskiler[ei++]); continue; }
+        sonuc.push({ ai, alan: { mahkeme, daire, esasNo, kararNo }, nb: s > a.b ? gb : a.b, gb, gs, s: gs, tarih: null });
+        s = gs;
+      }
+      while (ei < eskiler.length) eski(eskiler[ei++]);
+    }
+    return sonuc.concat(kayitlar.slice(ki));
   }
 
   const isaretle = (dizi, kesildi) => Object.defineProperty(dizi, 'kesildi', { value: !!kesildi, enumerable: false });
@@ -389,7 +437,13 @@
     let kesildi = false;
     if (typeof metin === 'string' && metin) {
       if (metin.length > SINIR.karakter) { metin = kes(metin); kesildi = true; }
-      tara(metin, sonuc);
+      const { duz, konum } = hazirla(metin), { anmalar, altlar } = anmalariBul(duz, konum, metin);
+      let kayitlar = tara(metin, duz, konum, anmalar, altlar);
+      if (AYRACLI.test(duz)) kayitlar = ayraclilariEkle(duz, anmalar, kayitlar, tara(metin, duz, konum, anmalar, altlar, AYRACLI_GRUP_RE));
+      for (const { alan, nb, s } of kayitlar) {
+        const kb = konum[nb], ks = konum[s - 1] + 1;
+        sonuc.push(kunyeKur(alan, kb, ks, metin.slice(kb, ks)));
+      }
     }
     return isaretle(sonuc, kesildi);
   }
@@ -453,7 +507,7 @@
     if (!k || !MAHKEMELER.has(k.mahkeme) || typeof k.daire !== 'string' || typeof k.esasNo !== 'string') return null;
     const o = { mahkeme: k.mahkeme, daire: k.daire };
     if (k.mahkeme === 'BAM' && typeof k.il === 'string') o.il = k.il;
-    o.esasNo = k.esasNo;
+    o.esasNo = ayracsiz(k.esasNo);   // alıcılar "2017/11-944" biçimini tanır
     o.kararNo = typeof k.kararNo === 'string' ? k.kararNo : null;
     if (ISO.test(k.tarih || '')) o.tarih = k.tarih;
     if (k.hatali === 'olmayan_daire' || k.hatali === 'gecersiz_tarih') o.hatali = k.hatali;

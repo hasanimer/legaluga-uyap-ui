@@ -653,7 +653,7 @@
     const aramaYazimi = x => String(x || '').toLocaleLowerCase('tr-TR').normalize('NFD').replace(/\p{M}/gu, '').replace(/ı/g, 'i');
     function filtrele() {
       const kelimeler = aramaYazimi(ara.value).trim().split(/\s+/u).filter(Boolean);
-      satirlar.forEach((s, i) => { const yazi = aramaYazimi(globalThis.UHDKunye.tamYazim(kunyeler[i])); s.hidden = !kelimeler.every(k => yazi.includes(k)); });
+      satirlar.forEach((s, i) => { const K = globalThis.UHDKunye, yazi = aramaYazimi(`${K.tamYazim(kunyeler[i])} ${K.disaAktar(kunyeler[i])?.esasNo || ''}`); s.hidden = !kelimeler.every(k => yazi.includes(k)); });
       const ilk = satirlar.findIndex(s => !s.hidden), sayac = satirlar.filter(s => !s.hidden).length;
       if (satirlar[etkin]?.hidden || etkin < 0) etkinYap(ilk);
       bos.hidden = !satirlar.length || sayac > 0;
