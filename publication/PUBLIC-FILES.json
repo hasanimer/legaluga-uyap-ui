@@ -40,7 +40,7 @@
     },
     {
       "path": "README.md",
-      "sha256": "174486495559d874f9d482db7ab9ba8dd1a34e75b2ea3c6a4af038aafb93644a"
+      "sha256": "9250845995202357e67016f05508205be1761427c800a0a9fd2a8ebcf55a012b"
     },
     {
       "path": "SECURITY.md",
@@ -68,7 +68,7 @@
     },
     {
       "path": "docs/PRIVACY.md",
-      "sha256": "3d21acff5078415bb24aae02fd2e9cf3ff461f1e95e88db5c0068c581960ba85"
+      "sha256": "0046618d6fe5dddbf25eddb0d608d39bb7034af838cf458da779c108afa6929a"
     },
     {
       "path": "docs/images/01-uyap-baglantisi.png",
@@ -124,7 +124,7 @@
     },
     {
       "path": "publication/FRAGMENTS.json",
-      "sha256": "53bf7a250e35da683a365842bcd1f89a712cd89a912873a9cf4e82a42c365152"
+      "sha256": "a01466376f18b0d6a262000f90d9b89525da3ba381d73adab63c9e9b1fd89ed0"
     },
     {
       "path": "publication/PUBLIC-FILES.json",
@@ -227,6 +227,10 @@
       "sha256": "6be693c88acba10dabad78a7afebda9ae8a78ffd8170125faf710bda45455df4"
     },
     {
+      "path": "src/extension/gunluk-hatirlatma.js",
+      "sha256": "9dae037b609ffceb425a85994248bc8bea575ca2d19a6f48a0541e3686f152a6"
+    },
+    {
       "path": "src/extension/fonts/hanken-grotesk-OFL.txt",
       "sha256": "f45f60ca871850c58d8dc9c973bd6fcad40c137e9d037172b961e8ca68c87ef7"
     },
@@ -308,7 +312,7 @@
     },
     {
       "path": "src/extension/manifest.json",
-      "sha256": "af57834577f9f0579e361fbd74b2ef9a51f99fec7e5f9e950ecef2a03f80582a"
+      "sha256": "84e3f8b371ecfd128fff19a673499682dedce335d64752af387d4c9d03e68449"
     },
     {
       "path": "src/extension/mazeret-dilekcesi.js",
@@ -356,7 +360,7 @@
     },
     {
       "path": "src/extension/storage.js",
-      "sha256": "9fa090731245db7204722f726ac1a5d6b3ea43ecd36ef7d69283b9d740bdc241"
+      "sha256": "cf2aed17c88a1a70d59b28c03fb91b030104d72a542ece35f14fc52259c8b400"
     },
     {
       "path": "src/extension/tabs.js",
@@ -368,7 +372,7 @@
     },
     {
       "path": "src/extension/telemetry.js",
-      "sha256": "ab8ac91ee961546260f0abc7c7ecad0c6ec97451b5595c71dd678803c8158c4d"
+      "sha256": "f4798989588b808f0e5132d9959175adffd85bbaf5a6e61f590475aff25805c7"
     },
     {
       "path": "src/extension/tiff.js",
@@ -384,7 +388,7 @@
     },
     {
       "path": "src/extension/ui.js",
-      "sha256": "c710051056990ef4989d408c67524622af67a74b8306eef565fdec883f1f85d1"
+      "sha256": "cc9358cb59c8f831234be96f73a66610c50ee67c442b329355725b27c6440e33"
     },
     {
       "path": "src/extension/vault-crypto.js",
@@ -540,7 +544,7 @@
     },
     {
       "path": "src/fragments/background/002-import-scripts.js.part",
-      "sha256": "3872fb19b04938727436ca413465ad4a0b890c6202b4734e8a549654fb243b26"
+      "sha256": "9b84f0651940c35403961e9afdcb134dd8816b78aa07c5f092a099b721514e3d"
     },
     {
       "path": "src/fragments/background/010-hata-raporu.js.part",
@@ -805,6 +809,10 @@
     {
       "path": "tests/eyp-paketi.test.js",
       "sha256": "10bddbf69220f56b4f2a881ab36f38ea6bf464ee7115f662560526f95aa748c3"
+    },
+    {
+      "path": "tests/gunluk-hatirlatma.test.js",
+      "sha256": "6d0d821e9900bff55734cd00d4fbe7434e72e903b34985d90a965fec017985ea"
     },
     {
       "path": "tests/hesap-kimligi.test.js",

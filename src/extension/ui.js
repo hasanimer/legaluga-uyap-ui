@@ -665,6 +665,42 @@
     return d === 1 ? 'dün' : `${d} gün önce`;
   }
 
+  // Ayarlar → Bildirimler: UYAP kapalıyken günlük hatırlatma. Ayar hesaba bağlı kendi anahtarındadır (uhdPrefs'te değil); bildirimi
+  // service worker gösterir (gunluk-hatirlatma.js). Kutu her işlemden sonra depodaki değere döner; başka yerden değişen ayarı
+  // mountUI'nin depo dinleyicisi yansıtır.
+  function gunlukHatirlatmaKutusu(setNotice) {
+    const AYAR = 'uhdHatirlatmaAyar', kutu = el('input', { type: 'checkbox', 'data-hatirlatma': 'acik' });
+    const tazele = async () => {
+      /** @type {Record<string, any>} */
+      const v = await chrome.storage.local.get(AYAR);
+      kutu.checked = v[AYAR]?.acik === true;
+      kutu.disabled = false;
+    };
+    const izinAl = async () => {
+      const yanit = await chrome.runtime.sendMessage({ type: 'uhd-hatirlatma-izin' });
+      if (typeof yanit?.ok !== 'boolean') throw new Error('Bildirim izni iletisi yanıtlanmadı.');
+      return yanit.ok;
+    };
+    async function degistir(acik) {
+      // Chrome izin penceresini yalnız tıklama sürerken açar: ileti, hiçbir bekleme olmadan ilk iş olarak gider.
+      if (acik && !(await izinAl())) return setNotice('Chrome bildirim izni verilmedi. Günlük hatırlatma kapalı kaldı.', 'warn');
+      await chrome.storage.local.set({ [AYAR]: { acik } });
+      return setNotice(acik ? 'Günlük hatırlatma açıldı. Birazdan bir deneme bildirimi görmelisiniz. Görmezseniz bilgisayarınızın bildirim ayarlarında Chrome’a izin verin.'
+        : 'Günlük hatırlatma kapatıldı.');
+    }
+    kutu.disabled = true;
+    kutu.addEventListener('change', async () => {
+      const acik = kutu.checked;
+      kutu.disabled = true;
+      await degistir(acik).catch(() => setNotice('Günlük hatırlatma ayarı değiştirilemedi. Tekrar deneyin.', 'err'));
+      await tazele().catch(() => { kutu.checked = !acik; kutu.disabled = false; });
+    });
+    tazele().catch(() => setNotice('Günlük hatırlatma ayarı okunamadı. Ayarları yeniden açın.', 'err'));
+    return el('label', { class: 'check' }, kutu, el('div', null, el('div', null, 'UYAP kapalıyken günlük hatırlatma'),
+      el('div', { class: 'hint' }, 'Chrome açıkken her UYAP hesabı için günde en çok bir bildirim gösterir: günü gelen not sayısı, yarınki duruşma sayısı ve duruşma listesinin kaç gün önce güncellendiği. '
+        + 'Ad, dosya numarası ve not metni yazılmaz; UYAP’a istek gönderilmez. Bu bilgisayarda son girilen UYAP hesabının kayıtları kullanılır ve oturum kapalıyken de görünür; ortak bilgisayarda açmayın. '
+        + 'Yalnız ertesi gün sayılır; cuma günleri pazartesinin duruşmaları da sayılır. Yukarıda kapattığınız hatırlatmalar sayılmaz. Bildirim gelmemesi duruşma olmadığı anlamına gelmez.')));
+  }
 
   function mountUI(container, opts) {
     // Kipler: 'page' UYAP sayfasındaki panel (tam çalışma yüzeyi); 'popup' UYAP dışında araç çubuğundan açılan hızlı bakış
@@ -3496,6 +3532,7 @@
           check('durusmaBildirim', true, 'Yaklaşan duruşmaları hatırlat', 'Bugün ve yarınki duruşmaları bildirir. Duruşmalar ekranına her zaman ulaşabilirsiniz.', () => autoNotice()),
           cakismaSecim,
           check('notHatirlatma', true, 'Not hatırlatmalarını göster', 'Dosya notuna eklediğiniz hatırlatma tarihi gelince bildirir. Tarihi siz girersiniz; yasal süre hesaplanmaz.', () => autoNotice()),
+          gunlukHatirlatmaKutusu(setNotice),
           check('duyuruBildirim', true, 'Duyuruları bildirim olarak göster', 'Kesinti duyurusu UYAP Ana Sayfa’da, diğer duyurular sağ altta görünür. Metnin tamamını okuyabilirsiniz. × ile, sayfada boş bir yere tıklayarak ya da asistandan dosya açarak kapanır; başka bir ekrana geçince gizlenir.')),
 
         el('h3', null, 'UYAP bağlantısı ve koruma'),
@@ -3790,6 +3827,9 @@
       if (filtre || dizin) renderFilters();
       if ((redraw || dizin) && !editing && settings.hidden) render({ yalnizDizin: !redraw, sekmeler: !filtre && !dizin });
       if (!settings.hidden && (ch.uhdPrefs || ch.uhdGizli || ch.uhdUyapKoruma || ch.uhdUyapKorumaAyrinti || dizin || (ch.uhdProgress && running() !== ayarKosu))) refreshSettings(baskaHesap);
+      // Ayarı başka sayfa değiştirmiş ya da Ayarlar izin penceresi açıkken yeniden çizilmiş olabilir: ekrandaki kutu depoyu gösterir.
+      const hatirlatma = ch.uhdHatirlatmaAyar && settings.querySelector('[data-hatirlatma]');
+      if (hatirlatma) hatirlatma.checked = /** @type {any} */ (ch.uhdHatirlatmaAyar.newValue)?.acik === true;
       if (dizin || ch.uhdProgress || ch.uhdJob) renderStatus();
       if (ch.uhdProgress || ch.uhdJob) syncSetupScanNotice();
       if ((ch.uhdProgress || ch.uhdJob) && syncCbsScan) syncCbsScan();
@@ -3799,6 +3839,8 @@
 
     // Popup ve bildirimlerden gelen görünüm isteği. Dizin tazelenirken arama kutusuna yeni yazılan metin korunur.
     function showView(name, { hatirlatma = false } = {}) {
+      // Bilgisayar bildirimi yalnız görünüm adı taşır (gunluk-hatirlatma.js).
+      if (name === 'notes-hatirlatma') { name = 'notes'; hatirlatma = true; }
       const arama = input.value;
       return dizinTazeyken(() => {
         if (hasDownloads && !downloadArea.hidden) showDownloads(false);
