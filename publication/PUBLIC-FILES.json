@@ -168,7 +168,7 @@
     },
     {
       "path": "src/extension/atif-paneli.js",
-      "sha256": "102075835638399db2d2f55a4ba874286e0828d27d07e70fec80abcdebf91b22"
+      "sha256": "3a5228af4fe0b630049c68e6034ee67bcc6d13f9c51ff176c0fc23446eee5013"
     },
     {
       "path": "src/extension/belge-pdf.js",
@@ -304,7 +304,7 @@
     },
     {
       "path": "src/extension/kunye-ayikla.js",
-      "sha256": "3eb55857d65bb738986015e3777bd3a9d41e3d205febe3a01a32e7aa2c1f6fa3"
+      "sha256": "5d66d87d4df2fab91133a51c0500c8e11412d84dfbf9a8eb15352fabb0ad54f0"
     },
     {
       "path": "src/extension/malvarligi-sorgu.js",
