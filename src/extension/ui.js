@@ -460,6 +460,9 @@
 .uhd footer .stx{flex:1;min-width:0;font-size:13px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .uhd footer .stx.err{flex-basis:100%;max-height:9em;overflow-y:auto;color:var(--red);line-height:1.45;white-space:normal;overflow-wrap:anywhere}
 .uhd footer:has(.stx.err){flex-wrap:wrap;justify-content:flex-end}
+.uhd footer .evrak-hazirla{text-decoration:none;color:var(--accent-text)}
+.uhd footer:has(.evrak-hazirla){flex-wrap:wrap;justify-content:flex-end}
+.uhd footer:has(.evrak-hazirla) .stx:not(.err){flex-basis:150px}
 .uhd .downloads-toggle{white-space:nowrap;padding:6px 10px;flex:none}
 .uhd .download-area{flex:1;min-height:0;overflow:auto;padding:14px 16px;overscroll-behavior:contain}.uhd .download-area>.hint{margin:16px 0 0;padding-top:14px;border-top:1px solid var(--line);line-height:1.6}
 .uhd .download-back{margin-bottom:12px}
@@ -689,6 +692,10 @@
     const bar = el('div', { class: 'bar', hidden: true, role: 'progressbar', 'aria-label': 'Dosya güncelleme', 'aria-valuemin': '0', 'aria-valuemax': '100' }, barFill);
     const status = el('div', { class: 'status', hidden: true }, bar);
     const statusText = el('div', { class: 'stx' });
+    // Sabit adres. UYAP sekmesini, dosya bilgisini veya aramayı aktarma.
+    const evrakHazirla = optionsPage ? null : el('a', { class: 'btn sm evrak-hazirla',
+      href: 'https://legaluga.com/avukat-araclari/uyap-evrak-hazirlama', target: '_blank', rel: 'noopener noreferrer',
+      title: 'PDF ve görsellerden ek listesi oluşturun. Legaluga yeni sekmede açılır.' }, 'Evrak hazırla', icon('external'));
     const btnUpdate = el('button', { class: 'btn sm primary' }, icon('sync'), el('span', null, 'Güncelle'));
     const btnStop = el('button', { class: 'btn sm danger', hidden: true }, icon('stop'), el('span', null, 'Durdur'));
     const btnSettings = el('button', { class: 'btn sm settings-toggle', title: 'Ayarlar', 'aria-label': 'Ayarlar', 'aria-expanded': 'false' }, icon('gear'), 'Ayarlar');
@@ -705,7 +712,7 @@
         opts.onClose ? el('button', { class: 'x', title: 'Kapat', 'aria-label': 'Paneli kapat', onclick: opts.onClose }, '×') : null),
       el('div', { class: 'search', hidden: optionsPage }, icon('search'), input, btnQClear, btnHelp),
       views, filters, notice, setup, privacyHint, list, settings, downloadArea, live, downloadMini, status,
-      el('footer', { hidden: optionsPage }, statusText, btnStop, btnUpdate));
+      el('footer', { hidden: optionsPage }, statusText, evrakHazirla, btnStop, btnUpdate));
     if (optionsPage) { btnSettings.hidden = true; list.hidden = true; views.hidden = true; filters.hidden = true; }
     if (quick) {
       btnSettings.removeAttribute('aria-expanded');   // Ayarlar ayrı sekmede açılır
@@ -2875,6 +2882,7 @@
       const paused = guncellemeYarida();
       if (optionsPage) root.querySelector('footer').hidden = !run && !paused;
       btnStop.hidden = !run && !paused;
+      if (evrakHazirla) evrakHazirla.hidden = run || paused;
       btnStop.setAttribute('aria-disabled', String(run && stopping));   // disabled odağı düşürürdü
       const stopState = paused ? 'cancel' : stopping ? 'stopping' : 'stop';
       if (statusStopState !== stopState) {
