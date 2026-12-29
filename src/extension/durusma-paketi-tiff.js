@@ -47,17 +47,18 @@
       fail('TIFF fiziksel sayfa ölçüsü PDF sınırını aşıyor.', 'tiff-size');
     return { width, height, warnings, dpiX: dx, dpiY: dy };
   }
+  const badPage = page => page.sorun || page.truncatedStrip || !Number.isInteger(page.rawYon) || page.rawYon < 1 || page.rawYon > 8;
   function verifyDocument(document, limits = {}) {
     const maxPages = boundedLimit(limits, 'maxPages', 300, 'tiff-limit');
-    if (!document?.complete || document.kesik || document.dongu || document.limitReached ||
-        document.toplam !== document.sayfalar?.length || !document.toplam)
-      fail('TIFF IFD zinciri eksik, döngülü veya sayfa sınırında kesildi.');
+    const chainError = 'TIFF IFD zinciri eksik, döngülü veya sayfa sınırında kesildi.';
+    if (!document?.toplam || document.kesik || document.dongu || document.limitReached || document.toplam !== document.sayfalar?.length)
+      fail(chainError);
+    // Sorunlu sayfa da `complete` değerini düşürür; paket raporu zincir hatası yerine sayfanın numarasını yazar.
+    const bad = document.sayfalar.flatMap((page, i) => (badPage(page) ? [i + 1] : []));
+    if (bad.length) fail(`TIFF’te eksik, bozuk ya da desteklenmeyen sayfa var: ${bad.slice(0, 10).join(', ')}${bad.length > 10 ? '…' : ''}.`);
+    if (!document.complete) fail(chainError);
     if (document.toplam > maxPages) fail(`TIFF ${maxPages} sayfa sınırını aşıyor.`, 'tiff-limit');
-    for (const page of document.sayfalar) {
-      if (page.sorun || page.truncatedStrip || !Number.isInteger(page.rawYon) || page.rawYon < 1 || page.rawYon > 8)
-        fail('TIFF sayfalarından biri bozuk veya desteklenmiyor.');
-      physicalSize(page);
-    }
+    document.sayfalar.forEach(page => physicalSize(page));
     return true;
   }
   // FillOrder=2: baytın en düşük biti önce gelir; PDF CCITT çözücüsü en yüksek biti önce okur.

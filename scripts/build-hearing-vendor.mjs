@@ -62,8 +62,13 @@ export async function buildHearingVendor(out = extension) {
     const file = `vendor/fonts/${name}`, data = await readFile(path.join(extension, file));
     inventory.push({ file, bytes: data.length, sha256: createHash('sha256').update(data).digest('hex') });
   }
+  // Sürüm elle yazılmaz: kopyalanan paketin kendi package.json'undan okunur.
+  const packages = {};
+  for (const name of ['pdf-lib', '@pdf-lib/fontkit', 'pdfjs-dist']) {
+    packages[name] = JSON.parse(await readFile(fromPackage(name, 'package.json'), 'utf8')).version;
+  }
   await writeFile(path.join(out, 'vendor/hearing-vendor.json'), JSON.stringify({
-    packages: { 'pdf-lib': '1.17.1', '@pdf-lib/fontkit': '1.1.1', 'pdfjs-dist': '6.3.289' },
+    packages,
     modifications: ['PDF.js worker automatic global-port bootstrap disabled; the hearing worker uses the local in-process handler.'],
     files: inventory
   }, null, 2) + '\n');

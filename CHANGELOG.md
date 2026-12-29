@@ -2,6 +2,27 @@
 
 Legaluga UYAP Asistanı sürüm notları; en yeni sürüm üsttedir. Mağazada yayımlanan sürüm ayrıca kontrol edilmelidir; buradaki yeni özelliklerin tamamı mağaza sürümünde henüz bulunmayabilir.
 
+## 1.19.95
+
+- **Akıllı güncelleme** açık dosyaları her seferinde kontrol eder ve değişiklik yoksa bazı kapalı listeleri 24 saate kadar yeniden kullanır. Yeni ve değişen dosyaların kontrolleri öne alınır. Yalnız kapalı listede görünen değişiklikleri hemen almak için **Ayarlar → Güncelleme → Baştan tara** seçeneğini kullanın. Aynı bölümde bu özelliği kapatabilirsiniz. Savcılık taraması değişmez.
+- **İndirme temposu:** toplu indirmede varsayılan tempo artık **Otomatik**; bu ayara hiç dokunmadıysanız güncellemeyle birlikte **Temkinli**'den Otomatik'e geçersiniz. Otomatik, evraklar arasındaki beklemeyi UYAP'ın yanıt hızına göre uzatır ya da kısaltır: 100 evrakta toplam bekleme yaklaşık 7–18 dakika yerine 3–6 dakikadır, UYAP yavaşladığında uzar. Tempoyu daha önce siz seçtiyseniz seçiminiz değişmez. **Toplu indir → İndirme temposu** bölümünden istediğiniz zaman değiştirebilirsiniz; eski bir yedeği geri yüklerseniz tempoyu oradan denetleyin.
+
+## 1.19.94
+
+- **UYAP kapalıyken günlük hatırlatma:** Ayarlar → Bildirimler'den açarsanız, yarın duruşmanız ya da günü gelen notunuz olduğunda UYAP sekmesi kapalıyken de günde en çok bir bilgisayar bildirimi görürsünüz. Varsayılan olarak kapalıdır. Chrome açık olmalıdır; bildirim izni yalnız seçeneği açarken sorulur. Sayılar son güncellemedeki kayıtlardan gelir; cuma günleri pazartesinin duruşmaları da sayılır. Bildirimde ad, dosya numarası ve not metni yazmaz, UYAP'a istek gönderilmez. Bildirim gelmemesi duruşma olmadığı anlamına gelmez; ortak bilgisayarda açmayın.
+- **Toplu indirmede atlanan ekler:** adsız ya da aynı adlı ekler artık ancak hepsi aynı ZIP'te inince inmiş sayılır. Önceden **İnmemişler** hiç inmemiş bir eki atlayabiliyordu. Güncellemeden sonra bu tür ekler ile numarası, tarihi ve türü aynı olan evraklar bir iki kez yeniden inebilir; öteki evraklar atlanmaya devam eder. 500'den çok ya da toplamı 256 MB'ı aşan böyle belgeler her seferinde yeniden inebilir.
+- **Parçalı indirme:** Chrome'un kaydetme penceresi uzun süre açık kalırsa indirme artık hata vermez, kayıt bitince kendiliğinden sürer. İndirme çubuğu, indirilemeyen evrakı kaydedilmiş göstermez.
+- **İptal edilen ve ertelenen duruşmalar:** iptal edilen ya da başka güne ertelenen duruşma artık hatırlatmalara ve çakışma uyarılarına girmez. Duruşmalarım listesinde görünmeye devam eder, sayısı ayrıca yazılır; indirdiğiniz takvim dosyasında iptal edilmiş olarak işaretlenir. UYAP yalnız "Ertelendi" yazıyorsa duruşma başka güne ertelenmiş sayılır. Aynı güne ertelendiği yazan ya da sonucu açık olmayan duruşma yapılacak sayılır.
+- **Duruşma günü ve saati:** gece açık kalan sekme dünkü duruşmayı "Bugün" diye göstermez, saati yazılmamış duruşma 00:00 diye görünmez. Çakışma uyarısında bölge adliye mahkemesi ile bölge idare mahkemesi artık ayrı yer sayılır.
+- **Ortak bilgisayar:** UYAP'taki adınız okunamazsa ana sayfada önceki avukatın dosyaları ve duruşmaları gösterilmez, otomatik güncelleme de onayınızı bekler. Panelde kendi dosyalarınız görünüyorsa **Bu hesapla devam et**'e basın; ana sayfadaki dosya ve duruşma bölümleri adınız okunana dek kapalı kalır. Bilgisayarda birden çok hesabın kaydı varsa siz onaylayana dek **Güncelle** ve parçalı indirme de başlamaz. Aynı sekmede hesap değişince önceki kişinin araması, sabitlenmemiş filtreleri ve kaydedilmemiş yazıları temizlenir.
+- **Yarıda kalan güncelleme:** uzun aradan sonra **Sürdür**'e bastığınızda duruşmalar yeniden alınır. İptal ettiğiniz güncelleme "az önce" diye görünmez. Bilgisayarın saati geri alınırsa güncelleme saatlerce beklemez.
+- **Yeni evrak bildirimi:** **Göster**'e bastığınızda yeni evrak artık seçili filtre yüzünden gizli kalmaz. Bildirim, gizlediğiniz dosyaları saymaz.
+- **Ücretli sorgular:** sonucun kaydedilemeyeceği ya da eski sonuçların silineceği artık ücretli sorgudan önce yazar. Banka sonuçları 2.000 yerine en çok 5.000 dosya için saklanır; cevap yazısı çok olan dosyalarda yer daha erken dolabilir.
+- **Safahat ve kalan tutar:** eklentinin bilgisayarınızdaki kayıt yeri dolunca en eski kayıtları silinir, UYAP'tan yeni aldığınız bilgi kaydedilir. Önceden yer dolunca yeni bilgi kaydedilmiyordu.
+- **Evrak önizlemesi:** UDF'nin bir bölümü gösterilemezse ya da TIFF sayfasının verisi eksikse önizleme artık bunu yazar. Banka cevabı ve tebligat önizlemesinde bu uyarı yoktur. **Markdown olarak indir** ile alınan UDF metninde fıkra ve bent numaraları evraktaki gibi yazılır.
+- **Duruşma Paketi:** evraklar içindekiler ve raporla birlikte 300 sayfayı aşınca paket artık sığan evraklarla yine hazırlanır. Sığmayan evrak atlanır, nedeni raporda yazar. Adında ₺ ya da simge bulunan evrak da paketi durdurmaz.
+- **Karar künyeleri:** Hukuk Genel Kurulunun "2017/(19)11-944 E., 2021/123 K." biçiminde ayraçla yazılan atıfları da bulunur. Bu yazım "2017/11-944" ile aynı karar sayılır; bu atıflara tarih yazılmaz. Kimi PDF'lerde Danıştay kararının, metinde önce geçen Yargıtay dairesine yazılması da düzeltildi.
+
 ## 1.19.93
 
 - **Eksik gelen dosya listesi:** UYAP 500'den fazla dosyalı bir listenin sayfasını eksik gönderirse güncelleme artık kalan sayfaları da ister. Önceden listeyi bitmiş sayıyordu ve gelmeyen dosyaların eski kayıtları silinebiliyordu. Liste yine eksik biterse eski kayıtlarınız korunur ve güncelleme özetinde uyarı yazar. Savcılık dosyalarında da böyledir.

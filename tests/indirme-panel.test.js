@@ -354,7 +354,7 @@ test('atlanan evrak sayısı ayrı not olarak görünür ve bildirilir; tamamlan
 
 test('dosya ekranı sayımı inen, notla geçilen (iyelik ekiyle kaçı ek) ve plana alınamayan evrakı ayırır; sıfır olan kısım yazılmaz', () => {
   const context = vm.createContext({}); vm.runInContext(source, context);
-  const { sayimMetni, kartSayimi } = context.UHDBulkPanel;
+  const { sayimMetni, kartSayimi, karisikMetni } = context.UHDBulkPanel;
   assert.equal(sayimMetni({ saved: 712, skipped: 210, skippedEk: 205, dusen: 9 }),
     '502 evrak indi. 210 evrak indirilemedi (205’i ek); ZIP içinde yerine “İNDİRİLEMEDİ” notu var. 9 evrak aynı bilgileri taşıdığı için ayrı ayrı alınamadı.');
   for (const [ek, metin] of [[1, '1’i'], [6, '6’sı'], [10, '10’u'], [40, '40’ı'], [100, '100’ü'], [1000, '1.000’i']])
@@ -362,6 +362,11 @@ test('dosya ekranı sayımı inen, notla geçilen (iyelik ekiyle kaçı ek) ve p
   assert.equal(sayimMetni({ saved: 3, skipped: 0, dusen: 0 }), '3 evrak indi.');
   assert.equal(sayimMetni({ saved: 3, skipped: 3 }, { inen: false }), '3 evrak indirilemedi; ZIP içinde yerine “İNDİRİLEMEDİ” notu var.');
   assert.equal(sayimMetni({}), '');
+  // Liste indirme sürerken yenilendi: eşlerin hepsinin indiği doğrulanamadı.
+  const dogrulanamadi = 'Evrak listesi indirme sırasında yenilendi; birbirinden ayırt edilemeyen 2 belgenin hepsinin indiği doğrulanamadı. Bu belgeler bu indirmede inmiş sayılmadı; hepsi aynı ZIP’te inene dek “İnmemişler” seçiminde kalır.';
+  assert.equal(karisikMetni(2), dogrulanamadi); assert.equal(karisikMetni(0), ''); assert.equal(karisikMetni(undefined), '');
+  assert.equal(sayimMetni({ saved: 3, karisik: 2 }), `3 evrak indi. ${dogrulanamadi}`);
+  assert.equal(kartSayimi(null, { cursor: 3, targets: [{}, {}, {}], status: 'complete', parts: [{ karisik: [1, 2] }] }), `3 evrak indi. ${dogrulanamadi}`);
   // Motor özeti yoksa kayıtlı plandan sayılır: notlar parça kayıtlarından, ek olanlar hedeflerden; alanı olmayan eski planda düşen 0.
   const plan = { cursor: 3, status: 'paused', targets: [{ k: 'a' }, { k: 'a|ek|0', ana: { k: 'a' } }, { k: 'b' }, { k: 'c' }], parts: [{ skipped: [1, 2] }] };
   assert.equal(kartSayimi(null, plan), '1 evrak indi. 2 evrak indirilemedi (1’i ek); ZIP içinde yerine “İNDİRİLEMEDİ” notu var.');
@@ -532,8 +537,8 @@ test('Toplu indir sekmesinde indirme temposu seçilir; sayı alanları yalnız �
     assert.equal(h.bul(node => node.tag === 'legend')[0].textContent, 'İndirme temposu');
     assert.equal(secim.attrs['aria-label'], 'İndirme temposu');
     assert.equal(secim.attrs['data-pref'], 'indirmeTempo');
-    assert.deepEqual(plain(secim.kids.map(option => [option.attrs.value, option.textContent])), [['temkinli', 'Temkinli (varsayılan)'], ['otomatik', 'Otomatik'], ['hizli', 'Hızlı'], ['ozel', 'Özel']]);
-    assert.equal(secim.value, 'temkinli');
+    assert.deepEqual(plain(secim.kids.map(option => [option.attrs.value, option.textContent])), [['temkinli', 'Temkinli'], ['otomatik', 'Otomatik (varsayılan)'], ['hizli', 'Hızlı'], ['ozel', 'Özel']]);
+    assert.equal(secim.value, 'otomatik');
     assert.equal(kutu.hidden, true);
     assert.deepEqual(plain(girisler.map(giris => giris.attrs['data-pref'])), ALANLAR);
     assert.equal(girisler.every(giris => h.bul(node => node === giris).length && giris.attrs.type === 'number' && giris.attrs['aria-label']), true);
@@ -544,7 +549,7 @@ test('Toplu indir sekmesinde indirme temposu seçilir; sayı alanları yalnız �
     assert.match(h.kok.textContent, /bütün dosyalardaki toplu indirmeler için geçerlidir/);
     assert.match(h.kok.textContent, /Kısa aralık indirmeyi hızlandırır ama UYAP’ın otomatik etkinlik korumasına takılma olasılığını artırır/);
     assert.equal(h.bul(node => node.attrs['data-pref'] === 'hizliIndirme').length, 0);
-    assert.deepEqual(h.sorular.at(-1), { type: 'uhd-indirme-tempo', prefs: { indirmeTempo: 'temkinli', ...Object.fromEntries(ALANLAR.map(alan => [alan, null])) } });
+    assert.deepEqual(h.sorular.at(-1), { type: 'uhd-indirme-tempo', prefs: { indirmeTempo: 'otomatik', ...Object.fromEntries(ALANLAR.map(alan => [alan, null])) } });
 
     await secim.choose('ozel'); await flush();
     assert.equal(kutu.hidden, false);
@@ -581,13 +586,22 @@ test('Toplu indir sekmesinde indirme temposu seçilir; sayı alanları yalnız �
   }
 });
 
-test('tempo denetimi chrome erişimi olmadan da çizilir: Temkinli gösterir, tahmin boş kalır', async () => {
+test('tempo denetimi kayıtlı seçimi varsayılanla değiştirmez: kapatılmış eski işaret ve bilinmeyen değer Temkinli’dir', async () => {
+  for (const [prefs, kip] of [[{}, 'otomatik'], [{ hizliIndirme: true }, 'hizli'], [{ hizliIndirme: false }, 'temkinli'], [{ indirmeTempo: 'temkinli' }, 'temkinli'], [{ indirmeTempo: 'turbo' }, 'temkinli']]) {
+    const h = tempoHarness(prefs);
+    await flush();
+    assert.equal(h.bul(node => node.tag === 'select')[0].value, kip, JSON.stringify(prefs));
+    assert.equal(h.sorular.at(-1).prefs.indirmeTempo, kip);
+  }
+});
+
+test('tempo denetimi chrome erişimi olmadan da çizilir: Otomatik gösterir, tahmin boş kalır', async () => {
   const context = vm.createContext({});
   const { Node, all } = domTaklidi();
   vm.runInContext(source, context);
   const kok = context.UHDBulkPanel.tempoAyari({ el: (tag, attrs, ...kids) => { const node = new Node(tag, attrs, {}); node.append(...kids); return node; } });
   await flush();
-  assert.equal(all(kok).find(node => node.tag === 'select').value, 'temkinli');
+  assert.equal(all(kok).find(node => node.tag === 'select').value, 'otomatik');
   assert.equal(all(kok).find(node => node.attrs['data-tempo'] === 'tahmin').textContent, '');
 });
 
@@ -673,7 +687,7 @@ test('yuzenBar canlı ilerleme, mola geri sayımı, duraklatma ve görünürlük
   assert.equal(h.part('percent').textContent, '%30');
   assert.equal(h.part('fill').attrs.style, 'width:30%');
   assert.equal(h.part('queue').textContent, '+1 sırada');
-  assert.match(h.part('meta').textContent, /15 \/ 50 evrak alındı · 10 kaydedildi · Bu parça: 2 MiB · 1 dk 5 sn/);
+  assert.match(h.part('meta').textContent, /15 \/ 50 evrak işlendi · 10 kaydedildi · Bu parça: 2 MiB · 1 dk 5 sn/);
   assert.equal(h.part('current').textContent, 'Evrak: Bilirkişi Raporu');
   assert.equal(h.timers.size, 1);
 
@@ -686,6 +700,14 @@ test('yuzenBar canlı ilerleme, mola geri sayımı, duraklatma ve görünürlük
   assert.equal(h.part('phase').textContent, 'Mola · 30 sn');
   h.tick(5000);
   assert.equal(h.part('phase').textContent, 'Mola · 25 sn');
+
+  // “İNDİRİLEMEDİ” notuyla geçilen evrak işlenmiştir ama kaydedilmemiştir; İndirmeler kartı da aynı sayıyı gösterir.
+  h.update([job({ status: 'running', phase: 'fetching', saved: 100, skipped: 20, total: 400, elapsedMs: 0 })]);
+  assert.match(h.part('meta').textContent, /^100 \/ 400 evrak işlendi · 80 kaydedildi/);
+  assert.match(h.part('progress').attrs['aria-valuetext'], /100 \/ 400 evrak işlendi · 80 kaydedildi/);
+  h.update([job({ kind: 'zip', key: 'zip:file-a', status: 'running', phase: 'fetching', saved: 3, total: 12, elapsedMs: 0 })]);
+  assert.match(h.part('meta').textContent, /^3 \/ 12 evrak alındı(?! · \d+ kaydedildi)/, 'tek ZIP diske bitince yazılır');
+  h.update([job({ status: 'running', phase: 'fetching', saved: 10, inPart: 5, total: 50, elapsedMs: 68000 })]);
 
   // Panel ya da dosya penceresi açılınca gizlenir ve zamanlayıcı durur.
   acik = false;

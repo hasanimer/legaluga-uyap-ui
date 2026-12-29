@@ -2,7 +2,7 @@
 // Arama arayüzü: hem eklenti popup'ında hem UYAP sayfasındaki yan panelde aynı kod kullanılır.
 (() => {
   if (globalThis.UHD.mountUI) return;
-  const { onayIste, search, passFilter, fileNoQuery, fmtTrDate, fmtNum, fmtDate, norm, detectMyName, myKeys, isClient, nameKey, BRAND, csvCell, csvDosyaNo, unseenEvrak, trDateTs, lastEvrak, personFiles, trTitle, cleanDurum, cleanBirim, kunyeOf, evrakTakipAcik, evrakIziniGom, CBS, ILLER, ilAdi, BACKUP_APP, BACKUP_FORMAT, BACKUP_KEYS, checkBackup, todayIso, daysLeft, upcomingDurusmalar, durusmaSaati, durusmaBirlestir, durusmaAraligi, durusmaGunleri, durusmaAra, durusmaOzeti, durusmaCakismalari, CAKISMA_DK, durusmaIcs, taramaCanli, TARAF_V, SON_ACILAN_MAX } = globalThis.UHD;
+  const { onayIste, search, passFilter, fileNoQuery, fmtTrDate, fmtNum, fmtDate, norm, detectMyName, myKeys, isClient, nameKey, BRAND, csvCell, csvDosyaNo, unseenEvrak, trDateTs, lastEvrak, personFiles, trTitle, cleanDurum, cleanBirim, kunyeOf, evrakTakipAcik, evrakIziniGom, CBS, ILLER, ilAdi, BACKUP_APP, BACKUP_FORMAT, BACKUP_KEYS, checkBackup, todayIso, daysLeft, upcomingDurusmalar, durusmaSaati, durusmaYapilmaz, siradakiDurusma, durusmaBirlestir, durusmaAraligi, durusmaGunleri, durusmaAra, durusmaOzeti, durusmaCakismalari, CAKISMA_DK, durusmaIcs, taramaCanli, TARAF_V, SON_ACILAN_MAX } = globalThis.UHD;
   const LIMIT = 60;
   // Duruşmalarım aralık düğmeleri. “30 gün” yalnız taranan süre 30 günü aşıyorsa, “Çakışan” yalnız çakışma varsa çıkar.
   const DURUSMA_ARALIKLARI = [['today', 'Bugün'], ['week', '7 gün'], ['month', '30 gün'], ['all', 'Tümü'], ['cakisma', 'Çakışan']];
@@ -286,7 +286,7 @@
 .uhd .note-remind-line{margin-top:3px;padding-left:10px;font-size:12.5px;color:var(--muted)}
 .uhd .note-remind-line:is(.today,.past){color:var(--warn-tx);font-weight:600}
 .uhd .note-remind-line.soon{color:var(--accent-text)}
-.uhd mark{background:var(--mark);color:inherit;border-radius:2px}
+.uhd mark{background:var(--mark);color:var(--text);border-radius:2px}
 .uhd .son{margin-top:3px;font-size:13px;color:var(--muted)}
 .uhd .son b{font-weight:600;color:var(--text2)}
 .uhd .durline{margin-top:3px;font-size:13px;color:var(--text2)}
@@ -386,7 +386,7 @@
 .uhd .setup{flex:1;min-height:0;overflow:auto;padding:24px 20px 28px;color:var(--text);font-size:14px}
 .uhd .setup>*{max-width:760px;margin-inline:auto}
 .uhd .setup-head{margin-bottom:20px}
-.uhd .setup-head h1:focus-visible{outline:none;border-inline-start:3px solid var(--focus);padding-inline-start:9px}
+.uhd :is(.setup-head,.settings .top) h1:focus-visible{outline:none;border-inline-start:3px solid var(--focus);padding-inline-start:9px}
 .uhd .setup-head .setup-step{display:flex;align-items:center;justify-content:space-between;color:var(--accent-text);margin:0;gap:10px}
 .uhd .setup-progress{display:flex;gap:4px;width:36%;max-width:180px}
 .uhd .setup-progress span{flex:1;height:3px;background:var(--line2);border-radius:2px}
@@ -668,6 +668,42 @@
     return d === 1 ? 'dün' : `${d} gün önce`;
   }
 
+  // Ayarlar → Bildirimler: UYAP kapalıyken günlük hatırlatma. Ayar hesaba bağlı kendi anahtarındadır (uhdPrefs'te değil); bildirimi
+  // service worker gösterir (gunluk-hatirlatma.js). Kutu her işlemden sonra depodaki değere döner; başka yerden değişen ayarı
+  // mountUI'nin depo dinleyicisi yansıtır.
+  function gunlukHatirlatmaKutusu(setNotice) {
+    const AYAR = 'uhdHatirlatmaAyar', kutu = el('input', { type: 'checkbox', 'data-hatirlatma': 'acik' });
+    const tazele = async () => {
+      /** @type {Record<string, any>} */
+      const v = await chrome.storage.local.get(AYAR);
+      kutu.checked = v[AYAR]?.acik === true;
+      kutu.disabled = false;
+    };
+    const izinAl = async () => {
+      const yanit = await chrome.runtime.sendMessage({ type: 'uhd-hatirlatma-izin' });
+      if (typeof yanit?.ok !== 'boolean') throw new Error('Bildirim izni iletisi yanıtlanmadı.');
+      return yanit.ok;
+    };
+    async function degistir(acik) {
+      // Chrome izin penceresini yalnız tıklama sürerken açar: ileti, hiçbir bekleme olmadan ilk iş olarak gider.
+      if (acik && !(await izinAl())) return setNotice('Chrome bildirim izni verilmedi. Günlük hatırlatma kapalı kaldı.', 'warn');
+      await chrome.storage.local.set({ [AYAR]: { acik } });
+      return setNotice(acik ? 'Günlük hatırlatma açıldı. Birazdan bir deneme bildirimi görmelisiniz. Görmezseniz bilgisayarınızın bildirim ayarlarında Chrome’a izin verin.'
+        : 'Günlük hatırlatma kapatıldı.');
+    }
+    kutu.disabled = true;
+    kutu.addEventListener('change', async () => {
+      const acik = kutu.checked;
+      kutu.disabled = true;
+      await degistir(acik).catch(() => setNotice('Günlük hatırlatma ayarı değiştirilemedi. Tekrar deneyin.', 'err'));
+      await tazele().catch(() => { kutu.checked = !acik; kutu.disabled = false; });
+    });
+    tazele().catch(() => setNotice('Günlük hatırlatma ayarı okunamadı. Ayarları yeniden açın.', 'err'));
+    return el('label', { class: 'check' }, kutu, el('div', null, el('div', null, 'UYAP kapalıyken günlük hatırlatma'),
+      el('div', { class: 'hint' }, 'Chrome açıkken her UYAP hesabı için günde en çok bir bildirim gösterir: günü gelen not sayısı, yarınki duruşma sayısı ve duruşma listesinin kaç gün önce güncellendiği. '
+        + 'Ad, dosya numarası ve not metni yazılmaz; UYAP’a istek gönderilmez. Bu bilgisayarda son girilen UYAP hesabının kayıtları kullanılır ve oturum kapalıyken de görünür; ortak bilgisayarda açmayın. '
+        + 'Yalnız ertesi gün sayılır; cuma günleri pazartesinin duruşmaları da sayılır. Yukarıda kapattığınız hatırlatmalar sayılmaz. Bildirim gelmemesi duruşma olmadığı anlamına gelmez.')));
+  }
 
   function mountUI(container, opts) {
     // Kipler: 'page' UYAP sayfasındaki panel (tam çalışma yüzeyi); 'popup' UYAP dışında araç çubuğundan açılan hızlı bakış
@@ -843,7 +879,6 @@
     let durusmaByKey = new Map(); // kayıt key → yaklaşan duruşmalar (sıralı)
     let cakismalar = new Map();   // duruşma kimliği → çakıştığı duruşmalar (common.js durusmaCakismalari)
     let yeniMap = new Map();   // kayıt key → en yeni görülmemiş evrakın onay zamanı
-    let yeniCount = 0;         // görülmemiş yeni evrak sayısı
     let evrakTracked = false;  // en az bir dosyanın evrakları tarandı mı (evrakAt; görülen evrak izi dizinde değil)
     const filter = { durum: 'all', tur: [], turPinned: true, onlyClient: false, onlyNew: false, onlyNote: false, onlyDurusma: false, cbsIl: '', cbsBirim: '', cbsIzin: '' };
 
@@ -1007,16 +1042,15 @@
 
     function computeYeni() {
       yeniMap = new Map();
-      yeniCount = 0;
       evrakTracked = false;
       for (const r of records) {
         if (r.evrakAt || r.evrakSeen) evrakTracked = true;
         const u = unseenEvrak(r, goruldu);
         if (!u.length) continue;
-        yeniCount += u.length;
         yeniMap.set(r.key, Math.max(...u.map(y => trDateTs(y.onay))) || 1);
       }
     }
+    function yeniEvrakAdedi(dosyalar) { return dosyalar.reduce((n, r) => n + unseenEvrak(r, goruldu).length, 0); }
 
     // Taramanın dizin yazıları dizini değil yalnız sürümünü duyurur (uhdIndexRev); öteki dizin yazıları değeriyle yayınlanır,
     // değeri okumak büyük dizini kopyalatır. Görünmeyen panel (gizli sekme ya da kapalı panel) hiçbirinde okumaz, dizini bayat
@@ -1068,8 +1102,21 @@
     }
     const dizinTazeyken = fn => (dizinBayat ? dizinTazele().then(fn) : fn());
     // Panel ya da sekme görünür olunca bayat dizin tazelenir; tazeyse doluluğu (değiştiyse) sorulur.
-    function gorununce() { if (gorunmuyor()) return; if (dizinBayat) dizinTazele(); else dizinDolulugunuSor(); }
+    function gorununce() { if (gorunmuyor()) return; gunDenetle(); if (dizinBayat) dizinTazele(); else dizinDolulugunuSor(); }
     document.addEventListener('visibilitychange', gorununce);
+
+    // Açık kalan sekmede gün dönünce “Bugün” ve “Yarın” dünkü duruşmaları göstermesin: görünen panel eldeki verilerle yeniden
+    // çizilir, hiçbir şey okunmaz ya da istenmez. Düzenlenen not ve açık ayarlar bozulmaz; liste onlar kapanınca çizilir.
+    let cizimGunu = todayIso(), listeBekliyor = false;
+    function gunDenetle() {
+      if (!loaded || gorunmuyor()) return;
+      const gun = todayIso();
+      if (gun !== cizimGunu) {
+        cizimGunu = gun; listeBekliyor = true;
+        computeDurusma(); renderFilters(); autoNotice();
+      }
+      if (listeBekliyor && !editing && settings.hidden) { listeBekliyor = false; render(); }
+    }
 
     // ------------------------------------------------ bildirim
 
@@ -1134,6 +1181,15 @@
       }, () => { if (dolulukDizini === sorulan) dolulukDizini = null; });
     }
 
+    // "Bugün 2 duruşmanız var; ilki 10:30, 2026/22 …". UYAP her duruşmanın saatini bildirmez: "ilki" saati belli ilk duruşmadır,
+    // saati belirtilmeyenler ayrıca söylenir.
+    function yakinDurusmaMetni(gun, liste) {
+      const ilk = liste.find(d => durusmaSaati(d)), saatsiz = liste.filter(d => !durusmaSaati(d)).length, ad = d => `${d.dosyaNo} ${d.birimAdi}`;
+      const bas = `${gun} ${liste.length} duruşmanız var`;
+      if (ilk) return `${bas}; ilki ${ilk.saat}, ${ad(ilk)}.` + (saatsiz ? ` ${saatsiz} duruşmanın saati belirtilmemiş.` : '');
+      return `${bas}: ${ad(liste[0])}` + (liste.length > 1 ? ` ve ${liste.length - 1} duruşma daha. Saatleri` : '. Saati') + ' UYAP’ta teyit edin.';
+    }
+
     function autoNotice() {
       if (manualNotice) return;
       // Hızlı bakışta duruşma ve yeni evrak üstteki özet satırında, son güncelleme alt şeritte görünür.
@@ -1158,14 +1214,11 @@
         return showNotice(text, '', { label: 'Göster', fn: () => showDurusmalar('cakisma') }, cakKey);
       }
       // Yakın duruşma: kapatılınca o gün yeniden çıkmaz ve sıradaki bildirimleri gizlemez.
-      const yakinDur = upcomingDurusmalar(durusmaMeta && durusmaMeta.list).filter(d => daysLeft(d.tarih) <= 1);
+      const yakinDur = upcomingDurusmalar(durusmaMeta && durusmaMeta.list).filter(d => daysLeft(d.tarih) <= 1 && !durusmaYapilmaz(d));
       const durKey = 'hearings:' + todayIso();
       if (pref('durusmaBildirim', true) && records.length && yakinDur.length && !filter.onlyDurusma && !dismissedNotices.has(durKey)) {
         const bugun = yakinDur.filter(d => daysLeft(d.tarih) === 0);
-        const ilk = (bugun[0] || yakinDur[0]);
-        const text = bugun.length
-          ? `Bugün ${bugun.length} duruşmanız var; ilki ${ilk.saat}, ${ilk.dosyaNo} ${ilk.birimAdi}.`
-          : `Yarın ${yakinDur.length} duruşmanız var; ilki ${ilk.saat}, ${ilk.dosyaNo} ${ilk.birimAdi}.`;
+        const text = bugun.length ? yakinDurusmaMetni('Bugün', bugun) : yakinDurusmaMetni('Yarın', yakinDur);
         return showNotice(text, '', { label: 'Göster', fn: () => showDurusmalar() }, durKey);
       }
       // Not hatırlatması: günü gelen ya da geçen notlar yalnız sayıyla bildirilir; kapatılınca o gün yeniden çıkmaz.
@@ -1178,12 +1231,16 @@
       // Taraf yenileme ve güncelleme hatırlatması da kapatılınca sıradaki bildirimi gizlemez.
       const oldParties = records.filter(r => r.taraflar && r.tarafV !== TARAF_V).length, partiesKey = 'parties:' + oldParties;
       if (oldParties && !dismissedNotices.has(partiesKey)) return showNotice(`Müvekkil ve vekil bilgisi için bir kez Güncelle’ye basın (${fmtNum(oldParties)} dosyanın tarafları yenilenecek).`, '', update, partiesKey);
-      const days = meta.updatedAt ? Math.floor((Date.now() - meta.updatedAt) / 86400000) : 0, updateKey = 'update:' + meta.updatedAt;
+      // tamamAt: son biten güncelleme. updatedAt yarıda bırakılan güncellemede de ilerler; tamamAt'siz eski dizinde o kullanılır.
+      const son = meta.tamamAt || meta.updatedAt, days = son ? Math.floor((Date.now() - son) / 86400000) : 0, updateKey = 'update:' + son;
       if (days >= REMIND_DAYS && !dismissedNotices.has(updateKey)) return showNotice(`Son güncelleme ${days} gün önce yapıldı. Yeni dosyalar için güncellemeniz önerilir.`, '', update, updateKey);
-      if (yeniMap.size && !filter.onlyNew) {
-        return showNotice(`${fmtNum(yeniMap.size)} dosyada ${fmtNum(yeniCount)} yeni evrak var.`, '', {
-          label: 'Göster', fn: () => { input.value = ''; switchView('new'); }
-        }, 'new:' + yeniCount);
+      // Gizlenen dosyalar Yeni evrak listesinde görünmez; bildirim de saymaz ki “Göster” boş liste açmasın.
+      const yeniler = records.filter(r => !gizli[r.key] && yeniMap.has(r.key));
+      if (yeniler.length && !filter.onlyNew) {
+        const adet = yeniEvrakAdedi(yeniler);
+        return showNotice(`${fmtNum(yeniler.length)} dosyada ${fmtNum(adet)} yeni evrak var.`, '', {
+          label: 'Göster', fn: () => showView('new', { hatirlatma: true })
+        }, 'new:' + adet);
       }
       showNotice('');
     }
@@ -1345,8 +1402,10 @@
     const hasTurFilter = () => filter.tur.length > 0;
     const cbsOnly = () => filter.tur.length === 1 && filter.tur[0] === '3';
     let turWriteQueue = Promise.resolve(), pendingTurWrites = 0, turFilterRevision = 0;
+    let kayitliTur;   // depodaki seçim: hesap değişince oturumluk değişiklik kalkar, bu geri gelir
     function saveTurFilter() {
       const value = filter.turPinned ? { tur: [...filter.tur], pinned: true } : { tur: [], pinned: false };
+      kayitliTur = value;
       pendingTurWrites++;
       turWriteQueue = turWriteQueue.then(() => chrome.storage.local.set({ uhdTurFilter: value }))
         .catch(() => setNotice('Yargı türü seçimi kaydedilemedi. Tekrar deneyin.', 'err'))
@@ -1354,6 +1413,7 @@
       return turWriteQueue;
     }
     function readTurFilter(value) {
+      kayitliTur = value;
       const allowed = CHIPS.filter(c => c.group === 'tur').map(c => c.v);
       // Sabitle kapalıyken saklanan seçim (önceki sürümler yazıyordu) açılışta uygulanmaz.
       filter.tur = value?.pinned === false ? [] : [...new Set((Array.isArray(value?.tur) ? value.tur : []).filter(t => allowed.includes(t)))];
@@ -1363,13 +1423,18 @@
     // Açılıştan sonra gelen sabitlenmemiş değer (yayın, geri/ileri tazelemesi) yalnız sabitlemeyi kapatır; bellekteki
     // oturumluk seçim silinmez.
     function turFilterAl(value, sonradan) {
-      if (sonradan && value?.pinned === false) filter.turPinned = false;
-      else readTurFilter(value);
+      if (sonradan && value?.pinned === false) { kayitliTur = value; filter.turPinned = false; } else readTurFilter(value);
     }
     const viewName = () => filter.onlyDurusma ? 'hearings' : filter.onlyNew ? 'new' : filter.onlyNote ? 'notes' : 'files';
     const activeFilterCount = () => (filter.durum !== 'all' ? 1 : 0) + filter.tur.length + (filter.onlyClient ? 1 : 0)
       + (cbsOnly() ? (filter.cbsIl ? 1 : 0) + (filter.cbsBirim ? 1 : 0) + (filter.cbsIzin && filter.cbsIzin !== 'all' ? 1 : 0) : 0);
     const dosyaFiltreyeUyar = (r, mk) => passFilter(r, filter) && (!filter.onlyClient || (r.taraflar || []).some(p => isClient(p, mk)));
+    // Seçili filtrelerin listeden düşürdüğü, gizlenmemiş dosyalardan sorulanlar; bildirim ve şerit bunları da sayar.
+    function filtreninGizledigi(sorulan) {
+      if (!activeFilterCount()) return [];
+      const mk = filter.onlyClient ? myKeys(myName()) : [];
+      return records.filter(r => sorulan(r.key) && !gizli[r.key] && !dosyaFiltreyeUyar(r, mk)).map(r => r.key);
+    }
     function clearFilters(kaydet = true) {
       filter.durum = 'all'; filter.tur = []; filter.onlyClient = false;
       filter.cbsIl = ''; filter.cbsBirim = ''; filter.cbsIzin = '';
@@ -1397,7 +1462,7 @@
     function renderOzet() {
       views.replaceChildren();
       if (!records.length && !durusmaMeta) return;
-      const dur = upcomingDurusmalar(durusmaMeta && durusmaMeta.list);
+      const dur = upcomingDurusmalar(durusmaMeta && durusmaMeta.list).filter(d => !durusmaYapilmaz(d));
       const bugun = dur.filter(d => daysLeft(d.tarih) === 0).length;
       const hafta = dur.filter(d => daysLeft(d.tarih) < 7).length;
       const yeniDosya = records.filter(r => !gizli[r.key] && yeniMap.has(r.key) && passFilter(r, { ...filter, tur: ozetTur })).length;
@@ -1422,15 +1487,15 @@
       const mk = filter.onlyClient ? myKeys(myName()) : [];
       const gorunur = records.filter(r => !gizli[r.key] && dosyaFiltreyeUyar(r, mk));
       const yaklasan = upcomingDurusmalar(durusmaMeta && durusmaMeta.list);
-      const durSay = (hearingRange === 'cakisma' ? yaklasan.filter(d => cakismalar.has(d.id)) : durusmaAraligi(yaklasan, hearingRange)).length;
+      const secilen = durusmaAralikta(yaklasan, hearingRange);
       for (const [name, title, total] of [
         ['files', 'Dosyalarım', gorunur.length],
-        ['hearings', 'Duruşmalarım', durSay],
+        ['hearings', 'Duruşmalarım', secilen.length],
         ['new', 'Yeni evrak', gorunur.filter(r => yeniMap.has(r.key)).length],
         ['notes', 'Notlu', gorunur.filter(r => notes[r.key]).length]
       ]) {
         const b = el('button', { class: 'view' + (name === active ? ' on' : ''), 'aria-pressed': String(name === active), 'data-view': name },
-          title, total ? el('small', { 'aria-label': fmtNum(total) + ' kayıt' }, fmtNum(total)) : null);
+          title, total ? el('small', { 'aria-label': name === 'hearings' ? durusmaSayisi(secilen) : fmtNum(total) + ' kayıt' }, fmtNum(total)) : null);
         b.addEventListener('click', () => {
           switchView(name);
           views.querySelector(`[data-view="${name}"]`).focus();
@@ -1968,16 +2033,19 @@
     // Çakışan duruşma: "10:30 · Bakırköy 3. İş Mahkemesi 2024/55 (30 dk arayla, başka adliyede)".
     const cakismaYazi = c => `${c.d.saat} · ${cleanBirim(c.d.birimAdi)} ${c.d.dosyaNo} (${cakismaAraligi(c)})`;
 
+    // "28.12.2026 Pazartesi 10:30"; UYAP saati bildirmediyse yalnız gün.
+    const gunSaat = (d, gunAdiyla = true) => [fmtIso(d.tarih, gunAdiyla), durusmaSaati(d)].filter(Boolean).join(' ');
+
     function durLine(r) {
       if (filter.onlyDurusma) return null;   // duruşmalar görünümünde saat satırı ayrıca yazılıyor
       const durusmalar = durusmaByKey.get(r.key);
       if (!durusmalar || !durusmalar.length) return null;
-      const d = durusmalar[0];
+      const d = siradakiDurusma(durusmalar), yok = durusmaYapilmaz(d);
       const n = daysLeft(d.tarih);
       // Dosyanın yaklaşan duruşmalarından biri başka bir duruşmayla çakışıyorsa kartta etiket çıkar.
       const cak = durusmalar.flatMap(x => (cakismalar.get(x.id) || []).map(c => `${fmtIso(x.tarih, true)} ${x.saat}: ${cakismaYazi(c)}`));
-      return el('div', { class: 'durline' + (n === 0 ? ' today' : n <= 3 ? ' soon' : ''), title: durusmalar.map(x => `${fmtIso(x.tarih, true)} ${x.saat} · ${x.islem}`).join('\n') },
-        `${d.islem}: `, el('b', null, `${fmtIso(d.tarih, true)} ${d.saat}`), ` · ${gunText(n)}`, durusmalar.length > 1 ? ` (+${durusmalar.length - 1})` : '',
+      return el('div', { class: 'durline' + (yok ? '' : n === 0 ? ' today' : n <= 3 ? ' soon' : ''), title: durusmalar.map(x => `${gunSaat(x)} · ${x.islem}${durusmaYapilmaz(x) ? ' · ' + x.sonuc : ''}`).join('\n') },
+        `${d.islem}: `, el('b', null, gunSaat(d)), ` · ${yok ? d.sonuc : gunText(n)}`, durusmalar.length > 1 ? ` (+${durusmalar.length - 1})` : '',
         cak.length ? el('span', { class: 'pill cak', title: 'Çakışan duruşma:\n' + cak.join('\n') }, 'Çakışma') : null);
     }
 
@@ -2023,11 +2091,15 @@
 
     // Ayarlar'daki baro ve sicil: mazeret dilekçesi taslağının ve dilekçe şablonunun imza satırına yazılır. Öteki tercihler gibi yalnız tarayıcının
     // yerel deposunda (uhdPrefs) durur; hata raporuna girmez, hiçbir sunucuya gönderilmez.
+    let hesapSirasi = 0;   // panel açıkken kaçıncı kişi; başka hesaba geçilince artar
     function baroAlanlari() {
+      const kisi = hesapSirasi;
       const alan = (ad, etiket, uzunluk, ornek) => {
         const girdi = el('input', { type: 'text', 'data-pref': ad, maxlength: String(uzunluk), placeholder: ornek, autocomplete: 'off', spellcheck: 'false' });
         girdi.value = String(pref(ad, '') || '');
         girdi.addEventListener('change', async () => {
+          // Yazılırken hesap değiştiyse Chromium, alan ekrandan kalkarken change verir: önceki kişinin yarım yazısı yeni kişiye yazılmaz.
+          if (kisi !== hesapSirasi) return;
           const v = girdi.value.trim();
           girdi.value = v;
           if (v !== String(pref(ad, '') || '')) await tercihYaz({ [ad]: v }, null, 'Baro bilgisi kaydedilemedi. Tekrar deneyin.');
@@ -2062,6 +2134,11 @@
     }
     // Arama dosya kaydının taraflarına, vekillerine ve notuna da bakar (durusmaAra); kartta görünen müvekkil adı bulunur.
     const durusmaAranan = (liste, toks, byKey) => durusmaAra(liste, toks, { byKey, notes, myName: myName(), vekilAra: pref('vekilAra', true) });
+    // İptal edilen ve ertelenen duruşma listede ve toplamda kalır; bildirimdeki sayıyla çelişmesin diye sayı yazan her yer onu ayrıca söyler.
+    const durusmaSayisi = (liste, fiil = '') => {
+      const n = liste.filter(durusmaYapilmaz).length;
+      return `${fmtNum(liste.length)} duruşma${fiil}` + (n ? ` · ${fmtNum(n)} iptal/ertelenen` : '');
+    };
     const durusmaSuresi = () => (durusmaMeta && durusmaMeta.gun) || 60;   // son Güncelle'nin taradığı gün sayısı
 
     // Aralık düğmeleri sayıyı da yazar; arama varken sayılar aramayla eşleşenleri sayar.
@@ -2069,9 +2146,9 @@
       const kutu = el('div', { class: 'frow', role: 'group', 'aria-label': 'Duruşma tarih aralığı' });
       for (const [value, label] of DURUSMA_ARALIKLARI) {
         if ((value === 'month' && durusmaSuresi() <= 30) || (value === 'cakisma' && !cakismalar.size)) continue;
-        const n = durusmaAralikta(aranan, value).length, on = hearingRange === value;
+        const secilen = durusmaAralikta(aranan, value), on = hearingRange === value;
         const b = el('button', { class: 'chip' + (value === 'cakisma' ? ' cak' : '') + (on ? ' on' : ''), 'aria-pressed': String(on), 'data-range': value,
-          'aria-label': `${label}: ${fmtNum(n)} duruşma` }, label, el('span', { class: 'n' }, fmtNum(n)));
+          'aria-label': `${label}: ${durusmaSayisi(secilen)}` }, label, el('span', { class: 'n' }, fmtNum(secilen.length)));
         b.addEventListener('click', () => { hearingRange = value; sel = 0; render(); list.scrollTop = 0; list.querySelector(`[data-range="${value}"]`)?.focus(); });
         kutu.append(b);
       }
@@ -2088,17 +2165,17 @@
       return el('div', { class: 'durhead' },
         durusmaAraliklari(aranan),
         el('div', { class: 'durozet' },
-          el('div', { class: 'say' }, el('b', null, `${fmtNum(rows.length)} duruşma`), toks.length && !masked() ? ` (“${input.value.trim()}” içeren)` : '', kaynak),
+          el('div', { class: 'say' }, el('b', null, durusmaSayisi(rows)), toks.length && !masked() ? ` (“${input.value.trim()}” içeren)` : '', kaynak),
           rows.length ? ics : null),
         el('div', { class: 'teyit' }, durusmaMeta?.masaustuAt ? 'Saatleri UYAP’ta teyit edin; liste Güncelle’de ve masaüstü eşitlemesinde yenilenir.'
           : 'Saatleri UYAP’ta teyit edin; liste yalnız Güncelle’de yenilenir.'));
     }
 
     // Gün başlığı: “Bugün · 16.12.2026 Çarşamba”; sağda kalan gün ve o gün birden çok duruşma varsa sayısı.
-    function durusmaGunBasligi(tarih, adet) {
+    function durusmaGunBasligi({ tarih, list: gunun }) {
       const n = daysLeft(tarih);
       const ad = n === 0 ? 'Bugün · ' : n === 1 ? 'Yarın · ' : '';
-      const sag = [n > 1 ? gunText(n) : '', adet > 1 ? `${fmtNum(adet)} duruşma` : ''].filter(Boolean).join(' · ');
+      const sag = [n > 1 ? gunText(n) : '', gunun.length > 1 ? durusmaSayisi(gunun) : ''].filter(Boolean).join(' · ');
       return el('div', { class: 'dayhead' + (n === 0 ? ' today' : ''), role: 'heading', 'aria-level': '3' },
         el('span', null, ad + fmtIso(tarih, true)), sag ? el('small', null, sag) : null);
     }
@@ -2111,7 +2188,7 @@
     // “2031/12 · Duruşma · Günü Verildi” satırı; ardından dosyanın etiketleri.
     function durusmaKunyesi(d, toks, etiketler) {
       return el('div', { class: 'durkunye' }, el('span', { class: 'file-number' }, highlight(d.dosyaNo, toks)),
-        [d.islem, d.sonuc].filter(Boolean).map(x => ' · ' + x).join(''), etiketler);
+        [d.islem, d.sonuc].filter(Boolean).map(x => ' · ' + x).join(''), etiketler.flat());
     }
     // Çakışan duruşmalar ve mazeret dilekçesi düğmesi tek kutuda.
     function durusmaCakismasi(d, r) {
@@ -2168,10 +2245,11 @@
     // Boş aralık: neyin boş olduğu yazılır, sıradaki duruşma ve tüm liste önerilir.
     function durusmaBos(aranan, toks) {
       const BASLIK = { today: 'Bugün duruşmanız yok', week: 'Önümüzdeki 7 günde duruşmanız yok', month: 'Önümüzdeki 30 günde duruşmanız yok', cakisma: 'Çakışan duruşma yok' };
+      const sirada = siradakiDurusma(aranan);
       let baslik = BASLIK[hearingRange] || `Önümüzdeki ${fmtNum(durusmaSuresi())} günde kayıtlı duruşma yok`, metin = 'Yeni bilgiler için dosyalarınızı güncelleyebilirsiniz.';
       if (!durusmaMeta) { baslik = 'Duruşmalar henüz alınmadı'; metin = 'Güncelle’ye bastığınızda duruşmalarınız burada görünür.'; }
       else if (toks.length && !aranan.length) { baslik = 'Aramayla eşleşen duruşma yok'; metin = 'Başka bir ad, dosya numarası ya da mahkeme deneyin.'; }
-      else if (aranan.length) metin = `Sıradaki duruşma: ${[durusmaOzeti(aranan[0]), [cleanBirim(aranan[0].birimAdi), aranan[0].dosyaNo].filter(Boolean).join(' ')].filter(Boolean).join(' · ')}`;
+      else if (aranan.length) metin = `Sıradaki duruşma: ${[durusmaOzeti(sirada), [cleanBirim(sirada.birimAdi), sirada.dosyaNo].filter(Boolean).join(' ')].filter(Boolean).join(' · ')}`;
       const hepsi = el('button', { class: 'btn sm', 'data-focus': 'durusma-hepsi' }, `Tüm duruşmaları göster (${fmtNum(aranan.length)})`);
       hepsi.addEventListener('click', () => { hearingRange = 'all'; sel = 0; render(); list.scrollTop = 0; list.querySelector('[data-range="all"]')?.focus(); });
       return el('div', { class: 'empty' }, el('strong', null, baslik), el('p', null, metin), hearingRange !== 'all' && aranan.length ? hepsi : null);
@@ -2196,7 +2274,7 @@
       const out = [durusmaBasligi(aranan, rows, toks)];
       current = [];
       for (const gun of durusmaGunleri(rows)) {
-        out.push(durusmaGunBasligi(gun.tarih, gun.list.length));
+        out.push(durusmaGunBasligi(gun));
         for (const d of gun.list) {
           const r = byKey.get(d.key);
           if (r) {
@@ -2208,7 +2286,7 @@
       if (!rows.length) out.push(durusmaBos(aranan, toks));
       out.push(durusmaAltligi());
       list.append(...out);
-      say(`${fmtNum(rows.length)} duruşma listelendi.`);
+      say(durusmaSayisi(rows, ' listelendi') + '.');
       if (sel >= current.length) sel = 0;
     }
 
@@ -2340,11 +2418,11 @@
       const menu = el('div', { class: 'card-menu', role: 'menu', 'aria-label': 'Dosya seçenekleri', hidden: true },
         masked() ? null : mi('note', hasNote ? 'Notu düzenle' : 'Not ekle', hasNote ? 'Notu düzenle (yalnız bu bilgisayarda)' : 'Not ekle (yalnız bu bilgisayarda)',
           () => { notuAc(r, kart); sel = i; render(); }, 'note'),
-        sablonDugmesi(r, () => closeCardMenu()),
-        sablonDugmesi(r, () => closeCardMenu(), true),
+        sablonDugmesi(r, () => closeCardMenu(true)),
+        sablonDugmesi(r, () => closeCardMenu(true), true),
         opts.onDosyaPanel && !masked() ? mi('doc', 'Evrakları toplu indir', 'Toplu İndir sekmesinde evrakları ve ekleri seçip indirmeyi başlatın.',
           () => { btn.focus({ preventScroll: true }); opts.onDosyaPanel(r, 'indir', yeniBaglam(r)); }, 'toplu-indir') : null,
-        mi('copy', 'Künyeyi kopyala', `Künyeyi kopyala: ${kunye}`, () => copyText(btn, kunye, 'more'), 'copy'),
+        mi('copy', 'Künyeyi kopyala', `Künyeyi kopyala: ${kunye}`, () => { btn.focus({ preventScroll: true }); copyText(btn, kunye, 'more'); }, 'copy'),
         el('div', { class: 'card-menu-sep', role: 'separator' }),
         mi('hide', 'Dosyayı gizle', 'Bu dosyayı aramalarda gösterme (Ayarlar’dan yeniden gösterilebilir)', () => hideFile(r), 'hide'));
       const wrap = el('div', { class: 'card-menu-wrap' }, btn, menu);
@@ -2708,8 +2786,12 @@
       list.scrollTop = scroll;
     }
 
-    // Yeni evrakı olmayan görünüm: takip ya da kapsam taramaya izin vermiyorsa çalışmayacak bir Güncelle yerine ilgili ayar gösterilir.
+    // Yeni evrakı olmayan görünüm: evrakı filtre gizliyorsa o söylenir; takip ya da kapsam taramaya izin vermiyorsa çalışmayacak bir
+    // Güncelle yerine ilgili ayar gösterilir.
     function yeniEvrakBos() {
+      const gizlenen = filtreninGizledigi(key => yeniMap.has(key)).length;
+      if (gizlenen) return { text: `Seçili filtrelerde yeni evrak yok; filtre dışındaki ${fmtNum(gizlenen)} dosyada var.`,
+        action: { label: 'Filtreleri kaldır', fn: () => { clearFilters(); renderFilters(); render(); } } };
       const takip = { label: 'Takibi ayarla', fn: () => openSettingsAt('evrakTakip') };
       if (!evrakTracked) return { text: 'Evrak takibi henüz açılmadı.', action: takip };
       if (evrakTakipKapali()) return { text: 'Evrak takibi kapalı.', action: takip };
@@ -2844,7 +2926,7 @@
           others.map(p => `${p.rol ? p.rol + ': ' : ''}${p.adi}`).join('; '),
           vek.join(', '),
           sonText(r),
-          (d => (d ? `${fmtIso(d.tarih)} ${d.saat} ${d.islem}` : ''))((durusmaByKey.get(r.key) || [])[0]),
+          (d => (d ? `${gunSaat(d, false)} ${d.islem}${durusmaYapilmaz(d) ? ` (${d.sonuc})` : ''}` : ''))(siradakiDurusma(durusmaByKey.get(r.key))),
           globalThis.UHD.noteText(notes[r.key] || ''),
           fmtIso(globalThis.UHD.noteRemind(notes[r.key] || ''))
         ]);
@@ -2875,6 +2957,12 @@
         : evrakGuncelle() ? 'Yalnız kayıtlı açık dosyalarınızda yeni evrak arar. Dosya listesi ve duruşmalar için Dosyalar görünümündeki Güncelle’yi kullanın.'
           : 'Dosya listesini, yeni dosyaların taraflarını ve duruşmaları UYAP’tan yeniler.';
     }
+    // UYAP'taki ad okunamadı, sekme kullanıcının onayını bekliyor (hesap-kimligi.js): yarıda kalan iş kendiliğinden sürmez. Yalnız
+    // “Sürdür” ile devam eden işin (durduruldu, doğrulama, hata) kendi metni kalır. Popup ve Ayarlar sayfası bunu onayIzle (tabs.js) ile öğrenir.
+    function onayMetni() {
+      if (!opts.onayBekler?.() || !guncellemeYarida() || ['kullanici', 'dogrulama', 'hata'].includes(pendingJob.paused)) return '';
+      return pendingJob.setupPending ? 'İlk tarama onayınızı bekliyor.' : 'Güncelleme onayınızı bekliyor.';
+    }
     function renderStatus() {
       if (document.hidden || (opts.isVisible && !opts.isVisible())) return;
       const run = running();
@@ -2897,7 +2985,7 @@
         statusUpdateState = updateState;
       }
       guncelleBasligi();
-      const err = !run && !!(progress && progress.error);
+      const onay = onayMetni(), err = !run && !onay && !!(progress && progress.error);
       statusText.classList.toggle('err', err);
       status.hidden = !run || !progress.total;
       bar.hidden = status.hidden;
@@ -2913,9 +3001,10 @@
         barFill.style.width = progress.total ? `${Math.round(100 * progress.done / progress.total)}%` : '0';
         bar.setAttribute('aria-valuenow', String(progress.total ? Math.min(100, Math.round(100 * progress.done / progress.total)) : 0));
       } else {
-        const last = meta.updatedAt ? `Son güncelleme: ${fmtAgo(meta.updatedAt)} (${fmtDate(meta.updatedAt)})` : dizinBayat ? '' : 'Henüz güncelleme yapılmadı.';
+        const son = meta.tamamAt || meta.updatedAt;
+        const last = son ? `Son güncelleme: ${fmtAgo(son)} (${fmtDate(son)})` : dizinBayat ? '' : 'Henüz güncelleme yapılmadı.';
         const recentText = progress && progress.text && progress.endedAt && (paused || err || Date.now() - progress.endedAt < 3600000);
-        statusText.textContent = pendingJob?.setupPending ? progress?.text || 'İlk tarama UYAP bağlantısını bekliyor.' : recentText ? `${progress.text} · ${fmtAgo(progress.endedAt)}` : last;
+        statusText.textContent = onay || (pendingJob?.setupPending ? progress?.text || 'İlk tarama UYAP bağlantısını bekliyor.' : recentText ? `${progress.text} · ${fmtAgo(progress.endedAt)}` : last);
       }
       statusText.title = statusText.textContent;
     }
@@ -2953,7 +3042,7 @@
         return setNotice('Dosya yeniden gösterilemedi. Tekrar deneyin.', 'err');
       }
       setNotice('');
-      if (!settings.hidden) renderSettings();
+      if (!settings.hidden) ayarlariCiz();
       render();
     }
 
@@ -3046,17 +3135,35 @@
     // Ayarlar açıkken başka yerden (panelin raptiyesi, tema düğmesi, başka sekme, yedekten yükleme) değişen değerler
     // ekrana yansır. Yazı yazılırken ekran yenilenmez; odak aynı denetime döner.
     let ayarKosu = false;   // Ayarlar çizilirken güncelleme sürüyor muydu (Baştan tara ve Tüm verileri sil düğmeleri)
-    function refreshSettings() {
+    function refreshSettings(baskaHesap = false) {
       if (syncSetup()) return;
       const a = root.getRootNode().activeElement;
-      const inside = !!a && settings.contains(a);
-      if (inside && a.matches('input[type=text], input[type=number], select')) return;
-      const key = inside ? (a.dataset.pref || a.textContent) : null;
-      const top = settings.scrollTop;
-      renderSettings();
-      settings.scrollTop = top;
-      if (key) [...settings.querySelectorAll('input,select,button')].find(x => (x.dataset.pref || x.textContent) === key)?.focus({ preventScroll: true });
+      if (!baskaHesap && a && settings.contains(a) && a.matches('input[type=text], input[type=number], select')) return;
+      ayarlariCiz();
     }
+
+    // Açık Ayarlar'ı yeniden çizer; kaydırma yeri, eklenmemiş ad ya da il ve klavye odağı korunur. Odak aynı denetime döner;
+    // denetim kalktıysa (çıkarılan ad ya da il, yeniden gösterilen dosya) aynı kutuda yerine gelene geçer. eklenen: ad ya da
+    // ilin eklendiği alan (data-pref); boşaltılır ve sıradaki için odaklanır.
+    const ayarAlani = anahtar => settings.querySelector(`[data-pref="${anahtar}"]`);
+    const ayarAdi = x => x.getAttribute('data-pref') || x.getAttribute('aria-label') || x.textContent;
+    const ayarDenetimleri = kap => (kap ? [...kap.querySelectorAll('h1,a,button,input:not([type=file]),select')] : []);
+    function ayarlariCiz(eklenen) {
+      const kutu = no => settings.querySelectorAll('.box')[no];
+      const a = root.getRootNode().activeElement, icinde = !!a && settings.contains(a);
+      const ad = icinde ? ayarAdi(a) : '', kutuNo = icinde ? [...settings.querySelectorAll('.box')].indexOf(a.closest('.box')) : -1;
+      const sira = ayarDenetimleri(kutu(kutuNo)).indexOf(a), top = settings.scrollTop;
+      const yarim = ['myName', 'savcilikIlSec'].filter(k => k !== eklenen).map(k => [k, ayarAlani(k)?.value]);
+      renderSettings();
+      for (const [k, deger] of yarim) if (deger && ayarAlani(k)) ayarAlani(k).value = deger;
+      settings.scrollTop = top;
+      const yeni = ayarDenetimleri(kutu(kutuNo)), ayni = x => ayarAdi(x) === ad;
+      const hedef = eklenen ? ayarAlani(eklenen)
+        : icinde ? yeni.slice(sira, sira + 1).find(ayni) || ayarDenetimleri(settings).find(ayni) || yeni[sira] || yeni.at(-1) : null;
+      hedef?.focus({ preventScroll: true });
+    }
+    // Odak çıkarılanın yerine gelene geçtiğinden basılı tutulan Enter bütün adları art arda silmesin.
+    settings.addEventListener('keydown', e => { if (e.repeat && e.key === 'Enter' && e.target.matches('button')) e.preventDefault(); });
 
     function openSettings() {
       if (!loaded || loadFailed) return;
@@ -3073,7 +3180,8 @@
       settings.scrollTop = 0;
       guncelleBasligi();
       autoNotice();
-      settings.querySelector('button:not([hidden]),input:not([type=file]),select')?.focus();
+      // Ayarlar sayfasında “Geri” yoktur, ilk düğme vekil adını silen ×’tir: odak başlığa verilir, basılan ilk tuş ad silmez.
+      settings.querySelector(optionsPage ? 'h1' : 'button:not([hidden]),input:not([type=file]),select')?.focus();
     }
 
     // Ayarlar’ı açar, verilen tercihe (data-pref) kaydırıp odaklar. Tercih çizilmediyse Ayarlar en üstten açık kalır.
@@ -3088,7 +3196,7 @@
 
     function closeSettings() {
       if (syncSetup()) return;
-      if (optionsPage) { renderSettings(); return; }   // ayarlar sayfasında ayarlar hep açık
+      if (optionsPage) { ayarlariCiz(); return; }   // ayarlar sayfasında ayarlar hep açık
       settings.hidden = true;
       list.hidden = false;
       btnSettings.classList.remove('on');
@@ -3263,11 +3371,11 @@
         const x = el('button', { title: 'Çıkar', 'aria-label': `${n} adını çıkar` }, '×');
         x.addEventListener('click', async () => {
           if (!(await tercihYaz({ myName: myNames().filter(v => v !== n).join(', ') }, null, 'Vekil adı kaydedilemedi. Tekrar deneyin.'))) return;
-          renderSettings(); render();
+          ayarlariCiz(); render();
         });
         tags.append(el('span', { class: 'tag' }, trTitle(n), x));
       }
-      const nameIn = el('input', { type: 'text', placeholder: 'Ad Soyad', 'aria-label': 'Müvekkilleri ayırmak için vekil adı', autocomplete: 'off', spellcheck: 'false' });
+      const nameIn = el('input', { type: 'text', 'data-pref': 'myName', placeholder: 'Ad Soyad', 'aria-label': 'Müvekkilleri ayırmak için vekil adı', autocomplete: 'off', spellcheck: 'false' });
       const add = async () => {
         const v = nameIn.value.trim().replace(/^av\.?\s+/i, '');
         if (!v) return;
@@ -3276,7 +3384,7 @@
         const base = guncel.length ? guncel : (detected ? [detected] : []);
         const yama = { myName: (base.some(x => nameKey(x) === nameKey(v)) ? base : [...base, v]).join(', ') };
         if (!(await tercihYaz(yama, null, 'Vekil adı kaydedilemedi. Tekrar deneyin.'))) return;   // yazılan ad kutuda kalır
-        renderSettings();
+        ayarlariCiz('myName');
         render();
       };
       const addBtn = el('button', { class: 'btn sm' }, 'Ekle');
@@ -3288,7 +3396,7 @@
       const ilTags = el('div', { class: 'tags' }, ekIller().map(n => {
         const x = el('button', { title: 'Çıkar', 'aria-label': `${ILLER[n - 1]} ilini çıkar` }, '×');
         x.addEventListener('click', async () => {
-          if (await tercihYaz({ savcilikIller: ekIller().filter(v => v !== n) }, null, 'İl seçimi kaydedilemedi. Tekrar deneyin.')) renderSettings();
+          if (await tercihYaz({ savcilikIller: ekIller().filter(v => v !== n) }, null, 'İl seçimi kaydedilemedi. Tekrar deneyin.')) ayarlariCiz();
         });
         return el('span', { class: 'tag' }, ILLER[n - 1], x);
       }));
@@ -3299,7 +3407,7 @@
         const n = Number(ilSec.value);
         if (!n) return;
         if (!ekIller().includes(n) && !(await tercihYaz({ savcilikIller: [...ekIller(), n] }, null, 'İl seçimi kaydedilemedi. Tekrar deneyin.'))) return;
-        renderSettings();
+        ayarlariCiz('savcilikIlSec');
       });
       // Bir sonraki Güncelle'de aranacak iller (başsavcılık rehberi varsa kayıtlardan hesaplanır).
       const kapsamYazi = el('div', { class: 'hint', 'aria-live': 'polite' });
@@ -3356,7 +3464,7 @@
       kisayolYaz();
       ayarKosu = running();
       settings.replaceChildren(
-        el('div', { class: 'top' }, el(optionsPage ? 'h1' : 'b', null, 'Ayarlar'), back),
+        el('div', { class: 'top' }, optionsPage ? el('h1', { tabindex: '-1' }, 'Ayarlar') : el('b', null, 'Ayarlar'), back),
 
         el('h3', null, 'Müvekkil'),
         el('div', { class: 'box' },
@@ -3408,19 +3516,20 @@
           el('div', { class: 'setup-grid' }, scanChecks),
           prefSelect('taramaDurum', 'tum', 'Taranacak dosya durumu', [['tum', 'Açık ve kapalı dosyalar'], ['acik', 'Yalnız açık dosyalar'], ['kapali', 'Yalnız kapalı dosyalar']]),
           el('div', { class: 'hint' }, 'Bu seçimler UYAP’tan alınacak dosyaları belirler. Kapsam dışındaki önceki kayıtlar korunur; arama filtreleri kayıtlı listeyi daraltır. Süren taramada kapsam değişmez; yeni seçim bir sonraki güncellemede uygulanır.'),
+          check('akilliGuncelleme', true, 'Akıllı güncelleme', 'Açık ve kapalı dosyalar birlikte seçildiğinde açık liste her seferinde kontrol edilir. Açık listesi değişmeyen birimlerde kapalı liste 24 saate kadar saklanır. Yalnız kapalı listede görünen değişiklikler gecikebilir. Hemen yenilemek için “Baştan tara”yı seçin. Savcılık taraması değişmez.'),
           check('evrakTakip', evrakTakipAcik(prefs, records), 'Yeni evrakları bul', 'Her açık dosya için UYAP’a bir istek daha gider; dosya sayısına göre güncelleme belirgin uzar.'),
           prefSelect('ilkTaramaGeriyeGun', '7', 'İlk taramada geriye dönük göster', [['kapali', 'Kapalı'], ['7', 'Son 7 gün'], ['15', 'Son 15 gün'], ['30', 'Son 30 gün']]),
           el('div', { class: 'hint' }, 'Bir dosyanın evrakına ilk kez bakılırken onay tarihi bu süre içindeki evraklar “yeni” gösterilir; daha eskileri ve tarihi okunamayanlar başlangıç sayılır. Evrakına daha önce bakılmış dosyalar etkilenmez. Kapalıyken ilk taramada yeni evrak gösterilmez.'),
           check('safahatTakipOptIn', false, 'Son işlemi (safahat) kartta göster', 'Son elle çekilen ve kaydedilen safahattan en yeni işlemi kartta gösterir. Tarama safahat sorgusu yapmaz. Safahat sekmesindeki düğmeyle güncellenir.'),
           prefSelect('otoGuncelle', 'kapali', 'Otomatik güncelleme', [['kapali', 'Kapalı'], ['6s', '6 saatte bir'], ['gunluk', 'Günde bir']]),
-          el('div', { class: 'hint' }, 'Otomatik güncelleme yalnız UYAP sekmesi açıkken, son güncellemenin üzerinden bu süre geçtiyse başlar.'),
-          el('div', { class: 'row' }, btnFull, el('span', { class: 'hint' }, '“Güncelle” yalnız yeni dosyaların taraflarını alır; “Baştan tara” seçili kapsamdakileri yeniden alır.')),
+          el('div', { class: 'hint' }, 'Otomatik güncelleme yalnız UYAP sekmesi açıkken, son güncellemenin üzerinden bu süre geçtiyse başlar. Bu bilgisayarda kayıtlı hesap varken UYAP’taki adınız okunamazsa önce onayınız sorulur.'),
+          el('div', { class: 'row' }, btnFull, el('span', { class: 'hint' }, '“Güncelle” yeni ve yeniden açılan dosyaların taraflarını alır, eksikleri tamamlar. “Baştan tara” seçili kapsamdaki tüm listeleri ve tarafları yeniler.')),
           el('div', { class: 'row' }, btnSetup)),
 
         el('h3', null, 'Savcılık dosyaları'),
         cbsScanControls(),
         el('div', { class: 'box' },
-          prefSelect('savcilik', 'otomatik', 'Aranacak iller', [['otomatik', 'Dosyalarımın bulunduğu iller'], ['secili', 'Yalnız seçtiğim iller'], ['tum', 'Tüm iller (yavaş)'], ['kapali', 'Savcılık dosyalarını arama']], () => renderSettings()),
+          prefSelect('savcilik', 'otomatik', 'Aranacak iller', [['otomatik', 'Dosyalarımın bulunduğu iller'], ['secili', 'Yalnız seçtiğim iller'], ['tum', 'Tüm iller (yavaş)'], ['kapali', 'Savcılık dosyalarını arama']], () => ayarlariCiz()),
           ['otomatik', 'secili'].includes(pref('savcilik', 'otomatik')) ? [
             el('div', { class: 'hint' }, pref('savcilik', 'otomatik') === 'secili' ? 'Yalnız aşağıya eklediğiniz iller taranır. İl eklemek için:' : 'İller mahkeme dosyalarınızın adliyelerinden bulunur (ör. Küçükçekmece → İstanbul). Başka il eklemek için:'),
             ilTags, el('div', { class: 'row' }, ilSec, ilEkle)] : null,
@@ -3432,6 +3541,7 @@
           check('durusmaBildirim', true, 'Yaklaşan duruşmaları hatırlat', 'Bugün ve yarınki duruşmaları bildirir. Duruşmalar ekranına her zaman ulaşabilirsiniz.', () => autoNotice()),
           cakismaSecim,
           check('notHatirlatma', true, 'Not hatırlatmalarını göster', 'Dosya notuna eklediğiniz hatırlatma tarihi gelince bildirir. Tarihi siz girersiniz; yasal süre hesaplanmaz.', () => autoNotice()),
+          gunlukHatirlatmaKutusu(setNotice),
           check('duyuruBildirim', true, 'Duyuruları bildirim olarak göster', 'Kesinti duyurusu UYAP Ana Sayfa’da, diğer duyurular sağ altta görünür. Metnin tamamını okuyabilirsiniz. × ile, sayfada boş bir yere tıklayarak ya da asistandan dosya açarak kapanır; başka bir ekrana geçince gizlenir.')),
 
         el('h3', null, 'UYAP bağlantısı ve koruma'),
@@ -3670,10 +3780,33 @@
     // Geri/ileri önbellekteki sayfa (UYAP sekmesi) depo yayınlarını almaz; dönünce görüldü, gizli, son açılan, not ve
     // tercih kopyaları eskiyle yazılmasın diye yeniden okunur.
     window.addEventListener('pageshow', e => { if (e.persisted && loaded) loadInitial(); });
+    // Aynı sekmede başka bir UYAP hesabına geçildi (ya da bütün veriler silindi): önceki kişinin yazdığı ve açık bıraktığı
+    // ad, dosya numarası ve not taslağı panelde kalmaz.
+    function oncekiKisiyiUnut() {
+      hesapSirasi++;
+      clearTimeout(typeTimer); typeTimer = null;
+      input.value = desk = tagEditor = '';
+      person = editing = null;
+      sel = 0; shownLimit = LIMIT;
+      for (const draft of noteDrafts.values()) draft.rich?.destroy?.();
+      noteDrafts.clear();
+      dismissedNotices.clear();
+      // Oturumluk filtreler yeni kişinin dosyalarını gizlerdi. Sabit yargı türü hesaplar arasında ortaktır (storage.js), kalır.
+      clearFilters(false);
+      readTurFilter(kayitliTur);
+      // Elle konmuş bildirim önceki kişinin işini anlatır (“Geri al” dosya numarasını) ve yeni kişininkini engellerdi.
+      manualNotice = undoNotice = false;
+      setupScanNoticeId = null;
+      showNotice('');
+      if (!settings.hidden) for (const alan of ['myName', 'savcilikIlSec']) if (ayarAlani(alan)) ayarAlani(alan).value = '';
+    }
     chrome.storage.onChanged.addListener((ch, area) => {
       if (area !== 'local') return;
       // redraw: dizin dışındaki çizim nedeni; filtre: filtre satırı ve sekme sayaçları yenilenir.
       let redraw = false, filtre = false;
+      // İlk hesap tanımada yalnız duyuru gelir; kişi aynıdır, yazdığı silinmez.
+      const baskaHesap = !!ch.uhdHesapDuyuru && !!ch.uhdPrefs;
+      if (baskaHesap) oncekiKisiyiUnut();
       if (ch.uhdPrefs) { prefsRevision++; prefs = ch.uhdPrefs.newValue || {}; applyTheme(); syncPrivacy(); redraw = true; }
       if (ch.uhdTurFilter && !quick) {
         turFilterRevision++;
@@ -3702,16 +3835,21 @@
       // Sekme satırını renderFilters kurduysa liste çizimi yeniden kurmaz; tek nedeni dizin olan çizim değişmeyen kartları korur.
       if (filtre || dizin) renderFilters();
       if ((redraw || dizin) && !editing && settings.hidden) render({ yalnizDizin: !redraw, sekmeler: !filtre && !dizin });
-      if (!settings.hidden && (ch.uhdPrefs || ch.uhdGizli || ch.uhdUyapKoruma || ch.uhdUyapKorumaAyrinti || dizin || (ch.uhdProgress && running() !== ayarKosu))) refreshSettings();
+      if (!settings.hidden && (ch.uhdPrefs || ch.uhdGizli || ch.uhdUyapKoruma || ch.uhdUyapKorumaAyrinti || dizin || (ch.uhdProgress && running() !== ayarKosu))) refreshSettings(baskaHesap);
+      // Ayarı başka sayfa değiştirmiş ya da Ayarlar izin penceresi açıkken yeniden çizilmiş olabilir: ekrandaki kutu depoyu gösterir.
+      const hatirlatma = ch.uhdHatirlatmaAyar && settings.querySelector('[data-hatirlatma]');
+      if (hatirlatma) hatirlatma.checked = /** @type {any} */ (ch.uhdHatirlatmaAyar.newValue)?.acik === true;
       if (dizin || ch.uhdProgress || ch.uhdJob) renderStatus();
       if (ch.uhdProgress || ch.uhdJob) syncSetupScanNotice();
       if ((ch.uhdProgress || ch.uhdJob) && syncCbsScan) syncCbsScan();
       if (dizin || ch.uhdProgress || ch.uhdEvrakGoruldu || ch.uhdDurusmalar || ch.uhdMasaustuDurusma || ch.uhdPrefs || ch.uhdNotes || ch.uhdGizli) autoNotice();
     });
-    setInterval(renderStatus, 5000);
+    setInterval(() => { gunDenetle(); renderStatus(); }, 5000);
 
     // Popup ve bildirimlerden gelen görünüm isteği. Dizin tazelenirken arama kutusuna yeni yazılan metin korunur.
     function showView(name, { hatirlatma = false } = {}) {
+      // Bilgisayar bildirimi yalnız görünüm adı taşır (gunluk-hatirlatma.js).
+      if (name === 'notes-hatirlatma') { name = 'notes'; hatirlatma = true; }
       const arama = input.value;
       return dizinTazeyken(() => {
         if (hasDownloads && !downloadArea.hidden) showDownloads(false);
@@ -3720,11 +3858,9 @@
           return;
         }
         if (input.value === arama) input.value = '';
-        if (name === 'notes' && hatirlatma && activeFilterCount()) {
-          const mk = filter.onlyClient ? myKeys(myName()) : [];
-          const filtrelenen = records.filter(r => notes[r.key] && !gizli[r.key] && !dosyaFiltreyeUyar(r, mk)).map(r => r.key);
-          if (globalThis.UHD.noteRemindDue(notes, todayIso(), filtrelenen)) clearFilters(false);
-        }
+        // Filtreden bağımsız sayan yerden (bildirim, ana sayfa şeridi, Günüm) gelindi: sayılanı gizleyen filtre bu oturumluk kalkar.
+        if (hatirlatma && (name === 'new' ? filtreninGizledigi(key => yeniMap.has(key)).length
+          : name === 'notes' && globalThis.UHD.noteRemindDue(notes, todayIso(), filtreninGizledigi(key => notes[key])))) clearFilters(false);
         switchView(name === 'new' ? 'new' : name === 'notes' ? 'notes' : 'files');
         input.focus();
       });

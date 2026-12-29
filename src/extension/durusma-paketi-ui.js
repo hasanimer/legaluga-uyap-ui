@@ -105,8 +105,10 @@
     }
     preparse = null;
     if (udfFailures.length && udfFailures.length >= items.length) {
-      send('WORKER_FAILED', { runId, failures: udfFailures });
-      dispatch({ type: 'FAILED', runId, failures: udfFailures }); return;
+      // Paket oluşmaz; dosya ekranının alamadığı evraklar da nedeniyle bildirilir.
+      const failures = [...udfFailures, ...(message.excluded || []).map(x => ({ id: x.id, reason: x.reason }))];
+      send('WORKER_FAILED', { runId, failures });
+      dispatch({ type: 'FAILED', runId, failures }); return;
     }
     const udfSkipped = new Set(udfFailures.map(x => x.id));
     const workItems = items.filter(item => !udfSkipped.has(item.id));

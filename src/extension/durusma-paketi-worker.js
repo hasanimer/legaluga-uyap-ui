@@ -31,11 +31,9 @@ let session = null;
 let controller = null;
 const post = (data, transfer) => self.postMessage(data, transfer || []);
 const sameRun = runId => session && session.runId === runId;
-const fault = (runId, error) => {
-  const issues = error?.issues || [{ id: error?.id || null, code: error?.code || 'unexpected',
-    message: error?.message || 'Paket oluşturulamadı' }];
-  post({ type: 'FAILED', runId, issues });
-};
+const sorunlari = error => error?.issues || [{ id: error?.id || null, code: error?.code || 'unexpected',
+  message: error?.message || 'Paket oluşturulamadı' }];
+const fault = (runId, error) => post({ type: 'FAILED', runId, issues: sorunlari(error) });
 // İçeriğin biçimi ilk baytlardan; UYAP'ın bildirdiği tür yanlış olabilir (dosya ekranı da önce baytlara bakar).
 function kind(item) {
   const b = new Uint8Array(item.bytes || []);
@@ -245,6 +243,36 @@ async function singlePdf(data) {
       code: signal.aborted ? 'cancelled' : /^[a-z][a-z0-9-]{0,40}$/.test(error?.code || '') ? error.code : 'document-convert' });
   } finally { if (singlePdfJob === job) singlePdfJob = null; }
 }
+// Paket hiç oluşmadığında bildirilen liste: son hatanın evrakları ve daha önce atlananlar (alınamayan, dönüştürülemeyen, elenen).
+const paketOlusmadi = (issues, atlananlar, code) => Object.assign(new Error('Paket oluşturulamadı'), { code,
+  issues: [...issues, ...atlananlar.map(x => ({ id: x.id, message: x.reason }))] });
+// Paket, reddedilen evraklar atlanarak yeniden kurulur. Kusurlu evrak (şifreli, form, bozuk) kalıcı çıkar. Sayfa ya da boyut
+// sınırına sığmayan evrak yalnız o seçimde yer olmadığı için çıkar: sonradan kusurlu bir evrak elenirse yer açılır, sığmayanlar
+// geri konup yerleştirme baştan yapılır; rapordaki sınır nedeni böylece son seçim için doğrudur. Her turda ya kusurlu ya da
+// sığmayan en az bir evrak çıkar, kusurlular geri gelmez: döngü biter. Evraka bağlanamayan hata ya da hiç evrak kalmaması
+// paketi düşürür; o zaman daha önce atlananlar da nedeniyle bildirilir.
+const SINIR_KODLARI = new Set(['page-limit', 'source-limit']);
+async function paketiKur({ items, orderedIds, excluded, skip, signal, options }) {
+  let adaylar = items, kept = items, kusurlular = excluded, sigmayanlar = [];
+  for (;;) {
+    const ids = new Set(kept.map(item => item.id)), skipped = [...kusurlular, ...sigmayanlar];
+    try {
+      const result = await globalThis.DurusmaPaketiPDF.build({ ...options, items: kept, orderedIds: orderedIds.filter(id => ids.has(id)), excluded: skipped });
+      return { ...result, excluded: skipped };
+    } catch (error) {
+      if (signal.aborted || error?.code === 'cancelled') throw error;
+      const found = sorunlari(error);
+      const kusurlu = found.filter(issue => !SINIR_KODLARI.has(issue?.code));
+      const cikan = new Set((kusurlu.length ? kusurlu : found).map(issue => issue?.id));
+      const kalan = (kusurlu.length ? adaylar : kept).filter(item => !cikan.has(item.id));
+      if (!found.length || !kalan.length || !found.every(issue => ids.has(issue?.id)))
+        throw paketOlusmadi(found, skipped, error?.code);
+      kept = kalan;
+      if (kusurlu.length) { adaylar = kalan; kusurlular = [...kusurlular, ...skip(kusurlu)]; sigmayanlar = []; }
+      else sigmayanlar = [...sigmayanlar, ...skip(found)];
+    }
+  }
+}
 async function start(message) {
   const { runId } = message;
   if (!sameRun(runId) || controller) return;
@@ -252,6 +280,8 @@ async function start(message) {
   const signal = controller.signal;
   try {
     pdfMotoruYukle();
+    // İçindekiler ve rapor, yazı tipinde olmayan karakteri UDF çizicisinin eşdeğer tablosuyla yazar.
+    if (!globalThis.DurusmaPaketiUDF) importScripts('durusma-paketi-udf.js');
     // Paket oluşturucu çıktının metnini pdf.js ile denetler.
     pdfOkuyucuYukle();
     if (!Array.isArray(session.items) || session.items.length > 100 ||
@@ -286,33 +316,19 @@ async function start(message) {
           message: error?.message || 'Evrak dönüştürülemedi' });
       }
     }
-    if (conversionIssues.length && !items.length) throw Object.assign(new Error('Seçilen evrakların hiçbiri dönüştürülemedi'), { issues: conversionIssues });
+    if (conversionIssues.length && !items.length) throw paketOlusmadi(conversionIssues, session.excluded || []);
     const reason = issue => {
       const title = byId.get(issue.id)?.title || issue.id;
       return String(issue.message || '').startsWith(`${title}: `) ? issue.message.slice(title.length + 2) : issue.message;
     };
     const skip = issues => issues.map(issue => ({ id: issue.id, title: byId.get(issue.id)?.title || 'Evrak', reason: reason(issue) }));
-    let excluded = [...(session.excluded || []), ...skip(conversionIssues)];
-    let kept = items;
-    const build = () => globalThis.DurusmaPaketiPDF.build({ items: kept, orderedIds: orderedIds.filter(id => kept.some(item => item.id === id)),
-      excluded, fontRegular: fonts.regular, fontBold: fonts.bold,
-      signal, limits: session.limits, onProgress: e => post({ type: 'PROGRESS', runId, ...e }) });
-    let result;
-    try { result = await build(); }
-    catch (error) {
-      // Ön denetimde reddedilen PDF'ler (şifreli, form, bozuk) bir kez daha atlanarak denenir; hepsi reddedildiyse hata.
-      // Birleştirme aşamasında tek evraka ait hata (issues yok, id var) da aynı yoldan o evrak atlanarak denenir.
-      const found = error?.issues || (error?.id ? [{ id: error.id, code: error.code, message: error.message }] : []);
-      const bad = found.filter(issue => issue?.id && kept.some(item => item.id === issue.id));
-      if (signal.aborted || !bad.length || bad.length !== found.length || bad.length >= kept.length) throw error;
-      kept = kept.filter(item => !bad.some(issue => issue.id === item.id));
-      excluded = [...excluded, ...skip(bad)];
-      result = await build();
-    }
+    const excluded = [...(session.excluded || []), ...skip(conversionIssues)];
+    const result = await paketiKur({ items, orderedIds, excluded, skip, signal, options: { fontRegular: fonts.regular, fontBold: fonts.bold,
+      signal, limits: session.limits, onProgress: e => post({ type: 'PROGRESS', runId, ...e }) } });
     if (signal.aborted || !sameRun(runId)) return;
     const output = result.bytes.buffer.slice(result.bytes.byteOffset, result.bytes.byteOffset + result.bytes.byteLength);
     post({ type: 'READY', runId, bytes: output, pageCount: result.pageCount,
-      entries: result.entries, incomplete: result.incomplete, excluded }, [output]);
+      entries: result.entries, incomplete: result.incomplete, excluded: result.excluded }, [output]);
   } catch (error) {
     if (signal.aborted || error?.code === 'cancelled') post({ type: 'CANCELLED', runId });
     else fault(runId, error);
@@ -333,6 +349,95 @@ const textError = (message, code = 'text-incomplete') => Object.assign(new Error
 function textCap(text) {
   if (text.length > METIN_SINIR) throw textError('Evrak metin sınırını aşıyor; tamamı okunamadı.', 'text-limit');
   return text;
+}
+// Aynı satırda öncekinin bittiği yerde süren parça (aralık eşiği pdf-markdown.js ile aynı). Taban çizgisi kayan parça
+// bitişik değildir: üst simge dipnot işareti önündeki sözcüğe eklenmesin. Konumu bilinmeyen parça da ayrıdır.
+function parcaBitisik(a, b) {
+  const p = a.transform, q = b.transform, boy = Math.min(a.height, b.height);
+  if (!p || !q || !(boy > 0)) return false;
+  const uzun = Math.hypot(p[0], p[1]), dx = q[4] - p[4], dy = q[5] - p[5];
+  const aralik = (dx * p[0] + dy * p[1]) / uzun - a.width, kayma = Math.abs(dy * p[0] - dx * p[1]) / uzun;
+  return kayma <= 0.1 * boy && aralik >= -0.3 * boy && aralik <= Math.max(1.2, 0.12 * boy);
+}
+// Yazı tipinde bulunmayan harfler ikinci yazı tipiyle yazılınca pdf.js sözcüğü böler: "Dan", "ış", "tay". Araya giren parça
+// ASCII harf ve rakam taşımaz. Boşluk yalnız bu parça ile bitişik komşusu arasında kaldırılır: konum tek başına yetmez,
+// dolgusuz iki sütun da böyle bitişir; kalın "2018/2" yanındaki "5" ile yanlış karar numarası olur.
+const ikameParca = metin => /[\u00c0-\u024f]/.test(metin) && !/[A-Za-z0-9]/.test(metin);
+// Küçük harften sonra büyük harf gelmez; büyük harfle başlayan ya da tümü büyük yazılan sözcük geçerlidir.
+const sozcukYazimi = metin => (metin.match(/\p{L}+/gu) || []).every(s => /^(?:\p{Lu}?\p{Ll}*|\p{Lu}+)$/u.test(s));
+// Sınırın iki yanında boşluk, rakam ya da rakama değen noktalama varsa parçalar ayrı kalır. Komşu da ikame parça olabilir: satır
+// sonundaki "Müdürlüğü" sözcüğünde "ğ" ve "ü".
+const ikameKomsusu = (a, b) => !!a && !!b && a.fontName !== b.fontName && (ikameParca(a.str) || ikameParca(b.str)) &&
+  !/(?:\s|\d[^\p{L}\s]{0,4})$/u.test(a.str) && !/^(?:\s|[^\p{L}\s]{0,4}\d)/u.test(b.str) && parcaBitisik(a, b);
+// Tümü büyük harfli iki alanın sınırını yazım göstermez: "HD" + "İLAMI", "2018/2 K" + "İŞ", "GEREĞİ" + "HUKUK GENEL KURULU".
+// Künyenin kısaltması, mahkeme adı ya da numara etiketi yandaki sözcüğe eklenirse kunye-ayikla.js mahkemeyi tanımaz ve numara
+// önceki mahkemeye yazılır; bu yüzden künye sözcüğünün bittiği ve başladığı yer ayrı kalır. Denetlenen sınır \n ile gösterilir.
+const KUNYE_SINIRI = new RegExp([
+  // Solda biten kısaltma ve ad. "Kararı", "esasına", "Dairesinin", "Mahkemesiyle" tek sözcüktür.
+  '(?<!\\p{L})(?:Y?[HC](?:D|GK|DBK)|[HC]\\.G\\.K|VDDK|[YD]?İB{1,2}G?K|İDDK|BAM|BİM|AYM|YARG[Iı]TAY|DAN[Iı]ŞTAY|DA[İI]RE|ESAS|KARAR)\\n(?!ı(?![hrsşz]))',
+  '\\d ?\\.? ?[HC]\\. ?D\\n', '(?<!\\p{L})(?:DAN[Iı]ŞTAY|DAN\\.|D\\.) ?\\d{1,2} ?\\. ?D\\n', '(?:DA[İI]RES|MAHKEMES)[İI]\\n(?=\\p{L})(?!N[İIEDC]|Y[LS]|D[İI]R|Z)',
+  // Sağda başlayan ad ve kısaltma; bölge adliye mahkemesinin ili.
+  '\\n(?:HUKUK|CEZA|KARAR|ESAS|MAHKEME|YEREL|YARG[Iı]|DAN[Iı]Ş|BÖLGE|ANAYASA|VERG[İI]|BÜYÜK GENEL|BAŞVURU|(?:Y|D|DAN|YARG)\\. ?\\d)',
+  '\\n(?:Y?[HC]\\.?G\\.?K|[HC]DBK|DİBK|VDDK|(?:BAM|AYM)(?!\\p{L}))',
+  '\\n(?:ADANA|ANKARA|ANTALYA|BURSA|DEN[İI]ZL[İI]|D[İI]YARBAKIR|ERZURUM|GAZ[İI]ANTEP|KAYSER[İI]|KONYA|SAKARYA|SAMSUN|TEK[İI]RDAĞ|TRABZON|VAN) (?:BAM|BÖLGE)',
+  '\\p{L}\\n(?:[İi]DAR[İI]|[İi]ÇT[İI]HA|[İi]ST[İI]NAF|[İi]LK DERECE|(?:[İi]STANBUL|[İi]ZM[İI]R) (?:BAM|BÖLGE)|İ\\.?D\\.?D\\.?K)',
+  // Yazıyla numaralı daire; bitişik yazılan "Onikinci", "Yirmiüçüncü" ve "Otuzikinci" tek sözcüktür.
+  '(?<!(?<!\\p{L})(?:ON|Y[İI]RM[İI]|OTUZ|KIRK|ELL[İI]))\\n(?:(?:ON|Y[İI]RM[İI]|OTUZ|KIRK|ELL[İI]) ?)?(?:B[İI]R|[İi]K|ÜÇ|DÖRD|BEŞ|ALT|YED|SEK[İI]Z|DOKUZ|ON|Y[İI]RM)[İIıUÜ]?NC[İIıUÜ] (?:HUKUK|CEZA|DA[İI]RE)',
+  // "YİBK" ve "DİBK" kendi başına kısaltmadır.
+  '(?:\\p{L}{2}|(?!Y|D\\nİ\\.?B\\.?K)\\p{L})\\nİ\\.?B\\.?(?:B\\.?)?(?:G\\.?)?K'
+].join('|'), 'iu');
+// Numaranın ardında biten ya da önünde başlayan E./K. etiketi. "2018/2019 E" + "ĞİTİM", "2018/2 E" + "ŞİT", "2018/2 K" + "ış" tek sözcüktür.
+// Cümle sonundaki noktadan sonra büyük harfle başlayan alan da ayrıdır: bitişirse numara önceki cümlenin mahkemesine yazılır. "A.Ş.", "Ltd.Şti." bölünmez.
+const YIL_NO = '(?:19|20)\\d{2} ?/ ?';
+const ETIKET_SINIRI = new RegExp([
+  `${YIL_NO}[\\d()-]{1,14} ?E\\n(?![Ğğ]|[Şş](?:[İi](?:[TtNnYy]|[Kk](?![AaÂâ])|(?!\\p{L}))|[YyLlDd]|(?!\\p{L})))`,
+  `${YIL_NO}[\\d()-]{1,14} ?K\\n(?!ı\\p{Ll})`,
+  // Esasın ardındaki karar numarasında etiket "Kış", "Kırk" gibi okunsa da ayrı kalır; yoksa karar numarası düşer.
+  `(?<!\\p{L})[Ee](?:sas|SAS)?[^\\p{L}\\d]{0,4}(?:(?:ve|ile) )?${YIL_NO}[\\d()-]{1,14} ?K\\nı`,
+  `(?:İ\\nE|\\n[EK](?=[.:]| ?NO))[NO .:]{1,8}${YIL_NO}`, `\\nE ${YIL_NO}[\\d()-]{1,14}[ ,;-]{1,3}K ?${YIL_NO}`, '\\p{L}{4}\\.\\n\\p{Lu}'
+].join('|'), 'u');
+function kunyeSiniri(once, sonra) {
+  const yer = `${once}\n${sonra}`.replace(/ +/g, ' ');
+  return KUNYE_SINIRI.test(yer) || ETIKET_SINIRI.test(yer);
+}
+// Araya giren parçanın önündeki ve ardındaki parçayla aynı sözcükte olup olmadığı. satir: satırın o yere kadarki, ardi: parçadan sonraki metni.
+function ikameSinirlari(once, parca, sonra, satir, ardi) {
+  const kuyruk = ikameKomsusu(once, parca) ? once.str.slice(-40).match(/\p{L}*$/u)[0] : null;
+  const bas = ikameKomsusu(parca, sonra) ? sonra.str.match(/^\p{L}*/u)[0] : null;
+  let sol = kuyruk !== null && sozcukYazimi(kuyruk + parca.str) && !kunyeSiniri(satir, parca.str + ardi);
+  let sag = bas !== null && sozcukYazimi(parca.str + bas) && !kunyeSiniri(satir + parca.str, ardi);
+  // "K" + "İ" + "stinaf": büyük harf yeni sözcüğü başlatır. İki yandaki yazı tipi farklıysa hangisine ait olduğu bilinmez.
+  if (sol && sag && !sozcukYazimi(kuyruk + parca.str + bas)) sol = false;
+  else if (sol && sag && kuyruk && bas && once.fontName !== sonra.fontName) sol = sag = false;
+  return { sol, sag };
+}
+// Aynı yazı tipindeki "5" ile "YİBK" alanını pdf.js "5Y" diye birleştirir. Rakama değen kısaltma tanınmaz, numarası önceki mahkemeye
+// yazılır; "D.İ.B.K." de Danıştay yerine Yargıtay kurulu okunur. Kısaltma rakamdan boşlukla ayrılır.
+const rakamdanAyir = (yazi, ardi) => /\d(?:[YD]\nİB{1,2}G?K|D\.\nİ\.B\.K)(?!\p{L})/u.test(`${yazi.slice(-3)}\n${ardi}`) ? yazi.replace(/[YD]\.?$/, ' $&') : yazi;
+// PDF sayfasının metni parça parça; her parçanın ardında satır sonu, boşluk ya da (sözcük sürüyorsa) hiçbir şey vardır.
+// pdf.js sözcük arasını kendi boşluk parçasıyla da bildirir.
+function* pdfMetinParcalari(items) {
+  const parcalar = items.filter(it => typeof it?.str === 'string'), surer = new Set();
+  // Parçanın aynı satırdaki devamı. Yalnız ikame parça komşusuna bitişebilir; öteki parçaların arası boşluktur.
+  const ardi = i => {
+    const sonu = parcalar.slice(i, i + 8).findIndex(p => p.hasEOL);
+    return parcalar.slice(i + 1, i + 1 + (sonu < 0 ? 8 : sonu)).reduce((metin, p, n) => metin + (n && !ikameParca(p.str) && !ikameParca(parcalar[i + n].str) ? ' ' : '') + p.str, '');
+  };
+  let satir = '';
+  for (const [i, it] of parcalar.entries()) {
+    if (ikameParca(it.str)) {
+      const { sol, sag } = ikameSinirlari(parcalar[i - 1], it, parcalar[i + 1], satir, ardi(i).slice(0, 40));
+      if (sol) surer.add(i - 1);
+      if (sag) surer.add(i);
+    }
+    satir = (satir + (surer.has(i - 1) ? '' : ' ') + it.str).slice(-60);
+  }
+  for (const [i, it] of parcalar.entries()) {
+    const yazi = surer.has(i) && /\d[YD]\.?$/.test(it.str) ? rakamdanAyir(it.str, ardi(i)) : it.str;
+    const sonraki = parcalar[i + 1];
+    const bosluksuz = sonraki && (/\s$/.test(it.str) || /^\s/.test(sonraki.str) || surer.has(i));
+    yield yazi + (it.hasEOL ? '\n' : bosluksuz ? '' : ' ');
+  }
 }
 async function metinCikar(bytes, budget, derinlik = 0, progress = () => {}, sources = [], yol = []) {
   const b = new Uint8Array(bytes);
@@ -355,10 +460,7 @@ async function metinCikar(bytes, budget, derinlik = 0, progress = () => {}, sour
           const items = (await page.getTextContent()).items;
           if (!Array.isArray(items)) throw textError('PDF metni eksik çözüldü.', 'pdf-text');
           let pageText = '';
-          for (const it of items) {
-            if (typeof it.str !== 'string') continue;
-            pageText = textCap(pageText + it.str + (it.hasEOL ? '\n' : ' '));
-          }
+          for (const parca of pdfMetinParcalari(items)) pageText = textCap(pageText + parca);
           if (!pageText.trim()) throw textError('PDF sayfasında okunabilir metin yok; taranmış evrakı özgün haliyle inceleyin.', 'text-ocr');
           s = textCap(s + pageText + '\n');
           progress();
@@ -497,9 +599,8 @@ async function pdfSayfalari(data) {
           try {
             const items = (await page.getTextContent()).items;
             if (!Array.isArray(items)) throw textError('PDF sayfası okunamadı.', 'pdf-text');
-            for (const it of items) {
-              if (typeof it?.str !== 'string') continue;
-              metin += it.str + (it.hasEOL ? '\n' : ' ');
+            for (const parca of pdfMetinParcalari(items)) {
+              metin += parca;
               if (karakter + metin.length > PDF_METIN_SINIR) break;
             }
           } finally { page.cleanup(); }

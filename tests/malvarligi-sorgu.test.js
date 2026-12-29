@@ -50,13 +50,15 @@ test('düğmeler borçlu seçilince açılır, seçilen il ve yılı sayı olara
   assert.equal(t.durduruldu(), 1);
 });
 
-test('ücretli istek gönderilince Durdur kapanır ve sonucun kaydedileceği yazar; sonraki sorguda Durdur yine açılır', () => {
+test('ücretli istek gönderilince Durdur kapanır ve sonucun kaydedileceği, belirsizse kaydedilemeyebileceği yazar; sonraki sorguda Durdur yine açılır', () => {
   const t = kur(), stop = t.bolum('stop', 'arac'), ciz = gonderildi => t.kart.ciz({ mesgul: true, borclu, suruyor: true, gonderildi });
   t.kart.adim('arac', 'sorgu'); ciz(false);
   assert.deepEqual([stop.hidden, stop.disabled], [false, false]);
   t.kart.adim('arac', 'gonderildi'); ciz(true);
   assert.deepEqual([stop.hidden, stop.disabled], [true, true]);
   assert.match(t.bolum('ileti', 'arac').textContent, /^Ücretli sorgu UYAP’a gönderildi.*Ekranı kapatsanız da sonuç kaydedilir\.$/);
+  t.kart.adim('arac', 'gonderildi', true); ciz(true);
+  assert.equal(t.bolum('ileti', 'arac').textContent, 'Ücretli sorgu UYAP’a gönderildi; sonucu bekleniyor. Sonuç kaydedilemeyebilir; gelene kadar bu ekranı kapatmayın.');
   t.kart.adim('arac', 'kontrol'); ciz(false);
   assert.deepEqual([stop.hidden, stop.disabled], [false, false]);
 });
@@ -98,6 +100,26 @@ test('onay metni ücreti ya da kalan hakkı yazar; hak bilinmiyorsa sayı yazmaz
   assert.doesNotMatch(kart.onay('arac', borclu, { ...bilgi, hak: null }).ileti, /Kalan hak/);
   const ucretli = kart.onay('icra', borclu, { ...bilgi, charged: true, chargedFiles: 1, tutar: '5,25 TL' });
   assert.match(ucretli.baslik + ucretli.ileti, /Ücretli icra dosyası.*5,25 TL.*1 dosya/);
+});
+
+test('onay, silinecek eski sonuçları kesinse “silinecek”, sonucun uzunluğuna bağlıysa “silinebilir” diye yazar; silme sonradan bildirilir', () => {
+  const t = kur(), bilgi = { hak: null, charged: true, chargedFiles: 1, tutar: '5,25 TL' }, yok = { dosya: 0, borclu: 0 };
+  const son = yer => t.kart.onay('arac', borclu, { ...bilgi, yer }).ileti.split('(1 dosya).')[1];
+  assert.equal(son(undefined), '');
+  assert.equal(son({ kesin: yok, olasi: yok }), '');
+  assert.equal(son(null), ' Kayıt yeri denetlenemedi; sonuç kaydedilemeyebilir.');
+  assert.equal(son({ kesin: { dosya: 2, borclu: 1 }, olasi: { dosya: 2, borclu: 1 } }),
+    ' Kayıt yeri dolu: en eski 2 dosyanın ve bu dosyadaki en eski 1 borçlunun araç, taşınmaz ve icra dosyası sonuçları silinecek; vazgeçerseniz silinmez.');
+  assert.equal(son({ kesin: yok, olasi: { dosya: 6, borclu: 0 } }),
+    ' Kayıt yeri dolmak üzere: en çok 6 eski dosyanın araç, taşınmaz ve icra dosyası sonuçları silinebilir; vazgeçerseniz silinmez.');
+  assert.equal(son({ kesin: { dosya: 1, borclu: 0 }, olasi: { dosya: 7, borclu: 0 } }),
+    ' Kayıt yeri dolu: en eski 1 dosyanın araç, taşınmaz ve icra dosyası sonuçları silinecek, sonuç uzunsa en çok 7 dosyanınki silinebilir; vazgeçerseniz silinmez.');
+  t.kart.adim('arac', 'sorgu');
+  assert.equal(t.kart.silindi(yok), '');
+  assert.equal(t.kart.silindi({ dosya: 0, borclu: 1 }), 'Kayıt yeri dolduğu için bu dosyadaki en eski 1 borçlunun araç, taşınmaz ve icra dosyası sonuçları silindi.');
+  t.kart.ciz({ mesgul: false, borclu, suruyor: false });
+  assert.match(t.bolum('ileti', 'arac').textContent, /^Kayıt yeri dolduğu için/);
+  assert.equal(t.bolum('ileti', 'arac').attrs['data-hata'], '0');
 });
 
 test('uzun listenin ilk 10 kaydı açık gelir; yeniden çizim açılmış listeyi kapatmaz, yeni sonuç yeniler', () => {

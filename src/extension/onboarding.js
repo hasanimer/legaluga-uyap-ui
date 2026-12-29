@@ -8,7 +8,7 @@
   const DEFAULTS = {
     taramaDurum: 'tum', savcilik: 'kapali', myName: '', baro: '', baroSicil: '', tema: 'auto', panelSabit: true,
     acilisSekme: 'yok', evrakTakip: false, ilkTaramaGeriyeGun: '7', safahatTakipOptIn: false, otoGuncelle: 'kapali',
-    durusmaBildirim: true, cakismaBildirim: true, duyuruBildirim: true, oturumAcik: false, indirmeTempo: 'temkinli', hataRaporu: false
+    durusmaBildirim: true, cakismaBildirim: true, duyuruBildirim: true, oturumAcik: false, indirmeTempo: 'otomatik', hataRaporu: false
   };
   const OPTIONS = {
     taramaDurum: [['tum', 'Açık ve kapalı dosyalar'], ['acik', 'Yalnız açık dosyalar'], ['kapali', 'Yalnız kapalı dosyalar']],
@@ -30,8 +30,10 @@
         if (OPTIONS[key].some(([value]) => value === prefs[key])) draft[key] = prefs[key];
       } else if (typeof prefs[key] === typeof DEFAULTS[key]) draft[key] = prefs[key];
     }
-    // İndirme temposu seçilmemiş eski profilde açık “Hızlı evrak indirme” işareti hızlı tempo olarak devralınır.
-    if (prefs.indirmeTempo == null && prefs.hizliIndirme === true) draft.indirmeTempo = 'hizli';
+    // İndirme temposu seçilmemiş eski profilde “Hızlı evrak indirme” işareti devralınır: açıksa hızlı, kapatılmışsa temkinli.
+    // Bilinmeyen kayıtlı değer de varsayılana değil temkinliye döner.
+    if (prefs.indirmeTempo == null) { if (prefs.hizliIndirme != null) draft.indirmeTempo = prefs.hizliIndirme === true ? 'hizli' : 'temkinli'; }
+    else if (draft.indirmeTempo !== prefs.indirmeTempo) draft.indirmeTempo = 'temkinli';
     const knownTypes = new Set(TURLER.map(type => type.kod));
     draft.taramaTurleri = Array.isArray(prefs.taramaTurleri)
       ? [...new Set(prefs.taramaTurleri.map(String).filter(code => knownTypes.has(code)))]

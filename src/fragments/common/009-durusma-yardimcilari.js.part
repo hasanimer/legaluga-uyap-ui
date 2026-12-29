@@ -17,6 +17,33 @@
   // Duruşmanın saati ("09:45"). UYAP saati girilmemiş duruşmayı 00:00 verir; o ve bozuk saat '' döner, ekranda saat diye yazılmaz.
   const durusmaSaati = d => (d && /^\d{2}:\d{2}$/.test(d.saat || '') && d.saat !== '00:00' ? d.saat : '');
 
+  // Yapılmayacak duruşma: UYAP'taki sonucu iptal, ertelendi ya da görülmedi. Bildirime, sayıya ve çakışmaya girmez; Duruşmalarım'da
+  // sonucuyla kalır. Panel, ana sayfa şeridi, Günüm ve UYAP'ın duruşma sayfası yalnız bu kuralı kullanır. Boş ya da tanınmayan sonuç
+  // ("İptal talebi reddedildi", "İptal davası") yapılacak sayılır ki duruşma gözden kaçmasın. Sonuçtan sonra ek olabilir
+  // ("Ertelendi - 12.03.2031", "İptal edildi (mazeret)"); ekin her sözü bilinmiyorsa duruşma yine yapılacak sayılır.
+  const YAPILMAZ_SONUC = /^(?:duruşma(?: günü)? )?(?:iptal[.!]?$|(?:iptal edil(?:di|miştir)|ertelendi|görülmedi)(?:$| ?[.,;:!/(–—-](.*)$| (\d.*)$))/;
+  const SONUC_EKI = /^(?:(?:mazeret|h[aâ]kim|heyet|mahkeme|izin|izn|rapor|bilirkişi|keşif|tebligat|tadilat|tatil|taraf|vekil|nedeni|sebebi|dolayi|üzerine)\p{L}*|yeni|duruşma|(?:tarih|gün)(?:[iü]|[iü]?ne)?)$/u;
+  function durusmaYapilmaz(d) {
+    const sonuc = String(d?.sonuc || '').toLocaleLowerCase('tr-TR').replace(/ı/g, 'i').replace(/\s+/g, ' ').trim();   // "ERTELENDI" → "ertelendi"
+    const m = YAPILMAZ_SONUC.exec(sonuc);
+    return !!m && sonucEkiAcik(m[1] || m[2] || '', d.tarih);
+  }
+  // Ekte yalnız bilinen sözler ve duruşmanınkinden sonraki, tam yazılmış bir gün (saatiyle) olabilir. Duruşmanın kendi günü, tarihsiz
+  // saat ("Ertelendi, saat 14:00"), ay adı ya da kısa yıl aynı güne ertelemeyi de anlatabilir; önceki gün başka duruşmanın olabilir.
+  function sonucEkiAcik(ek, tarih) {
+    let ileri = false;
+    const gunsuz = ek.replace(/(?<!\d)(\d{1,2})([./-])(\d{1,2})\2(\d{4})(?!\d)(?:['’]y?[ea](?!\p{L}))?/gu, (_, g, ayrac, a, y) => {
+      const gun = `${y}-${pad2(a)}-${pad2(g)}`;
+      if (!(gun > tarih) || isoToUtc(gun)?.toISOString().slice(0, 10) !== gun) return '?';
+      ileri = true;
+      return ' ';
+    });
+    const kalan = ileri ? gunsuz.replace(/(?<![\p{L}\d])(?:saat(?:i|ine)?|(?:[01]?\d|2[0-3])[:.][0-5]\d)(?![\p{L}\d])/gu, ' ') : gunsuz;
+    return kalan.split(/[\s.,;:!()/–—-]+/).every(soz => !soz || SONUC_EKI.test(soz));
+  }
+  // Sıralı listedeki yapılacak ilk duruşma; hiçbiri yapılmayacaksa listenin ilki (sonucuyla yazılır).
+  const siradakiDurusma = list => (list || []).find(d => !durusmaYapilmaz(d)) || (list || [])[0];
+
   // Legaluga Masaüstü'nün kendi UYAP taramasında gördüğü duruşmalar (uhdMasaustuDurusma: { at, gun, eksik, list }) eklentinin
   // listesiyle yalnız gösterimde birleşir; uhdDurusmalar değişmez, yedeğe ve masaüstüne geri dönmez. Eklentinin taraması daha
   // yeniyse masaüstününki kullanılmaz. Masaüstünün yeni ve eksiksiz taramasında görünmeyen duruşma gizlenmez, "dogrulanmadi" işaretlenir.
@@ -93,19 +120,42 @@
   }
 
   // Tek satırlık duruşma özeti: "12.11.2026 Perşembe 10:30 · Duruşma · 5 gün sonra".
-  // Saati 00:00 olan duruşmanın saati belli değildir ve yazılmaz.
+  // Saati 00:00 olan duruşmanın saati belli değildir ve yazılmaz. Yapılmayacak duruşmada kalan gün yerine sonucu yazılır.
   function durusmaOzeti(d, today = todayIso()) {
     const gun = durusmaGunu(d && d.tarih);
     if (!gun) return '';
     const saat = durusmaSaati(d) && ' ' + d.saat;
     const n = daysLeft(d.tarih, today);
-    const kalan = n === 0 ? 'bugün' : n === 1 ? 'yarın' : n > 1 ? `${n} gün sonra` : '';
+    const kalan = durusmaYapilmaz(d) ? d.sonuc : n === 0 ? 'bugün' : n === 1 ? 'yarın' : n > 1 ? `${n} gün sonra` : '';
     return gun + saat + (d.islem ? ' · ' + d.islem : '') + (kalan ? ' · ' + kalan : '');
+  }
+
+  // Gece açık kalan ekranda "bugün" ve "yarın" eskimesin: kayıt okunup çizilir, gün döndükçe görünen sekmede yenilenir. Önce eldeki
+  // kayıt yeni güne göre yazılır, sonra yerel depo yeniden okunur: gece iptal edilen duruşma "bugün" kalmaz. Okunamazsa eldeki durur.
+  // Dinleyici ve dakikalık yoklama (sekme bütün gece görünür kalabilir) ekranın sinyaliyle kalkar; UYAP'tan bir şey istenmez.
+  async function gunlukCiz(oku, ciz, signal) {
+    let gun = todayIso(), kayit = await oku(), sira = 0;
+    ciz(kayit);
+    if (!signal || signal.aborted) return;
+    const denetle = async () => {
+      if (document.hidden || gun === todayIso()) return;
+      gun = todayIso();
+      ciz(kayit);
+      const no = ++sira;
+      let yeni;
+      try { yeni = await oku(); } catch { return; }
+      if (signal.aborted || no !== sira) return;   // okuma sürerken gün yine döndü: yeni listeyi sonraki okuma getirir
+      kayit = yeni || kayit;
+      ciz(kayit);
+    };
+    const yoklama = setInterval(denetle, 60000);
+    document.addEventListener('visibilitychange', denetle, { signal });
+    signal.addEventListener('abort', () => clearInterval(yoklama), { once: true });
   }
 
   // Mahkemenin bulunduğu adliye (normalleştirilmiş): birim adında sıra numarasından ya da mahkeme türünden önceki kısım.
   // "İstanbul Anadolu 5. Asliye Hukuk Mahkemesi" → "istanbul anadolu", "Silivri Asliye Hukuk Mahkemesi" → "silivri".
-  // Bölge adliye ve idari yargı (idare, vergi) çoğu yerde ayrı binada olduğu için ayrı yer sayılır. Bulunamazsa ''.
+  // Bölge adliye, bölge idare ve idari yargı (idare, vergi) çoğu yerde ayrı binada olduğu için ayrı yer sayılır. Bulunamazsa ''.
   const MAHKEME_SOZU = /^(asliye|sulh|agir|is|aile|tuketici|icra|kadastro|fikri|cocuk|idare|idari|vergi|ticaret|ceza|hukuk|infaz|trafik|denizcilik|mahkemesi|dairesi|daire|bolge|cumhuriyet|hakimligi|genel)$/;
   function adliyeAdi(birimAdi) {
     const t = norm(cleanBirim(birimAdi)).replace(/\s*\([^)]*\)\s*$/, '').split(/\s+/).filter(Boolean);
@@ -113,19 +163,19 @@
     if (i <= 0) return '';
     const yer = t.slice(0, i).join(' ');
     const sonra = t.slice(/^\d/.test(t[i]) ? i + 1 : i);
-    if (sonra[0] === 'bolge') return yer + ' bolge';
+    if (sonra[0] === 'bolge') return yer + (/^(idare|idari)$/.test(sonra[1] || '') ? ' bolge idare' : ' bolge');
     if (/^(idare|idari|vergi)$/.test(sonra[0])) return yer + ' idari';
     return yer;
   }
 
   // Duruşma çakışması: aynı gün, farklı mahkemelerdeki iki duruşma arasında aynı adliyede CAKISMA_DK.ayniAdliye,
   // ayrı adliyede CAKISMA_DK.ayriAdliye dakikadan az varsa. Aynı dosyanın ya da aynı mahkemenin duruşmaları (mahkeme
-  // sırayla görür) ve saati belli olmayan (00:00) duruşmalar sayılmaz. Dönüş: duruşma kimliği → [{ d, dk, ayniAdliye }].
+  // sırayla görür), saati belli olmayan (00:00) ve yapılmayacak duruşmalar sayılmaz. Dönüş: duruşma kimliği → [{ d, dk, ayniAdliye }].
   const CAKISMA_DK = { ayniAdliye: 30, ayriAdliye: 120 };
   function durusmaCakismalari(list) {
     const gunler = new Map();
     for (const d of list || []) {
-      if (!d || !d.id || !d.tarih || !/^\d{2}:\d{2}$/.test(d.saat || '') || d.saat === '00:00') continue;
+      if (!d?.id || !d.tarih || !durusmaSaati(d) || durusmaYapilmaz(d)) continue;
       if (!gunler.has(d.tarih)) gunler.set(d.tarih, []);
       gunler.get(d.tarih).push(d);
     }

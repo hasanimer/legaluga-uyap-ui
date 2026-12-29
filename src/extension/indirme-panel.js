@@ -67,6 +67,9 @@
     const v = number(n), birler = ['', 'i', 'si', 'ü', 'ü', 'i', 'sı', 'si', 'i', 'u'], onlar = ['', 'u', 'si', 'u', 'ı', 'si', 'ı', 'i', 'i', 'ı'];
     return `${fmt(v)}’${v === 0 ? 'ı' : v % 10 ? birler[v % 10] : v % 100 ? onlar[Math.floor(v / 10) % 10] : v % 1000 ? 'ü' : v % 1e6 ? 'i' : v % 1e9 ? 'u' : 'ı'}`;
   };
+  // Liste indirme sürerken yenilendiği için hepsinin indiği doğrulanamayan, kayda girmeyen belgeler (tek ZIP iletisi ve parçalı sayım).
+  // Biten planın sayımı ekranda durur: cümle, belgeler sonraki bir ZIP'te indikten sonra da doğru kalmalıdır.
+  const karisikMetni = n => number(n) ? `Evrak listesi indirme sırasında yenilendi; birbirinden ayırt edilemeyen ${fmt(n)} belgenin hepsinin indiği doğrulanamadı. Bu belgeler bu indirmede inmiş sayılmadı; hepsi aynı ZIP’te inene dek “İnmemişler” seçiminde kalır.` : '';
   // Parçalı indirmenin sayımı. saved planın ilerlemesidir ve "İNDİRİLEMEDİ" notuyla geçilen hedefleri de sayar: inen belge
   // saved - skipped'tır. Notla geçilenler (kaçı ek) ve aynı bilgileri taşıdığı için plana ayrı alınamayanlar (dusen) ayrı söylenir;
   // sıfır olan kısım yazılmaz. inen false: inen sayı yazılmaz (ilerleme satırı onu zaten gösteriyor).
@@ -76,14 +79,15 @@
     if (inenYaz && inen) cumleler.push(`${fmt(inen)} evrak indi.`);
     if (skipped) cumleler.push(`${fmt(skipped)} evrak indirilemedi${ek ? ` (${iyelik(ek)} ek)` : ''}; ZIP içinde yerine “İNDİRİLEMEDİ” notu var.`);
     if (dusen) cumleler.push(`${fmt(dusen)} evrak aynı bilgileri taşıdığı için ayrı ayrı alınamadı.`);
+    if (number(state?.karisik)) cumleler.push(karisikMetni(state.karisik));
     return cumleler.join(' ');
   }
   // Dosya ekranının Toplu indir kartı ve iletisi. Motor özeti yoksa saklanan plandan sayılır: notlar parça kayıtlarından, düşen
   // sayı planın dusen alanından (alanı olmayan eski planda 0). Tamamlanınca inen sayı da yazılır; sürerken ilerleme sayısı zaten
   // gösterildiğinden yalnız inemeyen evrak varsa.
   function kartSayimi(state, job) {
-    const notlar = state ? [] : (Array.isArray(job?.parts) ? job.parts : []).flatMap(part => Array.isArray(part?.skipped) ? part.skipped : []);
-    const sayim = state || { saved: job?.cursor, skipped: notlar.length, skippedEk: notlar.filter(i => job?.targets?.[i]?.ana != null).length, dusen: job?.dusen };
+    const topla = alan => state ? [] : (Array.isArray(job?.parts) ? job.parts : []).flatMap(part => Array.isArray(part?.[alan]) ? part[alan] : []), notlar = topla('skipped');
+    const sayim = state || { saved: job?.cursor, skipped: notlar.length, skippedEk: notlar.filter(i => job?.targets?.[i]?.ana != null).length, dusen: job?.dusen, karisik: topla('karisik').length };
     const tamam = (state ? state.status : job?.status) === 'complete';
     return sayimMetni(sayim, { inen: tamam || number(sayim.skipped) > 0 || number(sayim.dusen) > 0 });
   }
@@ -115,12 +119,13 @@
     if (!state || state.status !== 'running' || state.yarim || pausing(state) || stopping(state)) return taban;
     return taban + (goruldu > 0 ? Math.max(0, simdi - goruldu) : 0);
   };
+  // Parçalı indirmede işlenen hedef notla geçilenleri de sayar; diske kaydedilen (inen) yalnız inen belgelerdir.
   const alinanlar = state => {
     const total = number(state.total), saved = Math.min(number(state.saved), total);
     const zip = isZip(state), fetched = zip ? saved : Math.min(total, saved + number(state.inPart));
     const percent = total ? Math.floor(100 * fetched / total) : 0;
     const width = total ? Math.min(100, Math.max(0, Math.round(1000 * fetched / total) / 10)) : 0;
-    return { total, saved, zip, fetched, percent, width };
+    return { total, inen: saved - Math.min(number(state.skipped), saved), zip, fetched, percent, width };
   };
   // Süren iş varken 1 saniyede bir süre ve mola geri sayımını yeniler; iş yokken zamanlayıcı tutmaz.
   function canliSaat(fn, { setI = globalThis.setInterval, clearI = globalThis.clearInterval } = {}) {
@@ -324,18 +329,15 @@
     function drawRow(row) {
       const state = row.state;
       if (!state) return;
-      const total = number(state.total), saved = Math.min(number(state.saved), total);
       // Yüzde alınan evrakla ilerler: ilk parça diske yazılana kadar indirme donmuş görünmesin.
-      const zip = isZip(state), fetched = zip ? saved : Math.min(total, saved + number(state.inPart));
-      const percent = total ? Math.floor(100 * fetched / total) : 0;
+      const { total, inen, zip, fetched, percent } = alinanlar(state);
       const label = literal(state.rec?.dosyaNo, 100) || 'Dosya';
       row.card.setAttribute('data-status', state.status);
       row.title.textContent = label;
       row.court.textContent = literal(state.rec?.birimAdi, 220);
       zamanCiz(row, now());
-      // Parçalı indirmede işlenen hedef notla geçilenleri de sayar; diske kaydedilen sayı yalnız inen belgelerdir.
       const text = zip ? `${fmt(fetched)} / ${fmt(total)} evrak alındı`
-        : `${fmt(fetched)} / ${fmt(total)} evrak işlendi · ${fmt(saved - Math.min(number(state.skipped), saved))} diske kaydedildi`;
+        : `${fmt(fetched)} / ${fmt(total)} evrak işlendi · ${fmt(inen)} diske kaydedildi`;
       row.saved.textContent = text;
       row.percent.textContent = `%${percent}`;
       row.progress.setAttribute('value', percent);
@@ -516,12 +518,12 @@
     btn.setAttribute('aria-label', `${dosya}: ${zip ? 'ZIP indirmesini durdur' : 'indirmeyi duraklat'}`);
   }
   function barCiz(dom, { state, aktifSayisi, ayniDosya, strip, simdi, seenAt, pausingKey, hasPause, showTab, hasPanel }) {
-    const { total, saved, zip, fetched, percent, width } = alinanlar(state);
+    const { total, inen, zip, fetched, percent, width } = alinanlar(state);
     const mola = kalanSn(state, simdi), duruyor = pausing(state) || stopping(state) || pausingKey === rowKey(state);
     const belirsiz = total === 0 && state.status === 'running';
     const dosya = literal(state.rec?.dosyaNo, 100) || 'Dosya';
     const asama = mola ? `Mola · ${fmt(mola)} sn` : phaseText(state, simdi);
-    const ozet = `${fmt(fetched)} / ${fmt(total)} evrak alındı${zip ? '' : ` · ${fmt(saved)} kaydedildi`}`;
+    const ozet = `${fmt(fetched)} / ${fmt(total)} evrak ${zip ? 'alındı' : `işlendi · ${fmt(inen)} kaydedildi`}`;
     dom.root.setAttribute('data-status', state.status);
     dom.root.setAttribute('data-mola', String(mola > 0));
     dom.root.setAttribute('data-hareket', String(state.status === 'running' && !duruyor));
@@ -619,7 +621,7 @@
 .ti-tempo label input{width:110px}
 .ti-tempo [role=alert]{color:var(--shell-error,#a93a26)}
 `;
-  const TEMPO_KIPLER = [['temkinli', 'Temkinli (varsayılan)'], ['otomatik', 'Otomatik'], ['hizli', 'Hızlı'], ['ozel', 'Özel']];
+  const TEMPO_KIPLER = [['temkinli', 'Temkinli'], ['otomatik', 'Otomatik (varsayılan)'], ['hizli', 'Hızlı'], ['ozel', 'Özel']];
   // [tercih, etiket, üst sınır, tam sayı alanında sıfırdan sonraki en küçük değer]
   const TEMPO_ALANLAR = /** @type {[string, string, number, number?][]} */ ([['indirmeAraMin', 'Evrak arası bekleme, en az (sn)', 60], ['indirmeAraMax', 'Evrak arası bekleme, en çok (sn)', 60],
     ['indirmeMolaHer', 'Kaç evrakta bir mola (0 = mola yok)', 1000, 5],
@@ -642,10 +644,11 @@
   function tempoAyari(/** @type {{ el?: any, chrome?: any, depo?: any }} */ { el, chrome: api = globalThis.chrome, depo = globalThis.UHDStorage } = {}) {
     let prefs = {}, soru = 0;
     const pref = key => prefs[key];
-    // Kayıtlı kip: yeni tercih yoksa eski “Hızlı evrak indirme” işareti okunur; bilinmeyen değer temkinlidir.
+    // Kayıtlı kip: yeni tercih yoksa eski “Hızlı evrak indirme” işareti okunur (kapatılmışsa temkinli); ikisi de yoksa Otomatik.
+    // Bilinmeyen değer temkinlidir. Service worker da aynı sırayı uygular.
     const kip = () => {
-      const v = pref('indirmeTempo');
-      if (v == null) return pref('hizliIndirme') === true ? 'hizli' : 'temkinli';
+      const v = pref('indirmeTempo'), eski = pref('hizliIndirme');
+      if (v == null) return eski == null ? 'otomatik' : eski === true ? 'hizli' : 'temkinli';
       return TEMPO_KIPLER.some(([kod]) => kod === v) ? v : 'temkinli';
     };
     const yazi = v => (typeof v === 'number' && Number.isFinite(v) ? String(v) : '');
@@ -722,10 +725,10 @@
     }
     Promise.resolve(api?.storage?.local?.get?.('uhdPrefs')).then(v => { prefs = v?.uhdPrefs || {}; }).catch(() => {}).then(ciz);
     return el('fieldset', { class: 'ti-alan ti-tempo', 'data-zip': 'tempo' }, el('legend', null, 'İndirme temposu'), secim,
-      el('p', { class: 'dp-muted', 'data-tempo': 'aciklama' }, 'Evraklar arasındaki bekleme ve molalar. Bu seçim kaydedilir ve bütün dosyalardaki toplu indirmeler için geçerlidir. Temkinli tempo varsayılandır. Otomatik, UYAP’ın yanıt hızına göre aralığı ve molayı kendiliğinden ayarlar. Kısa aralık indirmeyi hızlandırır ama UYAP’ın otomatik etkinlik korumasına takılma olasılığını artırır; koruma devreye girerse bütün otomatik işlemler yine durur, kendiliğinden devam etmez ve kilidi Ayarlar’daki “Otomatik işlemleri yeniden aç” düğmesiyle elle açmanız gerekir.'),
+      el('p', { class: 'dp-muted', 'data-tempo': 'aciklama' }, 'Evraklar arasındaki bekleme ve molalar. Bu seçim kaydedilir ve bütün dosyalardaki toplu indirmeler için geçerlidir. Otomatik tempo varsayılandır; UYAP’ın yanıt hızına göre aralığı ve molayı kendiliğinden ayarlar. Temkinli tempo daha uzun bekler ve daha sık mola verir. Kısa aralık indirmeyi hızlandırır ama UYAP’ın otomatik etkinlik korumasına takılma olasılığını artırır; koruma devreye girerse bütün otomatik işlemler yine durur, kendiliğinden devam etmez ve kilidi Ayarlar’daki “Otomatik işlemleri yeniden aç” düğmesiyle elle açmanız gerekir.'),
       ozelKutu, tahmin, hata, el('style', null, TEMPO_CSS));
   }
-  const api = { CSS, BAR_CSS, mount, yuzenBar, ekranBari, planEngeli, bosPlan, sayimMetni, kartSayimi, adUyarisi, tempoAyari, tempoTahmini };
+  const api = { CSS, BAR_CSS, mount, yuzenBar, ekranBari, planEngeli, bosPlan, sayimMetni, karisikMetni, kartSayimi, adUyarisi, tempoAyari, tempoTahmini };
   globalThis.UHDBulkPanel = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })();

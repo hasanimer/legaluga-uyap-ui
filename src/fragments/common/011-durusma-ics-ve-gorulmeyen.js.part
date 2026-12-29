@@ -26,6 +26,8 @@
         `SUMMARY:${esc(`${d.islem}: ${d.dosyaNo} ${d.birimAdi}`)}`,
         `DESCRIPTION:${esc(`${d.dosyaTur}${d.sonuc ? ' · ' + d.sonuc : ''} (UYAP'tan alındı; saati UYAP'ta teyit edin)`)}`,
         `LOCATION:${esc(d.birimAdi)}`,
+        // Yapılmayacak duruşma atılmaz: önceden aktarılmış etkinlik takvimde iptal edilmiş görünür.
+        ...(durusmaYapilmaz(d) ? ['STATUS:CANCELLED'] : []),
         'END:VEVENT');
     }
     lines.push('END:VCALENDAR');

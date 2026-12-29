@@ -327,6 +327,19 @@
     D.__legalugaKoruma = true;
   })();
 
+  // Şeridin ya da döşemenin çözülmüş boyu (bayt): son şerit sayfada kalan satırlar kadardır, döşeme hep tam boydur.
+  function parcaBayt(s, i) {
+    if (s.dosemeli) return Math.ceil(s.tw * s.bps * s.spp / 8) * s.th;
+    const k = s.pc === 2 ? i % Math.ceil(s.y / s.rps) : i;
+    return Math.max(0, Math.min(s.rps, s.y - k * s.rps)) * s.satirBayt;
+  }
+
+  // Kullanıcıya bildirilecek veri kaybı; PDF dönüşümünün katı ölçüsü (truncatedStrip) dosya sonunu aşan her bayt sayısını
+  // sayar. Bazı yazıcılar son şeridin sayısını tam şerit boyu ya da çift bayta yuvarlanmış yazar, görüntü yine tamdır.
+  // Sıkıştırmasız şeritte satırların hepsi dosyadaysa kayıp yoktur; sıkıştırılmışta satırlar çözülmeden bilinemez, bu
+  // yüzden yalnız bir dolgu baytı hoş görülür.
+  const veriEksikMi = (s, tasma) => s.truncatedStrip && (s.c === 1 ? s.say.some((n, i) => n < parcaBayt(s, i)) : tasma > 1);
+
   // Bir IFD'den çizilebilir sayfa tanımı. UTIF'e verilecek alanlar burada denetlenir; sorunlu sayfa { sorun } taşır.
   function sayfaKur(A, dv, le, boy) {
     const tek = t => { const v = degerler(dv, le, A.get(t), 1); return v ? v[0] : undefined; };
@@ -389,11 +402,11 @@
       if (!A.has(279) && c === 1 && ofs.length === 1) say = [y * Math.ceil(g * bps * spp / 8)];
       if (!say || say.length !== ofs.length) return sorun('bozuk');
     }
-    let truncatedStrip = false;
+    let truncatedStrip = false, tasma = 0;   // tasma: şeridin dosya sonunu aşan en çok baytı
     for (let i = 0; i < ofs.length; i++) {
       if (!tamSayi(ofs[i]) || !tamSayi(say[i]) || say[i] < 1 || !tamSayi(ofs[i] + say[i])) return sorun('bozuk');
       if (ofs[i] >= boy) return sorun('bozuk');   // şerit dosya dışında
-      if (ofs[i] + say[i] > boy) { truncatedStrip = true; say[i] = boy - ofs[i]; }
+      if (ofs[i] + say[i] > boy) { truncatedStrip = true; tasma = Math.max(tasma, ofs[i] + say[i] - boy); say[i] = boy - ofs[i]; }
     }
     if (c === 1 && !dosemeli && say.reduce((sum, n) => sum + n, 0) < y * Math.ceil(g * bps * spp / 8))
       truncatedStrip = true;
@@ -443,11 +456,12 @@
       if (ek) img.t338 = ek;
       return img;
     };
-    return {
+    const sayfa = {
       g, y, bps, spp, c, p, pc, fo, birBit, dosemeli, tw, th, rps, ofs, say, yon, rawYon, rawDx, rawDy, birim,
       truncatedStrip, allocation, oran: boyu / en, taban: tabanEn, tanim,
       satirBayt: Math.ceil(g * bps * (pc === 2 ? 1 : spp) / 8)
     };
+    return { ...sayfa, veriEksik: veriEksikMi(sayfa, tasma) };
   }
   // Dosyayı okur, IFD zincirini dolaşır ve sayfa tanımlarını döndürür. Döngüde ya da dosya dışına düşen IFD'de
   // durulur; o ana dek okunan sayfalar gösterilir.
@@ -490,15 +504,9 @@
     const allocation = allocationEstimate(s); // Hiçbir stream/tampon kurulmadan tam kapasite denetlenir.
     const parcalar = [];
     let toplam = 0;
-    const serit = i => {
-      if (s.dosemeli) return Math.ceil(s.tw * s.bps * s.spp / 8) * s.th;
-      const duzlem = s.pc === 2 ? Math.ceil(s.y / s.rps) : Infinity;
-      const k = s.pc === 2 ? i % duzlem : i;
-      return Math.max(0, Math.min(s.rps, s.y - k * s.rps)) * s.satirBayt;
-    };
     for (let i = 0; i < s.ofs.length; i++) {
       iptalDenetle(signal);
-      const beklenen = serit(i);
+      const beklenen = parcaBayt(s, i);
       if (!tamSayi(beklenen) || beklenen > allocation.segmentBytes) throw hata('bozuk', 'şerit boyutu');
       const ham = u8.subarray(s.ofs[i], s.ofs[i] + s.say[i]);
       const zlib = ham.length > 2 && (ham[0] & 0x0f) === 8 && ((ham[0] << 8) | ham[1]) % 31 === 0;
@@ -783,6 +791,8 @@
     if (!gozlemci) isle();
 
     const tabanEn = Math.max(...belge.sayfalar.map(s => s.taban));
+    // Açılan ama verisinin bir bölümü dosyada olmayan sayfaların numaraları.
+    const eksikler = belge.sayfalar.flatMap((s, i) => (s.veriEksik ? [i + 1] : []));
     return {
       kok,
       bitti: Promise.resolve(true),
@@ -795,7 +805,8 @@
         for (const x of sayfalar) bosalt(x);
       },
       durum: () => sayfalar.map(x => x.durum),
-      ozet: { tur: 'TIFF', sayfa: n, toplam: belge.toplam, kesik: belge.kesik || belge.dongu, sorunlu: belge.sayfalar.filter(s => s.sorun).length }
+      ozet: { tur: 'TIFF', sayfa: n, toplam: belge.toplam, kesik: belge.kesik || belge.dongu, sorunlu: belge.sayfalar.filter(s => s.sorun).length,
+        eksik: eksikler.length, eksikSayfa: eksikler.slice(0, 10).join(', ') + (eksikler.length > 10 ? '…' : '') }
     };
   }
 
