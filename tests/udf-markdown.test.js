@@ -22,6 +22,7 @@ const paragrafParcali = (parcalar, ek = {}) => ({ t: 'p', hiza: 'left', liste: n
 const paragraf = (yazi, ek = {}) => paragrafParcali([metin(yazi)], ek);
 const madde = (yazi, duzey = 0) => paragraf(yazi, { liste: { tur: 'madde', duzey, isaret: '•' } });
 const numara = (yazi, duzey = 0) => paragraf(yazi, { liste: { tur: 'numara', duzey, isaret: '1.' } });
+const isaretli = (isaret, yazi, duzey = 0) => paragraf(yazi, { liste: { tur: 'numara', duzey, isaret } });
 const hucre = (bloklar, ek = {}) => ({ cs: 1, rs: 1, bloklar, ...ek });
 const tablo = (satirlar, kenar = true) => ({ t: 'tablo', kenar, agirlik: [], sutun: Math.max(1, ...satirlar.map(s => s.length)), satirlar });
 const model = (bolumler, ek = {}) => ({ bolumler, ust: null, alt: null, kesildi: null, sayac: {}, ...ek });
@@ -149,6 +150,46 @@ test('iç içe listeyi 3 boşlukla girintiler ve maddeleri sıkı tutar', () => 
     'Önce\n\n- Yetim\n   - Alt\n\nAra\n\n1. Yeni\n');
   const derin = Array.from({ length: 9 }, (_, i) => madde(`d${i}`, i));
   assert.equal(md([derin]).split('\n').at(-2), `${'   '.repeat(6)}- d8`);
+});
+
+test('numaralı maddenin işareti evraktaki gibi yazılır: araya paragraf girince numara başa dönmez, harfli bent sayıya çevrilmez', () => {
+  // Hüküm fıkraları: numarasız paragraf listeyi keser, sonraki fıkra 1'den başlamaz.
+  assert.equal(md([[isaretli('1.', 'Kabulüne,'), paragraf('Bu kapsamda harcın hesaplanmasına,'), isaretli('2.', 'Tahsiline,'), isaretli('3.', 'Verilmesine,')]]),
+    '1. Kabulüne,\n\nBu kapsamda harcın hesaplanmasına,\n\n2. Tahsiline,\n3. Verilmesine,\n');
+  assert.equal(md([[isaretli('1)', 'a'), isaretli('2)', 'b')]]), '1) a\n2) b\n');
+  // Harf, Romen rakamı ve tireli sayı Markdown listesi değildir; işaret madde metninin başında kalır.
+  assert.equal(md([[isaretli('1.', 'Kabulüne,'), isaretli('a)', 'faizin', 1), isaretli('b)', 'masrafın', 1), isaretli('2.', 'Tahsiline,')]]),
+    '1. Kabulüne,\n   - a) faizin\n   - b) masrafın\n2. Tahsiline,\n');
+  assert.equal(md([[isaretli('I.', 'Usul'), isaretli('II.', 'Esas')], [isaretli('1-', 'Tireli')]]), '- I. Usul\n- II. Esas\n\n---\n\n- 1- Tireli\n');
+  // 1'den başlamayan iç liste üst maddenin paragrafını bölemez: önüne boş satır konur, yoksa üst maddenin metnine karışır.
+  assert.equal(md([[isaretli('1.', 'Üst'), isaretli('3.', 'Alt', 1), isaretli('4.', 'Alt', 1)]]), '1. Üst\n\n   3. Alt\n   4. Alt\n');
+  // İç liste, üst maddenin işareti kadar girintilenir; "10. " altında 3 boşluk yetmez.
+  assert.equal(md([[isaretli('10.', 'Üst'), isaretli('a)', 'Alt', 1), madde('En alt', 2), isaretli('11.', 'Son')]]),
+    '10. Üst\n    - a) Alt\n       - En alt\n11. Son\n');
+  // Tabloda madde işareti yazılmaz; evraktaki işaret yalın kalır.
+  assert.equal(md([[tablo([[hucre([paragraf('Bentler')]), hucre([isaretli('2.', 'x'), isaretli('a)', 'y')])]])]]), '| Bentler | 2. x a) y |\n| --- | --- |\n');
+  assert.equal(md([[paragraf('x', { liste: { tur: 'numara', duzey: 0 } })]]), '1. x\n');
+});
+
+test('numara öncekinin bir fazlası değilse liste ayrılır: görüntüleyici maddeyi yeniden numaralamaz', () => {
+  // CommonMark sıralı listede yalnız ilk numarayı okur, sonrakileri birer artırır. Boş paragraf yazılmadığından ayrı iki
+  // liste birleşiyor, ikinci listenin "1." maddesi ekranda "3." oluyordu.
+  assert.equal(md([[isaretli('1.', 'Kabulüne,'), isaretli('2.', 'Tahsiline,'), paragraf(''), isaretli('1.', 'Tebliğine,'), isaretli('2.', 'İadesine,')]]),
+    '1. Kabulüne,\n2. Tahsiline,\n\n<!-- -->\n\n1. Tebliğine,\n2. İadesine,\n');
+  // Atlayan ve yinelenen numara (numaralı boş paragraf yazılmaz, numarası atlanır).
+  assert.equal(md([[isaretli('1.', 'a'), isaretli('2.', ''), isaretli('3.', 'b'), isaretli('3.', 'c')]]), '1. a\n\n<!-- -->\n\n3. b\n\n<!-- -->\n\n3. c\n');
+  // İç listede ayraç üst maddenin içinde kalır; üst listenin sayımı bozulmaz.
+  assert.equal(md([[isaretli('10.', 'Üst'), isaretli('1.', 'a', 1), isaretli('4.', 'b', 1), isaretli('11.', 'Son')]]),
+    '10. Üst\n    1. a\n\n    <!-- -->\n\n    4. b\n11. Son\n');
+  assert.equal(md([[isaretli('1.', 'Üst'), isaretli('1.', 'a', 1), isaretli('1.', 'Yeni')]]), '1. Üst\n   1. a\n\n<!-- -->\n\n1. Yeni\n');
+  // Ardışık liste düz kalır: araya iç liste ya da yazılmayan boş paragraf girmesi listeyi de düzeyi de bozmaz.
+  assert.equal(md([[isaretli('1.', 'Üst'), isaretli('1.', 'a', 1), paragraf(' '), isaretli('2.', 'b', 1), isaretli('2.', 'Üst'), isaretli('1.', 'c', 1)]]),
+    '1. Üst\n   1. a\n   2. b\n2. Üst\n   1. c\n');
+  // Araya madde işareti, farklı ayraç, paragraf ya da sayfa sonu giren numara zaten yeni liste başlatır.
+  assert.equal(md([[isaretli('1.', 'a'), madde('b'), isaretli('5.', 'c'), isaretli('2)', 'd')], [isaretli('1)', 'e'), paragraf('Ara'), isaretli('7)', 'f')]]),
+    '1. a\n- b\n5. c\n2) d\n\n---\n\n1) e\n\nAra\n\n7) f\n');
+  // Hücredeki numara liste değildir; ayraç yazılmaz.
+  assert.equal(md([[tablo([[hucre([isaretli('1.', 'x'), isaretli('1.', 'y')])]])]]), '| 1. x 1. y |\n| --- |\n');
 });
 
 test('görseller gömülmez, metin yer tutucusu yazılır ve uyarı sayılır', () => {

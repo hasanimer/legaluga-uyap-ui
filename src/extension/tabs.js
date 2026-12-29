@@ -55,5 +55,21 @@
     } catch { return { ok: false, error: 'UYAP sekmesi yanıt vermedi. Sekmeyi yenileyip tekrar deneyin.' }; }
   }
 
-  Object.assign(globalThis.UHD, { uyapTab, focusTab, unresponsive, requestUpdate, requestCbs, stopUpdateAll });
+  // Adı okunamayan girişte yarıda kalan güncelleme kullanıcının onayını bekliyor mu: UYAP sekmelerinin ortak giriş kaydından
+  // (hesap-kimligi.js, oturum deposu) okunur. Yanıtı değişince yenile çağrılır. Dönen işlev son bilinen yanıtı verir.
+  function onayIzle(yenile) {
+    let bekler = false;
+    const oku = async () => {
+      const [{ uhdHesapGirisi: k }, tab] = await Promise.all([chrome.storage.session.get('uhdHesapGirisi'), uyapTab()]);
+      const soru = k?.[tab?.incognito ? 'gizliSoru' : 'normalSoru'], yeni = !!soru?.bekler && !soru.onay;
+      if (yeni === bekler) return;
+      bekler = yeni; yenile();
+    };
+    const tazele = () => { oku().catch(() => {}); };   // okunamadıysa son bilinen durum kalır
+    chrome.storage.onChanged?.addListener((degisen, alan) => { if (alan === 'session' && degisen.uhdHesapGirisi) tazele(); });
+    tazele();
+    return () => bekler;
+  }
+
+  Object.assign(globalThis.UHD, { uyapTab, focusTab, unresponsive, requestUpdate, requestCbs, stopUpdateAll, onayIzle });
 })();

@@ -31,8 +31,24 @@
   };
   const suzgecYazisi = ({ il, yil }) => birlestir(il && ILLER[il - 1], yil && `${yil} yılı`);
 
-  // Onay penceresinin metni. bilgi: { hak: { kalan, limit } | null, charged, chargedFiles, tutar }.
-  function onayMetni(tur, borclu, { hak, charged, chargedFiles, tutar }) {
+  // Sayılar: { dosya, borclu }. Kayıt yeri açmak için en eski sonuçları silinen dosyalar ve (aynı dosyada) borçlular.
+  const SONUCLAR = 'araç, taşınmaz ve icra dosyası sonuçları';
+  const eskiler = ({ dosya, borclu }) => `${[dosya && `en eski ${dosya} dosyanın`, borclu && `bu dosyadaki en eski ${borclu} borçlunun`].filter(Boolean).join(' ve ')} ${SONUCLAR}`;
+  // yer: { kesin, olasi } — sonuç kaydedilince silinecek ve (sonuç uzunsa) silinebilecek eski sonuçlar; null: denetlenemedi.
+  function yerYazisi(yer) {
+    if (yer === undefined) return '';
+    if (!yer) return ' Kayıt yeri denetlenemedi; sonuç kaydedilemeyebilir.';
+    const { kesin, olasi } = yer, belli = kesin.dosya || kesin.borclu;
+    if (!belli) return olasi.dosya ? ` Kayıt yeri dolmak üzere: en çok ${olasi.dosya} eski dosyanın ${SONUCLAR} silinebilir; vazgeçerseniz silinmez.` : '';
+    const uzunsa = olasi.dosya > kesin.dosya ? `, sonuç uzunsa en çok ${olasi.dosya} dosyanınki silinebilir` : '';
+    return ` Kayıt yeri dolu: ${eskiler(kesin)} silinecek${uzunsa}; vazgeçerseniz silinmez.`;
+  }
+  // Onay penceresinin metni. bilgi: { hak: { kalan, limit } | null, charged, chargedFiles, tutar, yer }.
+  function onayMetni(tur, borclu, bilgi) {
+    const metin = sorguOnayi(tur, borclu, bilgi);
+    return { ...metin, ileti: metin.ileti + yerYazisi(bilgi.yer) };
+  }
+  function sorguOnayi(tur, borclu, { hak, charged, chargedFiles, tutar }) {
     const { ad } = TURLER[tur];
     if (charged) {
       return { baslik: `Ücretli ${ad} sorgusu başlatılsın mı?`, onay: 'Ücretli sorguyu başlat',
@@ -134,9 +150,17 @@
         el('details', { class: 'ek-banka-help' }, el('summary', null, 'Bu sorgular hakkında'),
           el('p', null, 'Son sonuç bu Chrome profilinde şifreli saklanır ve 90 gün sonra silinir. Liste, son güncelleme tarihindeki durumu gösterir; güncel durum için yeniden sorgulayın. Haciz talebi hazırlanmaz ve gönderilmez. Kayıt dönmemesi malvarlığı bulunmadığını kanıtlamaz.'))),
       ciz, bildir, onay: onayMetni,
-      adim: (tur, ad) => { aktif = tur; bildir(ad === 'sorgu' ? `${buyukHarf(TURLER[tur].ad)} sorgulanıyor…`
-        : ad === 'gonderildi' ? 'Ücretli sorgu UYAP’a gönderildi; sonucu bekleniyor. Ekranı kapatsanız da sonuç kaydedilir.' : 'Sorgu uygunluğu ve ücret kontrol ediliyor…'); },
+      // belirsiz: gönderilen ücretli sorgunun sonucu kaydedilemeyebilir.
+      adim: (tur, ad, belirsiz = false) => { aktif = tur; bildir(ad === 'sorgu' ? `${buyukHarf(TURLER[tur].ad)} sorgulanıyor…`
+        : ad !== 'gonderildi' ? 'Sorgu uygunluğu ve ücret kontrol ediliyor…'
+        : `Ücretli sorgu UYAP’a gönderildi; sonucu bekleniyor. ${belirsiz ? 'Sonuç kaydedilemeyebilir; gelene kadar bu ekranı kapatmayın.' : 'Ekranı kapatsanız da sonuç kaydedilir.'}`); },
       hata: error => bildir(hataMetni(error), error?.name !== 'AbortError'),
+      // Onaylanan silme yapıldı: iletiyi gösterir ve döndürür (ekran kapandıysa sonraki açılışta okunur); silinen yoksa ''.
+      silindi(silinen) {
+        const metin = silinen.dosya || silinen.borclu ? `Kayıt yeri dolduğu için ${eskiler(silinen)} silindi.` : '';
+        if (metin) bildir(metin);
+        return metin;
+      },
       // kayitlar: { borçlu anahtarı: { tür: saklanan sonuç } }; null: okunamadı. Bu ekranda yapılmış sorgunun yerini almaz.
       yukle(kayitlar) {
         if (!kayitlar) bosYazi = 'Kaydedilen sonuç okunamadı';

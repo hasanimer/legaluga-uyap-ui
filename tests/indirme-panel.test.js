@@ -354,7 +354,7 @@ test('atlanan evrak sayısı ayrı not olarak görünür ve bildirilir; tamamlan
 
 test('dosya ekranı sayımı inen, notla geçilen (iyelik ekiyle kaçı ek) ve plana alınamayan evrakı ayırır; sıfır olan kısım yazılmaz', () => {
   const context = vm.createContext({}); vm.runInContext(source, context);
-  const { sayimMetni, kartSayimi } = context.UHDBulkPanel;
+  const { sayimMetni, kartSayimi, karisikMetni } = context.UHDBulkPanel;
   assert.equal(sayimMetni({ saved: 712, skipped: 210, skippedEk: 205, dusen: 9 }),
     '502 evrak indi. 210 evrak indirilemedi (205’i ek); ZIP içinde yerine “İNDİRİLEMEDİ” notu var. 9 evrak aynı bilgileri taşıdığı için ayrı ayrı alınamadı.');
   for (const [ek, metin] of [[1, '1’i'], [6, '6’sı'], [10, '10’u'], [40, '40’ı'], [100, '100’ü'], [1000, '1.000’i']])
@@ -362,6 +362,11 @@ test('dosya ekranı sayımı inen, notla geçilen (iyelik ekiyle kaçı ek) ve p
   assert.equal(sayimMetni({ saved: 3, skipped: 0, dusen: 0 }), '3 evrak indi.');
   assert.equal(sayimMetni({ saved: 3, skipped: 3 }, { inen: false }), '3 evrak indirilemedi; ZIP içinde yerine “İNDİRİLEMEDİ” notu var.');
   assert.equal(sayimMetni({}), '');
+  // Liste indirme sürerken yenilendi: eşlerin hepsinin indiği doğrulanamadı.
+  const dogrulanamadi = 'Evrak listesi indirme sırasında yenilendi; birbirinden ayırt edilemeyen 2 belgenin hepsinin indiği doğrulanamadı. Bu belgeler bu indirmede inmiş sayılmadı; hepsi aynı ZIP’te inene dek “İnmemişler” seçiminde kalır.';
+  assert.equal(karisikMetni(2), dogrulanamadi); assert.equal(karisikMetni(0), ''); assert.equal(karisikMetni(undefined), '');
+  assert.equal(sayimMetni({ saved: 3, karisik: 2 }), `3 evrak indi. ${dogrulanamadi}`);
+  assert.equal(kartSayimi(null, { cursor: 3, targets: [{}, {}, {}], status: 'complete', parts: [{ karisik: [1, 2] }] }), `3 evrak indi. ${dogrulanamadi}`);
   // Motor özeti yoksa kayıtlı plandan sayılır: notlar parça kayıtlarından, ek olanlar hedeflerden; alanı olmayan eski planda düşen 0.
   const plan = { cursor: 3, status: 'paused', targets: [{ k: 'a' }, { k: 'a|ek|0', ana: { k: 'a' } }, { k: 'b' }, { k: 'c' }], parts: [{ skipped: [1, 2] }] };
   assert.equal(kartSayimi(null, plan), '1 evrak indi. 2 evrak indirilemedi (1’i ek); ZIP içinde yerine “İNDİRİLEMEDİ” notu var.');
@@ -673,7 +678,7 @@ test('yuzenBar canlı ilerleme, mola geri sayımı, duraklatma ve görünürlük
   assert.equal(h.part('percent').textContent, '%30');
   assert.equal(h.part('fill').attrs.style, 'width:30%');
   assert.equal(h.part('queue').textContent, '+1 sırada');
-  assert.match(h.part('meta').textContent, /15 \/ 50 evrak alındı · 10 kaydedildi · Bu parça: 2 MiB · 1 dk 5 sn/);
+  assert.match(h.part('meta').textContent, /15 \/ 50 evrak işlendi · 10 kaydedildi · Bu parça: 2 MiB · 1 dk 5 sn/);
   assert.equal(h.part('current').textContent, 'Evrak: Bilirkişi Raporu');
   assert.equal(h.timers.size, 1);
 
@@ -686,6 +691,14 @@ test('yuzenBar canlı ilerleme, mola geri sayımı, duraklatma ve görünürlük
   assert.equal(h.part('phase').textContent, 'Mola · 30 sn');
   h.tick(5000);
   assert.equal(h.part('phase').textContent, 'Mola · 25 sn');
+
+  // “İNDİRİLEMEDİ” notuyla geçilen evrak işlenmiştir ama kaydedilmemiştir; İndirmeler kartı da aynı sayıyı gösterir.
+  h.update([job({ status: 'running', phase: 'fetching', saved: 100, skipped: 20, total: 400, elapsedMs: 0 })]);
+  assert.match(h.part('meta').textContent, /^100 \/ 400 evrak işlendi · 80 kaydedildi/);
+  assert.match(h.part('progress').attrs['aria-valuetext'], /100 \/ 400 evrak işlendi · 80 kaydedildi/);
+  h.update([job({ kind: 'zip', key: 'zip:file-a', status: 'running', phase: 'fetching', saved: 3, total: 12, elapsedMs: 0 })]);
+  assert.match(h.part('meta').textContent, /^3 \/ 12 evrak alındı(?! · \d+ kaydedildi)/, 'tek ZIP diske bitince yazılır');
+  h.update([job({ status: 'running', phase: 'fetching', saved: 10, inPart: 5, total: 50, elapsedMs: 68000 })]);
 
   // Panel ya da dosya penceresi açılınca gizlenir ve zamanlayıcı durur.
   acik = false;

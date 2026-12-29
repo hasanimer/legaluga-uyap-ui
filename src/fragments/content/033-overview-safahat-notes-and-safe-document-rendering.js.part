@@ -1,7 +1,7 @@
 
   // Özet: kayıtlı dosya ve taraf bilgileri hemen görünür. Savcılık dışındaki dosyaların
   // tahsilat ve reddiyatı UYAP'tan alınır; icrada dosya hesabı ve takip bilgileri de korunur.
-  async function loadOzet(rec, body) {
+  async function loadOzet(rec, body, signal) {
     const satir = (k, v) => (v != null && v !== '' ? el('div', { class: 'dp-summary-row' },
       el('span', { class: 'dp-k' }, k + ': '), el('span', { class: 'dp-v' }, v)) : null);
     const bolum = (label, cls, ...kids) => el('div', { class: `dp-summary-scroll ${cls || ''}`.trim(), role: 'region', 'aria-label': label, tabindex: 0 }, ...kids);
@@ -57,14 +57,11 @@
         cbs ? el('div', { class: 'dp-muted' }, 'UYAP savcılık dosyalarında taraf ve safahat bilgisi vermez.')
           : taraflar.length ? el('div', { class: 'dp-party-groups' }, [...tarafGruplari].map(tarafGrubu))
             : el('div', { class: 'dp-muted' }, 'Kaydedilmiş taraf bilgisi yok. Ayarlar → Güncelleme’den taraf bilgilerini yenileyebilirsiniz.')));
-    if (durusmaYeri) void (async () => {
-      const { uhdDurusmalar, uhdMasaustuDurusma } = (await globalThis.chrome?.storage?.local?.get?.(['uhdDurusmalar', 'uhdMasaustuDurusma'])) || {};
-      const list = dosyaDurusmalari(durusmaBirlestir(uhdDurusmalar, uhdMasaustuDurusma)?.list, rec.key);
-      if (!list.length) return;
-      durusmaYeri.replaceChildren(el('div', { class: 'dp-summary-row', title: list.map(x => durusmaOzeti(x)).join('\n') },
-        el('span', { class: 'dp-k' }, 'Sonraki duruşma: '),
-        el('span', { class: 'dp-v' }, durusmaOzeti(list[0]) + (list.length > 1 ? ` (+${list.length - 1})` : ''))));
-    })().catch(() => {});
+    if (durusmaYeri) gunlukCiz(async () => globalThis.chrome?.storage?.local?.get?.(['uhdDurusmalar', 'uhdMasaustuDurusma']), kayit => {
+      const list = dosyaDurusmalari(durusmaBirlestir(kayit?.uhdDurusmalar, kayit?.uhdMasaustuDurusma)?.list, rec.key);
+      durusmaYeri.replaceChildren(...(list.length ? [el('div', { class: 'dp-summary-row', title: list.map(x => durusmaOzeti(x)).join('\n') },
+        el('span', { class: 'dp-k' }, 'Sonraki duruşma: '), el('span', { class: 'dp-v' }, durusmaOzeti(siradakiDurusma(list)) + (list.length > 1 ? ` (+${list.length - 1})` : '')))] : []));
+    }, signal).catch(() => {});
     if (cbs) { body.replaceChildren(el('div', { class: 'dp-overview' }, yerel, tarafKarti)); return; }
     const icra = rec.yargiTuru === '2';
     const baslik = icra ? 'Hesap ve tahsilat' : 'Tahsilat ve reddiyat';

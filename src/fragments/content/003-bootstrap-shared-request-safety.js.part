@@ -116,14 +116,14 @@
       if (signal?.aborted) throw new DOMException('Durduruldu.', 'AbortError');
       // Koruma yalnız UYAP_KORUMA’da tutulur; kapı kaydı yalnız istek zamanını taşır, istek sonunda yazılırken arada yazılan
       // korumayı ezemez. Koruma kaydı hiç yazılmamışsa eski sürümün kapı kaydındaki durdu da sayılır.
-      const saved = await chrome.storage.local.get([UYAP_REQUEST_STATE, UYAP_KORUMA]);
-      const gate = saved[UYAP_REQUEST_STATE], koruma = saved[UYAP_KORUMA];
+      const { [UYAP_REQUEST_STATE]: gate, [UYAP_KORUMA]: koruma } = await chrome.storage.local.get([UYAP_REQUEST_STATE, UYAP_KORUMA]);
       const state = {
         nextAt: Number.isFinite(gate?.nextAt) ? gate.nextAt : 0,
         durdu: koruma ? koruma.durdu === true : gate?.durdu === true
       };
       if (state.durdu || globalThis.UHDUyapKorumaDurdu === true) throw uyapKorumaHatasi();
-      if (state.nextAt > Date.now()) await uyapWait(state.nextAt - Date.now(), signal);
+      // nextAt en çok bir aralık ileriye yazılır; daha ilerideyse bilgisayar saati geri alınmıştır, saat farkı kadar beklenmez.
+      if (state.nextAt > Date.now()) await uyapWait(Math.min(state.nextAt - Date.now(), Math.max(UYAP_REQUEST_INTERVAL, DELAY)), signal);
       if (signal?.aborted) throw new DOMException('Durduruldu.', 'AbortError');
       const startedAt = Date.now();
       let completed = false;

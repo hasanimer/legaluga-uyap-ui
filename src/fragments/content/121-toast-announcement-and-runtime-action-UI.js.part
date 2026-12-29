@@ -39,9 +39,9 @@
     }
   }
 
-  // toast(metin, tür, süre, eylem, { id, title, sub, actions, pinned, priority, onClose }). Tür: info, success, warn,
-  // danger ya da busy (eski adlar '', 'ok', 'err' de geçer). Süre 0 ise bildirim kalıcıdır. title kalın ilk satır, sub
-  // soluk ikinci satırdır. En çok iki eylem düğmesi olur; eylemin keep'i varsa basınca bildirim kapanmaz. Aynı kimlikle
+  // toast(metin, tür, süre, eylem, { id, title, sub, actions, pinned, priority, giriste, onClose }). Tür: info, success, warn, danger
+  // ya da busy (eski adlar '', 'ok', 'err' de geçer). Süre 0 ise bildirim kalıcıdır; giriste ise UYAP'a yeniden girilince kapanır.
+  // title kalın ilk satır, sub soluk ikinci satırdır. En çok iki eylem düğmesi olur; eylemin keep'i varsa basınca bildirim kapanmaz. Aynı kimlikle
   // yeniden çağrılınca düğmeler aynıysa yerinde kalır (odak kaybolmaz). Dönüş: bildirimin geçen süre yazısını güncelleyen
   // ya da onu kapatan tutamak; bildirim bu arada kapandıysa tutamak bir şey yapmaz.
   function toast(text, kind = '', ms = 0, action = null, opts = {}) {
@@ -72,7 +72,7 @@
     const changed = fresh || said !== t.said;
     t.said = said;
     t.kind = kind;
-    t.pinned = !!opts.pinned;
+    t.pinned = !!opts.pinned; t.giriste = !!opts.giriste;
     t.priority = opts.priority ?? (t.pinned ? 9 : TOAST_PRIORITY[kind] || 0);
     t.onClose = opts.onClose || null;
     t.titleEl.textContent = title;
@@ -337,7 +337,7 @@
     else if (msg.type === 'uhd-update') return yanitla(msg.evrak ? startEvrakTaramasi() : startUpdate(msg.full), send, { ok: false, error: 'Güncelleme başlatılamadı. Tekrar deneyin.' });
     else if (msg.type === 'uhd-setup-connection') return yanitla(setupConnection({ manual: msg.manual === true }), send,
       { ok: false, ready: false, status: 'error', error: 'UYAP bağlantısı doğrulanamadı. Yeniden deneyin.' });
-    else if (msg.type === 'uhd-setup-resume') { scheduled(() => maybeResume(false)); send({ ok: true }); }
+    else if (msg.type === 'uhd-setup-resume') { if (typeof elleOnayla === 'function') elleOnayla(true); scheduled(() => maybeResume(false)); send({ ok: true }); }
     else if (msg.type === 'uhd-cbs-directory') return yanitla(startCbsDirectory(msg.ilKodu), send, { ok: false, error: 'Başsavcılık listesi alınamadı.' });
     else if (msg.type === 'uhd-cbs-scan') return yanitla(startCbsScan(msg.scope), send, { ok: false, error: 'Savcılık taraması başlatılamadı.' });
     else if (msg.type === 'uhd-panel') send({ ok: panelCommand(msg.action, msg.view) });

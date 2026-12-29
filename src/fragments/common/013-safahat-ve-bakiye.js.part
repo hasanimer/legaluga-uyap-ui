@@ -1,5 +1,7 @@
   // Son başarılı safahat dosyaya göre saklanır. Ham UYAP yanıtı ve oturum kimliği kayda girmez.
   const SAFAHAT_REFRESH_MS = 60 * 60 * 1000, SAFAHAT_LEASE_MS = 15 * 60 * 1000;
+  const SAFAHAT_MAX_FILES = 1000, SAFAHAT_MAX_BYTES = 16 * 1024 * 1024, BAKIYE_MAX_FILES = 10000, BAKIYE_MAX_BYTES = 8 * 1024 * 1024;
+  const jsonBayt = value => new TextEncoder().encode(JSON.stringify(value)).length;
   const safahatFileKey = key => typeof key === 'string' && key.length > 0 && key.length <= 512 && !['__proto__', 'constructor', 'prototype'].includes(key);
   function checkSafahatSnapshot(value) {
     if (!value || !Number.isSafeInteger(value.fetchedAt) || value.fetchedAt <= 0 || !Number.isFinite(new Date(value.fetchedAt).getTime()) || !Array.isArray(value.items) || value.items.length > 10000) throw new Error('Safahat kaydı geçersiz.');
@@ -18,7 +20,7 @@
   }
   function checkSafahatStore(value, keepPending = false) {
     if (value === undefined) return { version: 1, files: {}, ...(keepPending ? { pending: {} } : {}) };
-    if (!value || value.version !== 1 || !value.files || typeof value.files !== 'object' || Array.isArray(value.files) || Object.keys(value.files).length > 1000) throw new Error('Safahat deposu geçersiz.');
+    if (!value || value.version !== 1 || !value.files || typeof value.files !== 'object' || Array.isArray(value.files) || Object.keys(value.files).length > SAFAHAT_MAX_FILES) throw new Error('Safahat deposu geçersiz.');
     const result = { version: 1, files: {}, ...(keepPending ? { pending: {} } : {}) };
     for (const [key, snapshot] of Object.entries(value.files)) {
       if (!safahatFileKey(key)) throw new Error('Safahat dosya anahtarı geçersiz.');
@@ -29,9 +31,25 @@
       if (!safahatFileKey(key) || !run || typeof run.token !== 'string' || run.token.length > 128 || !run.token || !Number.isSafeInteger(run.at) || run.at <= 0) throw new Error('Safahat sorgu kaydı geçersiz.');
       result.pending[key] = { token: run.token, at: run.at };
     }
-    if (new TextEncoder().encode(JSON.stringify(result)).length > 16 * 1024 * 1024) throw new Error('Safahat deposu 16 MiB sınırını aşıyor; eski kayıt korunuyor.');
+    if (jsonBayt(result) > SAFAHAT_MAX_BYTES) throw new Error('Safahat deposu 16 MiB sınırını aşıyor; eski kayıt korunuyor.');
     return result;
   }
+  // Dolu depo yeni dosyanın safahatını ya da kalan tutarını engellemesin: yazmadan önce, sınırlara sığana dek en eski çekimler
+  // çıkarılır. Yazılan dosyanın kaydına ve sorgu kilitlerine dokunulmaz. Depo bir kez, ayrıca yalnız çıkan kayıt ölçülür (kaydın
+  // boyu ve ayırıcı virgül). Sonucu yine checkSafahatStore / checkBalanceStore denetler.
+  function eskiCekimleriCikar(store, fileKey, maxAdet, maxBayt) {
+    let adet = Object.keys(store.files).length, toplam = jsonBayt(store);
+    const sigar = () => adet <= maxAdet && toplam <= maxBayt;
+    if (sigar()) return store;
+    for (const [key, snapshot] of Object.entries(store.files).sort((a, b) => a[1].fetchedAt - b[1].fetchedAt)) {
+      if (key === fileKey) continue;
+      if (sigar()) break;
+      delete store.files[key]; adet--; toplam -= jsonBayt({ [key]: snapshot }) - 1;
+    }
+    return store;
+  }
+  const safahatYerAc = (store, fileKey) => eskiCekimleriCikar(store, fileKey, SAFAHAT_MAX_FILES, SAFAHAT_MAX_BYTES);
+  const bakiyeYerAc = (store, fileKey) => eskiCekimleriCikar(store, fileKey, BAKIYE_MAX_FILES, BAKIYE_MAX_BYTES);
   function safahatState(value, fileKey, now = Date.now()) {
     if (!safahatFileKey(fileKey) || !Number.isSafeInteger(now) || now <= 0) throw new Error('Safahat dosyası veya saat bilgisi geçersiz.');
     const store = checkSafahatStore(value, true), snapshot = store.files[fileKey] || null;
@@ -52,13 +70,13 @@
   function checkBalanceStore(value) {
     if (value === undefined) return { version: 1, files: {} };
     if (!value || typeof value !== 'object' || Array.isArray(value) || value.version !== 1 || !value.files || typeof value.files !== 'object' || Array.isArray(value.files) ||
-        Object.keys(value.files).length > 10000) throw new Error('Kalan tutar deposu geçersiz.');
+        Object.keys(value.files).length > BAKIYE_MAX_FILES) throw new Error('Kalan tutar deposu geçersiz.');
     const result = { version: 1, files: {} };
     for (const [key, snapshot] of Object.entries(value.files)) {
       if (!safahatFileKey(key)) throw new Error('Kalan tutar dosya anahtarı geçersiz.');
       result.files[key] = checkBalanceSnapshot(snapshot);
     }
-    if (new TextEncoder().encode(JSON.stringify(result)).length > 8 * 1024 * 1024)
+    if (jsonBayt(result) > BAKIYE_MAX_BYTES)
       throw new Error('Kalan tutar deposu 8 MiB sınırını aşıyor; eski kayıt korunuyor.');
     return result;
   }

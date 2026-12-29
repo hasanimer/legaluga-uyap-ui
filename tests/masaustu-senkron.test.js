@@ -1,5 +1,7 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
 const S = require('../src/extension/masaustu-senkron.js');
 const domTaklidi = require('./dom-taklidi.js');
 
@@ -97,6 +99,26 @@ test('eşitleme dosyasına yalnız sözleşmedeki alanlar girer; taraf, vekil, k
   // Depo boşken de geçerli bir dosya çıkar.
   assert.deepEqual(S.olustur({ now: 1000 }), { bicim: 'legaluga-senkron', surum: 1, olusturuldu: '1970-01-01T00:00:01.000Z', dosyalar: [], durusmalar: [],
     durusmaGuncellendi: null, dosyaGuncellendi: null });
+});
+
+// Kullanıcı neyin şifresiz yazıldığını bu iki metinden öğrenir. Dosyaya yeni alan eklenirse burada karşılığı istenir.
+test('onay metni ve gizlilik politikası eşitlenen duruşma ve dosya alanlarının hepsini sayar', () => {
+  const politika = fs.readFileSync(path.join(__dirname, '../docs/PRIVACY.md'), 'utf8').split('\n');
+  const paragraf = bas => { const p = politika.filter(x => x.includes(bas)); assert.equal(p.length, 1, bas); return p[0]; };
+  const klasor = paragraf('**Legaluga Masaüstü ile eşitle** seçeneği varsayılan'), kopru = paragraf('**Masaüstüne bağla** ayrı');
+  const ingilizce = paragraf('Optional sync with the Legaluga Masaüstü desktop app');
+  const veri = S.olustur({ index: { records: [kayit()] }, durusmalar: { list: [durusma({ sonuc: 'Ertelendi' })] } });
+  const DURUSMA = { tarih: ['tarih', 'date'], saat: ['saat', 'time'], islem: ['işlem', 'type'], sonuc: ['sonu', 'result'] }; // sonuç / sonucu
+  const DOSYA = { dosyaNo: 'dosya no', birimAdi: 'birim', dosyaTur: 'dosya türü', durum: 'durum', yargiTuruAdi: 'yargı', acilis: 'açılış tarihi', arsivler: 'arşiv' };
+  // id ve key iki uygulamanın kayıtları eşlemesi içindir; dosyaNo, birimAdi ve dosyaTur dosya künyesidir.
+  const alanlar = Object.keys(veri.durusmalar[0]).filter(ad => !['id', 'key', 'dosyaNo', 'birimAdi', 'dosyaTur'].includes(ad));
+  assert.deepEqual(alanlar, Object.keys(DURUSMA));
+  for (const [tr, en] of Object.values(DURUSMA)) {
+    for (const [ad, metin] of Object.entries({ UYARI: S.UYARI, klasor, kopru })) assert.ok(metin.slice(metin.indexOf('duruşma')).includes(tr), `${ad}: ${tr}`);
+    assert.ok(ingilizce.slice(ingilizce.indexOf('hearing')).includes(en), `English: ${en}`);
+  }
+  assert.deepEqual(Object.keys(veri.dosyalar[0]).filter(ad => ad !== 'key').sort(), Object.keys(DOSYA).sort());
+  for (const ad of Object.values(DOSYA)) assert.ok(klasor.includes(ad), `klasor: ${ad}`);
 });
 
 test('arşiv yolu eşitleme klasöründe kalır: üst klasöre çıkamaz, güvensiz ad eski indirmeye bırakılır', () => {
@@ -304,7 +326,7 @@ test('ayar varsayılan kapalıdır; açarken şifresiz kopya uyarısı onaylatı
   assert.ok(kutu.textContent.includes('Legaluga Masaüstü ile eşitle') && kutu.textContent.includes(S.UYARI));
   await acik.click();
   assert.equal(s.onaylar.length, 1);
-  assert.ok(s.onaylar[0].ileti.startsWith('Dosya künyeleri, duruşma tarihleri ve indirdiğiniz arşivler İndirilenler/Legaluga-Senkron klasörüne şifresiz kopyalanır.'));
+  assert.ok(s.onaylar[0].ileti.startsWith('Dosya künyeleri, duruşmaların tarihi, saati, işlemi ve sonucu ile indirdiğiniz arşivler İndirilenler/Legaluga-Senkron klasörüne şifresiz kopyalanır.'));
   assert.deepEqual([acik.checked, s.depo.uhdSenkronAyar, s.iletiler.length], [false, undefined, 0]);
 });
 

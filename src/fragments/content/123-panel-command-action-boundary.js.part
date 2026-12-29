@@ -1,4 +1,4 @@
-  function panelCommand(action, view) {
+  function panelCommand(action, view, secenek) {
     if (!panel || !contextAvailable()) return false;
     if (action === 'toggle' && !panel.hidden) {
       if (panel.contains(shadowRoot.activeElement)) closePanel(true);
@@ -13,6 +13,6 @@
       panelWanted = true;
       ssSet(SS_PANEL, '1');
     } else showPanel();
-    if (action === 'view' && view) ui.showView(view);
+    if (action === 'view' && view) ui.showView(view, secenek);
     return true;
   }

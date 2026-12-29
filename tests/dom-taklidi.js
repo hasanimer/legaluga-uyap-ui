@@ -24,6 +24,12 @@ function domTaklidi() {
       if (key === 'value') this.value = String(value);
       if (key === 'hidden') this.hidden = true;
     }
+    getAttribute(key) { return this.attrs[key] ?? null; }
+    // matches tarayiciEkleri'nden ya da testin kendi düzeneğinden gelir.
+    closest(selector) {
+      for (let node = this; node instanceof Node; node = node.parentNode) if (selector.split(',').some(part => node.matches(part.trim()))) return node;
+      return null;
+    }
     append(...kids) {
       for (const child of kids.flat(Infinity).filter(child => child != null && child !== false)) {
         this.kids.push(child);
@@ -88,6 +94,8 @@ domTaklidi.tarayiciEkleri = (Node, all, document) => {
     } }
   });
   Node.prototype.matches = function (selector) {
+    const liste = selector.replace(/\([^)]*\)/g, '').includes(',') ? selector.split(/,(?![^(]*\))/) : null;
+    if (liste) return liste.some(part => this.matches(part.trim()));
     let pattern = selector;
     const exclusions = [...pattern.matchAll(/:not\(([^)]+)\)/g)].map(match => match[1]);
     if (exclusions.some(part => this.matches(part))) return false;

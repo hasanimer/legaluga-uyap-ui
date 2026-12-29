@@ -3,16 +3,20 @@
 // tablo, resim); çıktı GitHub Flavored Markdown metni ve Markdown'ın karşılayamadığı öğeler için uyarılardır.
 // Saf işlevdir: DOM'a, ağa ve depolamaya dokunmaz. Görseller dosyaya gömülmez, yerine metin yer tutucusu yazılır.
 // Belge metni Markdown sözdizimi olarak yorumlanmasın diye kaçırılır. Ham HTML yalnız alt çizgide ve Markdown işaretinin
-// çalışamadığı bitişik noktalamada sabit stil etiketi (<b>, <i>, <s>, <u>) olarak üretilir.
+// çalışamadığı bitişik noktalamada sabit stil etiketi (<b>, <i>, <s>, <u>), numarası atlayan ya da başa dönen listede
+// sabit boş yorum (<!-- -->) olarak üretilir.
 (() => {
   if (!globalThis.UHD || globalThis.UHD.udfMarkdown) return;
 
   // Ortalı + kalın satırın başlık sayılabileceği en uzun metin. Mahkeme ve daire başlıkları bu sınırın altında
   // kalır; ortalanmış uzun gerekçe paragrafları kalmaz.
   const BASLIK_MAKS_UZUNLUK = 80;
-  // İç içe liste girintisi: 3 boşluk hem "- " hem "1. " işaretinin altında geçerlidir.
-  const LISTE_GIRINTI = '   ';
+  // İç içe liste girintisi: 3 boşluk hem "- " hem "1. " işaretinin altında geçerlidir; "10. " gibi uzun işarette boyu kadardır.
+  const LISTE_GIRINTI = 3;
   const LISTE_MAKS_DERINLIK = 6;
+  // Markdown görüntüleyicisi sıralı listede yalnız ilk numarayı okur, sonrakileri birer artırır. Numara öncekinin bir
+  // fazlası değilse araya giren boş yorum listeyi böler (CommonMark'ın önerdiği yol); numara evraktaki gibi görünür.
+  const LISTE_AYRACI = '<!-- -->';
   const VARSAYILAN_PUNTO = 12;
   const GORSEL = '*(UDF belgesindeki görsel)*';
   const SAYFA_SONU = '---';
@@ -59,6 +63,12 @@
       satirIci: false,
       // Yazılan son liste maddesinin düzeyi; liste dışında -1.
       listeDuzeyi: -1,
+      // Her düzeydeki son maddenin altına yazılacak iç listenin girintisi (karakter).
+      listeGirintileri: [],
+      // Her düzeydeki son numaralı maddeden sonra görüntüleyicinin vereceği işaret ("3."); son madde numarasızsa ''.
+      siradakiIsaretler: [],
+      // Yazılan maddeden önce boş satır gerekir (bkz. paragrafYaz).
+      ayriMadde: false,
       // Toplam çıktı bütçesi: harca() bütçe yetmezse false döner ve çıktı kesilmiş sayılır.
       kalan: CIKTI_SINIRI,
       kesildi: false,
@@ -167,6 +177,26 @@
     return null;
   }
 
+  // Numaralı maddenin işareti evraktaki gibi yazılır: "3." ve "3)" Markdown listesidir; harf, Romen rakamı ve tireli sayı
+  // ("a)", "II.", "1-") değildir, madde metninin başında kalır. Hücrede liste olmadığından işaret yalındır.
+  function listeIsareti(liste, ctx) {
+    if (liste.tur !== 'numara') return '-';
+    const isaret = String(liste.isaret || '1.');
+    return ctx.hucreDerinlik || /^\d{1,9}[.)]$/.test(isaret) ? isaret : `- ${isaret}`;
+  }
+
+  // Maddenin aynı düzeydeki önceki maddeye bağlanışı: ayri, önüne boş satır gerekir; ayrac, liste bölünür.
+  // Farklı ayraçlı numara ("2." ardından "3)") ve madde işaretinden sonraki numara zaten yeni liste başlatır.
+  function numaraBaglantisi(isaret, duzey, ctx) {
+    const numarali = /^\d/.test(isaret), yeniListe = duzey > ctx.listeDuzeyi;
+    const siradaki = yeniListe ? '' : ctx.siradakiIsaretler[duzey];
+    ctx.siradakiIsaretler[duzey] = numarali ? `${parseInt(isaret, 10) + 1}${isaret.slice(-1)}` : '';
+    if (!numarali) return { ayri: false, ayrac: false };
+    const ayrac = !!siradaki && siradaki !== isaret && siradaki.slice(-1) === isaret.slice(-1);
+    // 1'den başlamayan iç liste, üst maddenin paragrafını boş satır olmadan bölemez; numara üst maddenin metnine karışırdı.
+    return { ayri: ayrac || (duzey > 0 && yeniListe && parseInt(isaret, 10) !== 1), ayrac };
+  }
+
   function paragrafYaz(p, ctx) {
     const duzey = ctx.satirIci ? null : baslikDuzeyi(p);
     if (duzey !== null) {
@@ -184,12 +214,17 @@
     const icerik = satirlariKacir(paragrafIcerigi(p, ctx).replace(/\s+/g, x => (x.includes('\n') ? '  \n' : x)));
     if (!icerik) return '';
     if (!p.liste) return icerik;
+    const isaret = listeIsareti(p.liste, ctx);
+    // Hücrede madde tek satırda kalır; liste kurmaz, gövdedeki listenin durumunu değiştirmez.
+    if (ctx.hucreDerinlik) return `${isaret} ${icerik}`;
     // Düzey önceki maddenin bir altını geçmez: üst maddesi olmayan girintili madde 4+ boşlukla kod bloğuna düşerdi.
-    // Hücrede madde tek satırda kalır, girintisizdir.
     const listeDuzeyi = ctx.satirIci ? 0 : Math.min(Math.max(Number(p.liste.duzey) || 0, 0), LISTE_MAKS_DERINLIK, ctx.listeDuzeyi + 1);
+    const girinti = ' '.repeat(ctx.listeGirintileri.slice(0, listeDuzeyi).reduce((n, g) => n + g, 0));
+    const { ayri, ayrac } = numaraBaglantisi(isaret, listeDuzeyi, ctx);
+    ctx.ayriMadde = ayri;
     ctx.listeDuzeyi = listeDuzeyi;
-    const girinti = LISTE_GIRINTI.repeat(listeDuzeyi);
-    return `${girinti}${p.liste.tur === 'numara' ? '1.' : '-'} ${icerik}`;
+    ctx.listeGirintileri[listeDuzeyi] = Math.max(LISTE_GIRINTI, isaret.startsWith('-') ? 0 : isaret.length + 1);
+    return `${ayrac ? `${girinti}${LISTE_AYRACI}\n\n` : ''}${girinti}${isaret} ${icerik}`;
   }
 
   // Hücre içeriği tek satıra iner; | kaçırılır. İçteki tablo hücre metinlerine düzleşir. İç içe hücre ham metin
@@ -287,18 +322,18 @@
 
   // Ardışık liste maddeleri tek satır sonuyla birleşir; yoksa GFM listeyi gevşek sayar, her maddeyi paragrafa sarar.
   function bloklariYaz(bloklar, ctx, parcalar) {
-    // Liste sayfa sonunda, üst/alt bilgide ve liste dışı her blokta biter (hücredeki maddeler de saymaz).
+    // Liste sayfa sonunda, üst/alt bilgide ve yazılan liste dışı her blokta biter.
     ctx.listeDuzeyi = -1;
     for (const b of Array.isArray(bloklar) ? bloklar : []) {
       // Bloklar arası ayraç (en çok 2 karakter) önceden ayrılır; bloğun kendi harcadığı (tablo satırları) yeniden sayılmaz.
       if (!ctx.harca(2)) break;
       const once = ctx.kalan;
       const liste = !!(b && b.t === 'p' && b.liste);
-      if (!liste) ctx.listeDuzeyi = -1;
       let metin = blokYaz(b, ctx);
-      if (!liste) ctx.listeDuzeyi = -1;
+      // Yazılmayan boş paragraf listeyi bitirmez: maddeler çıktıda yine tek liste olarak birleşir.
+      if (!liste && metin) ctx.listeDuzeyi = -1;
       if (metin && !ctx.kesildi && !ctx.harca(Math.max(0, metin.length - (once - ctx.kalan)))) metin = kirp(metin, ctx);
-      if (metin) parcalar.push({ metin, liste });
+      if (metin) parcalar.push({ metin, liste, ayri: liste && ctx.ayriMadde });
       if (ctx.kesildi) break;
     }
     ctx.listeDuzeyi = -1;
@@ -306,7 +341,7 @@
 
   function birlestir(parcalar) {
     let out = '';
-    parcalar.forEach((p, i) => { out += i === 0 ? p.metin : (p.liste && parcalar[i - 1].liste ? '\n' : '\n\n') + p.metin; });
+    parcalar.forEach((p, i) => { out += i === 0 ? p.metin : (p.liste && !p.ayri && parcalar[i - 1].liste ? '\n' : '\n\n') + p.metin; });
     return out;
   }
 
