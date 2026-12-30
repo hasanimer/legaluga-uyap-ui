@@ -24,7 +24,7 @@
     },
     {
       "path": ".gitignore",
-      "sha256": "32cb91b15ab78ee5714c97d62d4abd4d0791cd3a6547da9a88eff41001d1e608"
+      "sha256": "651a455d4c166b91c44d868408c2077cf3305e52370885d96a038ddbba8b540b"
     },
     {
       "path": ".pre-commit-config.yaml",
@@ -32,7 +32,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "7a6f0dffae02dc9ae680d5280608af00e3cb28f65417b846c0d364bd874b085e"
+      "sha256": "b94fcb8fd5a83753843fd010e8364050e9506f9daf97f68bc1df93147a541d7f"
     },
     {
       "path": "LICENSE",
@@ -40,7 +40,7 @@
     },
     {
       "path": "README.md",
-      "sha256": "f55b6ab9c57d1aa994616b4dee9905e6f7dca87873b215a39e798b816a252369"
+      "sha256": "23a5e2320d2d325684844fe589dfed2d47eacb1643ad07eb2c0bc7797794b67e"
     },
     {
       "path": "SECURITY.md",
@@ -68,7 +68,7 @@
     },
     {
       "path": "docs/PRIVACY.md",
-      "sha256": "148f7129a88ca80baa3a6b3844ded2d8f9169df4fdccb4b07ad36c037917908c"
+      "sha256": "ed0873b1a8bf24fce1357c66ef3da0a258ac6f7b73c6af8a2b0d7049eb57a0a4"
     },
     {
       "path": "docs/images/01-uyap-baglantisi.png",
@@ -120,11 +120,11 @@
     },
     {
       "path": "package.json",
-      "sha256": "c33bd5ca0eda8ea848bcd876a9c0feb65558a87eecb7973ad161084fff27342b"
+      "sha256": "672c02f18a8f32626be695683f16b6bb1676740622c49f585b80438c52d37d75"
     },
     {
       "path": "publication/FRAGMENTS.json",
-      "sha256": "a01e2ecc68d7dfb26c2a814ea18d4d047089ef320081ca3a02418f519e30954a"
+      "sha256": "2d77e40d9257fa6fb2def636244b5588b69ab7e224e7a9cf2292345b28ca9cd8"
     },
     {
       "path": "publication/PUBLIC-FILES.json",
@@ -156,7 +156,7 @@
     },
     {
       "path": "scripts/validate-public.mjs",
-      "sha256": "fb79be85b7ef62baccbe7ade594e0f1aa8096c808ecaba6f8bfd67b7069f4b75"
+      "sha256": "bff587c20761c7866f612fdd24c3688a0b7637a6afa6d2ed8e3d41e551f8160b"
     },
     {
       "path": "src/extension/atif-ocr.js",
@@ -312,7 +312,7 @@
     },
     {
       "path": "src/extension/manifest.json",
-      "sha256": "921b61393273e1d45a8f533833fbc86ca4e7afbe92d2b42e02fee627efcd8c43"
+      "sha256": "4fadd05ed6b6d0e4042760dc440f397c189a958869ea3edb6722e462010c911e"
     },
     {
       "path": "src/extension/mazeret-dilekcesi.js",
@@ -344,15 +344,15 @@
     },
     {
       "path": "src/extension/popup.css",
-      "sha256": "c73dfeb69fcc110911ce2a30262db63152b1a3c348b333af7e67849f9fea78db"
+      "sha256": "4430b70657a3ffeae8a0ddd1c5905b9c4785af7e66865ed1966f48f2743c0399"
     },
     {
       "path": "src/extension/popup.html",
-      "sha256": "b6b315909adffdd6a4782f700c8e64ea4306f8b2f5353f2df027cac9195092c2"
+      "sha256": "baef1e0a943874c07912f2c88c4b7e94cacdc700f9bbf1ded184f5d05dcda758"
     },
     {
       "path": "src/extension/popup.js",
-      "sha256": "f433e4ef514ee4490723fecdc58939b8848683795e62c02a7f0fcde6cff9e868"
+      "sha256": "48d643e70c9ade00bd6a7a549fcf1286f31717779ccc54d8c70d039f5764d629"
     },
     {
       "path": "src/extension/ptt-offscreen.html",
@@ -388,7 +388,7 @@
     },
     {
       "path": "src/extension/ui.js",
-      "sha256": "0845389ecc57eef51df6ebfe7cf28d4c16d19bb089e0228b69d4b06ae2193e3c"
+      "sha256": "ad2dd55c295db2947a9525bbd9968a822109e45f29ab3f9ae7a1b20ccd685296"
     },
     {
       "path": "src/extension/vault-crypto.js",
@@ -564,7 +564,7 @@
     },
     {
       "path": "src/fragments/background/019-panel-ve-vergi-iletileri.js.part",
-      "sha256": "329a7c25e5e931b082c737f5a524c4b89edc6c06efc8675b6949e1a575e05ed0"
+      "sha256": "8d1e263edaadf005bc2fa9fbe10f6b5fa1f8ff9d6e0fd2eb569364ec5613af94"
     },
     {
       "path": "src/fragments/common/001-turler-ve-arama.js.part",
@@ -780,7 +780,7 @@
     },
     {
       "path": "tests/publication-boundary.test.js",
-      "sha256": "244324f0d32cd4669e9e4d963c1e2b1de42ac7545650cc1759e1b6cf46ba316e"
+      "sha256": "bb50c4c598d69ff89ea07f7136bd2409d08f2f087fc2b5d8faf2bd95b4cd4fc8"
     },
     {
       "path": "tests/satir-sonu.test.js",
@@ -796,7 +796,7 @@
     },
     {
       "path": "tests/ui-downloads.test.js",
-      "sha256": "f2b3bf0015f14f2b5f253a9bcf66362674dee94f45a22fd7c928f2d0524aadd2"
+      "sha256": "baa4a5286b91061fab449ada0a50667795c686501e34c423517487a550c47ad5"
     },
     {
       "path": "tests/update-inventory.test.js",

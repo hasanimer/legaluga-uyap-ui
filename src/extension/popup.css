@@ -3,4 +3,27 @@ html, body { margin: 0; }
    popup dar kalır. Boyut bu yüzden sabittir. */
 body { width: 500px; height: 600px; overflow: hidden; background: #fbfaf6; }
 @media (prefers-color-scheme: dark) { body { background: #0e2430; } }
-#app { height: 100%; }
+body { display: flex; flex-direction: column; }
+#app { flex: 1; min-height: 0; }
+#vatandas:not([hidden]) { display: flex; align-items: center; gap: 14px; padding: 10px 16px; color: #102f42;
+  background: #f1f7f5; border-top: 1px solid #d6dfdc; font: 13px/1.35 "Legaluga Sans", system-ui, sans-serif; }
+#vatandas div { flex: 1; }
+#vatandas-bilgi { display: block; margin-top: 2px; font-size: 12px; color: #4c626d; }
+#vatandas #vatandas-git { background: transparent; border-color: transparent; text-decoration: underline; color: #076f69; text-underline-offset: 3px; }
+#vatandas button { min-height: 34px; border-radius: 9px; padding: 5px 12px; border: 1px solid #076f69;
+  background: #076f69; color: white; font: inherit; font-weight: 650; cursor: pointer; }
+#vatandas button[data-acik=true] { background: transparent; color: #076f69; }
+#vatandas button:disabled { opacity: .7; cursor: default; }
+#vatandas :focus-visible { outline: 3px solid #076f69; outline-offset: 2px; }
+#app[hidden] + #vatandas { margin: auto 0; border: 0; flex-wrap: wrap; padding: 16px; gap: 10px; }
+#app[hidden] + #vatandas div { flex-basis: 100%; margin-bottom: 4px; }
+#vatandas button[hidden] { display: none; }
+#vatandas #vatandas-zip { color: inherit; background: transparent; }
+body:has(#app[hidden]) { height: auto; }
+@media (prefers-color-scheme: dark) {
+  #vatandas:not([hidden]) { background: #132e3b; border-color: #2f4a55; color: #f2f3eb; }
+  #vatandas-bilgi { color: #bed0d3; }
+  #vatandas button { border-color: #73ded0; background: #73ded0; color: #0b2c33; }
+  #vatandas #vatandas-git, #vatandas button[data-acik=true] { color: #73ded0; }
+  #vatandas :focus-visible { outline-color: #73ded0; }
+}

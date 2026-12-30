@@ -1,6 +1,6 @@
 # Legaluga UYAP Asistanı gizlilik politikası
 
-Son güncelleme: **30 Aralık 2026** · **1.19.95** sürümü için hazırlanmıştır. Özellikler kurulu sürüme göre farklı olabilir.
+Son güncelleme: **30 Aralık 2026** · **1.19.97** sürümü için hazırlanmıştır. Özellikler kurulu sürüme göre farklı olabilir.
 
 ## Kısaca
 
@@ -38,7 +38,15 @@ Genel web geçmişiniz okunmaz. Geçici iş koordinasyonu Chrome oturum alanın�
 
 **Baro bilgisi ve dilekçe taslakları.** Ayarlar'a isteğe bağlı olarak yazdığınız baro adı ve baro sicil numarası, bu Chrome profilinde yerel tercih olarak saklanır. Bu bilgiler yalnızca mazeret dilekçesi taslağı ile dosyanın boş UDF dilekçe şablonunun imza satırında kullanılır. Taslaklar tarayıcıda üretilip UDF dosyası olarak indirilir. Taslak üretimi hiçbir sunucuya veya yapay zekâ hizmetine istek göndermez, baro ve sicil bilgisi hata raporlarına girmez. Baro ve sicil alanlarını Ayarlar'dan boşaltarak bu bilgileri silebilirsiniz.
 
-## UYAP bağlantısı ve dosya işlemleri
+## Vatandaş Portalı
+
+**Dosya tarama paneli** başlangıçta kapalıdır. Etkinleştirdiğinizde yalnız Vatandaş Portalı’nın kendi sekmesindeki dosya ve evrak listeleri okunur. Esas numarası, mahkeme, taraf rolü, tür, durum, tarihler, evrak adı ve ek ilişkileri o sayfada arama ve sıralama için kullanılır. Panel aramayı ve sonuçları kalıcı olarak saklamaz, Avukat dizinine veya eşitleme dosyalarına eklemez. Tarama, ekleri yükleme ve indirme işlemlerini siz başlatırsınız. Eklenti, açık sorgunun veya dosyanın sayfalarını portalın kendi düğmeleriyle sırayla gezer. Tarama listesi, arama ve seçimler yalnız o sekmenin belleğinde tutulur. Panel kapanınca temizlenir.
+
+Evrakları ayrı ayrı indirdiğinizde Chrome’un bildirdiği yeni indirme ile seçilen evrak her seferinde farklı bir rastgele değer kullanılarak hesaplanan geçici özet üzerinden cihazda eşleştirilir. Eklenti eşleşen indirmenin durumunu, boyutunu, dosya türünü ve uzantısını cihazda kontrol eder. Evrak içeriğini okumaz. Özetleri, indirme adreslerini ve dosya adlarını kaydetmez. İşlem durursa kalan seçimler yalnız açık panelin belleğinde tutulur. Eklentinin ortak işlem sırası ve koruma kilidi iki portalda da geçerlidir. İndirdiğiniz dosyalar cihazda, indirme geçmişi tarayıcınızda kalır. Durdurma, tarayıcının zaten başlattığı indirmeyi silmez.
+
+**ZIP indir** seçeneği, site iznini etkinleştirmeden de simgeye bastığınız Vatandaş sekmesinde çalışır. Açık dosyanın evrak listesi okunur. İsteğinizle listenin diğer sayfaları, ekleri ve seçtiğiniz evraklar açık oturumunuz üzerinden sırayla alınır. ZIP oluşturulurken dosya bilgileri ve evraklar sekme belleğinde işlenir. Avukat dizinine kaydedilmez ve Legaluga’ya gönderilmez. **ZIP şifresizdir.** İndirmeyi tarayıcınızdan kontrol edin. Koruma uyarısı geldiğinde eklenti otomatik istekleri durdurur ve uyarının nedenini ve zamanını cihazda tutar.
+
+## UYAP Avukat Portalı bağlantısı ve dosya işlemleri
 
 **Kurulum ve güncelleme.** Kurulumda bağlantı ve hesapta görünen ad kontrol edilebilir. İlk taramayı siz başlatırsınız. Seçtiğiniz kapsamın dosya, taraf ve duruşma listeleri alınır. Vekil adı boşsa hesapta görünen ad kullanılabilir. Otomatik güncelleme ve yeni evrak takibi başlangıçta kapalıdır. Ayarlardan açılabilir. Evrak takibi açıksa evrak teyidi için dosyanın evrak listesinden yalnız evrak türü adları ve sayılar yerel indekse yazılır. Evrak içeriği saklanmaz ve bu bilgi cihaz dışına çıkmaz.
 
@@ -57,10 +65,6 @@ Dosya listesi taramasının kontrol noktası, alınmış dosya kayıtlarını ve
 **Oturum koruma.** Ayarlardan açılıp kapatılır. Güvenlik engeliyle duraklamış tarama varken yeni yoklama gönderilmez. Bekleyen yoklama iptal edilir. Birden çok UYAP sekmesi açıkken yoklamayı yalnız biri gönderir. Bunun için bu Chrome profilinde yalnız son yoklamanın zamanı tutulur.
 
 Dosya indeksi, notlar, tercihler, son başarılı safahat, dosyada kalan tutar ve alınma tarihi, banka takip kayıtları, araç, taşınmaz ve icra dosyası sorgularının son sonuçları, indirme planı ve indirilenler kaydı bu Chrome profilinde yerel saklanır. Kalan tutar kaydına yalnız dosyaya bağlı tutar ve alınma tarihi eklenir. Ham Tahsilat/Reddiyat yanıtı kaydedilmez. Banka sorgusu kaydına ham yanıt, T.C. kimlik numarası, geçici UYAP kişi kimliği veya hesap/IBAN alanları kopyalanmaz. Eski sürümlerde kaydedilmiş kısa cevap/talep özetleri, yerel verilerinizi silene kadar profilinizde bulunabilir.
-
-### Vatandaş Portalı
-
-Vatandaş Portalı (`https://vatandas.uyap.gov.tr/`) sekmesinde eklentinin simgesine bastığınızda, o anda açık olan dosyanın evraklarını indiren bir panel sayfaya eklenir. Eklentinin bu sitede kalıcı izni yoktur; izin yalnız simgeye bastığınız sekmede geçerlidir ve sayfadan ayrılınca biter. Panel ekrandaki evrak listesini okur. Listenin öbür sayfaları, ek listeleri ve seçtiğiniz evraklar siz düğmeye basınca portaldaki açık oturumunuzla, sırayla istenir. Panel evrak göndermez, ödeme yapmaz ve portalda kayıt değiştirmez. Dosya bilgileri ve evraklar yalnız ZIP hazırlanırken açık sayfanın belleğinde tutulur, eklentinin kayıtlarına eklenmez ve Legaluga’ya gönderilmez. ZIP **şifresizdir** ve bilgisayarınıza kaydedilir. Portal koruma ya da erişim sınırı uyarısı verirse yalnız uyarının nedeni ve zamanı yerel olarak kaydedilir; bütün otomatik UYAP istekleri durur.
 
 ## Duruşma ajandası ve Google Takvim
 
@@ -129,12 +133,13 @@ Aynı bölümdeki **Masaüstüne bağla** ayrı ve isteğe bağlı bir adımdır
 - `storage` — Yerel kullanıcı kayıtları ve geçici işlem koordinasyonu.
 - `unlimitedStorage` — Büyük dosya indeksi ve şifreli indirme planlarında depolama kotasına takılmama.
 - `downloads` — Kullanıcının başlattığı ZIP'leri kaydetme, yalnız ilgili işe ait tamamlanmayı doğrulama ve son parçayı klasörde gösterme. **Legaluga Masaüstü ile eşitle** seçeneği açıksa eşitleme dosyasını ve arşivleri `İndirilenler/Legaluga-Senkron` klasörüne yazma. Genel indirme geçmişini analiz etmez.
-- `activeTab` — Yalnız eklentinin simgesine bastığınız sekmede geçici erişim. Vatandaş Portalı’nda evrak indirme panelini açmak için kullanılır.
-- `scripting` — İzinli UYAP/PTT sekmelerinde paketlenmiş içerik betiklerini çalıştırma ve isteğinizle hazırlanan dilekçeyi UYAP Doküman Editörü sekmesinde açma. Vatandaş Portalı’nda simgeye bastığınızda evrak indirme panelini yükleme.
+- `activeTab` — Simgeye bastığınız sekmeye geçici erişim verir. Vatandaş Portalı’nda **ZIP indir** seçeneği bu erişimi kullanır.
+- `scripting` — İzinli UYAP/PTT sekmelerinde paketlenmiş içerik betiklerini çalıştırma ve isteğinizle hazırlanan dilekçeyi UYAP Doküman Editörü sekmesinde açma.
 - `offscreen` — Kullanıcının başlattığı resmî PTT sorgusunu geçici görünmeyen belgede yürütme.
 - `declarativeNetRequestWithHostAccess` — Yalnız geçici PTT sorgu çerçevesinin yüklenmesi için gerekli yanıt başlıklarını sorgu boyunca düzenleme.
 - `alarms` — Yalnız **UYAP kapalıyken günlük hatırlatma** açıkken saatte bir yerel denetim. Ağ isteği göndermez.
 - `notifications` (isteğe bağlı) — Yalnız **UYAP kapalıyken günlük hatırlatma** açılırken sorulur; günlük bildirimi ve açılıştaki deneme bildirimini gösterme. Seçenek kapatılınca bildirim durur; verilen Chrome izni eklentide kalır.
+- `vatandas.uyap.gov.tr` (isteğe bağlı) erişimi yalnız **Vatandaş Portalı → Etkinleştir** ile istenir. Başka bir sitede eklenti simgesine basıp **Kapat** ile kaldırabilirsiniz.
 - `avukat.uyap.gov.tr` — Yetkili resmî oturumla dosya ve evrak işlemleri.
 - `www.ptt.gov.tr` — Kullanıcının seçtiği tebligatın resmî sorgusu.
 - `karararama.danistay.gov.tr` — Kullanıcının açtığı künye bağlantısında resmî Danıştay arama formunu hazırlama. Otomatik arama göndermez.
@@ -164,7 +169,7 @@ Case details, party names, notes, favorites, labels, financial summaries and dow
 
 Depending on the feature, the extension contacts UYAP or PTT for official records or tracking, and downloads Legaluga citation indexes by source, chamber and year. User actions can open the official UETS page, or a citation in Legaluga or the Council of State search page. A selected case summary with party names and amounts can be transferred locally to the Legaluga tax page. Only after confirmation, Google Calendar opens a one-hour draft that includes the court, case number, hearing date, start and end times and time zone. If UYAP lists them, the case type, status, permitted judge and e-hearing information are also included. Party names are added only if you tick the box for them. The address of the UYAP page is not sent. Network services can see your IP address.
 
-When you click the toolbar icon on the UYAP citizen portal, the extension gets temporary access to that tab only and downloads the documents you choose from the open case into an unencrypted local ZIP. Case details and documents from this portal are not stored by the extension or sent to Legaluga.
+The optional Citizen Portal panel uses the portal’s controls at your request. You can also use temporary access to the active tab to download selected documents from the open case as an unencrypted ZIP. The extension processes the files in memory and keeps them out of the lawyer index. It does not send the documents to Legaluga.
 
 Optional sync with the Legaluga Masaüstü desktop app is off by default. It writes case identifiers, hearing details (date, time, type and result) and downloaded archives unencrypted to a local folder. If you also pair the two with a 6-digit code, they exchange case and hearing lists directly over `127.0.0.1` on the same computer. Party, client and attorney names are not sent.
 

@@ -9,6 +9,16 @@
 </head>
 <body>
   <div id="app"></div>
+  <section id="vatandas" aria-labelledby="vatandas-baslik" hidden>
+    <div>
+      <strong id="vatandas-baslik">Vatandaş Portalı</strong>
+      <span id="vatandas-bilgi" role="status"></span>
+    </div>
+    <button type="button" id="vatandas-panel" hidden>Paneli aç</button>
+    <button type="button" id="vatandas-zip" hidden>ZIP indir</button>
+    <button type="button" id="vatandas-git">Portala git</button>
+    <button id="vatandas-izin" type="button" aria-describedby="vatandas-bilgi" disabled>Etkinleştir</button>
+  </section>
   <script src="vault-crypto.js"></script>
   <script src="storage.js"></script>
   <script src="telemetry.js"></script>
