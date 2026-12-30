@@ -210,7 +210,7 @@
     syncOverlays();
     const ilkSekme = nativeDocument ? 'evrak' : SEKMELER.some(t => t[0] === o.sekme) ? o.sekme : 'ozet';
     if (kaynak && ilkSekme !== 'evrak' && ilkSekme !== 'paket') { listeKur(); suz(); }
-    if (!nativeDocument && downloads) bulkOff = downloads.subscribe(bulkWatch);
+    if (!nativeDocument && downloads) bulkOff = globalThis.UHDBulkPanel?.korumaliAbone?.(downloads, bulkWatch, { chrome, fileKey: rec.key, gecmis: typeof downloadView === 'undefined' ? null : downloadView }) || downloads.subscribe(bulkWatch);
     // Bu dosyada süren tek ZIP varsa ekran ona bağlanır: ilerleme ve Durdur görünür, çakışan iş başlamaz.
     const surenZip = !nativeDocument && globalThis.UHDZipDownloads?.kosu?.(rec.key); if (surenZip) zipBagla(surenZip);
     if (!nativeDocument) zipSync();

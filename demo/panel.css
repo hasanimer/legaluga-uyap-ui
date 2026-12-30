@@ -17,6 +17,7 @@
 .bdp-card[data-yarim=true] .bdp-state{background:var(--warn-bg,var(--shell-warn-bg,#fff4e5));color:var(--warn-text,var(--shell-warn-text,#7a4b00))}
 .bdp-remote{margin-top:6px;font-size:13px;color:var(--muted,var(--shell-muted,#546974))}
 .bdp-card[data-status=error] .bdp-state{background:var(--err-bg,var(--shell-error-bg,#fdecea));color:var(--red,var(--shell-error,#a93a26))}
+.bdp-card[data-koruma=true] .bdp-state,.bdp-card[data-koruma=true] .bdp-error{background:var(--warn-bg,var(--shell-warn-bg,#fff4e5));color:var(--warn-text,var(--shell-warn-text,#7a4b00))}
 .bdp-saved{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:12px 0 6px;font-size:14px;font-weight:600;font-variant-numeric:tabular-nums}
 .bdp progress{appearance:none;display:block;width:100%;height:6px;margin:0 0 10px;border:0;border-radius:3px;background:var(--line,var(--shell-line,#d6dfdc));overflow:hidden}
 .bdp progress::-webkit-progress-bar{background:transparent}

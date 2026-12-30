@@ -738,8 +738,8 @@
         zipProgress.max = bulkState.total; zipProgress.value = Math.min(bulkState.total, bulkState.saved + (bulkState.inPart || 0)); zipProgress.hidden = false;
       } else if (zipRun?.managed) { zipRun = null; zipProgress.hidden = true; }
       const stage = { waiting: 'Sırada', fetching: 'Evraklar alınıyor', packing: 'ZIP hazırlanıyor', saving: 'ZIP diske kaydediliyor' }[bulkState.phase];
-      const result = bulkState.status === 'complete' ? 'İndirme tamamlandı.' : bulkState.status === 'error' ? bulkState.error :
-        bulkState.status === 'paused' && !active ? (bulkState.error || 'Duraklatıldı. Kaldığı yerden devam edebilirsiniz.') : stage || 'İndirme sürüyor';
+      const result = globalThis.UHDBulkPanel?.korumaMetni?.(bulkState, typeof downloadView === 'undefined' ? null : downloadView) || (bulkState.status === 'complete' ? 'İndirme tamamlandı.' : bulkState.status === 'error' ? bulkState.error :
+        bulkState.status === 'paused' && !active ? (bulkState.error || 'Duraklatıldı. Kaldığı yerden devam edebilirsiniz.') : stage || 'İndirme sürüyor');
       const ilerleme = bulkState.status === 'complete' ? '' : ` ${fmtNum(bulkState.saved)}/${fmtNum(bulkState.total)} evrak işlendi${bulkState.inPart > 0 ? ` · ${fmtNum(bulkState.inPart)} evrak alındı, henüz diske yazılmadı` : ''}.`;
       zipMessage(`${result}${ilerleme}${bulkEk()}${bulkSayimMetni() ? ` ${bulkSayimMetni()}` : ''}`, bulkState.status === 'error');
       const signature = `${bulkState.id}|${bulkState.saved}|${bulkState.partCount}|${bulkState.status}`;
