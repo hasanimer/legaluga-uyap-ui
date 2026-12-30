@@ -124,7 +124,7 @@
     },
     {
       "path": "publication/FRAGMENTS.json",
-      "sha256": "2d77e40d9257fa6fb2def636244b5588b69ab7e224e7a9cf2292345b28ca9cd8"
+      "sha256": "07efb8588b7a449c9cd6d33e83ae2d033d6ffb5f9ec3b7520c4589c35b5bc845"
     },
     {
       "path": "publication/PUBLIC-FILES.json",
@@ -564,7 +564,7 @@
     },
     {
       "path": "src/fragments/background/019-panel-ve-vergi-iletileri.js.part",
-      "sha256": "8d1e263edaadf005bc2fa9fbe10f6b5fa1f8ff9d6e0fd2eb569364ec5613af94"
+      "sha256": "911453e03735022ef352e11bb9ff67d54ce2d845a3db51610016b0b011d7be3c"
     },
     {
       "path": "src/fragments/common/001-turler-ve-arama.js.part",
