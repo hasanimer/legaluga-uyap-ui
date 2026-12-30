@@ -40,7 +40,7 @@
     },
     {
       "path": "README.md",
-      "sha256": "b91e332621cb5e491738383ba0a1639652e25ae781b3c02166a6dacd5cfb0dbe"
+      "sha256": "23a5e2320d2d325684844fe589dfed2d47eacb1643ad07eb2c0bc7797794b67e"
     },
     {
       "path": "SECURITY.md",
@@ -68,7 +68,7 @@
     },
     {
       "path": "docs/PRIVACY.md",
-      "sha256": "c8f9170a6cf92eed63c7eab4cab90846fee8e5fabad2ee27fbde1ab91474f38f"
+      "sha256": "ed0873b1a8bf24fce1357c66ef3da0a258ac6f7b73c6af8a2b0d7049eb57a0a4"
     },
     {
       "path": "docs/images/01-uyap-baglantisi.png",
@@ -124,7 +124,7 @@
     },
     {
       "path": "publication/FRAGMENTS.json",
-      "sha256": "2d77e40d9257fa6fb2def636244b5588b69ab7e224e7a9cf2292345b28ca9cd8"
+      "sha256": "07efb8588b7a449c9cd6d33e83ae2d033d6ffb5f9ec3b7520c4589c35b5bc845"
     },
     {
       "path": "publication/PUBLIC-FILES.json",
@@ -156,7 +156,7 @@
     },
     {
       "path": "scripts/validate-public.mjs",
-      "sha256": "18bcc9d7d3e4982215be7b4c2eca45e2a5c1e967ae6449b2dfafee6367b795a5"
+      "sha256": "bff587c20761c7866f612fdd24c3688a0b7637a6afa6d2ed8e3d41e551f8160b"
     },
     {
       "path": "src/extension/atif-ocr.js",
@@ -312,7 +312,7 @@
     },
     {
       "path": "src/extension/manifest.json",
-      "sha256": "9b992625b1fb46222cff2f130ba1b808c968e1fb0f184ced062f11f2df047130"
+      "sha256": "4fadd05ed6b6d0e4042760dc440f397c189a958869ea3edb6722e462010c911e"
     },
     {
       "path": "src/extension/mazeret-dilekcesi.js",
@@ -344,15 +344,15 @@
     },
     {
       "path": "src/extension/popup.css",
-      "sha256": "1cacb6c683d2b9a3cd587c8c155860b0509c98c8454b90fae8397be80303b707"
+      "sha256": "4430b70657a3ffeae8a0ddd1c5905b9c4785af7e66865ed1966f48f2743c0399"
     },
     {
       "path": "src/extension/popup.html",
-      "sha256": "08073c3c810be8adda63e4077020f72d6bc32e85b293470fbf8de22b4e39fe47"
+      "sha256": "baef1e0a943874c07912f2c88c4b7e94cacdc700f9bbf1ded184f5d05dcda758"
     },
     {
       "path": "src/extension/popup.js",
-      "sha256": "f65bfe21a1f3c65430f7bdb7bdb568f300c7f028fde27e6f842ccae2bc8be12c"
+      "sha256": "48d643e70c9ade00bd6a7a549fcf1286f31717779ccc54d8c70d039f5764d629"
     },
     {
       "path": "src/extension/ptt-offscreen.html",
@@ -564,7 +564,7 @@
     },
     {
       "path": "src/fragments/background/019-panel-ve-vergi-iletileri.js.part",
-      "sha256": "8d1e263edaadf005bc2fa9fbe10f6b5fa1f8ff9d6e0fd2eb569364ec5613af94"
+      "sha256": "911453e03735022ef352e11bb9ff67d54ce2d845a3db51610016b0b011d7be3c"
     },
     {
       "path": "src/fragments/common/001-turler-ve-arama.js.part",

@@ -16,6 +16,8 @@ Görseller gerçek arayüz bileşenlerinden **örnek verilerle** hazırlanmışt
 
 ## Vatandaş Portalı
 
+Açık bir dosyadan [ZIP indirmek](#vatandaş-portalından-indirme) için site erişimini sürekli açık tutmanız gerekmez. Dosya taramak ve evrakları ayrı ayrı indirmek için aşağıdaki adımları izleyin.
+
 1. Avukat Portalı dışındaki bir sekmede Legaluga simgesine basın. **Vatandaş Portalı → Etkinleştir** ile site erişimine izin verin. Avukat hesabı veya Avukat Portalı kurulumu gerekmez.
 2. [Vatandaş Portalı](https://vatandas.uyap.gov.tr/) üzerinden giriş yapıp **Dosya Sorgulama** ekranına gidin. Yargı türünü ve diğer ölçütleri portalda seçin. Sağ alttaki **Legaluga · Vatandaş** düğmesini açıp **Dosya sorgula** seçeneğine basın. Daha önce sorguladıysanız sonuçlar doğrudan görünür.
 3. **Otomatik tara** ile geçerli sorgunun sayfalarını bir arada arayın. Bu işlem portalda seçtiğiniz ölçütlerle sınırlıdır. Bir dosyayı **Dosyayı aç → Evrak sekmesini aç** ile açın. Evrak listesinde de **Otomatik tara** tüm sayfaları gezer. İsterseniz önce **Ekleri de yükle** seçeneğini işaretleyin.
@@ -210,6 +212,14 @@ Canlı ilerleme çubuğu dosya penceresinin üstünde görünür. Dosya penceres
 - **Kaydedilemeyen ZIP.** Disk dolu ya da indirme iptal edilmişse neden ekranda yazılır. Aynı sekmede yeniden denediğinizde alınmış evraklar UYAP’tan bir daha istenmez.
 
 **Kaldığı yerden devam et** ilk seçimi ve ZIP düzenini kullanır. Yarım kalan planda evrak seçimini değiştirmek için **Yeni indirme planı** oluşturun. Plan onayınızla silinir, inen evraklar indirme kaydında kalır. Tamamlanan plan yeni indirmeyi engellemez.
+
+### Vatandaş Portalı’ndan indirme
+
+1. [Vatandaş Portalı](https://vatandas.uyap.gov.tr/)’nda oturum açın, dosyada **Dosya Görüntüle**’ye basın ve **Evrak** sekmesini açın.
+2. Legaluga simgesine, ardından **ZIP indir** düğmesine basın. **Evrakları indir** paneli açılır.
+3. Liste birden çok sayfaysa **Tüm listeyi oku**’ya basın. Evrak türlerini ve ekleri seçip indirmeyi başlatın.
+
+İndirme bitene kadar sekmeyi açık tutun. **Durdur** o ana kadar alınan evraklar için ZIP indirmesini başlatır. **Kalanları indir** yalnız eksikleri ister. ZIP şifresizdir. Kaydedildiğini Chrome’un İndirilenler bölümünden kontrol edin. Sayfayı yenilerseniz simgeye yeniden basın. İndirme geçmişi ve **İnmemişler** seçimi bu portalda bulunmaz.
 
 ## Verileriniz ve şifreleme
 

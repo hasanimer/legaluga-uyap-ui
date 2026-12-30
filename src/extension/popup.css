@@ -15,7 +15,10 @@ body { display: flex; flex-direction: column; }
 #vatandas button[data-acik=true] { background: transparent; color: #076f69; }
 #vatandas button:disabled { opacity: .7; cursor: default; }
 #vatandas :focus-visible { outline: 3px solid #076f69; outline-offset: 2px; }
-#app[hidden] + #vatandas { margin: auto 0; border: 0; }
+#app[hidden] + #vatandas { margin: auto 0; border: 0; flex-wrap: wrap; padding: 16px; gap: 10px; }
+#app[hidden] + #vatandas div { flex-basis: 100%; margin-bottom: 4px; }
+#vatandas button[hidden] { display: none; }
+#vatandas #vatandas-zip { color: inherit; background: transparent; }
 body:has(#app[hidden]) { height: auto; }
 @media (prefers-color-scheme: dark) {
   #vatandas:not([hidden]) { background: #132e3b; border-color: #2f4a55; color: #f2f3eb; }

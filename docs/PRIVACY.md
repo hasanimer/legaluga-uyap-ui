@@ -40,9 +40,11 @@ Genel web geçmişiniz okunmaz. Geçici iş koordinasyonu Chrome oturum alanın�
 
 ## Vatandaş Portalı
 
-Destek başlangıçta kapalıdır. Etkinleştirdiğinizde yalnız Vatandaş Portalı’nın kendi sekmesindeki dosya ve evrak listeleri okunur. Esas numarası, mahkeme, taraf rolü, tür, durum, tarihler, evrak adı ve ek ilişkileri o sayfada arama ve sıralama için kullanılır. Panel aramayı ve sonuçları kalıcı olarak saklamaz, Avukat dizinine veya eşitleme dosyalarına eklemez. Tarama, ekleri yükleme ve indirme işlemlerini siz başlatırsınız. Eklenti, açık sorgunun veya dosyanın sayfalarını portalın kendi düğmeleriyle sırayla gezer. Tarama listesi, arama ve seçimler yalnız o sekmenin belleğinde tutulur. Panel kapanınca temizlenir.
+**Dosya tarama paneli** başlangıçta kapalıdır. Etkinleştirdiğinizde yalnız Vatandaş Portalı’nın kendi sekmesindeki dosya ve evrak listeleri okunur. Esas numarası, mahkeme, taraf rolü, tür, durum, tarihler, evrak adı ve ek ilişkileri o sayfada arama ve sıralama için kullanılır. Panel aramayı ve sonuçları kalıcı olarak saklamaz, Avukat dizinine veya eşitleme dosyalarına eklemez. Tarama, ekleri yükleme ve indirme işlemlerini siz başlatırsınız. Eklenti, açık sorgunun veya dosyanın sayfalarını portalın kendi düğmeleriyle sırayla gezer. Tarama listesi, arama ve seçimler yalnız o sekmenin belleğinde tutulur. Panel kapanınca temizlenir.
 
-Toplu indirmede, Chrome’un bildirdiği yeni indirme ile seçilen evrak her seferinde farklı bir rastgele değer kullanılarak hesaplanan geçici özet üzerinden cihazda eşleştirilir. Eklenti eşleşen indirmenin durumunu, boyutunu, dosya türünü ve uzantısını cihazda kontrol eder. Evrak içeriğini okumaz. Özetleri, indirme adreslerini ve dosya adlarını kaydetmez. İşlem durursa kalan seçimler yalnız açık panelin belleğinde tutulur. Eklentinin ortak işlem sırası ve koruma kilidi iki portalda da geçerlidir. İndirdiğiniz dosyalar cihazda, indirme geçmişi tarayıcınızda kalır. Durdurma, tarayıcının zaten başlattığı indirmeyi silmez.
+Evrakları ayrı ayrı indirdiğinizde Chrome’un bildirdiği yeni indirme ile seçilen evrak her seferinde farklı bir rastgele değer kullanılarak hesaplanan geçici özet üzerinden cihazda eşleştirilir. Eklenti eşleşen indirmenin durumunu, boyutunu, dosya türünü ve uzantısını cihazda kontrol eder. Evrak içeriğini okumaz. Özetleri, indirme adreslerini ve dosya adlarını kaydetmez. İşlem durursa kalan seçimler yalnız açık panelin belleğinde tutulur. Eklentinin ortak işlem sırası ve koruma kilidi iki portalda da geçerlidir. İndirdiğiniz dosyalar cihazda, indirme geçmişi tarayıcınızda kalır. Durdurma, tarayıcının zaten başlattığı indirmeyi silmez.
+
+**ZIP indir** seçeneği, site iznini etkinleştirmeden de simgeye bastığınız Vatandaş sekmesinde çalışır. Açık dosyanın evrak listesi okunur. İsteğinizle listenin diğer sayfaları, ekleri ve seçtiğiniz evraklar açık oturumunuz üzerinden sırayla alınır. ZIP oluşturulurken dosya bilgileri ve evraklar sekme belleğinde işlenir. Avukat dizinine kaydedilmez ve Legaluga’ya gönderilmez. **ZIP şifresizdir.** İndirmeyi tarayıcınızdan kontrol edin. Koruma uyarısı geldiğinde eklenti otomatik istekleri durdurur ve uyarının nedenini ve zamanını cihazda tutar.
 
 ## UYAP Avukat Portalı bağlantısı ve dosya işlemleri
 
@@ -131,6 +133,7 @@ Aynı bölümdeki **Masaüstüne bağla** ayrı ve isteğe bağlı bir adımdır
 - `storage` — Yerel kullanıcı kayıtları ve geçici işlem koordinasyonu.
 - `unlimitedStorage` — Büyük dosya indeksi ve şifreli indirme planlarında depolama kotasına takılmama.
 - `downloads` — Kullanıcının başlattığı ZIP'leri kaydetme, yalnız ilgili işe ait tamamlanmayı doğrulama ve son parçayı klasörde gösterme. **Legaluga Masaüstü ile eşitle** seçeneği açıksa eşitleme dosyasını ve arşivleri `İndirilenler/Legaluga-Senkron` klasörüne yazma. Genel indirme geçmişini analiz etmez.
+- `activeTab` — Simgeye bastığınız sekmeye geçici erişim verir. Vatandaş Portalı’nda **ZIP indir** seçeneği bu erişimi kullanır.
 - `scripting` — İzinli UYAP/PTT sekmelerinde paketlenmiş içerik betiklerini çalıştırma ve isteğinizle hazırlanan dilekçeyi UYAP Doküman Editörü sekmesinde açma.
 - `offscreen` — Kullanıcının başlattığı resmî PTT sorgusunu geçici görünmeyen belgede yürütme.
 - `declarativeNetRequestWithHostAccess` — Yalnız geçici PTT sorgu çerçevesinin yüklenmesi için gerekli yanıt başlıklarını sorgu boyunca düzenleme.
@@ -166,7 +169,7 @@ Case details, party names, notes, favorites, labels, financial summaries and dow
 
 Depending on the feature, the extension contacts UYAP or PTT for official records or tracking, and downloads Legaluga citation indexes by source, chamber and year. User actions can open the official UETS page, or a citation in Legaluga or the Council of State search page. A selected case summary with party names and amounts can be transferred locally to the Legaluga tax page. Only after confirmation, Google Calendar opens a one-hour draft that includes the court, case number, hearing date, start and end times and time zone. If UYAP lists them, the case type, status, permitted judge and e-hearing information are also included. Party names are added only if you tick the box for them. The address of the UYAP page is not sent. Network services can see your IP address.
 
-Optional Citizen Portal support works on the current page only. It uses the portal’s own controls at your request and does not store the results or mix them into the lawyer index.
+The optional Citizen Portal panel uses the portal’s controls at your request. You can also use temporary access to the active tab to download selected documents from the open case as an unencrypted ZIP. The extension processes the files in memory and keeps them out of the lawyer index. It does not send the documents to Legaluga.
 
 Optional sync with the Legaluga Masaüstü desktop app is off by default. It writes case identifiers, hearing details (date, time, type and result) and downloaded archives unencrypted to a local folder. If you also pair the two with a 6-digit code, they exchange case and hearing lists directly over `127.0.0.1` on the same computer. Party, client and attorney names are not sent.
 

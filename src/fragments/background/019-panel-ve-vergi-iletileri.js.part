@@ -341,13 +341,16 @@ async function vatandasPaneliAc(tabId) {
     const [t] = await chrome.tabs.query({ active: true, currentWindow: true });
     return t?.active === true && t.id === tabId && vatandasSekmesi(t);
   };
-  const ac = () => chrome.tabs.sendMessage(tabId, { type: 'uhd-vatandas-ac' }, { frameId: 0 });
+  const ac = async () => {
+    const sonuc = await chrome.tabs.sendMessage(tabId, { type: 'uhd-vatandas-ac' }, { frameId: 0 });
+    return sonuc?.mesgul === true ? { ok: false, mesgul: true } : { ok: sonuc?.ok === true };
+  };
   if (!await uygun()) return { ok: false };
-  try { return { ok: (await ac())?.ok === true }; } catch {
+  try { return await ac(); } catch {
     // Eklenti yenilenmiş, sekmede eski betik kalmış olabilir.
     if (!await uygun()) return { ok: false };
     await vatandasYukle(tabId);
-    return { ok: await uygun() && (await ac())?.ok === true };
+    return await uygun() ? ac() : { ok: false };
   }
 }
 function vatandasIletisi(msg, sender, reply) {
