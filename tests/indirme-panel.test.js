@@ -824,3 +824,91 @@ test('mola sırasında durdurulan tek ZIP için çubukta geri sayım ve devam s�
   assert.doesNotMatch(h.part('current').textContent, /sürecek/);
   h.bar.destroy();
 });
+
+// UYAP koruması: kilit ve nedeni chrome.storage.local'dan okunur; değerler sentetiktir.
+function korumaDeposu(ilk = {}) {
+  const veri = { ...ilk }, dinleyiciler = new Set();
+  const chrome = { storage: {
+    local: { get: async anahtarlar => Object.fromEntries(anahtarlar.filter(ad => ad in veri).map(ad => [ad, veri[ad]])) },
+    onChanged: { addListener: fn => dinleyiciler.add(fn), removeListener: fn => dinleyiciler.delete(fn) }
+  } };
+  return { chrome, dinleyiciler, yaz(yeni, alan = 'local') {
+    Object.assign(veri, yeni);
+    for (const fn of [...dinleyiciler]) fn(Object.fromEntries(Object.entries(yeni).map(([ad, newValue]) => [ad, { newValue }])), alan);
+  } };
+}
+const KILITLI = { uhdUyapKoruma: { durdu: true, neden: 'Genel ileti.' }, uhdUyapKorumaAyrinti: { mesaj: 'Sentetik neden.', tur: 'taninmayan', at: 5000 } };
+const ACIK = { uhdUyapKoruma: { durdu: false }, uhdUyapKorumaAyrinti: null };
+const YOL = /Ayarlar → UYAP bağlantısı ve koruma/;
+
+test('koruma kilidi kapalıyken durdurduğu kart nedeni ve nereden açılacağını yazar; kilit açılınca olağan metne döner', async () => {
+  const depo = korumaDeposu(KILITLI);
+  const h = harness([job({ koruma: 5010 }), job({ fileKey: 'file-b', id: 'plan-b' })], { baglam: context => { context.chrome = depo.chrome; } });
+  await flush();
+  assert.equal(h.field('status', 'file-a').textContent, 'Koruma durdurdu');
+  assert.equal(h.field('error', 'file-a').hidden, false);
+  assert.match(h.field('error', 'file-a').textContent, /^UYAP koruması indirmeyi durdurdu\. Neden: Sentetik neden\./);
+  assert.match(h.field('error', 'file-a').textContent, YOL);
+  // Kullanıcının kendi duraklatması aynı kalır.
+  assert.equal(h.field('status', 'file-b').textContent, 'Duraklatıldı');
+  assert.equal(h.field('error', 'file-b').hidden, true);
+  assert.equal(h.field('control', 'file-a').textContent, 'Kaldığı yerden devam et');
+  depo.yaz(ACIK, 'session'); assert.equal(h.field('status', 'file-a').textContent, 'Koruma durdurdu', 'başka depo alanı sayılmaz');
+  depo.yaz(ACIK);
+  assert.equal(h.field('status', 'file-a').textContent, 'Duraklatıldı');
+  assert.equal(h.field('error', 'file-a').hidden, true);
+  assert.equal(h.calls.some(([ad]) => ad === 'resume' || ad === 'start'), false, 'kilit açılınca iş kendiliğinden başlamaz');
+  h.api.destroy(); assert.equal(depo.dinleyiciler.size, 0);
+});
+
+test('koruma nedeni kaydedilmediyse genel ileti yazılır; HTTP kodu varsa nedene eklenir', async () => {
+  for (const [ayrinti, beklenen] of [[null, /^UYAP koruması indirmeyi durdurdu\. Ayarlar/], [{ mesaj: '' }, /^UYAP koruması indirmeyi durdurdu\. Ayarlar/],
+    [{ mesaj: 'Sentetik sınır.', durum: 429, at: 5000 }, /Neden: Sentetik sınır\. \(HTTP 429\) Ayarlar/]]) {
+    const depo = korumaDeposu({ ...KILITLI, uhdUyapKorumaAyrinti: ayrinti });
+    const h = harness([job({ koruma: 5010 })], { baglam: context => { context.chrome = depo.chrome; } });
+    await flush();
+    assert.match(h.field('error').textContent, beklenen);
+    assert.match(h.field('error').textContent, YOL);
+    assert.doesNotMatch(h.field('error').textContent, /undefined|null/);
+    h.api.destroy();
+  }
+});
+
+test('koruma metni süren, biten ve tek ZIP işinde ve sonradan başka nedenle kapanan kilitte yazılmaz; hata kartında asıl nedeni gösterir', async () => {
+  const depo = korumaDeposu(KILITLI);
+  const h = harness([job({ koruma: 5010, status: 'running', phase: 'fetching' }), job({ fileKey: 'file-b', koruma: 5010, status: 'complete' }),
+    job({ fileKey: 'file-c', kind: 'zip', koruma: 5010 }), job({ fileKey: 'file-d', koruma: 5010, status: 'error', error: 'Eski ileti.' }),
+    job({ fileKey: 'file-e', koruma: 5010, yarim: true })], { baglam: context => { context.chrome = depo.chrome; } });
+  await flush();
+  for (const key of ['file-a', 'file-b', 'file-c']) assert.notEqual(h.field('status', key).textContent, 'Koruma durdurdu', key);
+  for (const key of ['file-d', 'file-e']) {
+    assert.equal(h.field('status', key).textContent, 'Koruma durdurdu', key);
+    assert.match(h.field('error', key).textContent, /Sentetik neden/, key);
+  }
+  depo.yaz(ACIK);
+  assert.equal(h.field('error', 'file-d').textContent, 'Eski ileti.');
+  depo.yaz({ ...KILITLI, uhdUyapKorumaAyrinti: { mesaj: 'Başka neden.', at: 5010 + 3600000 } });
+  assert.doesNotMatch(h.container.textContent, /Başka neden|Koruma durdurdu/, 'eski işe sonraki kilidin nedeni yazılmaz');
+  h.api.destroy();
+});
+
+test('koruma sürerken basılan devamın iletisi nedeni gizlemez; koruma duyurusu ekran okuyucuya gider', async () => {
+  const depo = korumaDeposu(ACIK);
+  const h = harness([job({ status: 'running', phase: 'fetching' })], { baglam: context => { context.chrome = depo.chrome; }, resume() { throw new Error('Yeniden bağlanılması bekleniyor.'); } });
+  await flush();
+  depo.yaz(KILITLI); h.update([job({ koruma: 5010 })]);
+  assert.match(h.field('live').textContent, /Koruma durdurdu\..*Neden: Sentetik neden\./);
+  await h.field('control').click(); await flush();
+  assert.match(h.field('error').textContent, /Yeniden bağlanılması bekleniyor\./);
+  assert.match(h.field('error').textContent, /Neden: Sentetik neden\./);
+  h.api.destroy();
+});
+
+test('chrome deposu yoksa ya da okunamazsa panel olağan metinle çalışır', async () => {
+  for (const chrome of [undefined, {}, { storage: { local: { get: async () => { throw new Error('kapalı'); } } } }]) {
+    const h = harness([job({ koruma: 5010 })], { baglam: context => { context.chrome = chrome; } });
+    await flush();
+    assert.equal(h.field('status').textContent, 'Duraklatıldı');
+    h.api.destroy();
+  }
+});

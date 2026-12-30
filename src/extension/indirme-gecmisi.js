@@ -37,6 +37,9 @@
     const downloadId = Number.isSafeInteger(value.downloadId) && value.downloadId >= 0 ? value.downloadId : null;
     return { downloadId, filename: metin(value.filename, 300), completedAt: sayi(value.completedAt) };
   }
+  // koruma: işi UYAP korumasının durdurduğu an; yalnız duran işte bulunur.
+  const duran = status => status === 'paused' || status === 'error';
+  const korumaIzi = (status, at) => duran(status) && sayi(at) ? { koruma: sayi(at) } : {};
   // Depoya girecek tek özet; geçersiz alan sessizce atılır, anahtarı ya da dosyası geçersiz kayıt hiç girmez.
   function oge(value) {
     if (!nesne(value)) return null;
@@ -56,6 +59,7 @@
       inPart: sayi(value.inPart), partCount: sayi(value.partCount), partBytes: sayi(value.partBytes),
       currentTitle: metin(value.currentTitle, 220), error: metin(value.error, 400),
       elapsedMs: sayi(value.elapsedMs), etaMs: sayi(value.etaMs), restUntil: sayi(value.restUntil), retryAt: sayi(value.retryAt),
+      ...korumaIzi(status, value.koruma),
       persistentPending: value.persistentPending === true, stuck: status === 'error' ? takilma(value.stuck) : null,
       lastPart: sonParca(value.lastPart), updatedAt: sayi(value.updatedAt), basladi: sayi(value.basladi), sahip, istek };
   }
@@ -193,6 +197,8 @@
   // Bu sekmenin özeti depodakinin yerine geçer mi: burada süren iş, başka sekmede sürmeyen daha yeni özet ya da yarım kaydın planı.
   const yerelGecer = (local, prev) => !prev || aktif(local) || (!prev.uzak && (local.updatedAt || 0) >= (prev.updatedAt || 0)) ||
     (!!prev.yarim && local.status !== 'complete');
+  // Sayfa yenilenince motor yalnız planı bilir; aynı planı korumanın durdurduğu bilgisi depodaki özetten gelir.
+  const korumaSurer = (local, prev) => !local.koruma && !!prev?.koruma && prev.id === local.id && !aktif(local) && duran(local.status);
   // İndirmeler ekranının listesi: depodaki özetler ve bu sekmenin bellekteki işleri. Bu sekmede süren iş yerel özetle,
   // başka sekmede canlı süren iş depodaki özetle gösterilir. Sıra: önce süren işler, sonra en son güncellenen.
   // Kart anahtarı indirme-panel'deki gibidir (tek ZIP "zip:" ile başlar).
@@ -206,6 +212,7 @@
       const state = { ...local, key, rec: { ...local.rec } };
       // Sekme yerelde yalnız planı izliyorsa (Toplu İndir sekmesi açıldı) depodaki yarım bilgi ve son hata korunur.
       if (prev?.yarim && !aktif(local) && local.status === 'paused') { state.yarim = true; state.error = state.error || prev.error; }
+      if (korumaSurer(local, prev)) state.koruma = prev.koruma;
       if (prev?.basladi) state.basladi = prev.basladi;
       out.set(key, state);
     }
@@ -214,7 +221,7 @@
   }
   const yerelAnahtar = s => s.kind === 'zip' ? 'zip:' + s.fileKey : s.fileKey;
   const imza = item => JSON.stringify([item.status, item.phase, item.saved, item.total, item.inPart, item.partCount, item.partBytes, item.error, item.currentTitle,
-    item.skipped, item.missing, item.persistentPending, item.restUntil, item.retryAt, item.stuck, item.lastPart, item.id, item.rec]);
+    item.skipped, item.missing, item.persistentPending, item.restUntil, item.retryAt, item.stuck, item.lastPart, item.id, item.rec, item.koruma]);
   // Eşitleyicinin yazı yolu (d: esitle'nin durumu). Yazılar sırayla gider: eski özet yenisinin ardından depoya varamaz.
   function bosalt(d) {
     if (d.zamanlayici) { d.clearT(d.zamanlayici); d.zamanlayici = null; }

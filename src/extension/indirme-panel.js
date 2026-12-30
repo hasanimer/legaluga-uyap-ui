@@ -22,6 +22,7 @@
 .bdp-card[data-yarim=true] .bdp-state{background:var(--warn-bg,var(--shell-warn-bg,#fff4e5));color:var(--warn-text,var(--shell-warn-text,#7a4b00))}
 .bdp-remote{margin-top:6px;font-size:13px;color:var(--muted,var(--shell-muted,#546974))}
 .bdp-card[data-status=error] .bdp-state{background:var(--err-bg,var(--shell-error-bg,#fdecea));color:var(--red,var(--shell-error,#a93a26))}
+.bdp-card[data-koruma=true] .bdp-state,.bdp-card[data-koruma=true] .bdp-error{background:var(--warn-bg,var(--shell-warn-bg,#fff4e5));color:var(--warn-text,var(--shell-warn-text,#7a4b00))}
 .bdp-saved{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:12px 0 6px;font-size:14px;font-weight:600;font-variant-numeric:tabular-nums}
 .bdp progress{appearance:none;display:block;width:100%;height:6px;margin:0 0 10px;border:0;border-radius:3px;background:var(--line,var(--shell-line,#d6dfdc));overflow:hidden}
 .bdp progress::-webkit-progress-bar{background:transparent}
@@ -119,6 +120,63 @@
     if (!state || state.status !== 'running' || state.yarim || pausing(state) || stopping(state)) return taban;
     return taban + (goruldu > 0 ? Math.max(0, simdi - goruldu) : 0);
   };
+  // UYAP koruması: kilit ve nedeni service worker ile ortak depoda durur; burada yalnız okunur, kilit hiçbir yerden açılmaz.
+  // Panel ve dosya ekranı tek dinleyiciyi paylaşır; son abone ayrılınca dinleyici kalkar.
+  const KORUMA_KAYITLARI = ['uhdUyapKoruma', 'uhdUyapKorumaAyrinti'], KORUMA_PAYI_MS = 60000;
+  const korumaAboneleri = new Set();
+  let koruma = {}, korumaBirak = null;
+  function korumaBaslat(chrome) {
+    const depo = chrome.storage;
+    let birakildi = false;
+    const guncelle = yeni => {
+      if (birakildi) return;
+      koruma = { ...koruma, ...yeni };
+      for (const fn of [...korumaAboneleri]) fn();
+    };
+    const dinle = (degisen, alan) => {
+      const adlar = alan === 'local' ? KORUMA_KAYITLARI.filter(ad => Object.hasOwn(degisen, ad)) : [];
+      if (adlar.length) guncelle(Object.fromEntries(adlar.map(ad => [ad, degisen[ad].newValue])));
+    };
+    try { depo.onChanged?.addListener?.(dinle); } catch { /* yenilenmiş eklentinin eski sayfası */ }
+    // Okuma sürerken gelen değişiklik daha yenidir; okunan eski değer onun yerine geçmez.
+    Promise.resolve().then(() => depo.local.get(KORUMA_KAYITLARI)).then(kayit => guncelle({ ...kayit, ...koruma })).catch(() => {});
+    return () => {
+      birakildi = true; koruma = {};
+      try { depo.onChanged?.removeListener?.(dinle); } catch { /* yenilenmiş eklentinin eski sayfası */ }
+    };
+  }
+  function korumaIzle(fn, chrome = globalThis.chrome) {
+    if (typeof chrome?.storage?.local?.get !== 'function') return () => {};
+    const abone = () => fn();
+    korumaAboneleri.add(abone);
+    korumaBirak ||= korumaBaslat(chrome);
+    return () => {
+      if (!korumaAboneleri.delete(abone) || korumaAboneleri.size) return;
+      korumaBirak?.(); korumaBirak = null;
+    };
+  }
+  // Duran işin koruma iletisi; iş koruma yüzünden durmadıysa ya da kilit açıldıysa boştur. gecmis: motorun özetinde işaret
+  // yoksa (sayfa yenilendi) aynı planın kaydına bakılacak liste. İş durduktan sonra başka nedenle kapanan kilit ona yazılmaz.
+  function korumaMetni(state, gecmis = null) {
+    if (koruma.uhdUyapKoruma?.durdu !== true || !state || isZip(state) || active(state) || !['paused', 'error'].includes(state.status)) return '';
+    const an = number(state.koruma) || number(gecmis?.list?.().find(s => !isZip(s) && s.fileKey === state.fileKey && s.id === state.id)?.koruma);
+    const ayrinti = koruma.uhdUyapKorumaAyrinti;
+    if (!an || number(ayrinti?.at) > an + KORUMA_PAYI_MS) return '';
+    const neden = literal(ayrinti?.mesaj, 400);
+    return `UYAP koruması indirmeyi durdurdu.${neden ? ` Neden: ${neden}${Number.isInteger(ayrinti.durum) ? ` (HTTP ${ayrinti.durum})` : ''}` : ''}`
+      + ' Ayarlar → UYAP bağlantısı ve koruma bölümünden otomatik işlemleri yeniden açtıktan sonra kaldığı yerden devam edebilirsiniz.';
+  }
+  // Dosya ekranının aboneliği: yönetici değişiklikleri ve bu dosyanın koruma metni. Metin değişmediyse ekrandaki ileti yenilenmez.
+  function korumaliAbone(manager, fn, /** @type {{ chrome?: any, fileKey?: string, gecmis?: any }} */ { chrome, fileKey = '', gecmis = null } = {}) {
+    let son = '';
+    const metin = states => korumaMetni(states.find(s => s.fileKey === fileKey && !isZip(s)), gecmis);
+    const ayril = manager.subscribe(states => { son = metin(states); fn(states); });
+    const birak = korumaIzle(() => {
+      const states = manager.list();
+      if (metin(states) !== son) { son = metin(states); fn(states); }
+    }, chrome);
+    return () => { birak(); ayril?.(); };
+  }
   // Parçalı indirmede işlenen hedef notla geçilenleri de sayar; diske kaydedilen (inen) yalnız inen belgelerdir.
   const alinanlar = state => {
     const total = number(state.total), saved = Math.min(number(state.saved), total);
@@ -176,12 +234,12 @@
   // tamamlanmış. Kayıtlar kullanıcı "Kaldır"a basana kadar durur (manager.forget); kaldırma iki adımlıdır, diskteki ZIP'lere dokunmaz.
   function mount(container, /** @type {{ manager?: any, openFile?: (fileKey: string) => unknown,
     showPart?: (parca: { fileKey: string, jobId: string, downloadId: number }) => unknown,
-    now?: () => number, setInterval?: typeof setInterval, clearInterval?: typeof clearInterval }} */
-    { manager, openFile, showPart, now = Date.now, setInterval: setI = globalThis.setInterval, clearInterval: clearI = globalThis.clearInterval } = {}) {
+    now?: () => number, setInterval?: typeof setInterval, clearInterval?: typeof clearInterval, chrome?: any }} */
+    { manager, openFile, showPart, now = Date.now, setInterval: setI = globalThis.setInterval, clearInterval: clearI = globalThis.clearInterval, chrome: api = globalThis.chrome } = {}) {
     if (!container || typeof manager?.list !== 'function' || typeof manager?.subscribe !== 'function')
       throw new Error('İndirme yöneticisi yüklenemedi.');
     const doc = container.ownerDocument || document, key = `bdp-${++sequence}`, rows = new Map();
-    let destroyed = false, unsubscribe = null, updates = 0;
+    let destroyed = false, unsubscribe = null, korumaAyril = null, updates = 0;
     const el = (tag, attrs, ...children) => {
       const node = doc.createElement(tag);
       for (const [name, value] of Object.entries(attrs || {})) if (value !== false && value != null)
@@ -220,6 +278,7 @@
       : state.yarim && !isZip(state) ? 'İndirmeyi yürüten UYAP sekmesi kapandı ya da yanıt vermiyor. Diske kaydedilen parçalar duruyor; kaldığı yerden devam edebilirsiniz.' : '';
     // Takılan evrakın iletisi kartta ve ekran okuyucu duyurusunda aynıdır; atlama seçeneğini de söyler.
     const stuckText = state => { const t = stuck(state); return t ? `${STUCK[t.neden]}: ${[literal(t.tur, 200), literal(t.tarih, 40)].filter(Boolean).join(' · ') || 'evrak'}. Devam et yeniden dener; “Bu evrakı atla ve sürdür” ZIP’e bu evrakın yerine “İNDİRİLEMEDİ” notu koyar.` : ''; };
+    const durumText = (state, simdi) => korumaMetni(state) ? 'Koruma durdurdu' : phaseText(state, simdi);
     const zamanCiz = (row, simdi) => {
       const state = row.state;
       if (!state) return;
@@ -227,7 +286,7 @@
       row.duration.hidden = !sure;
       row.duration.textContent = `Etkin süre: ${elapsed(sure)}`;
       const mola = kalanSn(state, simdi);
-      row.status.textContent = phaseText(state, simdi) + (mola ? ` · ${fmt(mola)} sn` : '');
+      row.status.textContent = durumText(state, simdi) + (mola ? ` · ${fmt(mola)} sn` : '');
       const current = literal(state.currentTitle);
       row.current.hidden = !mola && (!current || !['running', 'queued'].includes(state.status));
       row.current.textContent = mola ? `Eklenti UYAP’a art arda istek göndermemek için bekliyor. İndirme ${clock(state.restUntil)} civarında kendiliğinden devam eder.`
@@ -359,7 +418,9 @@
       row.named.textContent = adUyarisi(state);
       row.named.hidden = !row.named.textContent;
       const takilan = stuck(state);
-      const message = row.issue || stuckText(state) || stateError(state);
+      // Devam isteğinin hatası koruma nedenini gizlemez; ikisi birlikte yazılır.
+      const korumaNotu = korumaMetni(state);
+      const message = korumaNotu ? [row.issue, korumaNotu].filter(Boolean).join(' ') : row.issue || stuckText(state) || stateError(state);
       row.error.hidden = !message;
       row.error.textContent = message;
       const action = active(state) ? 'pause' : 'resume';
@@ -370,6 +431,7 @@
       row.remote.textContent = remoteText(state);
       row.remote.hidden = !row.remote.textContent;
       row.card.setAttribute('data-yarim', String(!!state.yarim));
+      row.card.setAttribute('data-koruma', String(!!korumaNotu));
       row.card.setAttribute('data-uzak', String(!!state.uzak));
       // Kaldırma, süren devam ve atlama istekleriyle birlikte yürümez; onay beklerken devam başlarsa onay düşer.
       const kaldir = removable(state), mesgul = ['remove', 'resume', 'skip'].includes(row.pending?.name);
@@ -422,7 +484,7 @@
           const sonraki = states.slice(states.indexOf(state) + 1).map(next => rows.get(rowKey(next))).find(next => next && next.card.parentNode === list);
           if (sonraki) list.insertBefore(row.card, sonraki.card); else list.append(row.card);
         }
-        const sorun = stuckText(state) || stateError(state);
+        const sorun = korumaMetni(state) || stuckText(state) || stateError(state);
         const simdi = now();
         const stamp = JSON.stringify([state.status, state.phase, number(state.partCount), sorun, number(state.skipped), number(state.missing), resting(state, simdi), stopping(state), !!state.yarim]);
         const previous = row.state;
@@ -430,7 +492,7 @@
         row.seenAt = simdi;
         if (previous && previous.status !== state.status && ['running', 'queued', 'complete'].includes(state.status)) row.issue = '';
         drawRow(row);
-        if (row.stamp && row.stamp !== stamp) announcements.push(`${row.title.textContent}: ${phaseText(state, simdi)}. ${fmt(state.saved)} / ${fmt(state.total)} evrak ${isZip(state) ? 'alındı' : 'işlendi'}.${skippedText(state) ? ' ' + skippedText(state) : ''}${sorun ? ' ' + sorun : ''}`);
+        if (row.stamp && row.stamp !== stamp) announcements.push(`${row.title.textContent}: ${durumText(state, simdi)}. ${fmt(state.saved)} / ${fmt(state.total)} evrak ${isZip(state) ? 'alındı' : 'işlendi'}.${skippedText(state) ? ' ' + skippedText(state) : ''}${sorun ? ' ' + sorun : ''}`);
         row.stamp = stamp;
       }
       for (const [jobKey, row] of rows) if (!present.has(jobKey)) {
@@ -457,12 +519,13 @@
     };
     retry.addEventListener('click', refresh);
     try { unsubscribe = manager.subscribe(render); } catch (err) { fail(err); }
+    korumaAyril = korumaIzle(refresh, api);
     // subscribe ilk listeyi hemen verir. Daha sonra gelecek olayları eski list() sonucu ile geri alma.
     if (!updates) refresh();
     return { destroy() {
       if (destroyed) return;
       destroyed = true;
-      saat.durdur();
+      saat.durdur(); korumaAyril?.();
       try { if (typeof unsubscribe === 'function') unsubscribe(); }
       finally { for (const row of rows.values()) { row.alive = false; if (row.confirm) clearTimeout(row.confirm); } rows.clear(); root.remove(); }
     } };
@@ -728,7 +791,7 @@
       el('p', { class: 'dp-muted', 'data-tempo': 'aciklama' }, 'Evraklar arasındaki bekleme ve molalar. Bu seçim kaydedilir ve bütün dosyalardaki toplu indirmeler için geçerlidir. Otomatik tempo varsayılandır; UYAP’ın yanıt hızına göre aralığı ve molayı kendiliğinden ayarlar. Temkinli tempo daha uzun bekler ve daha sık mola verir. Kısa aralık indirmeyi hızlandırır ama UYAP’ın otomatik etkinlik korumasına takılma olasılığını artırır; koruma devreye girerse bütün otomatik işlemler yine durur, kendiliğinden devam etmez ve kilidi Ayarlar’daki “Otomatik işlemleri yeniden aç” düğmesiyle elle açmanız gerekir.'),
       ozelKutu, tahmin, hata, el('style', null, TEMPO_CSS));
   }
-  const api = { CSS, BAR_CSS, mount, yuzenBar, ekranBari, planEngeli, bosPlan, sayimMetni, karisikMetni, kartSayimi, adUyarisi, tempoAyari, tempoTahmini };
+  const api = { CSS, BAR_CSS, mount, yuzenBar, ekranBari, planEngeli, bosPlan, sayimMetni, karisikMetni, kartSayimi, adUyarisi, tempoAyari, tempoTahmini, korumaMetni, korumaliAbone };
   globalThis.UHDBulkPanel = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })();

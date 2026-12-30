@@ -32,7 +32,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "48b0e9f60f52130545db02a8edc6911b45f4dea78617aff61da39a881f96084f"
+      "sha256": "7a6f0dffae02dc9ae680d5280608af00e3cb28f65417b846c0d364bd874b085e"
     },
     {
       "path": "LICENSE",
@@ -60,7 +60,7 @@
     },
     {
       "path": "demo/panel.css",
-      "sha256": "aa9d376c938daa392a06e699e7f64721cea384134e585e8e983608f59352eb08"
+      "sha256": "dc6aa1db687637ef98fc34ecefb580600c8f7895eea1b9209aa2f29ef2a997cc"
     },
     {
       "path": "docs/DEVELOPMENT.md",
@@ -124,7 +124,7 @@
     },
     {
       "path": "publication/FRAGMENTS.json",
-      "sha256": "a01466376f18b0d6a262000f90d9b89525da3ba381d73adab63c9e9b1fd89ed0"
+      "sha256": "a01e2ecc68d7dfb26c2a814ea18d4d047089ef320081ca3a02418f519e30954a"
     },
     {
       "path": "publication/PUBLIC-FILES.json",
@@ -276,7 +276,7 @@
     },
     {
       "path": "src/extension/indirme-gecmisi.js",
-      "sha256": "bb7b5234076c9a469a5f671129893deebc29fc944c3a02a0446ce7eb48e9b4f0"
+      "sha256": "953c3386036298968a5a1979ceff47285a63fe9e021d3ebe430bffbd32f03e8d"
     },
     {
       "path": "src/extension/masaustu-senkron.js",
@@ -300,7 +300,7 @@
     },
     {
       "path": "src/extension/indirme-panel.js",
-      "sha256": "2d38f91c6632c525edfcb7c027d5e209e6eb7f9233032f1cc5ced286a91aaf17"
+      "sha256": "7c1289a33e4374aaf49bdd429422681ee3142772cfa5d8591023ecceb9c6bca0"
     },
     {
       "path": "src/extension/kunye-ayikla.js",
@@ -664,7 +664,7 @@
     },
     {
       "path": "src/fragments/content/039-full-viewer-HTML-render-and-action-controls.js.part",
-      "sha256": "82c0ed78de10dc0bf7cf2c6df5771d0cb5a59f78c29db4f8c75560432b99f092"
+      "sha256": "763617fc31ba47ed027d60fc89a10fb78712ab93e3ae92debe2fe34ad469f16e"
     },
     {
       "path": "src/fragments/content/041-full-viewer-HTML-render-and-action-controls.js.part",
@@ -720,7 +720,7 @@
     },
     {
       "path": "src/fragments/content/118-viewer-list-loading-retry-and-error-controls.js.part",
-      "sha256": "bf57a8b267b3e045bd406f08d7304589d78ea1492a08c30eab27f420a717bdb0"
+      "sha256": "02160500f97447c4b52b7d1950559787302d83c612b77e2ab7d1a636eb0b30da"
     },
     {
       "path": "src/fragments/content/121-toast-announcement-and-runtime-action-UI.js.part",
@@ -764,11 +764,11 @@
     },
     {
       "path": "tests/indirme-gecmisi.test.js",
-      "sha256": "305a84db312cc715ddee907ed4b419610f2540fc769a09c7896ad303325b535b"
+      "sha256": "cf85efac808de7fce320c830bf1b18c3ff91be89ed139c8bc87efbc9306edc21"
     },
     {
       "path": "tests/indirme-panel.test.js",
-      "sha256": "9fa7ff2b6a0ba463b618071736de504f31ed003cb9d6fc011df5eb40b07062c2"
+      "sha256": "ed7a8b1ae7f19fcdeaffd904b26220bc100af0e07209708b20e43b4bd234b010"
     },
     {
       "path": "tests/onboarding-ui.test.js",
