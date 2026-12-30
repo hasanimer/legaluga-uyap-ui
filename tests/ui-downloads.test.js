@@ -242,3 +242,17 @@ test('Ayarlar’da indirme temposu denetimi yoktur; service worker’a tempo sor
   assert.equal(sorular.includes('uhd-indirme-tempo'), false);
   assert.ok(settings.querySelector('input[data-pref=oturumAcik]'), 'koruma bölümünün öteki seçenekleri yerinde kalır');
 });
+
+test('Evrak hazırla kısayolu panelde ve hızlı pencerede veri taşımayan sabit bir bağlantıdır', async () => {
+  for (const mode of ['page', 'popup', 'options']) {
+    const h = harness({ mode, states: [job()] }); await flush();
+    const bag = h.find('.evrak-hazirla');
+    if (mode === 'options') { assert.equal(bag, null); continue; }
+    assert.ok(bag, mode);
+    assert.equal(bag.tag, 'a');
+    assert.equal(bag.attrs.href, 'https://legaluga.com/avukat-araclari/uyap-evrak-hazirlama');
+    assert.equal(bag.attrs.target, '_blank');
+    assert.equal(bag.attrs.rel, 'noopener noreferrer');
+    assert.match(bag.textContent, /Evrak hazırla/);
+  }
+});

@@ -388,7 +388,7 @@
     },
     {
       "path": "src/extension/ui.js",
-      "sha256": "0845389ecc57eef51df6ebfe7cf28d4c16d19bb089e0228b69d4b06ae2193e3c"
+      "sha256": "ad2dd55c295db2947a9525bbd9968a822109e45f29ab3f9ae7a1b20ccd685296"
     },
     {
       "path": "src/extension/vault-crypto.js",
@@ -796,7 +796,7 @@
     },
     {
       "path": "tests/ui-downloads.test.js",
-      "sha256": "f2b3bf0015f14f2b5f253a9bcf66362674dee94f45a22fd7c928f2d0524aadd2"
+      "sha256": "baa4a5286b91061fab449ada0a50667795c686501e34c423517487a550c47ad5"
     },
     {
       "path": "tests/update-inventory.test.js",
