@@ -7,12 +7,22 @@ Eklenti, **Av. Hasan İmer Akın** tarafından meslektaşlarının ücretsiz kul
 
 Bu depo arayüzü, genel araçları ve yerel şifreleme altyapısını **MIT lisansıyla** sunar. UYAP işlem motoru özel kaynaklıdır; tam eklenti mağazadan kurulur.
 
-> Bu rehber, **1.19.95** paketinin davranışlarını anlatır. Mağazada yayımlanan sürüm ayrıca kontrol edilmelidir; buradaki yeni özelliklerin tamamı mağaza sürümünde henüz bulunmayabilir.
+> Bu rehber, **1.19.96** paketinin davranışlarını anlatır. Mağazada yayımlanan sürüm ayrıca kontrol edilmelidir; buradaki yeni özelliklerin tamamı mağaza sürümünde henüz bulunmayabilir.
 > Sürüm notları [CHANGELOG.md](CHANGELOG.md) dosyasındadır; en yeni sürüm üsttedir.
 
 Görseller gerçek arayüz bileşenlerinden **örnek verilerle** hazırlanmıştır; gerçek kişi, dava veya UYAP oturumu içermez.
 
 [İlk kurulum](#ilk-kurulum) · [Günlük kullanım](#günlük-kullanım) · [Evrak önizleme ve dışa aktarma](#evrak-önizleme-ve-dışa-aktarma) · [Toplu indirme](#toplu-indirme-ve-ilerleme) · [Verileriniz](#verileriniz-ve-şifreleme)
+
+## Vatandaş Portalı
+
+1. Avukat Portalı dışındaki bir sekmede Legaluga simgesine basın. **Vatandaş Portalı → Etkinleştir** ile site erişimine izin verin. Avukat hesabı veya Avukat Portalı kurulumu gerekmez.
+2. [Vatandaş Portalı](https://vatandas.uyap.gov.tr/) üzerinden giriş yapıp **Dosya Sorgulama** ekranına gidin. Yargı türünü ve diğer ölçütleri portalda seçin. Sağ alttaki **Legaluga · Vatandaş** düğmesini açıp **Dosya sorgula** seçeneğine basın. Daha önce sorguladıysanız sonuçlar doğrudan görünür.
+3. **Otomatik tara** ile geçerli sorgunun sayfalarını bir arada arayın. Bu işlem portalda seçtiğiniz ölçütlerle sınırlıdır. Bir dosyayı **Dosyayı aç → Evrak sekmesini aç** ile açın. Evrak listesinde de **Otomatik tara** tüm sayfaları gezer. İsterseniz önce **Ekleri de yükle** seçeneğini işaretleyin.
+4. **Toplu indir** için evrakları tek tek işaretleyin veya aramanıza uyanların tümünü seçin. Arama veya filtre değişince seçim temizlenir. Son evrak özeti toplu seçime girmez. Ekler ayrı seçilir. Henüz yüklenmemiş ekler seçime dahil olmaz.
+5. Dosyalar sırayla, ayrı ayrı indirilir. Chrome birden çok indirme için izin isteyebilir. **Durdur** veya paneli kapatma yeni işlemleri keser. Chrome’a önceden ulaşan indirme devam edebilir. Tamamlanmayan indirmeleri Chrome’dan kontrol edin.
+
+Tarama en çok 200 sayfa, 10.000 kayıt ve 500 ek yükleme adımıyla sınırlıdır. Panel kapanınca sonuçlar temizlenir. Sayfa veya dosya değişirse listeyi yeniden tarayın. Desteği kapatmak için başka bir sitede Legaluga simgesinden **Vatandaş Portalı → Kapat** seçeneğini kullanın.
 
 ## İlk kurulum
 

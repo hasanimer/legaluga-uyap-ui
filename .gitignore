@@ -5,7 +5,10 @@ private/
 core/
 artifacts/
 *.zip
-*.har
+*.[hH][aA][rR]
+*.[hH][aA][rR].*
+*.[lL][oO][gG]
+*.[uU][dD][fF]
 *.pdf
 *.xlsx
 .env
