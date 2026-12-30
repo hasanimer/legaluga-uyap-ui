@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Legaluga UYAP Asistanı",
   "short_name": "Legaluga UYAP",
-  "version": "1.19.96",
+  "version": "1.19.97",
   "description": "UYAP Avukat ve Vatandaş portallarında dosya ve evrak arayın, evrak indirin. Avukat Portalı’nda duruşmaları takip edin.",
   "homepage_url": "https://legaluga.com",
   "icons": {
