@@ -1,6 +1,6 @@
 # Legaluga UYAP Asistanı gizlilik politikası
 
-Son güncelleme: **30 Aralık 2026** · **1.19.96** sürümü için hazırlanmıştır. Özellikler kurulu sürüme göre farklı olabilir.
+Son güncelleme: **30 Aralık 2026** · **1.19.97** sürümü için hazırlanmıştır. Özellikler kurulu sürüme göre farklı olabilir.
 
 ## Kısaca
 
@@ -42,7 +42,7 @@ Genel web geçmişiniz okunmaz. Geçici iş koordinasyonu Chrome oturum alanın�
 
 Destek başlangıçta kapalıdır. Etkinleştirdiğinizde yalnız Vatandaş Portalı’nın kendi sekmesindeki dosya ve evrak listeleri okunur. Esas numarası, mahkeme, taraf rolü, tür, durum, tarihler, evrak adı ve ek ilişkileri o sayfada arama ve sıralama için kullanılır. Panel aramayı ve sonuçları kalıcı olarak saklamaz, Avukat dizinine veya eşitleme dosyalarına eklemez. Tarama, ekleri yükleme ve indirme işlemlerini siz başlatırsınız. Eklenti, açık sorgunun veya dosyanın sayfalarını portalın kendi düğmeleriyle sırayla gezer. Tarama listesi, arama ve seçimler yalnız o sekmenin belleğinde tutulur. Panel kapanınca temizlenir.
 
-Toplu indirmede, Chrome’un bildirdiği yeni indirme ile seçilen evrak her seferinde farklı bir rastgele değer kullanılarak hesaplanan geçici özet üzerinden cihazda eşleştirilir. Eklenti bu özetleri, indirme adreslerini, dosya adlarını ve evrak içeriklerini kaydetmez. Eklentinin ortak işlem sırası ve koruma kilidi iki portalda da geçerlidir. İndirdiğiniz dosyalar cihazda, indirme geçmişi tarayıcınızda kalır. Durdurma, tarayıcının zaten başlattığı indirmeyi silmez.
+Toplu indirmede, Chrome’un bildirdiği yeni indirme ile seçilen evrak her seferinde farklı bir rastgele değer kullanılarak hesaplanan geçici özet üzerinden cihazda eşleştirilir. Eklenti eşleşen indirmenin durumunu, boyutunu, dosya türünü ve uzantısını cihazda kontrol eder. Evrak içeriğini okumaz. Özetleri, indirme adreslerini ve dosya adlarını kaydetmez. İşlem durursa kalan seçimler yalnız açık panelin belleğinde tutulur. Eklentinin ortak işlem sırası ve koruma kilidi iki portalda da geçerlidir. İndirdiğiniz dosyalar cihazda, indirme geçmişi tarayıcınızda kalır. Durdurma, tarayıcının zaten başlattığı indirmeyi silmez.
 
 ## UYAP Avukat Portalı bağlantısı ve dosya işlemleri
 

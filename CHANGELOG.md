@@ -2,6 +2,11 @@
 
 Legaluga UYAP Asistanı sürüm notları; en yeni sürüm üsttedir. Mağazada yayımlanan sürüm ayrıca kontrol edilmelidir; buradaki yeni özelliklerin tamamı mağaza sürümünde henüz bulunmayabilir.
 
+## 1.19.97
+
+- **Vatandaş Portalı’nda toplu indirme** durursa aynı listede kalan seçimi **Devam et** ile sürdürebilirsiniz. Eklenti doğruladığı evrakları seçimden çıkarır. **Kontrol et** işaretli evrak doğru indiyse yeniden indirmemek için işaretini kaldırın.
+- **İndirme doğrulaması** artık daha fazla evrak türünü tanır ve işlem durduğunda nedenini gösterir. UYAP evrak yerine bir web sayfası gönderirse koruma kilidi otomatik işlemleri durdurur.
+
 ## 1.19.96
 
 - **Vatandaş Portalı** desteğini açarak dosya ve evrak sayfalarını otomatik tarayabilir, seçtiğiniz evrak ve ekleri sırayla indirebilirsiniz. Taramayı ve indirmeyi siz başlatırsınız. Bu özellik isteğe bağlıdır. Vatandaş kayıtları Avukat dizinine eklenmez.
