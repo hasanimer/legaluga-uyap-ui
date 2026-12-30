@@ -71,6 +71,21 @@ const ui = mountUI(document.getElementById('app'), {
   onayBekler: onayIzle(() => ui.refreshStatus())
 });
 
+// Vatandaş Portalı sekmesinde simge, açık dosyanın evraklarını indiren paneli sayfaya ekler. Eklentinin bu sitede kalıcı izni yoktur:
+// activeTab yalnız simgeye basılan sekmede, sayfa değişene dek geçerlidir.
+const VATANDAS_ORIGIN = 'https://vatandas.uyap.gov.tr/';
+async function vatandasPaneli() {
+  const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+  if (!tab?.id || !tab.url?.startsWith(VATANDAS_ORIGIN)) return;
+  try {
+    await chrome.scripting.executeScript({ target: { tabId: tab.id }, files: ['durusma-paketi-zip.js', 'evrak-zip.js', 'uyap-kapi.js', 'vatandas-indirme.js'] });
+    window.close();
+  } catch {
+    ui.setNotice('Evrak indirme paneli bu sekmede açılamadı. Sayfayı yenileyip simgeye yeniden basın.', 'err');
+  }
+}
+vatandasPaneli().catch(() => {});
+
 // Arama metni müvekkil adı içerebileceği için saklanmaz; önceki sürümden kalan kaydı da sil.
 try { localStorage.removeItem('uhd-q'); } catch {}
 setTimeout(() => ui.focus(), 50);

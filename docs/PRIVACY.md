@@ -1,6 +1,6 @@
 # Legaluga UYAP Asistanı gizlilik politikası
 
-Son güncelleme: **29 Aralık 2026** · **1.19.95** sürümü için hazırlanmıştır. Özellikler kurulu sürüme göre farklı olabilir.
+Son güncelleme: **30 Aralık 2026** · **1.19.95** sürümü için hazırlanmıştır. Özellikler kurulu sürüme göre farklı olabilir.
 
 ## Kısaca
 
@@ -57,6 +57,10 @@ Dosya listesi taramasının kontrol noktası, alınmış dosya kayıtlarını ve
 **Oturum koruma.** Ayarlardan açılıp kapatılır. Güvenlik engeliyle duraklamış tarama varken yeni yoklama gönderilmez. Bekleyen yoklama iptal edilir. Birden çok UYAP sekmesi açıkken yoklamayı yalnız biri gönderir. Bunun için bu Chrome profilinde yalnız son yoklamanın zamanı tutulur.
 
 Dosya indeksi, notlar, tercihler, son başarılı safahat, dosyada kalan tutar ve alınma tarihi, banka takip kayıtları, araç, taşınmaz ve icra dosyası sorgularının son sonuçları, indirme planı ve indirilenler kaydı bu Chrome profilinde yerel saklanır. Kalan tutar kaydına yalnız dosyaya bağlı tutar ve alınma tarihi eklenir. Ham Tahsilat/Reddiyat yanıtı kaydedilmez. Banka sorgusu kaydına ham yanıt, T.C. kimlik numarası, geçici UYAP kişi kimliği veya hesap/IBAN alanları kopyalanmaz. Eski sürümlerde kaydedilmiş kısa cevap/talep özetleri, yerel verilerinizi silene kadar profilinizde bulunabilir.
+
+### Vatandaş Portalı
+
+Vatandaş Portalı (`https://vatandas.uyap.gov.tr/`) sekmesinde eklentinin simgesine bastığınızda, o anda açık olan dosyanın evraklarını indiren bir panel sayfaya eklenir. Eklentinin bu sitede kalıcı izni yoktur; izin yalnız simgeye bastığınız sekmede geçerlidir ve sayfadan ayrılınca biter. Panel ekrandaki evrak listesini okur. Listenin öbür sayfaları, ek listeleri ve seçtiğiniz evraklar siz düğmeye basınca portaldaki açık oturumunuzla, sırayla istenir. Panel evrak göndermez, ödeme yapmaz ve portalda kayıt değiştirmez. Dosya bilgileri ve evraklar yalnız ZIP hazırlanırken açık sayfanın belleğinde tutulur, eklentinin kayıtlarına eklenmez ve Legaluga’ya gönderilmez. ZIP **şifresizdir** ve bilgisayarınıza kaydedilir. Portal koruma ya da erişim sınırı uyarısı verirse yalnız uyarının nedeni ve zamanı yerel olarak kaydedilir; bütün otomatik UYAP istekleri durur.
 
 ## Duruşma ajandası ve Google Takvim
 
@@ -125,7 +129,8 @@ Aynı bölümdeki **Masaüstüne bağla** ayrı ve isteğe bağlı bir adımdır
 - `storage` — Yerel kullanıcı kayıtları ve geçici işlem koordinasyonu.
 - `unlimitedStorage` — Büyük dosya indeksi ve şifreli indirme planlarında depolama kotasına takılmama.
 - `downloads` — Kullanıcının başlattığı ZIP'leri kaydetme, yalnız ilgili işe ait tamamlanmayı doğrulama ve son parçayı klasörde gösterme. **Legaluga Masaüstü ile eşitle** seçeneği açıksa eşitleme dosyasını ve arşivleri `İndirilenler/Legaluga-Senkron` klasörüne yazma. Genel indirme geçmişini analiz etmez.
-- `scripting` — İzinli UYAP/PTT sekmelerinde paketlenmiş içerik betiklerini çalıştırma ve isteğinizle hazırlanan dilekçeyi UYAP Doküman Editörü sekmesinde açma.
+- `activeTab` — Yalnız eklentinin simgesine bastığınız sekmede geçici erişim. Vatandaş Portalı’nda evrak indirme panelini açmak için kullanılır.
+- `scripting` — İzinli UYAP/PTT sekmelerinde paketlenmiş içerik betiklerini çalıştırma ve isteğinizle hazırlanan dilekçeyi UYAP Doküman Editörü sekmesinde açma. Vatandaş Portalı’nda simgeye bastığınızda evrak indirme panelini yükleme.
 - `offscreen` — Kullanıcının başlattığı resmî PTT sorgusunu geçici görünmeyen belgede yürütme.
 - `declarativeNetRequestWithHostAccess` — Yalnız geçici PTT sorgu çerçevesinin yüklenmesi için gerekli yanıt başlıklarını sorgu boyunca düzenleme.
 - `alarms` — Yalnız **UYAP kapalıyken günlük hatırlatma** açıkken saatte bir yerel denetim. Ağ isteği göndermez.
@@ -158,6 +163,8 @@ Legaluga UYAP Asistanı is an independent Chrome extension developed by Hasan İ
 Case details, party names, notes, favorites, labels, financial summaries and download plans are stored locally. The extension keeps at most 1,000 files and 16 MiB of case history (safahat), and at most 10,000 files and 8 MiB of remaining balances; the oldest entries are removed when space runs out. Bank query results are kept for up to 5,000 cases and are never removed to make room; when storage for vehicle, real estate and enforcement case results is full, the oldest are removed only after you are told how many and confirm the query. The client directory is derived from party and attorney names. List privacy masks names, notes and the search input in the results interface. Case numbers, courts, labels, reminder dates, separate screens and exports remain visible. An optional daily reminder, off by default, shows only counts, the dates they refer to and the age of the hearing list; it makes no network request.
 
 Depending on the feature, the extension contacts UYAP or PTT for official records or tracking, and downloads Legaluga citation indexes by source, chamber and year. User actions can open the official UETS page, or a citation in Legaluga or the Council of State search page. A selected case summary with party names and amounts can be transferred locally to the Legaluga tax page. Only after confirmation, Google Calendar opens a one-hour draft that includes the court, case number, hearing date, start and end times and time zone. If UYAP lists them, the case type, status, permitted judge and e-hearing information are also included. Party names are added only if you tick the box for them. The address of the UYAP page is not sent. Network services can see your IP address.
+
+When you click the toolbar icon on the UYAP citizen portal, the extension gets temporary access to that tab only and downloads the documents you choose from the open case into an unencrypted local ZIP. Case details and documents from this portal are not stored by the extension or sent to Legaluga.
 
 Optional sync with the Legaluga Masaüstü desktop app is off by default. It writes case identifiers, hearing details (date, time, type and result) and downloaded archives unencrypted to a local folder. If you also pair the two with a 6-digit code, they exchange case and hearing lists directly over `127.0.0.1` on the same computer. Party, client and attorney names are not sent.
 

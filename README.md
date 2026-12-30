@@ -200,6 +200,14 @@ Canlı ilerleme çubuğu dosya penceresinin üstünde görünür. Dosya penceres
 
 **Kaldığı yerden devam et** ilk seçimi ve ZIP düzenini kullanır. Yarım kalan planda evrak seçimini değiştirmek için **Yeni indirme planı** oluşturun. Plan onayınızla silinir, inen evraklar indirme kaydında kalır. Tamamlanan plan yeni indirmeyi engellemez.
 
+### Vatandaş Portalı’ndan indirme
+
+1. [Vatandaş Portalı](https://vatandas.uyap.gov.tr/)’nda oturum açın, dosyada **Dosya Görüntüle**’ye basın ve **Evrak** sekmesini açın.
+2. Eklentinin simgesine basın. Sayfanın sağ altında **Evrakları indir** paneli açılır.
+3. Liste birden çok sayfaysa **Tüm listeyi oku**’ya basın. Evrak türlerini ve ekleri seçip indirmeyi başlatın.
+
+İndirme bitene kadar sekmeyi açık tutun. **Durdur** o ana kadar inen evrakları ZIP olarak kaydeder; **Kalanları indir** yalnız eksikleri ister. Eklentinin bu sitede kalıcı izni yoktur: sayfayı yenilerseniz simgeye yeniden basın. İndirme geçmişi ve **İnmemişler** seçimi bu portalda bulunmaz.
+
 ## Verileriniz ve şifreleme
 
 Dosya indeksi, notlar, tercihler, safahat, banka takip özetleri ve borçlu sorgularının son sonuçları bu Chrome profilinde yerel olarak saklanır. Aynı profilde farklı UYAP hesapları kullanıldığında her hesabın dosya listesi ve notları ayrı tutulur. Oturum ve dosya belgeleri geliştiricinin sunucusuna aktarılmaz. **Tam metni aç / Seçilenleri aç / Kararı bul** bağlantısını tıklarsanız yalnız karar künyesi alanları Legaluga karar arama sayfasına aktarılır; belge yüklenmez. Atıf paneli açıldığında en çok 20 tanınmış karar künyesi için Legaluga künye havuzundan (`legaluga.com/havuz`) dizin ve veri dosyaları kendiliğinden indirilir; eşleştirme cihazda yapılır, belge metni, taraf ve dosya bilgisi gönderilmez. Belge okuma UYAP'a, canlı tebligat sorgusu ilgili resmî hizmete bağlanır.

@@ -40,7 +40,7 @@
     },
     {
       "path": "README.md",
-      "sha256": "7cd362fcf714ae3140852ea6dba957c92e386ba9560141b8ea0b4133b0296adb"
+      "sha256": "f55b6ab9c57d1aa994616b4dee9905e6f7dca87873b215a39e798b816a252369"
     },
     {
       "path": "SECURITY.md",
@@ -68,7 +68,7 @@
     },
     {
       "path": "docs/PRIVACY.md",
-      "sha256": "7c39ae82ea20cf03d0e55f1b488d08a3deabfa74c40d4a32577bae154b036660"
+      "sha256": "148f7129a88ca80baa3a6b3844ded2d8f9169df4fdccb4b07ad36c037917908c"
     },
     {
       "path": "docs/images/01-uyap-baglantisi.png",
@@ -156,7 +156,7 @@
     },
     {
       "path": "scripts/validate-public.mjs",
-      "sha256": "8b6a294c3553a56a5ac70a396c8a74ab189d93f89061047d1d3eabc0bf129ae7"
+      "sha256": "fb79be85b7ef62baccbe7ade594e0f1aa8096c808ecaba6f8bfd67b7069f4b75"
     },
     {
       "path": "src/extension/atif-ocr.js",
@@ -312,7 +312,7 @@
     },
     {
       "path": "src/extension/manifest.json",
-      "sha256": "9f649f0097b83a8fe0eb7802d7cc3136a2b78db57be6cc4e5be83e97e4318519"
+      "sha256": "921b61393273e1d45a8f533833fbc86ca4e7afbe92d2b42e02fee627efcd8c43"
     },
     {
       "path": "src/extension/mazeret-dilekcesi.js",
@@ -352,7 +352,7 @@
     },
     {
       "path": "src/extension/popup.js",
-      "sha256": "47a6a4586560873df93608f8993fab129648311016b23f4f0aa2a9deb05c7b73"
+      "sha256": "f433e4ef514ee4490723fecdc58939b8848683795e62c02a7f0fcde6cff9e868"
     },
     {
       "path": "src/extension/ptt-offscreen.html",
