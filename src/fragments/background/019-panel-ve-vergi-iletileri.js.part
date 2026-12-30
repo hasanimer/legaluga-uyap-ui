@@ -288,3 +288,72 @@ chrome.runtime.onMessage.addListener((msg, sender, reply) => {
     .then(reply, hataYaniti('udf', { ok: false }, reply));
   return true;
 });
+
+// Vatandaş Portalı, Avukat Portalı'nın ileti ve depo yetkilerini devralmaz. İznin tek kaynağı Chrome'dur.
+// Kayıt yalnız oturum sayfalarına ayrılır. Tarayıcı izinleri geri alınınca dinamik kayıt da kaldırılır.
+const VATANDAS_IZNI = { origins: ['https://vatandas.uyap.gov.tr/*'] };
+const VATANDAS_BETIGI = {
+  id: 'uhd-vatandas', matches: ['https://vatandas.uyap.gov.tr/main/jsp/vatandas/*'], js: ['uyap-kapi.js', 'vatandas.js'],
+  allFrames: false, runAt: 'document_idle', world: 'ISOLATED', persistAcrossSessions: true
+};
+const vatandasSekmesi = t => Number.isInteger(t?.id) && t.id >= 0 && t.url?.startsWith(VATANDAS_BETIGI.matches[0].slice(0, -1));
+const vatandasYukle = tabId => chrome.scripting.executeScript({
+  target: { tabId, frameIds: [0] }, files: VATANDAS_BETIGI.js, world: VATANDAS_BETIGI.world
+});
+async function vatandasKaydi(geriAlindi) {
+  const filtre = { ids: [VATANDAS_BETIGI.id] };
+  const [kayit] = await chrome.scripting.getRegisteredContentScripts(filtre);
+  const izin = await chrome.permissions.contains(VATANDAS_IZNI);
+  // Eski tek dosyalı kayıt ortak istek sırasını içermiyordu.
+  if (izin && (!kayit || kayit.js?.join() !== VATANDAS_BETIGI.js.join())) {
+    if (kayit) await chrome.scripting.unregisterContentScripts(filtre);
+    await chrome.scripting.registerContentScripts([VATANDAS_BETIGI]);
+    // Dinamik kayıt, izin verilmeden önce yüklenen sayfalara kendiliğinden eklenmez.
+    const sekmeler = await chrome.tabs.query({ url: VATANDAS_BETIGI.matches });
+    await Promise.allSettled(sekmeler.filter(t => !t.discarded && vatandasSekmesi(t)).map(t => vatandasYukle(t.id)));
+  } else if (!izin && (kayit || geriAlindi)) {
+    if (kayit) await chrome.scripting.unregisterContentScripts(filtre);
+    // İzin kaldırıldığında Chrome sekme URL'sini gizler. Yalnız kendi içerik betiğimize, veri içermeyen
+    // bir kapatma iletisi gider. Sekme kimlikleri ve adresleri kaydedilmez.
+    const sekmeler = await chrome.tabs.query({});
+    const adaylar = sekmeler.filter(t => Number.isInteger(t.id) && (!t.url || vatandasSekmesi(t)));
+    await Promise.allSettled(adaylar.map(t => chrome.tabs.sendMessage(t.id, { type: 'uhd-vatandas-kapat' }, { frameId: 0 })));
+  }
+  return izin;
+}
+
+// İlk yükleme, izin olayı ve hızla tekrarlanan simge tıklamaları aynı kaydı iki kez oluşturmamalı.
+let vatandasSirasi = Promise.resolve();
+function vatandasEsitle(geriAlindi = false) {
+  const is = vatandasSirasi.then(() => vatandasKaydi(geriAlindi));
+  vatandasSirasi = is.catch(() => {});
+  return is;
+}
+if (chrome.scripting?.getRegisteredContentScripts && chrome.permissions?.contains) {
+  chrome.permissions.onAdded.addListener(() => vatandasEsitle());
+  chrome.permissions.onRemoved.addListener(izin => vatandasEsitle(izin.origins?.includes(VATANDAS_IZNI.origins[0])));
+  vatandasEsitle();
+}
+
+async function vatandasPaneliAc(tabId) {
+  if (!await vatandasEsitle()) return { ok: false };
+  const uygun = async () => {
+    const [t] = await chrome.tabs.query({ active: true, currentWindow: true });
+    return t?.active === true && t.id === tabId && vatandasSekmesi(t);
+  };
+  const ac = () => chrome.tabs.sendMessage(tabId, { type: 'uhd-vatandas-ac' }, { frameId: 0 });
+  if (!await uygun()) return { ok: false };
+  try { return { ok: (await ac())?.ok === true }; } catch {
+    // Eklenti yenilenmiş, sekmede eski betik kalmış olabilir.
+    if (!await uygun()) return { ok: false };
+    await vatandasYukle(tabId);
+    return { ok: await uygun() && (await ac())?.ok === true };
+  }
+}
+function vatandasIletisi(msg, sender, reply) {
+  if (msg?.type !== 'uhd-vatandas-panel') return;
+  if (!popupSayfasi(sender) || sender.frameId > 0 || !Number.isInteger(msg.tabId) || msg.tabId < 0) { reply({ ok: false }); return; }
+  vatandasPaneliAc(msg.tabId).then(reply, () => reply({ ok: false }));
+  return true;
+}
+chrome.runtime.onMessage.addListener(vatandasIletisi);

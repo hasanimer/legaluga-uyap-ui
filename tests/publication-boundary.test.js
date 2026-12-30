@@ -24,7 +24,7 @@ test('açık kaynak envanteri bilinmeyen dosya ve değiştirilmiş kaynağı red
 });
 test('özel motor dosyası ve gerçek ağ kayıtlarının yolları açık kapsama alınamaz',async()=>{
   const {validate}=await import('../scripts/validate-public.mjs');
-  for(const name of ['content.js','uyap-document-main.js','src/extension/uyap-document-native.js','evrak-indirme-motoru.js','danistay-content.js','session.har','secret.key','src/extension/content.js','src/extension/danistay-content.js','src/fragments/background.js','docs/nested/banka-api.js','havuz-denetim.js','src/extension/ptt-main.js','ptt-offscreen.js','src/extension/ptt-report.js','uyap-kapi.js']){
+  for(const name of ['content.js','uyap-document-main.js','src/extension/uyap-document-native.js','evrak-indirme-motoru.js','danistay-content.js','session.har','ornek.HAR.json','kayit.log','evrak.udf','secret.key','src/extension/content.js','src/extension/danistay-content.js','src/fragments/background.js','docs/nested/banka-api.js','havuz-denetim.js','src/extension/ptt-main.js','ptt-offscreen.js','src/extension/ptt-report.js','uyap-kapi.js']){
     const dir=fixture(name);try{assert.throws(()=>validate(dir),/Özel veri|Tam motor/);}finally{fs.rmSync(dir,{recursive:true,force:true});}
   }
 });
@@ -45,4 +45,9 @@ test('CHANGELOG en üst başlığı manifest sürümüne eşit, sürümler yenid
   const read=name=>fs.readFileSync(path.join(__dirname,'..',name),'utf8');
   const {changelogDenetle}=require('./changelog-denetimi');
   changelogDenetle({changelog:read('CHANGELOG.md'),readme:read('README.md'),surum:JSON.parse(read('src/extension/manifest.json')).version});
+});
+test('adı değişmiş ağ kaydı da açık envantere giremez',async()=>{
+  const {validate}=await import('../scripts/validate-public.mjs');
+  const dir=fixture('ornek.txt',JSON.stringify({log:{entries:[{request:{},response:{}}]}}));
+  try{assert.throws(()=>validate(dir),/Ağ kaydı/);}finally{fs.rmSync(dir,{recursive:true,force:true});}
 });
